@@ -7424,7 +7424,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 00:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 01:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7942,6 +7942,9 @@ function iconMatch(o, pool) {
 /* ---------- the reading, step by step (Inventory → 📷 Read screenshots) ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let LEARN = store.get("hd5_scanlearn", []);
+// Until 29 Nov 2026 an orange line saved without being checked was learned as it was — so a wrong guess (an axe saved as
+// "rice noodles ?") was learned, then came back every time. Only what you pick yourself is learned now; the old ones go, once.
+if (!store.get("hd5_learn_v2", 0)) { LEARN = []; store.set("hd5_scanlearn", LEARN); store.set("hd5_learn_v2", 1); }
 function loadFileImg(f) { return new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("not a picture")); im.src = u; }); }
 /** Small pictures of what was read: the window (to show) and the icon alone (to learn from). */
 function scanCrops(o) {
@@ -8159,7 +8162,7 @@ function scanCard(where) {
 function scanPick(r, where) {
   const redraw = () => scanDraw(where || "inv");
   const res = h("div", { class: "menu pick" });
-  const btn = p => h("button", { onclick: () => { if (r.ref !== p.id) r.fixed = true; r.ref = p.id; r.sure = true; r.on = true; closeSheet(); redraw(); } }, thumb(prodState(p.id), p.e, "mini"), p.en);
+  const btn = p => h("button", { onclick: () => { if (r.ref !== p.id) r.fixed = true; r.confirmed = true; r.ref = p.id; r.sure = true; r.on = true; closeSheet(); redraw(); } }, thumb(prodState(p.id), p.e, "mini"), p.en);
   const fill = q => { res.textContent = ""; search(q, "all").filter(p => !isVirt(p)).slice(0, 12).forEach(p => res.append(btn(p))); };
   const sq = h("input", { class: "inp", type: "search", placeholder: "Search the item", autocapitalize: "off", oninput: e => fill(e.target.value) });
   const best = r.m.map(x => CAT.byId[x.ref]).filter(Boolean);
@@ -8178,7 +8181,7 @@ function scanSave(where) {
     const out = lines.map(l => { const r = R.find(x => !done.has(x.ref) && same(l, CAT.byId[x.ref])); if (!r) return l; done.add(r.ref); return r.q + " " + name(r); });
     R.filter(r => !done.has(r.ref)).forEach(r => out.push(r.q + " " + name(r)));
     ORDER.text = out.filter((l, i) => l.trim() || i < out.length - 1).join("\n").replace(/^\n+/, ""); $("#orderIn").value = ORDER.text; ORDER.prev = []; ORDER.done = null;
-    R.filter(r => (r.fixed || r.unsure0) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
+    R.filter(r => (r.fixed || (r.unsure0 && r.confirmed)) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
     if (LEARN.length > 150) LEARN = LEARN.slice(-150);
     store.set("hd5_scanlearn", LEARN);
     scanPut(where, null); scanDraw(where); renderOrder(true);
@@ -8197,7 +8200,7 @@ function scanSave(where) {
   if (S.mode === "rep" && !post) { const st2 = new Set(R.map(r => invStore(r.ref))), F = curFarm(); F.items = F.items.filter(i => !st2.has(i.s)); }
   if (!post || S.alsoInv !== false) R.forEach(r => invSet({ ref: r.ref }, r.q, true));
   // learn from what you fixed or confirmed when unsure → better next time
-  R.filter(r => (r.fixed || r.unsure0) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
+  R.filter(r => (r.fixed || (r.unsure0 && r.confirmed)) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
   if (LEARN.length > 150) LEARN = LEARN.slice(-150);
   store.set("hd5_scanlearn", LEARN);
   saveInv(); scanPut(where, null); scanDraw(where);
