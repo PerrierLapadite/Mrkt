@@ -9,6 +9,9 @@
 <meta property="og:description" content="Hay Day trade post maker — guide">
 <meta property="og:type" content="article">
 <meta name="theme-color" content="#f3ecdf">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -294,7 +297,7 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
 <!-- 1 BASICS -->
 <section class="step" id="basics">
   <h2><span class="n">1</span>The basics</h2>
-  <p class="say">Pick a post at the top, then use the tabs at the bottom.</p>
+  <p class="say">Pick a post at the top, then use the tabs at the bottom (at the top in Chrome on iPhone, where the browser’s bar would hide them).</p>
   <div class="mock"><div class="m-tabs"><span class="on"><i class="d tr"></i>Trade</span><span><i class="d se"></i>Selling</span><span><i class="d bu"></i>Buying</span><span class="add">＋</span></div></div>
   <ul class="tips">
     <li><b>Trade</b> = swap with ratios. <b>Selling</b> / <b>Buying</b> = with prices.</li>
@@ -306,7 +309,7 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
     <tr><td><b>Items</b></td><td>Your list: add items, ratios or prices.</td></tr>
     <tr><td><b>Style</b></td><td>In the ☰ menu: title, your name, colours, layout (or your own with Custom), backup.</td></tr>
     <tr><td><b>Order</b></td><td>Price a buyer’s or seller’s message.</td></tr>
-    <tr><td><b>↶ Undo</b></td><td>Top right: takes back your last change, wherever it was (a post, your inventory, a deal, your History). Tap again to go further back; “Redo” puts it back.</td></tr>
+    <tr><td><b>Undo last action</b></td><td>The small red line at the top right (it shows when there is something to undo): takes back your last change, wherever it was (a post, your inventory, a deal, your History). Tap again to go further back; <b>Redo</b> under it puts it back. Scrolled down when you remove something, the same line shows for a few seconds in the corner.</td></tr>
     <tr><td><b>Quick calc</b></td><td>Top right, the calculator: a calculation on its own (“10 bem set 150k ea”, “60 first page jams 5xmp”, “150k*10”).</td></tr>
     <tr><td><b class="acc">☰ Menu</b></td><td>The button at the top right: your pseudo, <b>Inventory</b> (with Check a post), <b>History &amp; stats</b>, <b>Style &amp; backup</b> and this guide. To import an old post, tap <b>＋</b> next to your posts.</td></tr>
     <tr><td><b>Deals</b></td><td>Several deals at once, every-day trades: confirm or cancel them.</td></tr>
@@ -324,7 +327,7 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
 <!-- 2 ADD ITEMS -->
 <section class="step" id="add">
   <h2><span class="n">2</span>Add items</h2>
-  <p class="say">Type a few letters in the search bar, then tap the item.</p>
+  <p class="say">Tap <b>＋ Add items to my post</b>: the panel opens (no keyboard). Everything is in this one menu: the search field at the top (tap it to type a few letters), then Picture / Text / Your inventory, then the item groups. Tap the item to add it.</p>
   <div class="mock">
     <div class="m-search">🔍 lob<span class="caret"></span></div>
     <div class="m-tiles">
@@ -336,16 +339,16 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
   <ul class="tips">
     <li>Short names work: <span class="k">lob</span>, <span class="k">rasp</span>, <span class="k">bem</span>. French names too: <span class="k">blé</span>. A building or a group gives all its goods: <span class="k">bakery</span>, <span class="k">pie oven</span>, <span class="k">jus</span>, <span class="k">soups</span>.</li>
     <li>Once you've added a few items, the search opens on your <b>Recent</b> ones.</li>
-    <li>The results stay open: add several, then tap <b>✓</b>. They're a <b>small panel</b> — one row of items you swipe sideways — so your list stays in view under it, and each item you add is shown there right away. <b>⤢</b> makes it a big grid (and back).</li>
+    <li>The results stay open: add several, then tap <b>Done</b>. They're a <b>small panel</b> — one row of items you swipe sideways — so your list stays in view under it, and each item you add is shown there right away. The <b>⌄ arrow</b> at the bottom of the panel makes it a big grid (and back).</li>
     <li>A new item starts at the <b>×MP of the last item</b> you added (buying: and its quantity), so often there's nothing to type. Tap a price or a quantity: it's selected, just type the new one.</li>
     <li><b>By level</b>: type a level or a range — <span class="k">level 30 to 110</span>, <span class="k">30-110</span>, <span class="k">entre 30 et 60</span>, <span class="k">80+</span>, <span class="k">from level 80</span>, <span class="k">niveau 80 et plus</span>, <span class="k">69 and lower</span>, <span class="k">up to 50</span>, <span class="k">jusqu'à 50</span>. “Under 50” / “moins de 50” stops at 49, “above 80” starts at 81. Several ranges at once: <span class="k">1-20, 50+</span>. Add a group to narrow it: <span class="k">pies 30-60</span>, <span class="k">jus niveau 40 à 70</span>, <span class="k">crops lvl 50+</span>. The header shows the range it understood; you see every product unlocked in it (with its level), and <b>Add all</b> puts them in your post at once (150 items max per post).</li>
     <li><b>Finished products only</b>: type <span class="k">finished products</span> or <span class="k">produits finis</span> / <span class="k">transformés</span> — alone, or with a level (<span class="k">produits finis lvl 30-110</span>, <span class="k">finished 69 and lower</span>) or a group (<span class="k">finished pies</span>). Or, after any level search, tap <b>🍽️ Finished products only</b> (it stays on until you tap <b>All products</b>). It keeps what's made and sold as it is (soups, salads, sushi, cakes, juices, ice creams, jams, clothes, hats, candles, jewelry…) and leaves out the raw goods (crops, fruits, animal goods), the feed, the ores, coal and bars, the fishing goods (fillets, lobster tails, lures, nets, traps) and the ingredients (sugar, syrup, cream, butter, cheese, olive oil, sauces, honey, beeswax, cotton fabric…).</li>
     <li><b>Help</b> 🪧 is an item too: the help you sell to another player (usually a tree to bring back). Type <span class="k">help</span>. It has no price in the game, so give it a price in coins, rings or blankets (not ×MP).</li>
-    <li>Empty search? Browse by group, <b>as in the game</b>: Popular, Expansion sets, Materials &amp; tools, Crops, Trees &amp; bushes, Animal goods, then <b>each production building</b> in the order you unlock it — Feed Mill, Bakery, Dairy, Sugar Mill, Popcorn Pot, BBQ Grill, Pie Oven, Loom, Sewing Machine, Cake Oven, Mine, Smelter, Juice Press, Lure Workbench, Ice Cream Maker, Net Maker… up to the Milkshake Bar. Each good is in the building that makes it (Garlic Bread → BBQ Grill, Honey Toast → Sandwich Bar, Casserole → Pie Oven). <b>Animal goods</b> are those of the game: egg, milk, bacon, wool, lamb chop, goat milk, honeycomb, fish fillet, lobster tail, duck feather, peanuts and mussel meat. Swipe the row of groups; swipe to the end of the items for <b>Show more</b>.</li>
+    <li>Empty search? Tap the <b>From item groups ›</b> line to unfold the groups (a row you swipe sideways) and their items; tap it again to fold everything away. Browse by group, <b>as in the game</b>: Popular, Expansion sets, Materials &amp; tools, Crops, Trees &amp; bushes, Animal goods, then <b>each production building</b> in the order you unlock it — Feed Mill, Bakery, Dairy, Sugar Mill, Popcorn Pot, BBQ Grill, Pie Oven, Loom, Sewing Machine, Cake Oven, Mine, Smelter, Juice Press, Lure Workbench, Ice Cream Maker, Net Maker… up to the Milkshake Bar. Each good is in the building that makes it (Garlic Bread → BBQ Grill, Honey Toast → Sandwich Bar, Casserole → Pie Oven). <b>Animal goods</b> are those of the game: egg, milk, bacon, wool, lamb chop, goat milk, honeycomb, fish fillet, lobster tail, duck feather, peanuts and mussel meat. Swipe the row of groups; swipe to the end of the items for <b>Show more</b>.</li>
     <li><b>Enter</b> adds the first result. An item already in your list isn’t added twice.</li>
-    <li>Above the results, <b>Add from</b>: <b>📚 Base</b> (every game item) · <b>📦 Inventory</b> (your farms — all of them or some; items come with the quantity you have, <b>Add all</b> adds them at once) · <b>📝 Text</b> (a pasted list).</li>
+    <li>The search field is the main way (every game item). Under it, <b>or</b>: <b>📷 Picture</b> (screenshots or a video of a barn / silo, or a whole post from a Discord screenshot) · <b>📝 Text</b> (a pasted list) · <b>📦 Your inventory</b> (your farms — all of them or some; items come with the quantity you have, <b>Add all</b> adds them at once). Tap it again, or <b>← Back to the search</b>, to come back.</li>
     <li>Not in the game list? <b>＋ Custom item</b> (it keeps the name you type).</li>
-    <li><b>📷</b> (next to ⤢) <b>Add from screenshots or a video</b>: pick barn / silo screenshots or a screen recording — the items and their numbers go into your list (and your inventory if you want). See <a href="#profile">Inventory</a>.</li>
+    <li><b>📷 Picture → Screenshots or a video</b>: barn / silo screenshots or a screen recording — the items and their numbers go into your list (and your inventory if you want). See <a href="#profile">Inventory</a>. <b>A whole post</b> opens Import.</li>
     <li><b>Out of stock</b>: ⋯ on an item → “Out of stock”. It stays in your post, <s>faded and struck through</s> on the picture, isn't in the totals, and Order says “out of stock”. Tap the red “out of stock” tag to put it back.</li>
     <li>A small <b style="color:#c8361f">red number</b> on an item = your inventory has less than your post offers (e.g. 50 left for 132 in the post).</li>
     <li>The search bar stays at the top while you scroll.</li>
@@ -416,8 +419,7 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
   <h3>On each item</h3>
   <ul class="tips">
     <li><b>Small cards</b> (the default): the picture, the name with its max price (<i>MP 100 · 300 ea</i>) and the item's total on one line, the price and the quantity under it — about twice as many items on the screen. <b>▤ Detailed</b> (above the list) shows the bigger cards; <b>☰ Small</b> goes back.</li>
-    <li><b>⋯</b>: <b>highlight it on the picture</b> (★), <b>add a note</b> (a small line under the item on the picture), <b>same price for every item</b> (this item's price for the whole post, Undo in the toast), move up / down / to top, duplicate, out of stock, remove. In Trade also: change ratio, move to “I have”.</li>
-    <li>Deep in a long list, a slim bar above the tabs shows the number of items and the total: tap it to go back to the top, <b>Preview ›</b> to see the picture.</li>
+    <li><b>⋯</b>: <b>highlight it on the picture</b> (★), <b>add a note</b> (a small line under the item on the picture), <b>same price for every item</b> (this item's price for the whole post, then “Undo last action” up top), move up / down / to top, duplicate, out of stock, remove. In Trade also: change ratio, move to “I have”.</li>
     <li>An empty post shows the quickest ways to fill it: Search, From my barn, By level, Import a post.</li>
     <li>×MP items show the game’s max price of one item, taken from its price for 10: corn is 72 for 10 → <i>Max price 7.2 · 5×MP = 36 each</i>. A set's max price is the sum of its 89 materials.</li>
   </ul>
@@ -691,7 +693,7 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
 <!-- PROFILE & INVENTORY -->
 <section class="step" id="profile">
   <h2><span class="n">11</span>Profile &amp; Inventory</h2>
-  <p class="say">Update your inventory from <b>🎬 a video</b>, <b>📷 screenshots</b>, <b>📝 a text</b> or <b>＋ by hand</b> — all four in ☰ → Inventory. The round button at the top right opens <b>your profile menu</b> right where you are: your pseudo, Inventory, Stats, History, Backup and this guide. Tap outside, tap the button again or tap × to close it.</p>
+  <p class="say">Update your inventory from <b>🎬 a video</b>, <b>📷 screenshots</b>, <b>📝 a text</b> or <b>＋ by hand</b> — all four in ☰ → 📦 Inventory (the round button next to your pseudo). The ☰ button at the top right opens <b>your profile menu</b> right where you are: your pseudo, 📦 Inventory, History &amp; stats, Style &amp; backup, Install as an app and this guide. Tap outside, tap the button again or tap × to close it.</p>
   <ul class="tips">
     <li><b>Pseudo</b>: type it once — it becomes the username on all your pictures.</li>
   </ul>
@@ -838,6 +840,8 @@ details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
     <li>Your posts and History stay on <b>your device</b>. Nobody else can see or change them.</li>
     <li>Clearing your browser or using a private window erases them: make a backup from time to time (Style → Backup → Export).</li>
     <li><b>Storage full?</b> A message tells you the change isn’t saved (the picture caches are emptied first). Export a backup, then remove old deals or posts. A backup file that isn’t right changes nothing.</li>
+    <li><b>Emojis instead of the game pictures?</b> The pictures come from the Hay Day wiki, which some networks block. The site now tries several ways to reach them; if none works it says so. For everyone to always get them: <b>Style → Backup → 🖼️ Pictures for your site</b> on a device where they show, then upload the “images” folder of the zip to your GitHub repository, next to index.html.</li>
+    <li><b>Install it as an app</b> (☰ → 📲 Install as an app): same site, same data, nothing from a store. On iPhone: Share ⬆︎ → <b>Add to Home Screen</b> (Safari, or Chrome on iOS 16.4+). On Android: ⋮ → <b>Install app</b>. <b>On iPhone the app keeps its own memory, apart from Safari</b>: before installing, tap <b>📋 Copy my data</b> (in the install window, or Style &amp; backup → 📋 Copy all), then in the app tap <b>📋 Paste my data</b> — it asks the first time it opens (or Style &amp; backup → 📋 Paste). A backup file works too. On Android nothing to do: the app and Chrome share your data. Testing the beta? It installs as its own app, <b>“Market beta”</b> (icon marked BETA), next to the normal one. It then opens full screen, starts at once, <b>works without network</b> and keeps the game pictures once loaded (even visiting the site in the browser keeps them). When a new version is out, a small line <b>“New version — tap to reload”</b> shows at the top.</li>
     <li><b>Max prices still loading</b> (slow connection): Download / Share / Copy warn you first, because the total on the picture would be too low. Wait a moment, or tap again to send it anyway.</li>
   </ul>
 </section>

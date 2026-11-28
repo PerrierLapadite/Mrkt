@@ -1,0 +1,37 @@
+{
+  "name": "Market Manager beta",
+  "short_name": "Market beta",
+  "description": "Hay Day trade post maker",
+  "id": "beta.html",
+  "start_url": "beta.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3ecdf",
+  "theme_color": "#b5321e",
+  "lang": "en",
+  "categories": [
+    "games",
+    "utilities"
+  ],
+  "icons": [
+    {
+      "src": "icon-192-beta.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512-beta.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512-beta.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

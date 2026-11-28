@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Market">
+<meta name="apple-mobile-web-app-title" content="Market beta">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest-beta.json">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32-beta.png">
+<link rel="icon" type="image/png" sizes="64x64" href="favicon-64-beta.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-beta.png">
 <title>Market Manager · Hay Day β</title>
 <meta name="description" content="Hay Day trade post maker">
 <meta property="og:title" content="Market Manager · Hay Day">
@@ -597,6 +597,10 @@ body[data-tab=prev] #editor{display:none}
 .mepop .mehead{padding:10px 14px 8px;gap:10px}
 .mepop .meav{width:40px;height:40px;font-size:19px}
 .mepop .mps{flex:1;min-width:0}
+.meinv{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0;color:var(--ink);cursor:pointer;margin-top:18px}
+.meinv>span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:var(--surface2);border:1px solid var(--line2)}
+.meinv>small{font:700 10px var(--sans);color:var(--mut);letter-spacing:.02em}
+.meinv:active>span{transform:scale(.94)}
 .mepop .mps label{display:block;font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
 .mepop .mps .inp{min-height:38px;padding:6px 10px;font-size:15px}
 .mepop .meit{width:100%;padding:10px 14px;grid-template-columns:30px minmax(0,1fr) auto}
@@ -1168,9 +1172,6 @@ details summary{-webkit-tap-highlight-color:transparent}
   body.tabtop .sbar{top:var(--ttop,61px);margin-top:-12px}
   body.tabtop .tabbar{position:sticky;top:0;left:auto;right:auto;bottom:auto;margin:-18px -14px 12px;padding:6px 6px;padding-top:max(6px,var(--safe-t));border-top:0;border-bottom:1px solid var(--line);box-shadow:0 10px 24px -18px rgba(0,0,0,.5);z-index:40}
 }
-.metabs{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px}
-.metabs b{display:block;font-size:14px}.metabs small{color:var(--mut);font-size:12px}
-.metabs .seg{flex:none}
 /* small phones (iPhone SE…): the unit is its icon only, so a price like 15000 stays readable */
 @media (max-width:360px){.box .u .ut{display:none}.box .u{padding-left:10px;padding-right:10px}}
 header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past them (320 px screens) */
@@ -1439,6 +1440,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="card fieldset">
         <div class="ch"><h2>Backup</h2></div>
         <div class="two"><button class="btn" id="bkOut">Export</button><label class="btn filebtn">Import<input type="file" id="bkIn" accept=".json,application/json"></label></div>
+        <div class="two"><button class="btn" id="bkCopy" title="Everything, copied: paste it in the app or on another browser">📋 Copy all</button><button class="btn" id="bkPaste" title="Paste what “Copy all” copied">📋 Paste</button></div>
         <button class="btn" id="picPack" title="The game pictures on your own site, for networks where the wiki is blocked">🖼️ Pictures for your site</button>
         <button class="btn dashed" id="resetP">Reset this post</button>
       </div>
@@ -5131,9 +5133,13 @@ $("#copy").onclick = async () => {
 };
 
 /* ---------- backup ---------- */
-$("#bkOut").onclick = () => {
+/** Everything in one object: posts, settings, own pictures, History, inventory, deals. */
+function backupData() {
   const imgs = {}; USERIMG.forEach((v, k) => imgs[k] = v);
-  saveBlob(new Blob([JSON.stringify({ app: "hd-studio", v: 9, state: STATE, settings: SETTINGS, custom: CUSTOM, images: imgs, history: HIST, inventory: INV, scanLearn: LEARN, deals: DEALS })], { type: "application/json" }), "hayday-studio-backup.json");
+  return { app: "hd-studio", v: 9, state: STATE, settings: SETTINGS, custom: CUSTOM, images: imgs, history: HIST, inventory: INV, scanLearn: LEARN, deals: DEALS };
+}
+$("#bkOut").onclick = () => {
+  saveBlob(new Blob([JSON.stringify(backupData())], { type: "application/json" }), "hayday-studio-backup.json");
   toast("Backup exported ✔");
 };
 $("#picPack").onclick = () => openPicturePack();
@@ -5141,7 +5147,12 @@ $("#bkIn").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
     if (f.size > 60e6) { toast("This file is too big to be a backup."); return; }
-    const o = JSON.parse(await f.text());
+    restoreData(JSON.parse(await f.text()));
+  } catch (err) { toast("Invalid backup file."); }
+};
+/** Puts a backup back. Everything is checked first: something wrong → it throws and nothing changed. */
+function restoreData(o) {
+  {
     if (o && o.app === "hd-studio" && o.state && Array.isArray(o.state.list)) {
       // everything checked first: a bad file changes nothing
       const list = o.state.list.filter(isObj); if (!list.length) throw 0;
@@ -5161,8 +5172,33 @@ $("#bkIn").onchange = async e => {
     IMGS.clear(); buildCatalog();
     st = STATE.list.find(p => p.id === STATE.active) || STATE.list[0]; STATE.active = st.id;
     renderAll(); changed(); toast("Backup restored ✔");
-  } catch (err) { toast("Invalid backup file."); }
-};
+  }
+}
+/* the same backup through the clipboard: Safari → the app on the home screen (on iPhone they don't share their memory) */
+const MM_TAG = "Market Manager data — paste it in Market Manager (☰ → Style & backup → Paste)\n";
+async function copyAll() {
+  const t = MM_TAG + JSON.stringify(backupData());
+  try { await navigator.clipboard.writeText(t); }
+  catch (e) { const a = h("textarea", { style: "position:fixed;top:0;left:0;opacity:0" }); a.value = t; document.body.append(a); a.select(); a.setSelectionRange(0, t.length); const ok = document.execCommand && document.execCommand("copy"); a.remove(); if (!ok) { toast("Copy isn’t allowed here: use Export."); return false; } }
+  toast("Everything copied ✔ (" + plural(HIST.length, "deal") + ", " + plural(STATE.list.length, "post") + ")"); return true;
+}
+function pasteText(t) {
+  t = String(t || ""); const i = t.indexOf("{"); if (i < 0) throw 0;
+  const o = JSON.parse(t.slice(i)); if (!o || o.app !== "hd-studio") throw 0;
+  restoreData(o);
+}
+async function pasteAll() {
+  let t = null;
+  try { t = await navigator.clipboard.readText(); } catch (e) {}
+  if (t != null && t.indexOf('"hd-studio"') >= 0) { try { pasteText(t); return true; } catch (e) { toast("What you copied isn’t Market Manager data."); return false; } }
+  // the browser won't read the clipboard by itself: a box to paste into (long press → Paste)
+  const ta = h("textarea", { class: "inp", rows: 4, placeholder: "Long press here → Paste", style: "font-size:16px" });
+  openSheet("Paste your data", [h("p", { class: "hint", style: "margin:0 0 8px" }, "Paste what “📋 Copy all” copied, then tap Restore."), ta,
+    h("button", { class: "btn pri full", style: "margin-top:10px", onclick: () => { try { pasteText(ta.value); closeSheet(); } catch (e) { toast("That isn’t Market Manager data."); } } }, "Restore")]);
+  setTimeout(() => ta.focus(), 250); return false;
+}
+$("#bkCopy").onclick = () => copyAll();
+$("#bkPaste").onclick = () => pasteAll();
 
 /* =====================================================================
    7. START
@@ -7182,11 +7218,28 @@ function installApp() {
                        step(2, "Scroll the list and tap “Add to Home Screen”."), step(3, "Tap “Add”. Market Manager is on your home screen.")]
     : android ? [step(1, "Tap ⋮ (top right in Chrome)."), step(2, "Tap “Install app” or “Add to Home screen”."), step(3, "Confirm. Market Manager is on your home screen.")]
     : [step(1, "In Chrome or Edge: click the install icon at the right of the address bar (a screen with an arrow)."), step(2, "Or open the browser menu → “Install Market Manager”.")];
+  const copyFirst = ios ? h("div", { class: "card fieldset", style: "margin:0 0 12px;padding:12px" },
+    h("p", { style: "margin:0 0 8px;font:600 14px/1.4 var(--sans)" }, h("b", null, "First, bring your data. "), "On iPhone the app keeps its own memory, apart from the browser: copy everything now, then in the app tap “Paste my data”."),
+    h("button", { class: "btn pri full", onclick: async e => { if (await copyAll()) e.target.textContent = "✔ Copied — now install below"; } }, "📋 Copy my data")) : null;
   openSheet("Install as an app", [
-    h("p", { class: "hint", style: "margin:0 0 10px" }, "Same site, same data — nothing to download from a store. Installed, it opens full screen, starts at once, works without network and keeps the game pictures."),
+    h("p", { class: "hint", style: "margin:0 0 10px" }, ios ? "Same site — nothing to download from a store. Installed, it opens full screen, starts at once, works without network and keeps the game pictures." : "Same site, same data — nothing to download from a store. Installed, it opens full screen, starts at once, works without network and keeps the game pictures."),
+    copyFirst,
     h("ol", { class: "isteps" }, ...steps),
     ios && !/Safari/.test(ua) && !crios ? h("p", { class: "hint", style: "margin-top:10px" }, "Don't see it? Open this page in Safari.") : null]);
 }
+/* first opening from the home screen on iPhone: its memory is empty → bring the data from Safari */
+function appWelcome() {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  if (!ios || !appInstalled() || store.get("hd5_appwelcome", 0)) return;
+  store.set("hd5_appwelcome", 1);
+  openSheet("Welcome to the app", [
+    h("p", { class: "hint", style: "margin:0 0 10px" }, "On iPhone the app has its own memory, apart from Safari. To find your posts, History and inventory here:"),
+    h("ol", { class: "isteps" }, h("li", null, h("b", null, "1. "), "In Safari, on the site: ☰ → Install as an app → “📋 Copy my data” (or ☰ → Style & backup → 📋 Copy all)."), h("li", null, h("b", null, "2. "), "Come back here and tap the button below.")),
+    h("button", { class: "btn pri full", style: "margin-top:12px", onclick: async () => { closeSheet(); await pasteAll(); } }, "📋 Paste my data"),
+    h("label", { class: "btn full filebtn", style: "margin-top:8px" }, "From a backup file", h("input", { type: "file", accept: ".json,application/json", onchange: e => { closeSheet(); $("#bkIn").onchange(e); } })),
+    h("button", { class: "btn dashed full", style: "margin-top:8px", onclick: closeSheet }, "Start fresh")]);
+}
+addEventListener("load", () => setTimeout(appWelcome, 700));
 /* register the worker (https only — and localhost for tests); a new version found on the network → a small line to reload */
 function newVersion() {
   if ($("#newVer")) return;
@@ -7359,9 +7412,9 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "28 Nov 2026 · 15:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "28 Nov 2026 · 16:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
-const tabsTop = () => SETTINGS.tabTop != null ? !!SETTINGS.tabTop : !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // installed: no browser bar
+const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
   document.body.classList.toggle("tabtop", tabsTop());
   const b = $("#tabbar"); if (b && tabsTop()) requestAnimationFrame(() => document.documentElement.style.setProperty("--ttop", Math.round(b.getBoundingClientRect().height) + "px"));
@@ -7370,18 +7423,17 @@ tabsApply();
 function renderMeMenu() {
   const m = $("#meMenu"); if (m.hidden) return; m.textContent = "";
   const go = (icon, title, sub, fn) => h("button", { class: "meit", role: "menuitem", onclick: () => { closeMe(); fn(); } }, h("span", { class: "mi" }, icon), h("span", { class: "mt" }, h("b", null, title), h("small", null, sub)), h("span", { class: "mg" }, "›"));
-  const ps = h("input", { class: "inp", value: SETTINGS.pseudo || "", placeholder: "Your Hay Day / Discord name", maxLength: 40, autocapitalize: "off", "aria-label": "Your pseudo", oninput: e => { setPseudo(e.target.value.trim()); const av = m.querySelector(".meav"); if (av) av.textContent = (SETTINGS.pseudo || "").trim() ? [...SETTINGS.pseudo.trim()][0].toUpperCase() : "👤"; } });
+  const ps = h("input", { class: "inp", value: SETTINGS.pseudo || "", placeholder: "On your pictures", maxLength: 40, autocapitalize: "off", "aria-label": "Your pseudo, shown on your pictures", oninput: e => { setPseudo(e.target.value.trim()); const av = m.querySelector(".meav"); if (av) av.textContent = (SETTINGS.pseudo || "").trim() ? [...SETTINGS.pseudo.trim()][0].toUpperCase() : "👤"; } });
   const S = HIST.length ? computeStatsAll() : null;
   m.append(h("button", { class: "x", "aria-label": "Close", onclick: closeMe }, "×"),
     h("div", { class: "mehead" }, h("span", { class: "meav" }, (SETTINGS.pseudo || "").trim() ? [...SETTINGS.pseudo.trim()][0].toUpperCase() : "👤"),
-      h("div", { class: "mps" }, h("label", null, "Your pseudo · on your pictures"), ps)),
-    go("📦", "Inventory", invAny() ? (INV.farms.length > 1 ? plural(INV.farms.length, "farm") + " · " : "") + fmt(invCount()) + " items · barn " + fmt(invUnits("barn")) + " · silo " + fmt(invUnits("silo")) : "Your barn & silo — from screenshots or by hand", () => tab("inv")),
+      h("div", { class: "mps" }, h("label", null, "Your pseudo"), ps),
+      // the inventory: a round button next to the profile
+      h("button", { class: "meinv", type: "button", role: "menuitem", "aria-label": "Inventory", title: invAny() ? "Inventory · " + fmt(invCount()) + " items" : "Inventory — your barn & silo", onclick: () => { closeMe(); tab("inv"); } }, h("span", null, "📦"), h("small", null, "Inventory"))),
     go("🕘", "History & stats", HIST.length ? fmt(HIST.length) + " deals" + (S ? " · " + short(Math.round(S.in)) + " coins in" : "") : "Your deals, and what they add up to", () => tab("hist")),
     go("🎨", "Style & backup", "Paper, layout, texts · backup of everything", () => tab("style")),
     appInstalled() ? null : go("📲", "Install as an app", "On your home screen: opens at once, works without network", installApp),
     h("a", { class: "meit", role: "menuitem", href: "guide.html", target: "_blank", rel: "noopener", onclick: closeMe }, h("span", { class: "mi" }, "📖"), h("span", { class: "mt" }, h("b", null, "Guide"), h("small", null, "How everything works")), h("span", { class: "mg" }, "↗")),
-    h("div", { class: "metabs" }, h("div", null, h("b", null, "Tabs"), h("small", null, "At the top if your browser's bar hides them")),
-      h("div", { class: "seg" }, [["bottom", "Bottom"], ["top", "Top"]].map(([k, t]) => h("button", { class: tabsTop() === (k === "top") ? "on" : "", onclick: () => { SETTINGS.tabTop = k === "top"; saveSettings(); tabsApply(); renderMeMenu(); } }, t)))),
     h("p", { class: "mever" }, "Version " + APP_VER + " · if this isn't the latest, reload the page"));
 }
 

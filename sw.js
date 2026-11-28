@@ -48,7 +48,7 @@ self.addEventListener("fetch", e => {
     if (req.mode === "navigate" || p.endsWith("/") || p.endsWith(".html")) return e.respondWith(page(e));
     // your own pictures pack (images/): newest first — a new pack must never mix with old sheets; kept for offline
     if (/\/images\/[^/]+\.png$/.test(p)) return e.respondWith(netFirst(req, PICS, 2500));
-    if (/\/(icon-\d+|maskable-\d+|apple-touch-icon|favicon-\d+)\.png$/.test(p)) return e.respondWith(keepFirst(req, SHELL, okPic));   // the app icons
+    if (/\/(icon-\d+|maskable-\d+|apple-touch-icon|favicon-\d+)(-beta)?\.png$/.test(p)) return e.respondWith(keepFirst(req, SHELL, okPic));   // the app icons
     return e.respondWith(netFirst(req, SHELL, NET_WAIT));                       // manifests, images/*.json, other files
   }
   if (LIB_HOSTS.includes(url.hostname)) return e.respondWith(keepFirst(req, LIBS, okLib));
