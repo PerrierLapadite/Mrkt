@@ -7424,7 +7424,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "28 Nov 2026 · 19:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "28 Nov 2026 · 19:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7905,9 +7905,16 @@ function iconMatch(o, pool) {
   const bonus = f => f.learned ? .03 : f.game ? .02 : 0;
   const res = cand.map(x => ({ ref: x.f.ref || x.f.id, f: x.f, h: x.h, c: iconCost(S, x.f) - .08 * x.h - bonus(x.f) })).sort((a, b) => a.c - b.c);
   // the closest 8 again, in the fine grid: details 24 px can't show (strawberry / raspberry on a jar, a necklace's links)
-  const top = res.slice(0, 8).filter(x => x.f.hi);
-  if (top.length > 1) { const S2 = shotGrid(o, HC2); top.forEach(x => { x.c = (x.c + iconCost(S2, x.f, true) - .08 * x.h - bonus(x.f)) / 2; }); res.sort((a, b) => a.c - b.c); }
-  return res.filter(x => !seen.has(x.ref) && seen.add(x.ref)).slice(0, 6).map(x => ({ ref: x.ref, c: x.c }));
+  // only when the icon is big enough to show them (a video frame's small, soft icon: the first comparison stays), and only
+  // to reorder those 8 among themselves — the others stay behind (else a 9th could jump ahead with its rough score)
+  let out = res;
+  const top = res.slice(0, 8);
+  if (top.length > 1 && top.every(x => x.f.hi) && o.box.y1 - o.box.y0 + 1 >= HC2 * 1.2) {
+    const S2 = shotGrid(o, HC2);
+    top.forEach(x => { x.c = (x.c + iconCost(S2, x.f, true) - .08 * x.h - bonus(x.f)) / 2; }); top.sort((a, b) => a.c - b.c);
+    const lim = top[top.length - 1].c; out = top.concat(res.slice(8).map(x => Object.assign(x, { c: Math.max(x.c, lim + .001) })));
+  }
+  return out.filter(x => !seen.has(x.ref) && seen.add(x.ref)).slice(0, 6).map(x => ({ ref: x.ref, c: x.c }));
 }
 
 /* ---------- the reading, step by step (Inventory → 📷 Read screenshots) ---------- */
@@ -7934,6 +7941,9 @@ function smallPic(id, ms, size) {
     setTimeout(() => fin(null), ms || 12000);
     try {
       if (!p || !p.file) return fin(null);
+      // your own site's pack first: no trip to the wiki, so the ~450 pictures are ready in seconds, not minutes
+      const own0 = await atlasPic(id);
+      if (own0) { const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth ? im : null); im.onerror = () => r(null); im.src = own0; }); if (ok) return fin(ok); }
       const u = await resolveFile(p.file), d = wikiDirect(p.file), cands = [];
       // the wiki's address, else its address worked out here, then the relay, then the pack on your own site
       [u, d].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).forEach(x => cands.push(x + "/revision/latest/scale-to-width-down/" + size, PROXY(x).replace("w=256&h=256", "w=" + size + "&h=" + size)));
@@ -7953,7 +7963,7 @@ async function scanPool(onProg) {
   const todo = ids.filter(id => !SCN.feats.has(id)); let done = ids.length - todo.length;
   onProg(done, ids.length);
   // never stuck: a picture that doesn't come in 8 s is skipped, and after a minute we go on with what we have (the rest next time)
-  let k = 0; const until = Date.now() + 60000;
+  let k = 0; const until = Date.now() + 90000;
   const worker = async () => {
     while (k < todo.length && Date.now() < until) {
       const id = todo[k++], im = await smallPic(id, 8000);
@@ -7963,6 +7973,7 @@ async function scanPool(onProg) {
   };
   await Promise.all(Array.from({ length: 8 }, worker));
   const pool = ids.map(id => { const f = SCN.feats.get(id); if (f) f.ref = id; return f; }).filter(Boolean);
+  pool.left = Math.max(0, todo.length - k);   // pictures not ready in time (slow network): said in the result, read again later
   // the barn's own pictures: drawn exactly as on your screenshots (same art, same pose — a shovel, a hammer, a bouquet
   // the wiki shows another way), so they count as much as your own corrections; the wiki pictures stay for the rest
   if (BARNREF) {
@@ -8060,6 +8071,7 @@ async function scanFiles(files, where) {
       if (r.vid && !o.vid) { o.q = r.q; o.vid = true; } else if (r.q > o.q && !o.vid) o.q = r.q; return false;
     });
     oneEach(rows);
+    if (pool.length && pool.left > 20) warn.push(pool.left + " game pictures weren't ready in time (slow connection), so some items may be read wrong. Read it again in a minute: they keep loading, and the result gets better.");
     scanPut(where, { rows, shots: imgs.length, vids: vids.length, warn: warn.join(" "), mode: "upd", noPics: !pool.length, alsoInv: true });
   } catch (e) { const m = (e && e.message) || String(e); scanPut(where, m === "stopped" ? null : { err: "Couldn't read it (" + m + "). Try again with the original screenshot or video." }); }
   SCN.stop = false; scanDraw(where);
