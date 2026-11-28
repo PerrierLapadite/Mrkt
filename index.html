@@ -7415,7 +7415,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "28 Nov 2026 · 17:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "28 Nov 2026 · 18:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -9441,8 +9441,13 @@ async function impReadImage(img, pool, say) {
   // ratios matter most: read each one again alone, bigger, digits only (50:39 → 50:89)
   for (const L of lines) for (const w of L.words) {
     if (!/\d/.test(w.t) || !/[:.;]/.test(w.t) || w.x1 - w.x0 < 10) continue;
-    const x0 = Math.max(0, w.x0 - 4), y0 = Math.max(0, w.y0 - 4), r = await ocrRead(maskCanvas(P, x0, y0, Math.min(W - 1, w.x1 + 4) - x0, Math.min(H - 1, w.y1 + 4) - y0, keepTxt, 3), 7, "0123456789:.");
-    const t = r.map(l => l.words.map(x => x.t).join("")).join(""); if (RAT.test(t)) w.t = t.match(RAT)[0];
+    // read twice (two sizes) and compared with the first reading: two that agree win (a bold 4 seen as 1 once is outvoted)
+    const x0 = Math.max(0, w.x0 - 4), y0 = Math.max(0, w.y0 - 4), cw = Math.min(W - 1, w.x1 + 4) - x0, ch = Math.min(H - 1, w.y1 + 4) - y0, votes = [];
+    const first = (w.t.match(RAT) || [])[0]; if (first) votes.push(first);
+    for (const k of [3, 4]) { const r = await ocrRead(maskCanvas(P, x0, y0, cw, ch, keepTxt, k), 7, "0123456789:."); const t = r.map(l => l.words.map(x => x.t).join("")).join(""); if (RAT.test(t)) votes.push(t.match(RAT)[0]); }
+    const key = v => v.replace(/\s/g, ""), cnt = new Map(); votes.forEach(v => cnt.set(key(v), (cnt.get(key(v)) || 0) + 1));
+    const best = [...cnt.entries()].sort((a, b) => b[1] - a[1])[0];
+    if (best && (best[1] >= 2 || votes.length === 1)) w.t = votes.find(v => key(v) === best[0]); else if (votes.length > 1) w.t = votes[1];   // no agreement: the 3× reading, as before
   }
   // f) post-generator pictures: tiles with "5x" (price × max price) at the top left and the quantity at the bottom right
   say("Reading the picture…");
@@ -10294,17 +10299,20 @@ function impParse(lines, tiles, picNotes, text) {
       let items = [...emos.map(t => emoQ(L, t, eItem(t))), ...namedItems(rest.split(/\s+/))];
       // "Have BEM Sets 🩹🪵🔩" → the set (its material pictures, recognised or not, are just decoration)
       const PK = packify(items, rest); items = PK.items; let pk = PK.pk;
-      if (pk) items = items.filter(x => x === pk || (x.ref && !CAT.byId[pk.ref].parts.includes(x.ref) && !(CAT.byId[x.ref] || {}).parts) || (x.ref && CAT.byId[x.ref].parts) || (!x.ref && !x.unknown && x.name));
-      if (!items.length && !rest.trim()) { sec = "have"; haveOpen = true; giveIdx = R.have.length; giveCnt = 1; lastNote = null; return; }   // "Have" alone: the items follow
+      if (pk) items = items.filter(x => x === pk || (x.ref && !CAT.byId[pk.ref].parts.includes(x.ref) && !(CAT.byId[x.ref] || {}).parts) || (x.ref && CAT.byId[x.ref].parts) || (!x.ref && !x.unknown && x.name && !/sets?\b|^(?:bem|sem|lem|tem)/i.test(x.name)));
+      // "Have" alone — or with a stray mark the reader saw ("Have .", "Have |"): the items follow
+      if (!emos.length && !items.some(x => x.ref || (x.name && /[a-z]{3}/i.test(x.name))) && !/[a-z]{3}/i.test(rest)) { sec = "have"; haveOpen = true; giveIdx = R.have.length; giveCnt = 1; lastNote = null; return; }   // "Have" alone: the items follow
       if (!items.length) items = [{ unknown: { view: null }, name: "" }];          // "Have [picture not recognised]" → to pick
       // "30 shovel, 50 TNT and 80 axe" = given together; "BEM / SEM sets", "rings or blankets" = one or the other
       giveIdx = R.have.length; giveCnt = items.some(x => x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts) || /\bor\b|\//i.test(rest) ? 1 : items.length; R.have.push(...items); lastNote = null; return;
     }
     // under a "Have" alone: "Bem sets 🩹🪵🔩", "120 💍" … are what is given, until "Want" or a ratio
+    if (haveOpen && R.have.length > giveIdx) { const pv = lines[li - 1], hh = Math.max(pv && pv.y1 != null ? pv.y1 - pv.y0 : 0, L.y1 != null ? L.y1 - L.y0 : 0);
+      if (R.have.some((x, i) => i >= giveIdx && x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts) || (pv && pv.y1 != null && L.y0 != null && L.y0 - pv.y1 > hh * .9)) haveOpen = false; }
     if (haveOpen && !NEED_RE.test(s) && !RAT.test(s) && !BUY_RE.test(s) && (emos.length || namedItems(s.split(/\s+/)).some(x => x.ref))) {
       let items = [...emos.map(t => emoQ(L, t, eItem(t))), ...namedItems(s.split(/\s+/))];
       const PK = packify(items, s); items = PK.items; const pk = PK.pk;
-      if (pk) items = items.filter(x => x === pk || (x.ref && !CAT.byId[pk.ref].parts.includes(x.ref) && !(CAT.byId[x.ref] || {}).parts) || (x.ref && CAT.byId[x.ref].parts) || (!x.ref && !x.unknown && x.name));
+      if (pk) items = items.filter(x => x === pk || (x.ref && !CAT.byId[pk.ref].parts.includes(x.ref) && !(CAT.byId[x.ref] || {}).parts) || (x.ref && CAT.byId[x.ref].parts) || (!x.ref && !x.unknown && x.name && !/sets?\b|^(?:bem|sem|lem|tem)/i.test(x.name)));
       if (!items.length) return;
       if (items.some(x => x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts) || /\bor\b|\//i.test(s)) giveCnt = 1; else giveCnt = R.have.length - giveIdx + items.length;
       R.have.push(...items); return;
@@ -10327,6 +10335,11 @@ function impParse(lines, tiles, picNotes, text) {
       return;
     }
     const rm = s.match(RAT);
+    // a set named before any "Want" or ratio while nothing is given yet ("Bem sets 🩹🪵🔩" under a "Have" the reader missed): what is given
+    if (!rm && !needSeen && !R.groups.length && !pend.length && R.have.every(x => !x.ref && !x.name)) {
+      const nm = namedItems(s.split(/\s+/)), pk = nm.find(x => x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts);
+      if (pk) { R.have = []; giveIdx = 0; giveCnt = 1; R.have.push(...nm.filter(x => x.ref && (x === pk || !CAT.byId[pk.ref].parts.includes(x.ref)))); sec = "have"; haveOpen = true; lastNote = null; return; }
+    }
     if (rm && (sec || R.have.length || emos.length)) {
       const before = s.slice(0, rm.index).replace(NEED_RE, "").replace(/\b(?:ratios?|rate|rates)\b\s*[:=]?/gi, " "), ratioTok = L.toks.find(t => t.w && RAT.test(t.w)) || L.toks.find(t => t.w && /\d/.test(t.w));
       // "Bulk 10+ sets 55:89" on its own line → the better ratio of the group just above
