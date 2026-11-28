@@ -7424,7 +7424,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "28 Nov 2026 · 23:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 00:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7977,7 +7977,7 @@ function smallPic(id, ms, size) {
 }
 let FEATS_IDB = null;   // features saved on the phone, loaded once
 /** All game pictures ready to compare (+ the ones learned from your corrections). */
-const FEAT_V = "v2:";   // v2: + the fine grid
+const FEAT_V = "v3:";   // v2: + the fine grid; v3: computed again from your own pictures pack (as in the tests)
 async function scanPool(onProg) {
   const ids = CAT.list.filter(p => !isVirt(p) && !p.custom && p.cat !== "perso" && p.cat !== "packs").map(p => p.id);
   if (!FEATS_IDB) { FEATS_IDB = await IDB.featAll(); FEATS_IDB.forEach((f, k) => { if (k.startsWith(FEAT_V) && f && !SCN.feats.has(k.slice(FEAT_V.length))) SCN.feats.set(k.slice(FEAT_V.length), f); }); }
