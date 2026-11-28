@@ -7424,7 +7424,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "28 Nov 2026 · 19:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "28 Nov 2026 · 23:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7743,7 +7743,7 @@ function shotNumbers(img) {
 /** Each item is once in a barn: when two squares get the same item, the one it fits less takes its next guess —
  *  if that guess is nearly as good and not taken (raspberry jam / cherry jam, two juices…). It stays orange, to check. */
 function oneEach(rows) {
-  const pics = rows.filter(r => !r.vid && r.on && r.m && r.m.length > 1);
+  const pics = rows.filter(r => r.on && r.m && r.m.length > 1);
   for (let pass = 0; pass < 4; pass++) {
     const used = new Set(rows.filter(r => r.on && r.ref).map(r => r.ref)), by = new Map(); let moved = false;
     pics.forEach(r => { if (r.ref) { if (!by.has(r.ref)) by.set(r.ref, []); by.get(r.ref).push(r); } });
@@ -7797,6 +7797,11 @@ function scanIcons(P, nums) {
       for (let y = 0; y < hh * .5; y++) { let k = 0; for (let x = 0; x < w; x++) if (m[y * w + x] || occ[y * w + x]) k++;
         if (k >= w * .94) top = y + 1; else if (top || y > 3) break; }
       if (top) { const t2 = Math.min(hh, top + Math.max(2, Math.round(h * .06))); for (let y = 0; y < t2; y++) for (let x = 0; x < w; x++) { m[y * w + x] = 0; occ[y * w + x] = 1; } } }
+    // …and the last row slides over the window's bottom banner ("Storage increased…", the orange edge): the same, from below
+    { let bot = hh;
+      for (let y = hh - 1; y > hh * .5; y--) { let k = 0; for (let x = 0; x < w; x++) if (m[y * w + x] || occ[y * w + x]) k++;
+        if (k >= w * .94) bot = y; else if (bot < hh || y < hh - 4) break; }
+      if (bot < hh) { cut = true; const b2 = Math.max(0, bot - Math.max(2, Math.round(h * .06))); for (let y = b2; y < hh; y++) for (let x = 0; x < w; x++) { m[y * w + x] = 0; occ[y * w + x] = 1; } } }
     // keep the big parts touching the middle of the window (drop crumbs and bits of the neighbours)
     const { lab, comps } = scanLabel(m, w, hh, 1);
     const big = comps.filter(c => c.n > w * hh * .012);
@@ -7810,7 +7815,8 @@ function scanIcons(P, nums) {
 
 /* ---------- compare with the game pictures ---------- */
 const HC = 24;                                         // the icon's height in the comparison grid
-const HC2 = 40;                                        // …and in the fine one, for the closest few (a jar's fruit, a chain's links)
+const HC2 = 40;
+const SIL = .4;                                        // the least a picture pixel over the background costs                                        // …and in the fine one, for the closest few (a jar's fruit, a chain's links)
 const hueHist = (get, n) => {                          // 12 hues × 2 + 4 greys, normalised
   const hh = new Float32Array(28); let t = 0;
   for (let k = 0; k < n; k++) {
@@ -7865,23 +7871,35 @@ function shotGrid(o, hc) {
     vis[g] = 1; rgb[g * 3] = P.d[ii]; rgb[g * 3 + 1] = P.d[ii + 1]; rgb[g * 3 + 2] = P.d[ii + 2]; fg[g] = o.m[p];
   }
   const hist = hueHist(k => fg[k] ? [rgb[k * 3], rgb[k * 3 + 1], rgb[k * 3 + 2]] : null, GW * GH);
-  return { GW, GH, OX, OY, rgb, fg, occ, vis, hist, hc, bw: Math.round((box.x1 - box.x0 + 1) / cell) };
+  // background spots enclosed by the item (an egg's white shine, the middle of a ring): not sure what they are → not counted
+  const hole = new Uint8Array(GW * GH), out = new Uint8Array(GW * GH), st = [];
+  for (let i = 0; i < GW; i++) st.push(i, (GH - 1) * GW + i); for (let j = 0; j < GH; j++) st.push(j * GW, j * GW + GW - 1);
+  while (st.length) { const g = st.pop(); if (out[g] || fg[g]) continue; out[g] = 1; const i = g % GW, j = (g - i) / GW;
+    if (i > 0) st.push(g - 1); if (i < GW - 1) st.push(g + 1); if (j > 0) st.push(g - GW); if (j < GH - 1) st.push(g + GW); }
+  for (let g = 0; g < GW * GH; g++) if (!fg[g] && !out[g]) hole[g] = 1;
+  return { GW, GH, OX, OY, rgb, fg, occ, vis, hist, hc, hole, bw: Math.round((box.x1 - box.x0 + 1) / cell) };
 }
 /** How far a game picture is from the screenshot's icon (0 = same), best over small shifts and sizes. */
-function iconCost(S, f, fine) {
-  let best = 9; const set = fine ? f.hi : f.sc, hc = S.hc || HC;
-  for (const s of fine ? [.95, 1, 1.05] : [.92, 1, 1.08]) {
+function iconCost(S, f, fine, quick) {
+  let best = 9; const set = fine ? f.hi : f.sc, hc = S.hc || HC, st = 1, sh = quick ? 0 : 2;
+  // the wiki's pictures are sometimes drawn the other way round in the barn (a lamb chop, a tool): both ways are tried
+  // (the game's own pictures and your corrections are already the right way)
+  for (const mir of f.game || f.learned ? [0] : [0, 1])
+  for (const s of quick ? [1] : fine ? [.95, 1, 1.05] : [.92, 1, 1.08]) {
     const C = set[s], dyBase = Math.round((hc - C.h) / 2);
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+    for (let dy = -sh; dy <= sh; dy += st) for (let dx = -sh; dx <= sh; dx += st) {
       let sum = 0, n = 0;
       const ox = S.OX + dx, oy = S.OY + dy + dyBase;
       // a) where the game picture is drawn
       for (let y = 0; y < C.h; y++) for (let x = 0; x < C.w; x++) {
-        const gi = (oy + y) * S.GW + ox + x, ci = (y * C.w + x) * 4;
-        if (ox + x < 0 || oy + y < 0 || ox + x >= S.GW || oy + y >= S.GH || !S.vis[gi]) continue;
+        const gi = (oy + y) * S.GW + ox + x, ci = (y * C.w + (mir ? C.w - 1 - x : x)) * 4;
+        if (ox + x < 0 || oy + y < 0 || ox + x >= S.GW || oy + y >= S.GH || !S.vis[gi] || S.hole[gi]) continue;
         if (C.d[ci + 3] < 128) { if (S.fg[gi]) { sum += .55; n++; } continue; }
         const er = C.d[ci] - S.rgb[gi * 3], eg = C.d[ci + 1] - S.rgb[gi * 3 + 1], eb = C.d[ci + 2] - S.rgb[gi * 3 + 2];
-        sum += Math.min(1, Math.sqrt(er * er + eg * eg + eb * eb) / 260); n++;
+        const e = Math.min(1, Math.sqrt(er * er + eg * eg + eb * eb) / 260);
+        // the game picture covers a spot where the screenshot shows the window's background: a shape that doesn't fit
+        // (a pale item — noodles, cheese — over the cream would else cost almost nothing against a thin axe or saw)
+        sum += S.fg[gi] ? e : Math.max(e, SIL); n++;
       }
       // b) icon pixels of the screenshot outside the game picture
       for (let y = 0; y < S.GH; y++) for (let x = 0; x < S.GW; x++) {
@@ -7898,7 +7916,11 @@ function iconCost(S, f, fine) {
 function iconMatch(o, pool) {
   if (!o.box) return [];
   const S = shotGrid(o), inter = (a, b) => { let s = 0; for (let i = 0; i < 28; i++) s += Math.min(a[i], b[i]); return s; };
-  const near = pool.map(f => ({ f, h: inter(S.hist, f.hist) })).sort((a, b) => b.h - a.h).slice(0, 70);
+  // the candidates: the 40 closest in a quick comparison of the whole picture (shape and colours) and the 40 closest in
+  // colours alone (a colour check alone left real matches out — a feed bag, a lamb chop — whose colours many items share)
+  const all = pool.map(f => ({ f, h: inter(S.hist, f.hist), q: iconCost(S, f, false, true) }));
+  const byQ = all.slice().sort((a, b) => a.q - b.q).slice(0, 40), byH = all.slice().sort((a, b) => b.h - a.h).slice(0, 40);
+  const near = [...new Set(byQ.concat(byH))];
   // pictures learned from your own corrections always take part
   const cand = near.concat(pool.filter(f => f.learned && !near.some(x => x.f === f)).map(f => ({ f, h: inter(S.hist, f.hist) })));
   const seen = new Set();
@@ -7981,7 +8003,7 @@ async function scanPool(onProg) {
     const im = SCN.barnRef, S = BARNREF.size;
     if (im) for (const [i, [ref, col, row]] of BARNREF.ids.entries()) {
       if (!CAT.byId[ref]) continue;
-      const key = "B:" + ref + ":" + i;
+      const key = "B" + (BARNREF.v || 0) + ":" + ref + ":" + i;   // the sheet's version: a new sheet never reuses an old picture
       if (!SCN.feats.has(key)) { const c = document.createElement("canvas"); c.width = c.height = S; c.getContext("2d").drawImage(im, col * S, row * S, S, S, 0, 0, S, S); const f = iconFeat(key, c); c.width = c.height = 0; if (f) Object.assign(f, { ref, game: true }); }
       const f = SCN.feats.get(key); if (f) pool.push(f);
     }
@@ -8498,6 +8520,10 @@ async function scanVideo(file, pool, say, shot) {
   ref.forEach((r, i) => { if (r.ref) pos.set(r.ref, i); });
   bySeg.forEach(list => { let last = -1, k = 0; list.forEach(r => { if (r.ref && pos.has(r.ref) && list !== ref) { last = pos.get(r.ref); k = 0; } r.pos = list === ref ? ref.indexOf(r) : r.ref && pos.has(r.ref) ? pos.get(r.ref) : last + (++k) / 1000; }); });
   kept.sort((a, b) => a.pos - b.pos);
+  // two squares given the same item: one is wrong → the one it fits less takes its next guess if it's close, and both stay orange
+  oneEach(kept);
+  const cnt = new Map(); kept.forEach(r => { if (r.ref) cnt.set(r.ref, (cnt.get(r.ref) || 0) + 1); });
+  kept.forEach(r => { if (r.ref && cnt.get(r.ref) > 1) r.sure = false; });
   return { rows: kept, frames: R.frames.length, played: R.played };
 }
 
