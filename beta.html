@@ -5228,27 +5228,33 @@ function zipStore(files) {
   return new Blob([...out, ...cen, new Uint8Array(E.buffer)], { type: "application/zip" });
 }
 async function makePicturePack(say) {
-  const S = 192, per = 10, ids = CAT.list.filter(p => !p.custom && !p.parts && !p.mix && p.file).map(p => p.id);
-  const sheets = [], index = {}, miss = [];
-  ids.forEach(id => prodState(id));                                     // all at once: much faster than one by one
-  const wait = st => new Promise(res => { if (st.ok || st.fail) return res(); st.subs.add(() => res()); setTimeout(res, 20000); });
-  for (let i = 0; i < ids.length; i++) {
-    const id = ids[i], st = prodState(id); say("Loading the pictures… " + (i + 1) + " / " + ids.length); await wait(st);
-    if (!st.ok || !st.el) { miss.push(id); continue; }
-    // one picture at a time on its own canvas: a picture the browser won't let us copy can't spoil a whole sheet
-    const one = document.createElement("canvas"); one.width = one.height = S; const g = one.getContext("2d"), im = st.el, w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, k = Math.min(S * .94 / w, S * .94 / hh);
-    g.imageSmoothingQuality = "high"; g.drawImage(im, (S - w * k) / 2, (S - hh * k) / 2, w * k, hh * k);
-    try { g.getImageData(0, 0, 1, 1); } catch (e) { miss.push(id); continue; }
-    const n = Object.keys(index).length, si = Math.floor(n / (per * per)), cell = n % (per * per), col = cell % per, row = Math.floor(cell / per);
-    if (!sheets[si]) { const c = document.createElement("canvas"); c.width = c.height = S * per; sheets[si] = c; }
-    sheets[si].getContext("2d").drawImage(one, col * S, row * S); index[id] = [si, col, row];
+  // light on the phone's memory (an iPhone closes the page past a few hundred MB): pictures fetched already small
+  // (192 px), 6 at a time, drawn and let go at once; each sheet becomes a file as soon as it is full, then freed
+  const S = 192, per = 8, ids = CAT.list.filter(p => !p.custom && !p.parts && !p.mix && p.file).map(p => p.id);
+  const index = {}, miss = [], files = []; let sheet = null, sn = 0, n = 0, done = 0;
+  const one = document.createElement("canvas"); one.width = one.height = S; const og = one.getContext("2d", { willReadFrequently: true }); og.imageSmoothingQuality = "high";
+  const flush = async () => { if (!sheet) return; const b = await new Promise(r => sheet.toBlob(r, "image/png")); files.push({ name: "images/atlas-" + sn + ".png", data: new Uint8Array(await b.arrayBuffer()) }); sheet.width = sheet.height = 0; sheet = null; sn++; };
+  for (let i = 0; i < ids.length; i += 6) {
+    const batch = ids.slice(i, i + 6), pics = await Promise.all(batch.map(id => smallPic(id, 12000, S)));
+    for (let j = 0; j < batch.length; j++) {
+      const id = batch[j], im = pics[j]; done++;
+      if (!im) { miss.push(id); continue; }
+      // one picture at a time on its own canvas: a picture the browser won't let us copy can't spoil a whole sheet
+      og.clearRect(0, 0, S, S); const w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, k = Math.min(S * .94 / w, S * .94 / hh);
+      og.drawImage(im, (S - w * k) / 2, (S - hh * k) / 2, w * k, hh * k); im.src = "";
+      try { og.getImageData(0, 0, 1, 1); } catch (e) { miss.push(id); continue; }
+      const cell = n % (per * per), col = cell % per, row = Math.floor(cell / per);
+      if (!sheet) { sheet = document.createElement("canvas"); sheet.width = sheet.height = S * per; }
+      sheet.getContext("2d").drawImage(one, col * S, row * S); index[id] = [sn, col, row]; n++;
+      if (n % (per * per) === 0) { say("Saving sheet " + (sn + 1) + "…"); await flush(); }
+    }
+    say("Loading the pictures… " + done + " / " + ids.length);
   }
-  if (!Object.keys(index).length) throw new Error("no picture could be loaded on this device");
-  say("Making the files…");
-  const files = [];
-  for (let i = 0; i < sheets.length; i++) { const b = await new Promise(r => sheets[i].toBlob(r, "image/png")); files.push({ name: "images/atlas-" + i + ".png", data: new Uint8Array(await b.arrayBuffer()) }); sheets[i].width = sheets[i].height = 0; }
-  files.push({ name: "images/atlas.json", data: new TextEncoder().encode(JSON.stringify({ v: Date.now(), size: S, sheets: sheets.map((x, i) => "atlas-" + i + ".png"), ids: index })) });
-  return { zip: zipStore(files), n: Object.keys(index).length, miss, files: files.length };
+  await flush(); one.width = one.height = 0;
+  if (!n) throw new Error("no picture could be loaded on this device");
+  say("Making the file…");
+  files.push({ name: "images/atlas.json", data: new TextEncoder().encode(JSON.stringify({ v: Date.now(), size: S, sheets: Array.from({ length: sn }, (x, i) => "atlas-" + i + ".png"), ids: index })) });
+  return { zip: zipStore(files), n, miss, files: files.length };
 }
 function openPicturePack() {
   const msg = h("p", { class: "hint" }), go = h("button", { class: "btn pri full" }, "Make the pictures pack");
@@ -7852,7 +7858,8 @@ function scanCrops(o) {
   return { view, learn };
 }
 /** One game picture, small (96 px) — enough to compare, light on the phone. */
-function smallPic(id, ms) {
+function smallPic(id, ms, size) {
+  size = size || 96;
   return new Promise(async res => {
     const p = CAT.byId[id]; let done = false; const fin = v => { if (!done) { done = true; res(v); } };
     setTimeout(() => fin(null), ms || 12000);
@@ -7860,7 +7867,7 @@ function smallPic(id, ms) {
       if (!p || !p.file) return fin(null);
       const u = await resolveFile(p.file), d = wikiDirect(p.file), cands = [];
       // the wiki's address, else its address worked out here, then the relay, then the pack on your own site
-      [u, d].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).forEach(x => cands.push(x + "/revision/latest/scale-to-width-down/96", PROXY(x).replace("w=256&h=256", "w=96&h=96")));
+      [u, d].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).forEach(x => cands.push(x + "/revision/latest/scale-to-width-down/" + size, PROXY(x).replace("w=256&h=256", "w=" + size + "&h=" + size)));
       const own = await atlasPic(id); if (own) cands.push(own);
       const next = () => { const src = cands.shift(); if (!src) return fin(null); const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => im.naturalWidth ? fin(im) : next(); im.onerror = next; im.src = src; };
       next();
@@ -7894,6 +7901,20 @@ async function scanPool(onProg) {
   }
   return pool;
 }
+/** A tile's own picture, small: to know when two screenshots show the same square. */
+function tileSig(o) {
+  const { P } = o, N = 14, v = new Float32Array(N * N * 3), wt = new Float32Array(N * N);
+  const x0 = 0, y0 = 0, w = o.w, h = o.h;   // the whole window (anchored on the number)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x; if (o.occ[p]) continue;
+    const g = Math.min(N - 1, Math.floor(y * N / h)) * N + Math.min(N - 1, Math.floor(x * N / w)), i = ((y + o.y0) * P.W + x + o.x0) * 4;
+    const f = o.m[p] ? 1 : 0;
+    v[g * 3] += f ? P.d[i] : o.bgc[0]; v[g * 3 + 1] += f ? P.d[i + 1] : o.bgc[1]; v[g * 3 + 2] += f ? P.d[i + 2] : o.bgc[2]; wt[g]++;
+  }
+  for (let g = 0; g < N * N; g++) if (wt[g]) { v[g * 3] /= wt[g]; v[g * 3 + 1] /= wt[g]; v[g * 3 + 2] /= wt[g]; }
+  return { v, wt };
+}
+function sigDist(a, b) { let s = 0, n = 0; for (let g = 0; g < a.wt.length; g++) { if (!a.wt[g] || !b.wt[g]) continue; s += Math.abs(a.v[g * 3] - b.v[g * 3]) + Math.abs(a.v[g * 3 + 1] - b.v[g * 3 + 1]) + Math.abs(a.v[g * 3 + 2] - b.v[g * 3 + 2]); n++; } return n ? s / n / 3 : 999; }
 /* where the reading goes: "inv" = Inventory page · "post" = Items tab (adds to the post) */
 const PS = { scan: null };
 // where a scan goes: "inv" (your inventory), "post" (the post's list), "order" (their barn → the order)
@@ -7925,7 +7946,7 @@ async function scanFiles(files, where) {
       if (i % 3 === 0) { updScan("Comparing the items… " + (i + 1) + " / " + found.length); await sleep(0); }
       if (SCN.stop) throw new Error("stopped");
       const m = pool.length ? iconMatch(o, pool) : [], cr = scanCrops(o);
-      rows.push({ view: cr.view, learn: cr.learn, q: o.n.q, qSure: o.n.sure, m, ref: m[0] ? m[0].ref : null, sure: !!m[0] && m[0].c < .22 && (!m[1] || m[1].c - m[0].c > .04), on: !!m[0], shot });
+      rows.push({ view: cr.view, learn: cr.learn, q: o.n.q, qSure: o.n.sure, m, ref: m[0] ? m[0].ref : null, sure: !!m[0] && m[0].c < .22 && (!m[1] || m[1].c - m[0].c > .04), on: !!m[0], shot, sig: tileSig(o) });
     }
     // screen recordings: the whole barn / silo scrolled
     for (const [k, f] of vids.entries()) {
@@ -7934,12 +7955,23 @@ async function scanFiles(files, where) {
     }
     if (!rows.length) { scanPut(where, { err: (warn.join(" ") || "No item found.") + " Record the Barn or Silo window while you scroll it slowly from the top to the bottom." }); scanDraw(where); return; }
     rows = rows.map(r => Object.assign(r, { unsure0: !r.sure }));
-    // the same item twice (screenshots overlap when you scroll, a video goes over it again) → once
+    // 1) the same square on two screenshots (taken twice, or overlapping when you scroll): the same quantity and the same
+    //    picture, pixel for pixel → once — whatever the item was recognised as (so a misreading can't make it count twice)
+    { const kept = [];
+      rows.forEach(r => {
+        const d = !r.vid && r.sig && kept.find(k => !k.vid && k.sig && k.shot !== r.shot && k.q === r.q && sigDist(k.sig, r.sig) < 6);
+        if (!d) { kept.push(r); return; }
+        if (!d.sure && r.sure) { d.ref = r.ref; d.m = r.m; d.sure = true; d.on = r.on; }                 // the clearer reading wins
+      });
+      rows = kept; }
+    // 2) the same item twice (a video goes over it again, or the square was read differently) → once
     const seen = new Map();
     rows = rows.filter(r => {
       if (!r.ref) return true;
       const o = seen.get(r.ref); if (!o) { seen.set(r.ref, r); return true; }
       if (r.vid && o.vid && r.shot === o.shot) return true;          // two squares of one video: both stay, checked below
+      // two squares that don't look alike (same screenshot, or another picture) given the same name: both stay, to check
+      if (!r.vid && !o.vid && (r.shot === o.shot || (r.sig && o.sig && sigDist(r.sig, o.sig) > 10))) { r.sure = o.sure = false; r.twin = o.twin = true; return true; }
       if (r.q === o.q) { o.sure = o.sure || r.sure; return false; }   // the same square seen again
       if (!(r.sure && o.sure)) return true;                           // unsure and different: both stay, checked below
       if (r.vid && !o.vid) { o.q = r.q; o.vid = true; } else if (r.q > o.q && !o.vid) o.q = r.q; return false;
