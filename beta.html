@@ -1200,19 +1200,31 @@ details summary{-webkit-tap-highlight-color:transparent}
 /* Order · tap my items */
 .omodes{margin:2px 0 10px}
 .omodes button{flex:1;padding:9px 6px;font-weight:700}
-.pkbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}
-.pkq{display:flex;align-items:center;gap:6px;font:700 12.5px var(--sans);color:var(--mut);white-space:nowrap}
-.pkq .inp{width:64px;padding:8px 8px;text-align:center}
-.pkq small{display:none}
-.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
-.tile.pk{min-height:104px;padding:7px 3px 6px;gap:2px}
-.tile.pk .th{width:48px;height:48px;font-size:30px}
-.tile.pk small{font:600 10.5px var(--sans);color:var(--mut)}
-.tile.pk .pkst{position:absolute;left:5px;top:5px;font:700 10px var(--sans);color:var(--mut);font-style:normal}
-.tile.pk.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
-.tile.pk .pkn{position:absolute;right:4px;top:4px;background:var(--acc);color:#fff;border-radius:8px;font:800 11px/18px var(--sans);padding:0 6px}
+.pkbar{display:grid;gap:10px;margin-bottom:12px}
+.pkstep{display:grid;gap:6px}
+.pkstep>span{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.pkseg button{min-height:36px;padding:0 4px;font:700 14px var(--sans)}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.tile.pk{position:relative;display:grid;padding:0;gap:0;min-height:0;overflow:hidden;border-radius:14px}
+.pkmain{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;width:100%;border:0;background:none;color:inherit;padding:10px 4px 8px;min-height:112px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pkmain:active{transform:scale(.96)}
+.pkmain .th{width:52px;height:52px;font-size:32px}
+.pkmain b{font:650 12.5px/1.2 var(--sans);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pkmain small{font:600 11px var(--sans);color:var(--mut)}
+.tile.pk .pkst{position:absolute;left:7px;top:6px;font:700 10.5px var(--sans);color:var(--mut);font-style:normal}
+.tile.pk.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surface))}
+.tile.pk .pkn{position:absolute;right:6px;top:6px;min-width:22px;background:var(--acc);color:#fff;border-radius:999px;font:800 12px/22px var(--sans);padding:0 7px;text-align:center}
 .tile.pk.oos{opacity:.5}
-.pksum{margin-top:10px;font:600 13px var(--sans);color:var(--mut);text-align:center}
+.pkctl{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;border-top:1px solid color-mix(in srgb,var(--acc) 30%,var(--line))}
+.pkctl button{height:38px;border:0;background:none;color:var(--acc);font:700 22px/1 var(--sans);cursor:pointer;touch-action:manipulation}
+.pkctl button:active{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.pkqi{width:100%;min-width:0;height:38px;border:0;background:none;text-align:center;font:800 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;outline:none}
+.pkx{position:absolute;left:4px;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:var(--surface2);color:var(--mut);font:700 11px/24px var(--sans);padding:0;cursor:pointer}
+.tile.pk.on .pkst{display:none}
+.pksum{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font:600 13px var(--sans);color:var(--mut);text-align:center}
+.pksum span{flex-basis:100%}.pksum b{color:var(--ink)}
+.pksum .btn{flex:none;width:auto;min-height:38px}
+.tile.pk.on .pkn{display:none}
 .opicb{margin-top:8px}
 .opicimg{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
 /* small item cards: [picture] name / max price · value · ⋯ · ×, then price × quantity */
@@ -6775,39 +6787,68 @@ function pickSet(w, q) {
   else lines = Ls.concat([all ? { raw: cleanLine(pName(w)), name: pName(w), q: 1, qGuess: true, pick: w.uid } : { raw: cleanLine(pName(w)) + " x" + q, name: pName(w), q, qEdit: 1, pick: w.uid }]);
   orderSet(lines); orderDraftSoon();
 }
+/* Tap my items, like a basket: each tap on an item adds a step (1, 5, 10, 20, 50 — or all of it), never past what your
+   post has; under a picked item, − / its number / + to adjust, ✕ to take it out. The order lines below follow. */
+const PK_STEPS = [1, 5, 10, 20, 50, "all"];
+const pkStep = () => { const v = SETTINGS.pickStep; return v === "all" ? "all" : PK_STEPS.includes(+v) ? +v : 10; };
+function pickAdd(w, d) {
+  const stock = Math.round(num(w.q)) || 0, cur = pickQ(w);
+  if (d === "all") return pickSet(w, "all");
+  let q = Math.max(0, cur + d); if (stock > 0) q = Math.min(q, stock);
+  if (q === cur && d > 0) { toast(stock ? "That's all of it: " + fmt(stock) + " in your post" : "Set the number"); return; }
+  pickSet(w, q);
+}
 function renderPick() {
   const box = $("#oPick"); if (!box || box.hidden) return;
-  // typing in the picker: don't rebuild it under your finger
+  // typing a number in the picker: don't rebuild it under your finger
   if (box.contains(document.activeElement) && /^(?:INPUT)$/.test(document.activeElement.tagName)) { pickSum(); return; }
+  const keepY = scrollY;
   box.textContent = "";
   const items = postItems();
   if (!items.length) { box.append(h("p", { class: "hint" }, "Your post has no items yet — add some in Items.")); return; }
-  const dq = h("input", { class: "inp", value: SETTINGS.pickQ || "", inputMode: "numeric", placeholder: "all", "aria-label": "Quantity of each tap", oninput: () => { SETTINGS.pickQ = dq.value.replace(/[^\d]/g, ""); saveSettings(); } });
+  const step = pkStep();
   const fi = h("input", { class: "inp", type: "search", value: PK.f, placeholder: "Find in my post…", "aria-label": "Find in my post", oninput: () => { PK.f = fi.value; pickFilter(); } });
   box.append(h("div", { class: "pkbar" },
-    h("label", { class: "pkq" }, h("span", null, "Each tap"), dq, h("small", null, "empty = all")),
-    fi));
+    h("div", { class: "pkstep" }, h("span", null, "Each tap adds"),
+      h("div", { class: "seg pkseg" }, PK_STEPS.map(v => h("button", { type: "button", class: step === v ? "on" : "", onclick: () => { SETTINGS.pickStep = v; saveSettings(); renderPick(); } }, v === "all" ? "All" : String(v))))),
+    items.length > 6 ? fi : null));
   const grid = h("div", { class: "pkgrid" });
   items.forEach(w => {
-    const q = pickQ(w), on = pickLines(w).length > 0, trade = st.type === "trade";
+    const q = pickQ(w), on = pickLines(w).length > 0, trade = st.type === "trade", stock = Math.round(num(w.q)) || 0;
     const sub = trade ? (num(w.rb) ? ratioLabel(w.ra, w.rb) : "") : num(w.p) ? (w.pu === "xmp" ? fmtR(num(w.p)) + "×MP" : fmtP(unitPrice(w)) + " ea") : "";
-    const t = h("button", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)), title: pName(w), onclick: () => {
-      if (on) pickSet(w, 0);
-      else { const d = Math.round(num(SETTINGS.pickQ)); pickSet(w, d > 0 ? d : "all"); }
-    } }, thumb(itemState(w), w.e), h("b", null, pName(w)), sub ? h("small", null, sub) : null,
-      num(w.q) ? h("i", { class: "pkst" }, fmt(num(w.q))) : null,
-      on ? h("span", { class: "pkn" }, "×" + fmt(q)) : null);
+    const main = h("button", { type: "button", class: "pkmain", title: pName(w), onclick: () => pickAdd(w, step) },
+      thumb(itemState(w), w.e), h("b", null, pName(w)), sub ? h("small", null, sub) : null,
+      stock ? h("i", { class: "pkst" }, fmt(stock)) : null,
+      on ? h("span", { class: "pkn" }, fmt(q)) : null);
+    const t = h("div", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)) }, main);
+    if (on) {
+      const qi = h("input", { class: "pkqi", inputMode: "numeric", value: String(q), "aria-label": "Quantity of " + pName(w),
+        onfocus: e => e.target.select(),
+        onchange: e => { let v = Math.round(num(e.target.value)) || 0; if (stock > 0) v = Math.min(v, stock); pickSet(w, v); e.target.blur(); },
+        onkeydown: e => { if (e.key === "Enter") e.target.blur(); } });
+      const dec = step === "all" ? 1 : step;
+      t.append(h("div", { class: "pkctl" },
+        h("button", { type: "button", "aria-label": "Less", onclick: () => pickAdd(w, -dec) }, "−"), qi,
+        h("button", { type: "button", "aria-label": "More", onclick: () => pickAdd(w, dec) }, "+")),
+        h("button", { type: "button", class: "pkx", "aria-label": "Take out", onclick: () => pickSet(w, 0) }, "✕"));
+    }
     grid.append(t);
   });
   box.append(grid, h("div", { class: "pksum", id: "pkSum" }));
   pickFilter(); pickSum();
+  if (Math.abs(scrollY - keepY) > 2) scrollTo(0, keepY);
 }
 setTimeout(() => setOMode(OM()), 0);
 function pickFilter() { const f = norm(PK.f || ""); $$("#oPick .tile.pk").forEach(t => { t.hidden = !!f && !t.dataset.k.includes(f); }); }
 function pickSum() {
   const el = $("#pkSum"); if (!el) return;
   const n = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).length;
-  el.textContent = n ? plural(n, "item") + " picked — set the quantities in the lines below" + (st.type !== "trade" && ORDER.total ? " · total " + fmt(Math.round(ORDER.total)) : "") : "Tap the items they want. Tap again to take one out.";
+  el.textContent = "";
+  if (!n) { el.append("Tap an item to add it — each tap adds more. − / + under it to adjust."); return; }
+  const pcs = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).reduce((a, L) => a + pickQ(L.r.w), 0);
+  el.append(h("span", null, h("b", null, plural(n, "item")), " · " + fmt(pcs) + " pieces" + (st.type !== "trade" && ORDER.total ? " · " + fmt(Math.round(ORDER.total)) + " coins" : "")),
+    h("button", { type: "button", class: "btn sm", onclick: () => { const o = $("#orderOut"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "See the order ↓"),
+    h("button", { type: "button", class: "btn sm dashed", onclick: () => { orderSet((ORDER.lines || []).filter(L => !(L.r && L.r.w))); orderDraftSoon(); } }, "Clear"));
 }
 $("#orderClear").onclick = () => { $("#orderIn").value = ""; ORDER.text = ""; ORDER.prev = []; ORDER.tmpOff = false; renderOrder(); };
 
@@ -7798,7 +7839,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 08:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 09:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
