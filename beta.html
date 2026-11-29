@@ -1086,6 +1086,10 @@ details summary{-webkit-tap-highlight-color:transparent}
 .cvbox{border-radius:16px;padding:12px;background:radial-gradient(var(--line) 1px,transparent 1.3px) 0 0/14px 14px,var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
 #preview:not([data-pv=design]) #cv{width:auto!important;max-width:100%;max-height:68vh;margin:0 auto;border-radius:8px}
 .pv-meta{justify-content:center;gap:8px;font:600 12.5px var(--sans)!important}
+.pvpager{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;font:700 14px var(--sans);color:var(--ink)}
+.pvpager button{width:44px;height:38px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer}
+.pvpager button:disabled{opacity:.3}
+#preview[data-pv=design] .pvpager{margin:6px 0 0;flex:none}
 .pv-meta span:empty{display:none}
 .pv-meta span+span::before{content:"·";margin-right:8px}
 #preview:not([data-pv=design]) #pvDesign{display:none}
@@ -1164,6 +1168,9 @@ details summary{-webkit-tap-highlight-color:transparent}
 .dcta.c-text b{font-size:20px}
 .dcta.c-button b{background:var(--a);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
 .dcta.c-stamp b{border:2px solid var(--a);color:var(--a);border-radius:4px;padding:1px 7px;transform:rotate(-7deg);font-size:13px;letter-spacing:.06em}
+.dshape{display:grid!important;place-items:center;background:var(--surface2)}
+.dshape b{display:block;width:20px;height:32px;border:2.5px solid var(--mut);border-radius:4px}
+.dshape.w b{width:38px;height:22px}
 .dsp{display:grid!important;grid-template-columns:1fr 1fr;align-content:center;justify-content:center;background:var(--surface2);padding:7px 12px}
 .dsp b{display:block;aspect-ratio:1;border-radius:3px;background:var(--mut);opacity:.7}
 .dsp.s-compact{gap:2px;padding:6px 14px}.dsp.s-normal{gap:5px}.dsp.s-airy{gap:9px;padding:9px 13px}
@@ -1602,6 +1609,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="seg pvtabs" id="pvTabs"><button data-pv="pic" class="on">🖼️ Picture</button><button data-pv="design">🎨 Design</button></div>
       <div id="betaBar" class="betabar" hidden></div>
       <div class="cvbox"><canvas id="cv" width="1080" height="1600"></canvas></div>
+      <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
@@ -3268,7 +3276,7 @@ const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", 
 const BT_BGS = { plain: "Plain", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood", hearts: "Hearts", snow: "Snow", confetti: "Confetti" };
 const BT_ACCENTS = ["#d0453a", "#e8812f", "#d9a21b", "#3c8a2c", "#1f9a8f", "#2a6bb0", "#7b4fc9", "#d6458a", "#8a5a32", "#1c1c1c"];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide"];
 /* ready-made looks: one tap sets everything (then each choice can still be changed) */
 const BT_PRESETS = [
   { name: "Simple", e: "", v: {} },
@@ -3372,11 +3380,36 @@ function btPrice(w) {
   if (w.pu === "ring" || w.pu === "blanket") return { t: fmtRt(p), unit: w.pu };
   return { t: btShort(p), unit: "coin" };
 }
+/** The pictures of a long list: ≤ ~24 items each (balanced), or one picture (Design → Squares → Long lists). */
+let PV_PAGE = 0, PV_PAGES = 1;
+function pvPager(n, i) {
+  PV_PAGES = n; const b = $("#pvPager"); if (!b) return;
+  b.hidden = n <= 1; if (n <= 1) return;
+  $("#pvPg").textContent = "Picture " + (i + 1) + " of " + n;
+  $("#pvPrev").disabled = i <= 0; $("#pvNext").disabled = i >= n - 1;
+}
+function btPages(list, trade) {
+  const n = list.length, per = 24;
+  if (st.bPages !== "split" || n <= 30 || (trade && st.have && st.have.length > 1)) return { n: 1, cut: [0, n], max: n };
+  const k = Math.ceil(n / per), sz = Math.ceil(n / k), cut = [];
+  for (let i = 0; i <= k; i++) cut.push(Math.min(n, i * sz));
+  return { n: k, cut, max: sz };
+}
+/** Selling with many items at a few prices ("4×MP" on 80 squares): the price written once per group instead of on each
+ *  square. Only when it really says less: ≥ 10 items, ≤ 4 prices, and no price alone on a single item mostly. */
+function btPriceGroups(list) {
+  if (list.length < 10 || st.bGroup === "off") return [];
+  const m = new Map();
+  for (const w of list) { const pr = btPrice(w); if (!pr) return []; const k = pr.t + "|" + pr.unit; if (!m.has(k)) m.set(k, { price: pr, items: [], v: unitPrice(w) || 0 }); m.get(k).items.push(w); }
+  const g = [...m.values()];
+  if (g.length > 4 || g.length === list.length || g.filter(x => x.items.length === 1).length > 1) return [];
+  return g.sort((a, b) => b.items.length - a.items.length || b.v - a.v);
+}
 /** a rounded label: { x, y (top), h, w } → background + edge */
 function btChip(x, y, w, hh, bg, edge) { rr(x, y, w, hh, hh / 2); ctx.fillStyle = bg; ctx.fill(); if (edge) { ctx.lineWidth = Math.max(1.5, hh * .045); ctx.strokeStyle = edge; ctx.stroke(); } }
 function btTile(w, x, y, S, T, kind) {
   const oos = !!w.oos, r = S * (T.r || .07), bandH = S * .245;
-  const top0 = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;
+  const top0 = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;   // ("sq": a group's square — its price is above the group)
   // Design → Price: on a band across the top (default), as a small badge over the picture, or not shown (sale only)
   const pmode = kind === "sale" ? T.price || "band" : "band", top = pmode === "band" || pmode === "bottom" ? top0 : null, badge = pmode === "badge" ? top0 : null;
   // Design → Price → Bottom: the band under the picture, like a price tag; the quantity then goes to the top corner
@@ -3474,39 +3507,48 @@ function drawBeta() {
 function drawBeta0() {
   const T = btLook();
   const type = st.type || "trade", trade = type === "trade";
-  const wants = sortedWants(), have = trade ? haveList() : [];
+  // (items at one price together before the list is cut into pictures: each price group stays in one run)
+  let allW = sortedWants(); const have = trade ? haveList() : [];
+  if (!trade) { const g0 = btPriceGroups(allW); if (g0.length > 1) allW = g0.flatMap(g => g.items); }
   const TT = totals();
+  // a long list: several pictures of ~24 items (Discord shows each one big enough to read), the total and the notes on
+  // the last one; the same columns on all of them
+  const PG = btPages(allW, trade), pi = Math.min(PV_PAGE, PG.n - 1), lastPg = pi === PG.n - 1;
+  const wants = PG.n > 1 ? allW.slice(PG.cut[pi], PG.cut[pi + 1]) : allW;
   let S = 300; const G = st.bSpace === "compact" ? 8 : st.bSpace === "airy" ? 24 : 14, M = st.bSpace === "airy" ? 56 : 40;
-  const cta = (st.cta || "").trim(), notes = (st.details || "").trim(), sub = (st.sub || "").trim(), title = (st.title || "").trim(), kick = (st.kicker || "").trim(), user = (st.user || "").trim();
-  const BT = trade ? [] : bulkTiers();
-  const units = wants.reduce((a, w) => a + (num(w.q) || 0), 0);
+  const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? (st.details || "").trim() : "", sub = lastPg ? (st.sub || "").trim() : "", title = (st.title || "").trim(), kick = (st.kicker || "").trim();
+  const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
+  const BT = trade || !lastPg ? [] : bulkTiers();
+  const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
-  let GR = trade ? ratioGroups(wants) : [];
-  const grouped = trade && GR.length <= 4 && wants.length >= GR.length * 2 && !GR.some(g => g.none && GR.length > 1);
+  let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
+  const grouped = trade ? GR.length <= 4 && wants.length >= GR.length * 2 && !GR.some(g => g.none && GR.length > 1) : GR.length > 0;
   if (!grouped) GR = [{ items: wants, solo: true }];
   // columns: the fewest that keep the picture at most ~1.55× taller than wide (Discord shows it whole while scrolling)
   const rowsOf = c => GR.reduce((a, g) => a + Math.ceil(g.items.length / c), 0);
   const est = c => {
-    const Wc = c * S + (c - 1) * G + 2 * M, Uc = Math.max(Math.min(S, (Wc - 2 * M) / 2.9), Wc * .17) * 1.07;
+    const Wc = c * S + (c - 1) * G + 2 * M, Uc = st.bWide ? S * 1.25 : Math.max(Math.min(S, (Wc - 2 * M) / 2.9), Wc * .17) * 1.07;
     let Hc = M + (title ? Uc * .36 : 0) + (kick ? Uc * .14 : 0) + Uc * .3 + (have.length ? Uc * .3 + Math.ceil(have.length / c) * (S + G) : 0) + (trade ? Uc * .3 : 0);
     Hc += rowsOf(c) * (S + G) + (grouped ? GR.length * Uc * .3 : 0);
     Hc += (cta ? Uc * .6 : 0) + (!trade && TT.sub > 0 ? Uc * .42 : 0) + BT.length * Uc * .2 + (notes ? Math.min(12, notes.split("\n").length) * Uc * .19 + Uc * .14 : 0) + Uc * .22 + M;
     return { Wc, Hc };
   };
-  const most = Math.max(1, have.length, ...GR.map(g => g.items.length));
+  const most = Math.max(1, have.length, ...GR.map(g => g.items.length), PG.n > 1 ? PG.max : 0);
   let C = Math.min(most, 2);
   // (at most 4 side by side unless the list is long: Discord shrinks the picture to the phone's width, and at 5 the
   //  numbers come out tiny)
-  const cMax = wants.length > 24 || have.length > 24 ? 6 : 4;
-  for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.75 || C >= most) break; }
+  const cMax = (PG.n > 1 ? PG.max : wants.length) > 24 || have.length > 24 ? 6 : 4;
+  if (st.bWide) { for (; C < 16; C++) { const e = est(C); if (e.Hc / e.Wc <= .62 || C >= most) break; } }   // Design → Squares → Wide
+  else for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.75 || C >= most) break; }
   // no lonely square on the last row: one more column if the picture doesn't get too flat
-  if (!grouped && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
+  if (!grouped && !st.bWide && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
   if (T.cols) C = Math.max(1, Math.min(T.cols, most));   // Design → Squares → Size: the columns you chose
   // few items: bigger squares, so the picture is never small (Discord doesn't enlarge it)
   S = Math.max(300, Math.floor(((st.bSpace === "airy" ? 1080 : 1040) - 2 * M - (C - 1) * G) / C));
   const W = C * S + (C - 1) * G + 2 * M, IW = W - 2 * M;
   // text unit: follows the squares; on a wide picture it grows with the width, so the text stays readable once Discord shrinks it
-  const U = Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
+  // (wide: the text follows the squares, not the width — else the title and the total eat half the picture)
+  const U = st.bWide && C > 4 ? S * 1.25 : Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
   const fit = (t, f, s0, max, min) => { let z = s0; font(f, z); while (t && ctx.measureText(t).width > max && z > min) { z -= 1; font(f, z); } return z; };
 
   /* measure */
@@ -3531,7 +3573,7 @@ function drawBeta0() {
   if (!wants.length) H += S * .5;
   const ctaK = T.cta, ctaS = cta ? fit(cta, "800", ctaK === "button" ? U * .3 : ctaK === "stamp" ? U * .3 : U * .39, ctaK === "text" ? IW : IW * .78, U * .15) : 0;
   if (cta) H += U * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12);
-  const showTot = !trade && st.showTotal !== false && TT.sub > 0, totS = U * .16;
+  const showTot = !trade && lastPg && st.showTotal !== false && TT.sub > 0, totS = U * .16;
   const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
   const tot1 = fit(fmt(TT.tot) + "00", "800", U * .23, IW * .9, U * .13), tot2 = U * .125, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
   // one panel: the total, what it is in rings and blankets, and the bulk bonus
@@ -3592,7 +3634,17 @@ function drawBeta0() {
   if (trade) sec("I WANT");
   if (!wants.length) { txt("Add items in the Items tab", W / 2, y + S * .25, { f: "600", s: U * .12, c: T.mut, al: "center" }); y += S * .5; }
   GR.forEach(g => {
-    if (grouped) {
+    if (grouped && g.price) {
+      // the price once for the group ("4×MP each"), the squares under it without their own band
+      const cy = y + gHead * .45, pr = g.price, t = pr.unit === "mp" ? pr.t + "MP" : pr.t, iw = pr.unit === "mp" ? 0 : gH * 1.15;
+      const each = " each", tw = measure(t, "800", gH), ew = measure(each, "700", gH * .7), bw = tw + iw + ew + gH * 1.4;
+      ctx.save(); rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); } ctx.restore();
+      let x = M + gH * .6; x += txt(t, x, cy + 1, { f: "800", s: gH, c: T.bandFg });
+      if (pr.unit === "coin") coin(x + iw * .5, cy, gH * .4); else if (pr.unit === "ring") ringIcon(x + iw * .5, cy, gH * .46); else if (pr.unit === "blanket") blanketIcon(x + iw * .5, cy, gH * .44);
+      x += iw; ctx.save(); ctx.globalAlpha = .8; txt(each, x, cy + 1, { f: "700", s: gH * .7, c: T.bandFg }); ctx.restore();
+      txt(plural(g.items.length, "item"), M + bw + gH * .5, cy + 1, { f: "700", s: gH * .72, c: T.mut });
+      y += gHead;
+    } else if (grouped) {
       // "60 : 89 [BEM]" once for the whole row(s), and the bigger deal ratio next to it
       const w0 = g.items[0], gi = giveItem(w0), parts = giveParts(gi).slice(0, 4), iz = gH * 1.5, cy = y + gHead * .45;
       font("800", gH); const a = fmtRt(num(g.rb)), b = fmtRt(num(g.ra));
@@ -3605,7 +3657,7 @@ function drawBeta0() {
       if (g.bulk) txt(fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + " → " + fmtR(num(g.bulk.rb)) + " : " + fmtR(num(g.bulk.ra)), x2, cy + 1, { f: "700", s: gH * .72, c: T.acc, maxW: W - M - x2 });
       y += gHead;
     }
-    grid(g.items, trade ? (grouped ? "tq" : "trade") : "sale");
+    grid(g.items, trade ? (grouped ? "tq" : "trade") : g.price ? "sq" : "sale");
   });
   y -= G;
 
@@ -3657,10 +3709,11 @@ function drawBeta0() {
   if (sub) { y += U * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
   txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.mut, al: "center", maxW: IW });
   btFrame(T, W, H, U, M);
+  pvPager(PG.n, pi);
 
   const mc = $("#miniCv"); if (mc) { const k = mc.width / W; if (mc.height !== Math.round(H * k)) mc.height = Math.round(H * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
   $("#pvSize").textContent = cv.width + " × " + cv.height + " px · " + C + (C > 1 ? " columns" : " column") + (mpMissing().length ? " · ⏳ max prices loading" : "");
-  $("#pvCount").textContent = wants.length + (wants.length > 1 ? " items" : " item") + (!trade && TT.tot ? " · " + fmt(TT.tot) + " coins" : "");
+  $("#pvCount").textContent = allW.length + (allW.length > 1 ? " items" : " item") + (PG.n > 1 ? " in " + PG.n + " pictures" : "") + (!trade && TT.tot ? " · " + fmt(TT.tot) + " coins" : "");
 }
 function draw() {
   const t = performance.now(); drawDirty = false;
@@ -3761,6 +3814,7 @@ function betaBar() {
       h("label", { class: "ddot pick", title: "Any colour" }, "+", h("input", { type: "color", value: cur || BT_THEMES[th].acc, oninput: e => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; st.bAccent = e.target.value; changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
   }
   else if (DCAT === "band") {
+    O.append(lrow("Same price on many items", opts("bGroup", "", [["", "Once per group"], ["off", "On each square"]], v => h("i", { class: "dfont", style: "font-size:13px;font-weight:800" }, v ? "4× 4× 4×" : "4× ▦"))));
     O.append(lrow("Where", opts("bPrice", "band", [["band", "Top"], ["bottom", "Bottom"], ["badge", "Badge"], ["none", "Hidden"]], v => h("i", { class: "dpv" }, h("span", null, v !== "none" ? h("s", { class: v }) : null)))));
     O.append(lrow("Colour", Object.entries(BT_BANDS).map(([k, n]) => {
       const bd = k === "color" ? T.acc : k === "light" ? T.chip : T.ink;
@@ -3781,6 +3835,8 @@ function betaBar() {
   else if (DCAT === "shape") {
     O.append(lrow("Corners", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `--r:${Math.round(S.r * 34)}px` }), S.name))));
     O.append(lrow("Size", opts("bCols", 0, [[0, "Auto", "A"], [2, "Big", "2"], [3, "Medium", "3"], [4, "Small", "4"]], (v, g) => glyph(v ? g + " ▦" : "Auto", "font-size:" + (v ? 16 : 15) + "px"))));
+    O.append(lrow("Picture shape", opts("bWide", 0, [[0, "Tall"], [1, "Wide"]], v => h("i", { class: "dshape" + (v ? " w" : "") }, h("b")))));
+    if (st.bWide) O.append(h("p", { class: "dhint" }, "Wide: best on Discord on a computer, or with the phone turned sideways. Tall reads better on a phone held upright."));
     O.append(lrow("Picture", opts("bPic", "", [["", "Normal"], ["big", "Big"]], v => h("i", { class: "dfont", style: `font-size:${v ? 30 : 20}px` }, "🍰"))));
     O.append(lrow("Border", opts("bBorder", "", [["", "Thin"], ["bold", "Bold"], ["none", "None"]], v => h("i", { class: "dmini db-" + (v || "thin"), style: `--r:6px;--a:${L.acc}` }))));
     O.append(lrow("Shadow", opts("bShadow", "", [["", "Flat"], ["lift", "Lifted"]], v => h("i", { class: "dmini" + (v ? " lift" : ""), style: "--r:6px" }))));
@@ -4060,6 +4116,7 @@ function grain(T) {
 }
 
 function drawClassic() {
+  pvPager(1, 0);
   const T = THEMES[st.theme] || THEMES.grange;
   let W = 1080; const M = 76, type = st.type || "trade", trade = type === "trade";
   const wants = sortedWants();
@@ -5573,19 +5630,39 @@ function mpGate() {
   mpGoT = Date.now(); toast("⏳ Max price not loaded yet for " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? " +" + (miss.length - 3) : "") + " — the total would be too low. Wait a moment (connection?), or tap again to send it anyway.");
   return false;
 }
-async function download() { if (!mpGate()) return; try { saveBlob(await getBlob(), fname()); toast("Image downloaded ✔"); } catch (e) { toast("Export failed — reload the page and try again."); } }
+/** all the pictures of the post (a long list = several), each as a PNG file */
+async function getFiles() {
+  const keep = PV_PAGE, out = [];
+  draw(); const n = st.betaOff ? 1 : PV_PAGES;
+  try { for (let i = 0; i < n; i++) { PV_PAGE = i; const b = await getBlob(); out.push(new File([b], n > 1 ? fname().replace(/\.png$/, "-" + (i + 1) + ".png") : fname(), { type: "image/png" })); } }
+  finally { PV_PAGE = keep; draw(); }
+  return out;
+}
+async function download() {
+  if (!mpGate()) return;
+  try {
+    const fs = await getFiles();
+    // several pictures on a phone: the share sheet saves them all at once ("Save N images"); else one download each
+    if (fs.length > 1 && navigator.canShare && navigator.canShare({ files: fs }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ files: fs }); return; }
+    for (const f of fs) { saveBlob(f, f.name); await new Promise(r => setTimeout(r, 350)); }
+    toast(fs.length > 1 ? fs.length + " pictures downloaded ✔" : "Image downloaded ✔");
+  } catch (e) { if (!e || e.name !== "AbortError") toast("Export failed — reload the page and try again."); }
+}
 $("#dl").onclick = download;
+$("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
+$("#pvNext").onclick = () => { PV_PAGE = Math.min(PV_PAGES - 1, PV_PAGE + 1); draw(); };
 $("#share").onclick = async () => {
   if (!mpGate()) return;
   try {
-    const f = new File([await getBlob()], fname(), { type: "image/png" });
-    if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] });
-    else { saveBlob(f, fname()); toast("Sharing unavailable: image downloaded"); }
+    const fs = await getFiles();
+    if (navigator.canShare && navigator.canShare({ files: fs })) await navigator.share({ files: fs });
+    else { for (const f of fs) { saveBlob(f, f.name); await new Promise(r => setTimeout(r, 350)); } toast("Sharing unavailable: " + (fs.length > 1 ? "pictures" : "image") + " downloaded"); }
   } catch (e) { if (!e || e.name !== "AbortError") toast("Couldn’t share"); }
 };
 $("#copy").onclick = async () => {
   if (!mpGate()) return;
-  try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]); toast("Copied — paste it in Discord ✔"); }
+  try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]);
+    toast(PV_PAGES > 1 && !st.betaOff ? "Picture " + (PV_PAGE + 1) + " of " + PV_PAGES + " copied ✔ — paste it, then › for the next one (Share sends them all at once)" : "Copied — paste it in Discord ✔"); }
   catch (e) { toast("Copy isn’t supported here: use Download."); }
 };
 
@@ -7960,7 +8037,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 15:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 16:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
