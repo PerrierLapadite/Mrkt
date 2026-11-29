@@ -1557,6 +1557,24 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .updsh{display:grid;gap:10px}
 .updsh .pickbig{width:100%;text-align:left}
 .updtx{display:grid;gap:8px;margin-top:4px}
+
+/* new post: type + name in one go */
+.npost{display:grid;gap:8px}
+.npost .lbl{margin-top:4px}
+.npost .btn.pri{margin-top:6px}
+.nptype button{white-space:nowrap}
+.npname{font-weight:700;font-size:17px}
+.npor{display:flex;align-items:center;gap:10px;color:var(--mut);font:700 12px var(--sans);margin:6px 0 0}
+.npor::before,.npor::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* the posts' tabs: big enough to read as what they are (each one decides the rest), the type's icon in front */
+.pchip{height:46px!important;padding:0 18px 0 14px!important;gap:8px!important;font:750 16px var(--sans)!important}
+.pchip .ptd{display:none}
+.pchip .pti{font-size:18px;line-height:1}
+.pchip .ptn{max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.pchip.add{width:auto!important;padding:0 16px!important;font:750 15px var(--sans)!important;gap:6px!important}
+.pchip.add span:first-child{font-size:20px;font-weight:500}
+@media (max-width:999px){.pchip{height:42px!important;font-size:15px!important;padding:0 14px 0 12px!important}.pchip.add .pal{display:none}.pchip.add{width:42px!important;padding:0!important;justify-content:center}}
 </style>
 </head>
 <body data-tab="items">
@@ -3213,14 +3231,13 @@ const frName = p => { const f = (p.fr || "").split("~")[0].trim(); return f ? f.
 function defaults(type) {
   const base = { rv2: 1, defRa: "1", defRb: "", type, theme: { trade: "grange", vente: "verger", achat: "lagon" }[type], layout: "auto", sort: "manual", showTotal: true, totUnit: "coins", showR: true, showB: true, v15: 1, bulk: [], disc: "", discLabel: "", details: "", user: "", have: [], wants: [], ctaE: "", ctaRef: null, haveTitle: "I have", kicker: "", sub: "" };
   if (type === "vente") return { ...base, title: "Shop open", wantTitle: "Available now", cta: "DM to buy",
-    wants: [mkItem("lobster-tail", { q: "20", p: "1500" }), mkItem("blanket", { q: "10", p: "1", pu: "ring", hot: 1 }), mkItem("olive-oil", { q: "50", p: "900" })] };
+    wants: [] };
   if (type === "achat") return { ...base, title: "Wanted", wantTitle: "Looking for", cta: "Sell me yours",
-    wants: [mkItem("mayonnaise", { q: "100", p: "700" }), mkItem("tomato-sauce", { q: "30", p: "1100", hot: 1 })] };
+    wants: [] };
   return { ...base, title: "Selling / Swapping", wantTitle: "What I want", cta: "Mix accepted",
-    have: [mkItem("bem-set", { q: "10" })],
+    have: [],
     addR: { ra: "89", rb: "50", give: "" },   // 50 : 89 — you give 89 (a set), you get 50
-    wants: [["lemon-curd", "50"], ["mayonnaise", "50"], ["goat-cheese", "50"], ["soy-sauce", "50"], ["blanket", "50"], ["tomato-sauce", "50"], ["diamond-ring", "45", 1], ["lobster-tail", "60", 1], ["olive-oil", "60"], ["strawberry-jam", "60"]]
-      .map(([id, a, hot, note]) => mkItem(id, { ra: a, rb: "89", hot: hot || 0, note: note || "" })) };
+    wants: [] };
 }
 const mkProfile = (type, name) => ({ ...defaults(type), id: uid(), name: name || TYPES[type].name, user: (typeof st !== "undefined" && st && st.user) || "" });
 const OLD_DEFAULTS = { kicker: ["TRADE ALERT", "FOR SALE", "BUYING"], sub: ["DM me to trade", "Prices per unit · DM me", "DM me your offer", "Prix en pièces • MP pour échanger", "Prix en pièces • quantité et total indiqués", "DM me your offer"], details: ["- Bulk orders welcome\n- Paid in diamond rings"] };
@@ -4990,8 +5007,8 @@ function convEls(v) { const out = []; convs().forEach((k, i) => out.push(h("smal
 /* ---------- profiles ---------- */
 function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
-  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; selectProfile(p.id); } }, h("span", { class: "ptd", "aria-hidden": "true" }), p.name || "Profile", typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
-  f.append(h("button", { class: "pchip add", title: "New profile", "aria-label": "New profile", onclick: newProfileSheet }, "＋"));
+  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return renameSheet(p); selectProfile(p.id); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
+  f.append(h("button", { class: "pchip add", title: "New post", "aria-label": "New post", onclick: newProfileSheet }, h("span", null, "＋"), h("span", { class: "pal" }, "New post")));
   // the open post is always in sight (a new or imported post is at the end of the list)
   requestAnimationFrame(() => { const on = f.querySelector(".pchip.on"); if (on && (on.offsetLeft < f.scrollLeft || on.offsetLeft + on.offsetWidth > f.scrollLeft + f.clientWidth)) f.scrollLeft = Math.max(0, on.offsetLeft - (f.clientWidth - on.offsetWidth) / 2); });
 }
@@ -5005,11 +5022,34 @@ function deletePost(p) {
   STATE.active = st.id; renderAll(); changed();
   toastUndo("Post “" + (p.name || "Post") + "” deleted");
 }
+/** A name for a new post that isn't taken yet: "Selling", "Selling 2"… */
+const freeName = base => { let n = base, k = 2; while (STATE.list.some(p => (p.name || "").trim().toLowerCase() === n.toLowerCase())) n = base + " " + k++; return n; };
 function newProfileSheet() {
-  // a new empty post, or an old one rebuilt from its screenshot / text (Import)
-  openSheet("New post", h("div", { class: "menu" }, Object.keys(TYPES).map(t => h("button", { onclick: () => { const p = mkProfile(t); STATE.list.push(p); closeSheet(); selectProfile(p.id); toast("“" + p.name + "” created"); } }, h("i", null, "＋"), TYPES[t].name + " post")),
-    h("button", { onclick: () => { closeSheet(); tab("imp"); } }, h("i", null, "📥"), "From an old post (screenshot or text)"),
-    st && (st.wants.length || st.have.length) ? h("button", { onclick: () => { closeSheet(); $("#dupP").click(); } }, h("i", null, "⧉"), "A copy of “" + (st.name || "this post") + "” (same items and prices)") : null));
+  // the type, then its name right away (selected: type to replace it) — no more "Selling", "Selling 2", "Selling 3"…
+  let type = st && TYPES[st.type] ? st.type : "vente", typed = false;
+  const inp = h("input", { class: "inp npname", value: freeName(TYPES[type].name), maxLength: 40, autocapitalize: "sentences", enterkeyhint: "done", "aria-label": "Name of the post",
+    oninput: () => { typed = true; }, onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); make(); } } });
+  const seg = h("div", { class: "seg nptype" });
+  const paint = () => { seg.textContent = ""; Object.keys(TYPES).forEach(t => seg.append(h("button", { type: "button", class: type === t ? "on" : "", onclick: () => { type = t; if (!typed || !inp.value.trim()) { inp.value = freeName(TYPES[t].name); typed = false; } paint(); } }, TYPES[t].icon + " " + TYPES[t].name))); };
+  const make = () => { const p = mkProfile(type, inp.value.trim() || freeName(TYPES[type].name)); STATE.list.push(p); closeSheet(); selectProfile(p.id); toast("“" + p.name + "” created"); };
+  paint();
+  openSheet("New post", h("div", { class: "npost" },
+    h("label", { class: "lbl" }, "Type"), seg,
+    h("label", { class: "lbl" }, "Name"), inp, h("small", { class: "hint" }, "Only for you, to find it among your posts — e.g. Shop open, Jams for BEM, Event."),
+    h("button", { class: "btn pri full", onclick: make }, "Create the post"),
+    h("div", { class: "npor" }, h("span", null, "or")),
+    h("div", { class: "menu" },
+      h("button", { onclick: () => { closeSheet(); tab("imp"); } }, h("i", null, "📥"), "From an old post (screenshot or text)"),
+      st && (st.wants.length || st.have.length) ? h("button", { onclick: () => { closeSheet(); $("#dupP").click(); } }, h("i", null, "⧉"), "A copy of “" + (st.name || "this post") + "” (same items and prices)") : null)));
+  setTimeout(() => { inp.focus(); inp.select(); }, 120);
+}
+/** Rename a post: tap its tab again (or after a copy). */
+function renameSheet(p, title) {
+  const inp = h("input", { class: "inp npname", value: p.name || "", maxLength: 40, autocapitalize: "sentences", enterkeyhint: "done", "aria-label": "Name of the post", onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); save(); } } });
+  const save = () => { const v = inp.value.trim(); if (v && v !== p.name) { undoHint("Post renamed “" + v + "”"); p.name = v; renderAll(); changed(); toast("Renamed “" + v + "”"); } closeSheet(); };
+  openSheet(title || "Rename the post", h("div", { class: "npost" }, inp, h("small", { class: "hint" }, "Tip: tap the open post's tab to rename it."),
+    h("div", { class: "two" }, h("button", { class: "btn pri", onclick: save }, "Save"), h("button", { class: "btn", onclick: () => closeSheet() }, "Cancel"))));
+  setTimeout(() => { inp.focus(); inp.select(); }, 120);
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
 function renderAll() { betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
@@ -5396,7 +5436,9 @@ function addFromCatalog(p) {
   list.push(nw); pushRecent(p.id);
   renderLists(); renderResults(); changed();
   // the new item, shown under the add panel: its price is right there to change
-  if (dropSmall()) requestAnimationFrame(() => flashItem(nw.uid));
+  // an item picked from a typed search → the panel closes and the search clears (it covered the new item): you're on its price
+  if ($("#q").value.trim()) { $("#q").value = ""; closeDrop(); resLimit = 16; renderResults(); requestAnimationFrame(() => { flashItem(nw.uid); const pi = document.querySelector(`[data-uid="${nw.uid}"] input[aria-label="Price each"]`); if (pi && st.type !== "trade") pi.focus({ preventScroll: true }); }); }
+  else if (dropSmall()) requestAnimationFrame(() => flashItem(nw.uid));
   toast("✓ " + p.en + " added" + (st.type === "trade" && list === st.wants ? (st.addR ? " at " + ratioLabel(st.addR.ra, st.addR.rb) : " (no ratio)") : like ? " at " + fmtR(num(like.p)) + "×MP, like the last one" : ""));
 }
 $("#freeAdd").onclick = () => {
@@ -5796,7 +5838,7 @@ function unitBtn(it, key, opts, after) {
   const labels = { coin: () => [h("i", { class: "coin" }), h("span", { class: "ut" }, "coins")], ring: () => [ringEl(), h("span", { class: "ut" }, "rings")], blanket: () => [blanketEl(), h("span", { class: "ut" }, "blankets")], xmp: () => [h("b", { class: "xmp" }, "×MP")], none: () => ["—"] };
   const b = h("button", { type: "button", class: "u", title: "Change unit" });
   const paint = () => { b.textContent = ""; b.append(...labels[it[key]]()); };
-  b.onclick = () => { it[key] = opts[(opts.indexOf(it[key]) + 1) % opts.length]; paint(); after(); changed(); };
+  b.onclick = () => { it[key] = opts.includes(it[key]) ? opts[(opts.indexOf(it[key]) + 1) % opts.length] : opts[0]; paint(); after(); changed(); };
   b.repaint = paint; paint(); return b;
 }
 function haveCard(it) {
@@ -5858,7 +5900,7 @@ function itemCard(it) {
     renderSummary();
   };
   VAL_UPD.push(upd);
-  const ub = unitBtn(it, "pu", ["coin", "ring", "blanket", "xmp"], upd);
+  const ub = unitBtn(it, "pu", ["coin", "xmp"], upd);
   const p = h("input", { value: it.p || "", inputMode: "text", placeholder: "Price each", "aria-label": "Price each", oninput: () => {
     const m = p.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i) || p.value.match(/^\s*(?:x|×)\s*(\d+(?:[.,]\d+)?)\s*$/i);
     if (m) { it.pu = "xmp"; it.p = m[1]; p.value = m[1]; ub.repaint(); } else it.p = p.value;
@@ -5977,7 +6019,7 @@ function renderStyle() {
   // Paper and Layout are for the Classic look only (the New look has its colours and sort above the picture)
   $("#themes").closest(".card").hidden = !st.betaOff; $("#layouts").closest(".card").hidden = !st.betaOff;
 }
-$("#dupP").onclick = () => { const c = clone(st); c.id = uid(); c.name = (st.name || "Profile") + " (copy)"; c.wants.forEach(w => w.uid = uid()); c.have.forEach(w => w.uid = uid()); STATE.list.splice(STATE.list.indexOf(st) + 1, 0, c); selectProfile(c.id); toast("Post duplicated"); };
+$("#dupP").onclick = () => { const c = clone(st); c.id = uid(); c.name = (st.name || "Profile") + " (copy)"; c.wants.forEach(w => w.uid = uid()); c.have.forEach(w => w.uid = uid()); STATE.list.splice(STATE.list.indexOf(st) + 1, 0, c); c.name = freeName((st.name || "Post") + " copy"); selectProfile(c.id); renameSheet(c, "Name the copy"); };
 let delArm = 0;
 $("#delP").onclick = function () {
   if (STATE.list.length < 2) return toast("Keep at least one profile.");
@@ -6943,7 +6985,7 @@ function renderOrder(force) {
     // another price, for this order only
     if (w && !trade && L._edit) {
       const pp = L.pp || (L.pp = { p: "", pu: w.pu || "coin" });
-      const ub = unitBtn(pp, "pu", ["coin", "ring", "blanket", "xmp"], () => renderOrderSoon());
+      const ub = unitBtn(pp, "pu", ["coin", "xmp"], () => renderOrderSoon());
       const pi = h("input", { value: pp.p, inputMode: "text", placeholder: "e.g. 5x", "data-edit": L.i, "aria-label": "Price for this order", oninput: () => {
         const m = pi.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i);
         if (m) { pp.pu = "xmp"; pp.p = m[1]; pi.value = m[1]; ub.repaint(); } else pp.p = pi.value;
@@ -7984,7 +8026,7 @@ function renderPaste() {
     ta = h("textarea", { class: "ta", id: "pasteIn", rows: 4, placeholder: "One item per line: name, quantity, price — or a ratio for trades", value: PASTE.text, autocapitalize: "off" });
     ta.addEventListener("input", debounce(() => { PASTE.text = ta.value; PASTE.picks = {}; renderPaste(); }, 200));
     out = h("div", { id: "pasteOut", class: "stack" });
-    box.append(h("div", { class: "fmt" }, ["lobster tail x20 1500", "blanket x10 1r", "corn 300 5xmp", "lemon curd 50:89", "have: bem x10"].map(t => h("code", null, t))), ta,
+    box.append(h("div", { class: "fmt" }, ["lobster tail x20 1500", "blanket x10 12k", "corn 300 5xmp", "lemon curd 50:89", "have: bem x10"].map(t => h("code", null, t))), ta,
       h("div", { class: "two" },
         h("button", { class: "btn sm", onclick: async () => { try { const t = await navigator.clipboard.readText(); ta.value = t; PASTE.text = t; PASTE.picks = {}; renderPaste(); } catch (e) { toast("Long-press in the box and choose Paste"); ta.focus(); } } }, "Paste"),
         h("button", { class: "btn sm", onclick: () => { ta.value = ""; PASTE.text = ""; PASTE.picks = {}; renderPaste(); ta.focus(); } }, "Clear")), out);
@@ -8428,7 +8470,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 01:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 02:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
