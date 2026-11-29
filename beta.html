@@ -2203,7 +2203,8 @@ const ALIASES = {
   "ring":"diamond-ring","rings":"diamond-ring","bague":"diamond-ring",
   "dt":"duct-tape","tape":"duct-tape","tnt":"tnt-barrel","map":"map-piece",
   "bem":"bem-set","sem":"sem-set","lem":"lem-set","tem":"tem-set",
-  "mayo":"mayonnaise","malet":"mallet"
+  "mayo":"mayonnaise","malet":"mallet",
+  "pbj":"peanut-butter-and-jelly-sandwich","pbnj":"peanut-butter-and-jelly-sandwich","pb-j":"peanut-butter-and-jelly-sandwich","pb-and-j":"peanut-butter-and-jelly-sandwich","pb-milkshake":"peanut-butter-milkshake"
 };
 
 const POPULAR = ["bem-set","sem-set","lem-set","tem-set","bolt","plank","duct-tape","nail","screw","wood-panel","land-deed","mallet","marker-stake","axe","saw","shovel","dynamite","tnt-barrel","pickaxe","map-piece","diamond-ring","lobster-tail","duck-feather","blanket","lemon-curd","mayonnaise","soy-sauce","tomato-sauce","olive-oil","strawberry-jam","honey","beeswax"];
@@ -4658,7 +4659,8 @@ function spEl(el, items) {
   const ands = el.split(/\s+(?:and|&)\s+/i);          // "macaroon and fudge" (but "fish and chips" stays one item, found above)
   if (ands.length > 1) { const A = ands.map(a => spTarget(a, items)); if (A.every(r => r.items.length)) return { el, items: [...new Set(A.flatMap(r => r.items))], how: "items" }; }
   // a real item of the game that isn't in your post ("banana bread") is said so — not guessed as another one ("bread")
-  const gm = matchProduct(el), gIn = gm.p && gm.sure && !isVirt(gm.p);
+  // (a name found only through a typo stays a guess: your post's item, when one looks like it, comes first)
+  const gm = matchProduct(el), gIn = gm.p && gm.sure && !gm.typo && !isVirt(gm.p);
   const f = gIn ? null : spFuzzy(el, items); if (f) return { el, items: [f], how: "spelling?", guess: true };
   const r = gIn ? [{ x: gm.p, sc: 9 }] : findMatches(el, CAT.list.filter(p => !isVirt(p)), p => p.en, 1);
   return { el, items: [], near: spFuzzy(el, items, true), game: r[0] && r[0].sc >= 3 ? r[0].x.en : "" };
@@ -6981,10 +6983,45 @@ function matchProduct(name, pick) {
   if (pick === "+") return { custom: true };
   if (pick && CAT.byId[pick]) return { p: CAT.byId[pick], sure: true };
   const mx = mixFromText(name); if (mx) return { p: mx, sure: true };
-  const r = findMatches(name, CAT.list, p => p.en);
-  if (r.length) return { p: r[0].x, sure: !(r[1] && r[1].sc >= r[0].sc - .01) };
+  let r = findMatches(name, CAT.list, p => p.en); const ty = typoMatch(name);
+  // the names that have every word written ("milkshake": the milkshakes, not Milk) come before the ones that only start the same
+  let fam = false;
+  { const qt = toks(name), full = r.filter(x => x.sc >= 50 || qt.every(t => toks(x.x.en).some(w => same(t, w)))); if (full.length && full.length < r.length) r = full; fam = full.length > 1 && full.length === r.length && r[0].sc < 50; }
+  if (ty && ty.d === 0) return { p: ty.p, sure: true };                     // "eggsushi", "fish n chips", "Bem-set"
+  // the words found the item, each one whole ("coconut bars", "lemon pie") — unless they only found part of it and a
+  // name a letter or two away fits the whole ("sugarcaane": not Brown Sugar but Sugarcane)
+  const strong = r.length && toks(name).every(t => toks(r[0].x.en).some(w => same(t, w)));
+  if (r.length && (strong || !ty)) {
+    const tie = fam && r.length > 1 && r[1].sc >= r[0].sc - .7 ? r : r.filter(x => x.sc >= r[0].sc - .01);   // "milkshake": all the milkshakes
+    return tie.length > 1 ? { p: r[0].x, sure: false, alts: tie.map(x => x.x) } : { p: r[0].x, sure: true };
+  }
+  if (ty) return { p: ty.p, sure: ty.sure, typo: true };
+  // a slip inside one word of a longer name ("veggie lasagne", "lasagne"): word by word, each a letter or two off
+  const r1 = findMatches(name, CAT.list.filter(p => !p.custom), p => p.en, 1);
+  if (r1.length) return { p: r1[0].x, sure: false, typo: true };
   const s = search(name, "all")[0];
   return s ? { p: s, sure: false } : {};
+}
+// words of a message that are one letter away from an item ("each" / Peach, "price" / Rice, "coins" / Corn): never items
+const TYPO_NOT = new Set("each price prices coin coins cost costs sell sells sold buys need needs want wants have open shop deal deals rate rates fast cheap more less plus also with from only item items total stock offer offers thanks thank please bulk lots sets mixed page pages ratio ratios bonus trade trades sale sales left none free gift each apiece".split(" "));
+/** A name typed with a slip — a letter missing, doubled, swapped or wrong, words stuck together: "chilli poppers",
+ *  "paech", "makrer stake", "eggsushi", "fish n chips". The item closest letter by letter (spaces and "and" left out).
+ *  Sure only when it is close and nothing else is nearly as close. */
+function typoMatch(name) {
+  const cq = norm(name).replace(/&/g, " and ").replace(/(^|\s)n(?=\s|$)/g, "$1and").replace(/[^a-z0-9]/g, "");
+  if (cq.length < 4 || TYPO_NOT.has(cq)) return null;
+  const lim = cq.length >= 11 ? 3 : cq.length >= 6 ? 2 : 1, F = [...forms(cq)], res = [];
+  for (const p of CAT.list) {
+    if (p.custom) continue;
+    const cp = p._cmp || (p._cmp = norm(p.en).replace(/&/g, " and ").replace(/[^a-z0-9]/g, ""));
+    if (Math.abs(cp.length - cq.length) > lim + 2) continue;
+    let d = 9; for (const f of F) d = Math.min(d, editDist(f, cp, lim));
+    if (d <= lim) res.push({ p, d });
+  }
+  if (!res.length) return null;
+  res.sort((a, b) => a.d - b.d);
+  const b = res[0], s2 = res[1], ok = cq.length >= 6 && b.d <= (cq.length >= 10 ? 2 : 1);   // a short word one letter off is only a guess
+  return { p: b.p, d: b.d, sure: b.d === 0 || (ok && (!s2 || s2.d >= b.d + 2)) };
 }
 function pasteLines() {
   return parseList(PASTE.text).map((L, i) => Object.assign(L, { i, m: matchProduct(L.name, PASTE.picks[i + "|" + L.raw]) }));
@@ -7424,7 +7461,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 02:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 02:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7455,7 +7492,7 @@ function renderMeMenu() {
    "12 bem sets for 1.5m" (a total), or plain math "150k*10".
    Coins are counted exactly (to the coin); rings and blankets use the fixed rates.
    ===================================================================== */
-const QC_UNIT = [[/^(?:coins?|c|g|gold)$/, "coin"], [/^(?:rings?|💍|dr|diamond\s*rings?)$/, "ring"], [/^(?:blankets?|🛏️?|bl)$/, "blanket"], [/^(?:[x×]\s*m\.?\s*p|m\s*[x×]\s*p|[x×]\s*max(?:\s*price)?|m\.?p)$/, "xmp"]];
+const QC_UNIT = [[/^[x×]$/, "xmp"], [/^(?:coins?|c|g|gold)$/, "coin"], [/^(?:rings?|💍|dr|diamond\s*rings?)$/, "ring"], [/^(?:blankets?|🛏️?|bl)$/, "blanket"], [/^(?:[x×]\s*m\.?\s*p|m\s*[x×]\s*p|[x×]\s*max(?:\s*price)?|m\.?p)$/, "xmp"]];
 /** Plain math: numbers (150k, 1.5m, 2,500), + − × ÷ ( ). Returns null if it isn't math. */
 function qcMath(t) {
   const s = t.replace(/\s+/g, "").replace(/[×x]/gi, "*").replace(/÷/g, "/").replace(/−/g, "-");
@@ -7480,7 +7517,7 @@ function qcLine(raw) {
   else if ((m = t.match(/\s(?:[x×]\s*)(\d[\d.,]*[km]?)\b/))) { q = num(m[1]); t = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).trim(); }
   // price at the end: "150k ea", "@ 2.5k", "for 1.5m" (a total), "3xmp", "1 ring", "2 blankets each"
   let price = null, unit = "coin", total = false;
-  m = t.match(/(?:^|\s)(?:(@|at|for|à|a|price|=)\s*)?(\d[\d.,]*\s*[km]?)\s*(coins?|c|g|gold|rings?|💍|dr|diamond\s*rings?|blankets?|🛏️?|bl|[x×]\s*m\.?\s*p|m\s*[x×]\s*p|[x×]\s*max(?:\s*price)?|m\.?p)?\s*(each|ea|apiece|per\s*(?:one|unit|item|set|piece)|a\s*piece|in\s*total|total|for\s*all|all)?\s*$/);
+  m = t.match(/(?:^|\s)(?:(@|at|for|à|a|price|=)\s*)?(\d[\d.,]*\s*[km]?)\s*(coins?|c|g|gold|rings?|💍|dr|diamond\s*rings?|blankets?|🛏️?|bl|[x×]\s*m\.?\s*p|m\s*[x×]\s*p|[x×]\s*max(?:\s*price)?|m\.?p|[x×](?=\s*(?:each|ea|all)?\s*$))?\s*(each|ea|apiece|per\s*(?:one|unit|item|set|piece)|a\s*piece|in\s*total|total|for\s*all|all)?\s*$/);
   if (m && (m[1] || m[3] || m[4] || /\D/.test(t.slice(0, m.index)) || q == null)) {
     price = num(m[2].replace(/\s+/g, ""));
     if (m[3]) unit = (QC_UNIT.find(([re]) => re.test(m[3].replace(/\s+/g, " ").trim())) || [, "coin"])[1];
@@ -7491,7 +7528,11 @@ function qcLine(raw) {
   const name = t.replace(/^(?:of|the)\s+/, "").replace(/\s+(?:at|for|@|each|ea)$/, "").trim();
   const R = name ? matchProduct(name) : {}, P = R && R.p && !R.ignored ? R.p : null;
   const L = { q, name, p: P, unit, price, total, txt: raw.trim() };
+  if (R && R.alts && !R.sure) L.alts = R.alts;
+  L.forAll = total;
   if (!(q > 0)) return Object.assign(L, { err: "no quantity" });
+  // a word many items share ("pie", "smoothie"): which one isn't guessed
+  if (L.alts && L.alts.length > 8) return Object.assign(L, { p: null, err: "which " + name + "? " + L.alts.length + " items — write its full name" });
   if (price == null) return Object.assign(L, { err: "no price — e.g. “" + (q > 1 ? fmt(q) + " " : "") + (P ? P.en.toLowerCase() : name || "item") + " 150k ea”" });
   let one;   // coins for one unit of the price
   if (unit === "ring") one = price * RING_RATE;
@@ -7521,13 +7562,18 @@ function qcExpand(text) {
     if (L && L.math) { out.push(...pend.splice(0)); out.push(t); return; }
     if (!L || L.price == null) { pend.push(t.replace(/[,\s]+$/, "")); return; }
     const all = pend.splice(0).concat(t).join(", "), parts = all.split(/\s*(?:,(?!\d{3}\b)|\+)\s*/).map(spClean).filter(Boolean);
+    // "fudge 10xmp" when several items are fudges (Rich, Chili, Peanut…): one line for each
+    const emit = l => { const E = qcLine(l); if (!E || E.math || !E.alts || E.alts.length < 2 || E.alts.length > 8 || E.price == null || E.forAll) return out.push(l);
+      const pt = E.unit === "xmp" ? fmtRt(E.price) + "xmp" : E.unit === "ring" ? E.price + " rings" : E.unit === "blanket" ? E.price + " blankets" : String(E.price);
+      E.alts.forEach(p => out.push((E.q !== 1 ? E.q + " " : "") + p.en + " " + pt)); };
     const isTot = /(?:^|\s)for\s+\d[\d.,]*\s*[km]?\s*(?:coins?|c|g)?\s*$/i.test(t) || /\b(?:in\s*total|total|for\s*all)\s*$/i.test(t);
-    if (parts.length <= 1 || isTot) { out.push(all); return; }          // a total "for 1.5m" over a list: as written (it says what's wrong)
+    if (isTot) { out.push(all); return; }
+    if (parts.length <= 1) { emit(all); return; }          // a total "for 1.5m" over a list: as written (it says what's wrong)
     const LL = qcLine(parts.pop());
     let nm = LL.name || "", q0; do { q0 = nm; nm = spClean(nm.replace(SP_TAIL, "")); } while (nm && nm !== q0);
     const pt = LL.unit === "xmp" ? fmtRt(LL.price) + "xmp" : LL.unit === "ring" ? LL.price + " rings" : LL.unit === "blanket" ? LL.price + " blankets" : String(LL.price);
-    parts.forEach(e => { const E = qcLine(e); out.push(E && (E.math || E.price != null) ? e : e + " " + pt); });
-    if (nm) out.push((LL.q !== 1 ? LL.q + " " : "") + nm + " " + pt);
+    parts.forEach(e => { const E = qcLine(e); emit(E && (E.math || E.price != null) ? e : e + " " + pt); });
+    if (nm) emit((LL.q !== 1 ? LL.q + " " : "") + nm + " " + pt);
   });
   return out.concat(pend);
 }
