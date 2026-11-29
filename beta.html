@@ -3259,6 +3259,10 @@ const btLook = () => {
   // the price band (and the ratio pills): dark ink, the theme's colour, or light with a thin line under it
   T.band = band === "color" ? T0.acc : band === "light" ? T0.chip : T0.ink;
   T.bandFg = band === "color" ? "#ffffff" : band === "light" ? T0.ink : T0.dark ? T0.bg : "#ffffff";
+  // the text on the band: white or the ink, whichever stands out more on its colour (a light accent → dark text)
+  { const L = c => { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) return null; const v = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(u => u <= .04 ? u / 12.9 : Math.pow((u + .055) / 1.055, 2.4)); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; };
+    const lb = L(T.band), li = L(T0.ink), con = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+    if (lb != null && band !== "light") { const ink = T0.dark ? "#16130f" : T0.ink; const lk = L(ink); if (lk != null && con(lb, lk) > con(lb, 1) * 1.15) T.bandFg = ink; } }
   T.bandLine = band === "light"; T.r = (BT_SHAPES[st.bShape] || BT_SHAPES.round).r; T.bgp = BT_BGS[st.bBg] ? st.bBg : "plain";
   T.qty = st.bQty || "big"; T.price = st.bPrice || "band"; T.names = !!st.bNames; T.lift = st.bShadow === "lift";
   T.frame = st.bFrame || "none"; T.head = st.bHead || "plain"; T.emoji = st.bEmoji || ""; T.cols = Math.max(0, Math.min(6, +st.bCols || 0));
@@ -3316,7 +3320,7 @@ function btPrice(w) {
 /** a rounded label: { x, y (top), h, w } → background + edge */
 function btChip(x, y, w, hh, bg, edge) { rr(x, y, w, hh, hh / 2); ctx.fillStyle = bg; ctx.fill(); if (edge) { ctx.lineWidth = Math.max(1.5, hh * .045); ctx.strokeStyle = edge; ctx.stroke(); } }
 function btTile(w, x, y, S, T, kind) {
-  const oos = !!w.oos, r = S * (T.r || .07), bandH = S * .22;
+  const oos = !!w.oos, r = S * (T.r || .07), bandH = S * .245;
   const top0 = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;
   // Design → Price: on a band across the top (default), as a small badge over the picture, or not shown (sale only)
   const pmode = kind === "sale" ? T.price || "band" : "band", top = pmode === "band" ? top0 : null, badge = pmode === "badge" ? top0 : null;
@@ -3328,7 +3332,7 @@ function btTile(w, x, y, S, T, kind) {
     ctx.save(); rr(x, y, S, S, r); ctx.clip();
     ctx.fillStyle = oos ? T.mut : T.band || T.ink; ctx.fillRect(x, y, S, bandH);
     if (T.bandLine) { ctx.fillStyle = T.line; ctx.fillRect(x, y + bandH - Math.max(2, S * .007), S, Math.max(2, S * .007)); }
-    const fg = oos ? "#ffffff" : T.bandFg || (T.dark ? T.bg : "#ffffff"), cy = y + bandH / 2 + 1, ps = S * .155;
+    const fg = oos ? "#ffffff" : T.bandFg || (T.dark ? T.bg : "#ffffff"), cy = y + bandH / 2 + 1, ps = S * .18;
     if (top.ratio) {
       const t = fmtRt(num(w.rb)) + " : " + fmtRt(num(w.ra)), g = giveItem(w), parts = giveParts(g).slice(0, 3), iz = bandH * .78;
       const iw = parts.length ? iz * (1 + (parts.length - 1) * .62) + S * .03 : 0, tw = Math.min(measure(t, "800", ps), S * .92 - iw), x0 = x + (S - tw - iw) / 2;
@@ -3347,14 +3351,14 @@ function btTile(w, x, y, S, T, kind) {
   const capS = S * .09, capH = named ? capS * 1.5 : 0;
   if (named) txt(pName(w), x + S / 2, y + (top ? bandH : 0) + capH * .58, { f: "800", s: capS, c: oos ? T.mut : T.ink, al: "center", maxW: S * .9 });
   // the picture, in the room left under the band
-  const t0 = (top ? bandH : 0) + capH, q = num(w.q), qS = S * .2;
+  const t0 = (top ? bandH : 0) + capH, q = num(w.q), qS = S * .23;
   ctx.save(); rr(x, y, S, S, r); ctx.clip(); if (oos) ctx.globalAlpha = .25;
   const room = S - t0, iz = Math.min(S * .74, room * .86) * (badge ? .9 : 1);
   icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : .46), iz, 1);
   ctx.restore();
   // the price as a badge in the top-left corner
   if (badge && !badge.ratio) {
-    const t = badge.unit === "mp" ? badge.t + "MP" : badge.t, ps = S * .11, iw = badge.unit === "mp" ? 0 : ps * 1.1, tw = Math.min(measure(t, "800", ps), S * .7), bh = ps * 1.75, bw = tw + iw + ps * 1.1, bx = x + S * .05, by = y + S * .05;
+    const t = badge.unit === "mp" ? badge.t + "MP" : badge.t, ps = S * .14, iw = badge.unit === "mp" ? 0 : ps * 1.1, tw = Math.min(measure(t, "800", ps), S * .7), bh = ps * 1.75, bw = tw + iw + ps * 1.1, bx = x + S * .05, by = y + S * .05;
     rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = oos ? T.mut : T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
     txt(t, bx + ps * .55, by + bh / 2 + 1, { f: "800", s: ps, c: oos ? "#fff" : T.bandFg, maxW: S * .7 });
     const cx = bx + ps * .55 + tw + iw * .55, cy = by + bh / 2;
@@ -3362,15 +3366,17 @@ function btTile(w, x, y, S, T, kind) {
   }
   // the item's name, small, bottom-left (Design → Quantity → Names)
   const showName = T.names && !named && !oos;
-  if (showName) txt(pName(w), x + S * .06, y + S - S * .075, { f: "700", s: S * .075, c: T.mut, maxW: q > 0 && T.qty !== "none" ? S * .5 : S * .88 });
+  // (as big as fits: a long name gets smaller down to a floor, then is cut)
+  if (showName) { const nm = pName(w), mw = q > 0 && T.qty !== "none" ? S * (T.qty === "big" ? .5 : .56) : S * .88, ns = Math.max(S * .075, Math.min(S * .105, S * .105 * mw / Math.max(1, measure(nm, "800", S * .105))));
+    txt(nm, x + S * .06, y + S - S * .08, { f: "800", s: ns, c: T.ink, maxW: mw }); }
   // quantity: big in the corner (default), a badge, small "×50", or not shown
   if (q > 0 && !oos && T.qty === "badge") {
-    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .12, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = y + S - S * .05 - bh;
+    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .165, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = y + S - S * .05 - bh;
     rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
     txt(t, bx + bw / 2, by + bh / 2 + 1, { f: "800", s: qs, c: T.bandFg, al: "center", maxW: S * .6 });
   } else if (q > 0 && !oos && T.qty === "small") {
     const t = "×" + (q < 1e4 ? String(Math.round(q)) : fmt(q));
-    txt(t, x + S - S * .06, y + S - S * .075, { f: "800", s: S * .1, c: T.ink, al: "right" });
+    txt(t, x + S - S * .06, y + S - S * .085, { f: "800", s: S * .14, c: T.ink, al: "right" });
   } else if (q > 0 && !oos && T.qty !== "none") {
     const t = q < 1e4 ? String(Math.round(q)) : fmt(q), bx = x + S - S * .06, by = y + S - S * .055;
     ctx.save(); font("800", qS); let z = qS; while (ctx.measureText(t).width > S * .8 && z > qS * .6) { z--; font("800", z); }
@@ -3380,7 +3386,7 @@ function btTile(w, x, y, S, T, kind) {
   }
   // a short note: bottom-left, small
   const note = (w.note || "").trim();
-  if (note && !oos) txt(note, x + S * .06, y + S - S * (showName ? .17 : .09), { f: "700", s: S * .085, c: T.mut, maxW: S * .42 });
+  if (note && !oos) txt(note, x + S * .06, y + S - S * (showName ? .19 : .1), { f: "700", s: S * .1, c: T.mut, maxW: S * .5 });
   // sold out / no longer needed: a full-width band across the middle, strong colour, big letters
   if (oos) {
     const lab = st.type === "achat" || kind === "trade" || kind === "tq" ? "NOT NEEDED" : kind === "have" ? "GONE" : "SOLD OUT";
@@ -3431,9 +3437,12 @@ function drawBeta0() {
   };
   const most = Math.max(1, have.length, ...GR.map(g => g.items.length));
   let C = Math.min(most, 2);
-  for (; C < 10; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.55 || C >= most) break; }
+  // (at most 4 side by side unless the list is long: Discord shrinks the picture to the phone's width, and at 5 the
+  //  numbers come out tiny)
+  const cMax = wants.length > 24 || have.length > 24 ? 6 : 4;
+  for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.75 || C >= most) break; }
   // no lonely square on the last row: one more column if the picture doesn't get too flat
-  if (!grouped && C >= 2 && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
+  if (!grouped && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
   if (T.cols) C = Math.max(1, Math.min(T.cols, most));   // Design → Squares → Size: the columns you chose
   // few items: bigger squares, so the picture is never small (Discord doesn't enlarge it)
   S = Math.max(300, Math.floor((1040 - 2 * M - (C - 1) * G) / C));
@@ -7839,7 +7848,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 12:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 14:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
