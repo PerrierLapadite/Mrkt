@@ -1602,6 +1602,9 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
   .pv-actions{margin-top:6px!important}
   .pv-actions .btn{min-height:44px!important}
 }
+
+/* Prices / Quantities by group: the two buttons side by side */
+.spbtns{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
 </style>
 </head>
 <body data-tab="items">
@@ -5341,6 +5344,12 @@ const FIN_NOT = new Set(["cream", "butter", "cheese", "goat cheese", "brown suga
 const FIN_NOT_RE = /(?:\bfeed|\btreats?|\bore|^(?:iron|silver|gold|platinum|copper|bronze)\s+bar|\blure|\bnet|\btrap|\bfillet|\bseeds?|\bsapling)$/;
 let WIKI_RAW = new Set(((store.get("hd5_wiki", {}) || {}).raw || []).map(norm));
 let FIN_ONLY = !!store.get("hd5_fin", 0);
+/** By level: products (crops & trees apart), finished products only, or the crops & trees */
+let LVL_KIND = store.get("hd5_lk", FIN_ONLY ? "fin" : "all");
+const setLvlKind = k => { LVL_KIND = k; FIN_ONLY = k === "fin"; store.set("hd5_lk", k); store.set("hd5_fin", FIN_ONLY ? 1 : 0); renderResults(); };
+const isPlant = p => p.cat === "crops" || p.cat === "trees";
+/** what the roadside shop doesn't take: the fishing gear (lures, nets, traps) */
+const noSell = p => p.cat === "net-maker" || p.cat === "lure-workbench" || /\b(?:lure|trap)\b|\b(?:fishing|mystery)\s+net\b/i.test(p.en);
 const FIN_RE = /\b(?:finished|finish|processed|crafted|transformed)\s*(?:products?|goods|items?|foods?)?\b|\bmade\s+(?:products?|goods|items?)\b|\bproduits?\s+(?:finis?|transformes?|finals?)\b|\b(?:finis|transformes?)\b/;
 const FIN_RE_G = new RegExp(FIN_RE.source, "g");
 function isFinished(p) {
@@ -5456,7 +5465,9 @@ function lvlQuery(q) {
 }
 const LVL_CATN = CAT_EN;
 const lvlOne = r => r.hi >= 999 ? r.lo + "+" : r.lo === r.hi ? "" + r.lo : r.lo <= 1 ? "≤ " + r.hi : r.lo + "–" + r.hi;
-const lvlRangeTxt = R => (R.fin || FIN_ONLY ? "Finished products · " : "") + lvlRangeTxt0(R);
+const lvlKindTxt = R => R.fin || FIN_ONLY ? "Finished products · " : LVL_KIND === "plants" && !lvlPlantCat(R) ? "Crops & trees · " : "";
+const lvlPlantCat = R => (R.cats || []).some(c => c === "crops" || c === "trees");
+const lvlRangeTxt = R => lvlKindTxt(R) + lvlRangeTxt0(R);
 const lvlRangeTxt0 = R => {
   const rs = R.ranges || [R], what = (R.cats && R.cats.length ? R.cats.map(c => LVL_CATN[c] || c).join(", ") + " · " : "") + (R.name && R.name.length && R._nameOk ? "“" + R.name.join(" ") + "” · " : "");
   if (rs.length === 1 && rs[0].lo <= 1 && rs[0].hi >= 999) return what + "all levels";
@@ -5467,7 +5478,10 @@ const lvlRangeTxt0 = R => {
 const lvlNameOk = (p, R) => R.name.every(w => toks(p.en + " " + (p.fr || "")).some(t => t.startsWith(w) || same(t, w)));
 const lvlProducts = R => {
   const rs = R.ranges || [R], any = rs.length === 1 && rs[0].lo <= 1 && rs[0].hi >= 999, inR = lv => any || rs.some(r => lv >= r.lo && lv <= r.hi);
-  let L = lvlCandidates().filter(p => inR(LVL[p.id]) && (!R.cats || !R.cats.length || R.cats.includes(p.cat)) && (!(R.fin || FIN_ONLY) || isFinished(p)));
+  // crops & trees apart (unless asked for: "crops 30-60"); never what can't be sold
+  const pc = lvlPlantCat(R), kind = R.fin ? "fin" : LVL_KIND;
+  let L = lvlCandidates().filter(p => !noSell(p) && inR(LVL[p.id]) && (!R.cats || !R.cats.length || R.cats.includes(p.cat)) && (!(R.fin || FIN_ONLY) || isFinished(p))
+    && (pc || (kind === "plants" ? isPlant(p) : !isPlant(p))));
   // words of a name: kept only if they name something (a typo of "lower" shouldn't empty the list)
   R._nameOk = false;
   if (R.name && R.name.length && lvlCandidates().some(p => lvlNameOk(p, R))) { R._nameOk = true; L = L.filter(p => lvlNameOk(p, R)); }
@@ -5480,7 +5494,7 @@ function renderLvlResults(R, box) {
   if (!ready && !LVL_ST.loading) loadLevels(debounce(() => { if (lvlQuery($("#q").value)) renderResults(); }, 150));
   const L = lvlProducts(R), list = targetList(), inList = new Set(list.map(it => it.ref)), add = L.filter(p => !inList.has(p.id));
   const head = h("div", { class: "lvlhead", style: "grid-column:1/-1" },
-    h("div", null, h("b", null, (R.fin || FIN_ONLY ? "Finished products · " : "") + (R.lo <= 1 && R.hi >= 999 && (R.ranges || [R]).length === 1 ? lvlRangeTxt0(R).replace(/all levels$/, "all levels") : "unlocked at " + lvlRangeTxt0(R)).replace(/^u/, m => R.fin || FIN_ONLY ? m : "U")), h("small", null, ready ? L.length + " products" + (L.length - add.length ? " · " + (L.length - add.length) + " already in the list" : "") : "Reading the levels from the Hay Day wiki… " + LVL_ST.done + " / " + (LVL_ST.total || "…"))),
+    h("div", null, h("b", null, lvlKindTxt(R) + (R.lo <= 1 && R.hi >= 999 && (R.ranges || [R]).length === 1 ? lvlRangeTxt0(R).replace(/all levels$/, "all levels") : "unlocked at " + lvlRangeTxt0(R)).replace(/^u/, m => lvlKindTxt(R) ? m : "U")), h("small", null, ready ? L.length + " products" + (L.length - add.length ? " · " + (L.length - add.length) + " already in the list" : "") : "Reading the levels from the Hay Day wiki… " + LVL_ST.done + " / " + (LVL_ST.total || "…"))),
     h("button", { class: "btn pri", disabled: !ready || !add.length, onclick: () => {
       const room = 150 - list.length, take = add.slice(0, Math.max(0, room));
       const like = st.type !== "trade" && list === st.wants ? [...list].reverse().find(x => x.pu === "xmp" && num(x.p) > 0) : null;
@@ -5490,9 +5504,10 @@ function renderLvlResults(R, box) {
     } }, !ready ? "Loading…" : add.length ? "Add all " + add.length : L.length ? "All added" : "Nothing found"));
   box.append(head);
   if (!R.fin) box.append(h("div", { class: "lvlfin", style: "grid-column:1/-1" },
-    h("button", { class: "chip" + (FIN_ONLY ? "" : " on"), onclick: () => { FIN_ONLY = false; store.set("hd5_fin", 0); renderResults(); } }, "All products"),
-    h("button", { class: "chip" + (FIN_ONLY ? " on" : ""), onclick: () => { FIN_ONLY = true; store.set("hd5_fin", 1); renderResults(); } }, "🍽️ Finished products only"),
-    FIN_ONLY ? h("small", null, "no crops, animal goods, feed, bars, fillets, oils, sugar, dairy basics…") : null));
+    h("button", { class: "chip" + (LVL_KIND === "all" ? " on" : ""), onclick: () => setLvlKind("all") }, "All products"),
+    h("button", { class: "chip" + (LVL_KIND === "fin" ? " on" : ""), onclick: () => setLvlKind("fin") }, "🍽️ Finished only"),
+    h("button", { class: "chip" + (LVL_KIND === "plants" ? " on" : ""), onclick: () => setLvlKind("plants") }, "🌱 Crops & trees"),
+    LVL_KIND === "fin" ? h("small", null, "no crops, animal goods, feed, bars, fillets, oils, sugar, dairy basics…") : LVL_KIND === "all" ? h("small", null, "Crops & trees are apart (🌱). Fishing gear isn't listed: it can't be sold.") : null));
   const one = (R.ranges || [R]).length === 1 && R.lo === R.hi;
   if (one) box.append(h("div", { class: "lvltip", style: "grid-column:1/-1" }, "Ranges work too: “69 and lower”, “30-110”, “80+”, “under 50”, “1-20, 50+”, “pies 30-60”, “jus niveau 40 à 70”"));
   if (LVL_ST.fail && !LVL_ST.loading && !ready) box.append(h("div", { class: "empty", style: "grid-column:1/-1" }, "The wiki can't be reached right now — try again in a moment."));
@@ -5632,13 +5647,13 @@ function renderLists() {
   const wl = $("#wantList"); wl.textContent = ""; VAL_UPD = [];
   const spu = spUndoBar(); if (spu) wl.append(spu);
   if (trade) {
-    if (st.wants.length > 1) wl.append(samePriceBar());
+    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, samePriceBar(), sameQtyBar()));
     ratioGroups(st.wants).forEach(g => wl.append(groupCard(g)));
     wl.append(h("button", { class: "btn dashed newgrp", onclick: () => newRatioSheet() }, "+ New ratio group"));
     markTargetGroup();
   } else {
     const mode = h("button", { type: "button", class: "cmode", title: "Small cards / detailed cards", onclick: () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); } }, cardsSmall() ? "▤ Detailed" : "☰ Small");
-    if (st.wants.length > 1) wl.append(spOpen ? samePriceBar() : h("div", { class: "lbar" }, samePriceBar(), mode));
+    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar()), mode));
     else if (st.wants.length) wl.append(h("div", { class: "lbar" }, h("span"), mode));
     st.wants.forEach(it => wl.append(itemCard(it)));
   }
@@ -5670,13 +5685,20 @@ function clearAllBtn() {
 }
 /* ---------- prices by group, one rule a line: "all jams 5x", "mussel products 6k", "all bars 800", "everything 4x"
    (trade posts: "all jams 45:89"). Checked before anything changes; later lines win; Undo. ---------- */
-let spOpen = false, spUndo = null;
+let spOpen = false, spUndo = null, sqOpen = false;
 const SP_MAX_LINES = 60, SP_MAX_LEN = 3000;
 const SP_CATS = { "animal goods": "animal", meals: "bbq-grill", grill: "bbq-grill", snacks: "bbq-grill", breads: "bakery" };
 const SP_FILL = /^(?:all|every|everything|the|my|your|of|each|ea|items?|products?|stuff|things|goods|foods?|kinds?|types?|any|mixed?|mix)$/;
 /** The price at the end (or start) of a rule → { p, pu, rest } — trade: a ratio "45:89" → { rb: 45 (you get), ra: 89 (you give) }. */
 function spPrice(line, trade) {
   const s = line.replace(/\s+/g, " ").trim(), N = "(\\d+(?:[.,]\\d+)?)";
+  if (trade === "qty") {   // quantities: "all jams 20" · "mussel x50" · "everything 100 pcs" · "30 all bars"
+    const m = s.match(/(?:^|\s|[:=@→-])\s*(?:x|×|qty|q)?\s*(\d[\d.,]*\s*k?)\s*(?:x|×|pcs|pieces?|items?|units?|each|ea)?\s*$/i);
+    if (m) return { q: Math.round(num(m[1].replace(/\s/g, ""))), rest: s.slice(0, m.index).replace(/[\s:=@→-]+$/, "").trim() };
+    const l = s.match(/^(?:x|×)?\s*(\d[\d.,]*\s*k?)\s*(?:x|×|pcs|pieces?)?\s+/i);
+    if (l) return { q: Math.round(num(l[1].replace(/\s/g, ""))), rest: s.slice(l[0].length).replace(/^(?:for|on|of|=|:)\s+/i, "").trim() };
+    return null;
+  }
   const tries = trade
     ? [[new RegExp("(?:^|\\s|[:=@→-])\\s*" + N + "\\s*[:/]\\s*" + N + "\\s*$"), m => ({ rb: num(m[1]), ra: num(m[2]) })]]
     : [[new RegExp("(?:^|\\s|[:=@→-])\\s*" + N + "\\s*(?:x|×)\\s*(?:mp|max(?:\\s*price)?)?\\s*(?:each|ea)?\\s*$", "i"), m => ({ p: num(m[1]), pu: "xmp" })],
@@ -5757,8 +5779,8 @@ function spRules(text, items, trade) {
   if (pend.length) joined.push({ line: pend.join(", "), n: pend.length, open: true });
   joined.forEach((J, i) => {
     const line = J.line, P = spPrice(line, trade), R = { i, line, price: P, items: [], err: "", n: J.n };
-    if (!P) R.err = J.n > 1 ? "no price at the end of this list — e.g. “… all 10x”" : trade ? "no ratio — write it like 45:89" : "no price — write it like 5x, 6k, 800, 2r";
-    else if (trade ? !(P.ra > 0 && P.rb > 0 && P.ra <= 1e6 && P.rb <= 1e6) : !(P.p > 0 && P.p <= (P.pu === "coin" ? 1e9 : 1e5))) R.err = "the price isn't valid";
+    if (!P) R.err = trade === "qty" ? "no quantity — write it like 20" : J.n > 1 ? "no price at the end of this list — e.g. “… all 10x”" : trade ? "no ratio — write it like 45:89" : "no price — write it like 5x, 6k, 800, 2r";
+    else if (trade === "qty" ? !(P.q >= 0 && P.q <= 1e6) : trade ? !(P.ra > 0 && P.rb > 0 && P.ra <= 1e6 && P.rb <= 1e6) : !(P.p > 0 && P.p <= (P.pu === "coin" ? 1e9 : 1e5))) R.err = "the price isn't valid";
     else {
       const parts = spSplit(P.rest);
       if (parts.length <= 1) {
@@ -5781,7 +5803,7 @@ function spRules(text, items, trade) {
   out.forEach(R => { R.used = R.err ? [] : R.items.filter(w => last.get(w.uid) === R); });
   return { rules: out, last };
 }
-const spLabel = (P, trade) => trade ? fmtR(P.rb) + " : " + fmtR(P.ra) : P.pu === "xmp" ? fmtR(P.p) + "×MP" : P.pu === "ring" ? fmtR(P.p) + " ring" + (P.p === 1 ? "" : "s") : P.pu === "blanket" ? fmtR(P.p) + " blanket" + (P.p === 1 ? "" : "s") : fmt(P.p) + " coins";
+const spLabel = (P, trade) => trade === "qty" ? (P.q ? "×" + fmt(P.q) : "no quantity") : trade ? fmtR(P.rb) + " : " + fmtR(P.ra) : P.pu === "xmp" ? fmtR(P.p) + "×MP" : P.pu === "ring" ? fmtR(P.p) + " ring" + (P.p === 1 ? "" : "s") : P.pu === "blanket" ? fmtR(P.p) + " blanket" + (P.p === 1 ? "" : "s") : fmt(P.p) + " coins";
 /** Groups of your post to start a rule from: pages, families, shared words ("all mussel (4)"). */
 function spSuggest(items) {
   // one chip per different set of items (no "all bar" next to "all bars")
@@ -5796,7 +5818,7 @@ function spSuggest(items) {
 }
 function samePriceBar() {
   const trade = st.type === "trade";
-  if (!spOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { spOpen = true; renderLists(); setTimeout(() => { const i = $("#spIn"); i && i.focus(); }, 30); } }, trade ? "＝ Ratios by group…" : "＝ Prices by group…");
+  if (!spOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { spOpen = true; sqOpen = false; renderLists(); setTimeout(() => { const i = $("#spIn"); i && i.focus(); }, 30); } }, trade ? "＝ Ratios by group…" : "＝ Prices by group…");
   const items = st.wants.filter(w => (w.name || "").trim() || w.ref);
   const ta = h("textarea", { class: "ta", id: "spIn", rows: 4, maxLength: SP_MAX_LEN, autocapitalize: "off", spellcheck: false, value: st.spText || "", "aria-label": trade ? "Ratios by group" : "Prices by group",
     placeholder: trade ? "One rule a line, e.g.\nall jams 45:89\nmussel products 60:89\nall bars 120:89" : "One rule a line, e.g.\nall jams 5x\nmussel products 6k\nall bars 800\neverything 4x" });
@@ -5869,12 +5891,55 @@ function samePriceBar() {
   show();
   return card;
 }
+/** Quantities by group: the same box as for prices — "all jams 20", "mussel products 50", "everything 100". */
+function sameQtyBar() {
+  if (!sqOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { sqOpen = true; spOpen = false; renderLists(); setTimeout(() => { const i = $("#sqIn"); i && i.focus(); }, 30); } }, "＝ Quantities by group…");
+  const items = st.wants.filter(w => (w.name || "").trim() || w.ref);
+  const ta = h("textarea", { class: "ta", id: "sqIn", rows: 4, maxLength: SP_MAX_LEN, autocapitalize: "off", spellcheck: false, value: st.sqText || "", "aria-label": "Quantities by group",
+    placeholder: "One rule a line, e.g.\neverything 100\nall jams 20\nmussel products 50" });
+  const prev = h("div", { class: "spprev" }), msg = h("div", { class: "spmsg" }), apply = h("button", { class: "btn pri", disabled: true }, "Apply");
+  let cur = { rules: [], last: new Map() };
+  const show = () => {
+    st.sqText = ta.value.slice(0, SP_MAX_LEN); saveSoon();
+    cur = spRules(st.sqText, items, "qty"); prev.textContent = "";
+    cur.rules.forEach(R => {
+      const list = R.list && R.list.length > 1;
+      const head = R.err ? "⚠ " + R.line : (list ? plural(R.list.length, "name") : R.how === "every item" ? "Every item" : R.price.rest || "Every item") + " → " + spLabel(R.price, "qty");
+      prev.append(h("div", { class: "sprule" + (R.err ? " bad" : "") },
+        h("div", { class: "sph" }, h("b", null, head), h("small", null, R.err ? R.err : plural(R.used.length, "item") + (R.how && R.how !== "every item" && !list ? " · " + R.how : ""))),
+        !R.err && R.used.length ? h("div", { class: "mchips" }, R.used.map(w => h("span", { class: "mchip" }, thumb(itemState(w), w.e, "mini"), pName(w), w.q ? h("small", null, " " + fmt(num(w.q)) + " →") : null))) : null));
+    });
+    const n = cur.last.size, same = [...cur.last].filter(([uid, R]) => { const w = items.find(x => x.uid === uid); return w && Math.round(num(w.q)) === R.price.q; }).length, bad = cur.rules.filter(R => R.err).length, keep = items.length - n;
+    msg.textContent = !cur.rules.length ? "" : (n ? plural(n - same, "item") + " will change" + (same ? " · " + same + " already at that quantity" : "") + (keep ? " · " + plural(keep, "item") + " keep theirs" : "") : "No item to change yet") + (bad ? " · " + plural(bad, "line") + " to fix ⚠" : "");
+    apply.disabled = !(n - same > 0) || bad > 0;
+    apply.textContent = bad ? "Fix the lines with ⚠ first" : "Apply to " + plural(n - same, "item");
+  };
+  apply.onclick = () => {
+    if (apply.disabled) return;
+    const snap = items.map(w => ({ uid: w.uid, q: w.q })); let k = 0;
+    cur.last.forEach((R, uid) => { const w = items.find(x => x.uid === uid); if (!w || Math.round(num(w.q)) === R.price.q) return; w.q = R.price.q ? String(R.price.q) : ""; k++; });
+    spUndo = { pid: st.id, snap, n: k, qty: 1 }; sqOpen = false; renderLists(); changed();
+    toast("Quantities set on " + plural(k, "item") + " — Undo below");
+  };
+  const sug = spSuggest(items);
+  const chips = h("div", { class: "mchips spsug" }, sug.map(x => h("button", { type: "button", class: "mchip", onclick: () => {
+    const v = ta.value.replace(/\s+$/, ""); ta.value = (v ? v + "\n" : "") + x.label + " "; ta.focus(); try { ta.setSelectionRange(ta.value.length, ta.value.length); } catch (e) {} show(); } }, x.label, h("small", null, " " + x.n))));
+  ta.addEventListener("input", debounce(show, 120));
+  const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(Math.max(ta.scrollHeight + 2, 96), 250) + "px"; };
+  ta.addEventListener("input", grow); requestAnimationFrame(grow);
+  const card = h("div", { class: "card ratiobar spcard" },
+    h("div", { class: "rb-t" }, h("b", null, "Quantities by group"), h("button", { type: "button", "aria-label": "Close", onclick: () => { sqOpen = false; renderLists(); } }, "✕")),
+    h("p", { class: "hint" }, "One rule a line: a group of your items, then the quantity — everything 100 · all jams 20 · mussel x50. Later lines win; 0 empties it."),
+    sug.length ? chips : null, ta, prev, msg, apply);
+  show();
+  return card;
+}
 /** Undo the last "by group" change (same post only). */
 function spUndoBar() {
   if (!spUndo || spUndo.pid !== st.id) return null;
-  return h("div", { class: "spundo" }, h("span", null, (st.type === "trade" ? "Ratios" : "Prices") + " changed on " + plural(spUndo.n, "item")),
+  return h("div", { class: "spundo" }, h("span", null, (spUndo.qty ? "Quantities" : st.type === "trade" ? "Ratios" : "Prices") + " changed on " + plural(spUndo.n, "item")),
     h("button", { class: "btn sm", onclick: () => { const by = new Map(spUndo.snap.map(o => [o.uid, o]));
-      st.wants.forEach(w => { const o = by.get(w.uid); if (!o) return; ["p", "pu", "ra", "rb", "give", "bat", "bra", "brb"].forEach(k => { if (o[k] === undefined) delete w[k]; else w[k] = o[k]; }); });
+      st.wants.forEach(w => { const o = by.get(w.uid); if (!o) return; ["p", "pu", "ra", "rb", "give", "bat", "bra", "brb", "q"].forEach(k => { if (!(k in o)) return; if (o[k] === undefined) delete w[k]; else w[k] = o[k]; }); });
       spUndo = null; renderLists(); if (typeof renderTarget === "function") renderTarget(); changed(); toast("Undone"); } }, "Undo"),
     h("button", { class: "btn sm", "aria-label": "Hide", onclick: () => { spUndo = null; renderLists(); } }, "✕"));
 }
@@ -8631,7 +8696,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 23:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 00:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
