@@ -1534,6 +1534,17 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dgtag{justify-self:start;max-width:100%;padding:4px 10px;border-radius:8px;background:var(--c);color:var(--f);font:800 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dgtag small{font-weight:700;opacity:.8}
 .dgcs .dlink{justify-self:start}
+
+/* update a post from a screenshot: the changes, to check */
+.updv{display:grid;gap:10px}
+.updr{display:grid;grid-template-columns:22px 24px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.updr input{width:20px;height:20px;accent-color:var(--acc)}
+.updr>div{display:grid;gap:2px;min-width:0}
+.updc{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13.5px}
+.updc s{color:var(--mut)}
+.updc small{color:var(--mut);font-weight:700}
+.updf summary{font:700 13px var(--sans);color:var(--mut);cursor:pointer}
+.updbtn{margin-top:8px;width:100%}
 </style>
 </head>
 <body data-tab="items">
@@ -2623,7 +2634,7 @@ const SPECIAL_FILE = { "Tnt_Barrel": "TNT_Barrel", "Blt_Salad": "BLT_Salad", "Ba
 const titleSnake = s => { const t = s.trim().split(/[\s_]+/).map(w => w[0].toUpperCase() + w.slice(1).toLowerCase()).join("_"); return SPECIAL_FILE[t] || t; };
 const CAT = { list: [], byId: {} };
 // the help sign (a wooden post, a paper with "!"), drawn here: it isn't a game item with a wiki picture
-const HELP_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".5" stop-color="#b07a3f"/><stop offset="1" stop-color="#7a4d22"/></linearGradient><linearGradient id="p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbe6"/><stop offset="1" stop-color="#f1e2a8"/></linearGradient></defs><rect x="56" y="58" width="16" height="66" rx="4" fill="url(#w)" stroke="#5a3715" stroke-width="3"/><path d="M26 10h76l-4 56H30z" fill="url(#p)" stroke="#8a6a2a" stroke-width="4" stroke-linejoin="round"/><path d="M58 20h12l-2 28h-8z" fill="#2b2b2b"/><circle cx="64" cy="56" r="5.5" fill="#2b2b2b"/></svg>');
+const HELP_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="b" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#fffdeb"/><stop offset="1" stop-color="#f1e9b8"/></linearGradient><linearGradient id="s" x1="0" x2="1"><stop offset="0" stop-color="#f48a3c"/><stop offset=".55" stop-color="#e8692a"/><stop offset="1" stop-color="#c4501a"/></linearGradient><linearGradient id="m" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a9474"/><stop offset="1" stop-color="#7d785b"/></linearGradient><filter id="d" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2.2" stdDeviation="2" flood-color="#3a2a10" flood-opacity=".28"/></filter></defs><ellipse cx="64" cy="121" rx="15" ry="3.6" fill="#2a1d0c" opacity=".22"/><path d="M57.5 74h13l-.6 41.5-2.6 3.6-1.6-2.8-2.3 3.4-2.1-3-2.2 2.6-1.4-3.3z" fill="url(#s)"/><path d="M66.2 74h4.3l-.6 41.5-2.6 3.6z" fill="#b5461a" opacity=".55"/><rect x="58.2" y="6" width="11.6" height="12" rx="1.6" fill="url(#s)"/><g filter="url(#d)"><path d="M18.5 15.5 106 19.8l-1.8 66.4-84-4.6z" fill="#e2d9a2"/><path d="M106 19.8l4.6 3.4-1.8 66.2-4.6-3.2z" fill="#cfc48a"/><path d="M20.2 81.6l84 4.6 4.6 3.2-83.8-4.4z" fill="#d9cf94"/><path d="M18.5 15.5 106 19.8l-1.8 66.4-84-4.6z" fill="url(#b)" stroke="#d8cd92" stroke-width="1.2" stroke-linejoin="round"/></g><path d="M54.6 27.5c0-2.2 1.9-3.9 4.3-3.8l8.6.4c2.4.1 4.1 2 3.9 4.2l-3.3 27.2c-.2 1.8-1.7 3.1-3.5 3.1h-.6c-1.8-.1-3.2-1.5-3.3-3.3z" fill="url(#m)"/><ellipse cx="63.6" cy="69.6" rx="8.2" ry="5.6" transform="rotate(3 63.6 69.6)" fill="url(#m)"/><path d="M57.6 27.6c.2-.9 1-1.4 2-1.3l3.2.2" stroke="#fff" stroke-opacity=".35" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>');
 function addProduct(p) {
   if (CAT.byId[p.id]) return CAT.byId[p.id];
   p.k = norm(p.en + " " + (p.fr || "").replace(/[~·]/g, " ") + " " + p.id.replace(/-/g, " "));
@@ -2638,7 +2649,7 @@ function buildCatalog() {
     addProduct({ id: slug(en), en, fr, e: e || "📦", cat, file: file || titleSnake(en) });
   });
   // "Help": a player helping another (usually a tree to bring back to life) — sold like an item, no game max price
-  addProduct({ id: "help", en: "Help", fr: "Aide ~ helps tree help tree helps revive help sign", e: "🪧", cat: "other", src: HELP_SVG, nomp: true });
+  addProduct({ id: "help", en: "Help", fr: "Aide ~ helps tree help tree helps revive help sign", e: "🪧", cat: "other", local: "images/help.png", fb: HELP_SVG, nomp: true });   // the help sign: images/help.png in the repo if there is one, else the drawn one
   // each built-in good in the group of where it's made (the list above); the rest by its name
   CAT.list.forEach(p => { if (p.cat === "packs" || p.cat === "ext") return; const c = goodCat(p.en); p.cat = c || (guessCat(p.en, true) !== "other" ? guessCat(p.en, true) : OLD_CAT[p.cat] || p.cat); });
   (store.get("hd5_wiki", { names: [] }).names || []).forEach(addWikiName);
@@ -2939,6 +2950,8 @@ function prodState(id) {
       if (!u || u !== d) { if (u !== d) cands.push(d); if (d2) cands.push(d2); cands.push(PROXY(d)); if (d2) cands.push(PROXY(d2)); }
       cands.push(PROXY("hayday.fandom.com/wiki/Special:FilePath/" + encodeURIComponent(p.file) + ".png"));
     }
+    if (p.local && !LOCAL.has(id)) cands.push(p.local);                          // a picture put in the repo (no need for the manifest)
+    if (p.fb) cands.push(p.fb);                                                  // a drawn picture when the game's can't load
     loadChain(s, [...new Set(cands)], !own);
   })();
   return s;
@@ -5427,6 +5440,7 @@ function renderLists() {
       h("small", null, "Import: a screenshot of a post (yours or another seller's) or its text — the items, quantities and prices come in at once.")));
   }
   if (st.wants.length > 1) wl.append(clearAllBtn());
+  if (st.wants.length) wl.append(h("button", { class: "btn sm dashed updbtn", onclick: () => { IMP.mode = "upd"; tab("imp"); } }, "↻ Update quantities & prices from a screenshot"));
   $("#lfilter").hidden = st.wants.length + st.have.length < 7;
   if ($("#lfilter").hidden) $("#lf").value = ""; else applyListFilter();
   renderSummary(); requestAnimationFrame(updJump);
@@ -8400,7 +8414,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 23:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 00:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -11839,7 +11853,8 @@ async function impRun(files, text) {
     IMP.res = m === "stopped" ? null : { err: /internet|slow connection/.test(m) ? "The text reader couldn't be loaded (" + m + "). Check your connection and try again, or paste the text of the post instead." : "Couldn't read it: " + m + ". Try again, or paste the text of the post." };
   }
   IMP.busy = null; IMP.say = null;
-  if (IMP.res && !IMP.res.err && IMP.res.posts) { try { return impCreate(); } catch (e) { IMP.res = { err: "The post couldn't be made: " + ((e && e.message) || e) }; } }
+  if (IMP.res && !IMP.res.err && IMP.res.posts && IMP.mode === "upd" && st) { try { return impUpdate(); } catch (e) { IMP.res = { err: "The post couldn't be updated: " + ((e && e.message) || e) }; } }
+  else if (IMP.res && !IMP.res.err && IMP.res.posts) { try { return impCreate(); } catch (e) { IMP.res = { err: "The post couldn't be made: " + ((e && e.message) || e) }; } }
   renderImport();
 }
 function renderImport() {
@@ -11847,8 +11862,11 @@ function renderImport() {
   const fileIn = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) impRun(f, ""); } });
   const ta = h("textarea", { class: "ta", rows: 5, value: IMP.text, placeholder: "Or paste the text of your post (Discord: long-press the message → Copy Text). ~~struck~~ lines become “out of stock”.", oninput: e => { IMP.text = e.target.value; } });
   out.append(h("div", { class: "card fieldset" },
-    h("div", { class: "ch" }, h("h2", null, "Import a post")),
-    h("p", { class: "hint" }, "A picture made with Market Manager (the file or a screenshot of it), a screenshot of your Discord message, a picture made by another post maker, or the text → a new post, opened right away. What can't be recognised is kept as written, or marked “?” for you to pick."),
+    h("div", { class: "ch" }, h("h2", null, IMP.mode === "upd" ? "Update a post" : "Import a post")),
+    st ? h("div", { class: "seg" }, h("button", { class: IMP.mode === "upd" ? "" : "on", onclick: () => { IMP.mode = ""; renderImport(); } }, "＋ New post"),
+      h("button", { class: IMP.mode === "upd" ? "on" : "", onclick: () => { IMP.mode = "upd"; renderImport(); } }, "↻ Update “" + (st.name || TYPES[st.type].name) + "”")) : null,
+    IMP.mode === "upd" && st ? h("p", { class: "hint" }, "Screenshots or text of the post → only the items already in “" + (st.name || TYPES[st.type].name) + "” get the quantities, prices" + (st.type === "trade" ? ", ratios" : "") + " and stock read. Nothing is added; you check the changes first.") : null,
+    IMP.mode === "upd" && st ? null : h("p", { class: "hint" }, "A picture made with Market Manager (the file or a screenshot of it), a screenshot of your Discord message, a picture made by another post maker, or the text → a new post, opened right away. What can't be recognised is kept as written, or marked “?” for you to pick."),
     h("button", { class: "btn pri full", onclick: () => fileIn.click() }, "📷 Screenshots of the post"), fileIn, ta,
     h("button", { class: "btn full", onclick: () => { if (!IMP.text.trim()) return toast("Paste the text first"); impRun(null, IMP.text); } }, "Read the text")));
   if (IMP.busy) { out.append(h("div", { class: "card scanbusy" }, h("span", { class: "spin" }), h("span", { id: "impMsg" }, IMP.busy), h("button", { class: "btn sm", onclick: () => { IMP.stop = true; IMP.busy = null; IMP.say = null; renderImport(); } }, "Stop"))); return; }
@@ -11914,6 +11932,55 @@ function impCreate() {
   IMP.res = null; IMP.text = ""; selectProfile(first.id); tab("items");
   requestAnimationFrame(() => { const on = document.querySelector("#profiles .pchip.on"); if (on) on.classList.add("fresh"); });
   toast((made > 1 ? made + " posts imported ✔" : "Post imported ✔") + (chk ? " — " + plural(chk, "item") + " to pick (?)" : ""));
+}
+/* ---------- update a post from a screenshot / text: only the items already in it ---------- */
+/** What was read, matched to the current post's items: quantities, prices, ratios, out of stock. Nothing is added. */
+function impDiff(posts) {
+  const key = x => x.ref ? "r:" + x.ref : x.name && x.name !== "?" ? "n:" + norm(x.name) : "";
+  const pool = new Map();
+  posts.forEach(P => [["wants", P.wants || []], ["have", P.have || []]].forEach(([side, L]) => L.forEach(x => { const k = key(x); if (!k) return; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(Object.assign({ side }, x)); })));
+  const used = new Set(), rows = [], missing = [], vente = st.type !== "trade";
+  const priceT = (p, pu) => p === "" || p == null ? "—" : pu === "xmp" ? fmtR(num(p)) + "×MP" : btShort(num(p)) + (pu === "ring" ? " rings" : pu === "blanket" ? " blankets" : "");
+  [["wants", st.wants || []], ["have", st.type === "trade" ? st.have || [] : []]].forEach(([side, L]) => L.forEach(it => {
+    const k = key(it.ref ? it : { name: it.name }); if (!k) return;
+    const cand = (pool.get(k) || []).filter(x => !used.has(x)), r = cand.find(x => x.side === side) || cand[0];
+    if (!r) { missing.push(it); return; }
+    used.add(r);
+    const ch = [], set = {};
+    if (r.q !== undefined && r.q !== "" && num(r.q) !== num(it.q)) { ch.push(["Qty", it.q ? fmt(num(it.q)) : "—", fmt(num(r.q))]); set.q = String(num(r.q)); }
+    if (vente && side === "wants" && r.p !== undefined && r.p !== "" && (num(r.p) !== num(it.p) || (r.pu || "coin") !== (it.pu || "coin"))) { ch.push(["Price", priceT(it.p, it.pu), priceT(r.p, r.pu || "coin")]); set.p = String(r.p); set.pu = r.pu || "coin"; }
+    if (!vente && side === "wants" && num(r.ra) > 0 && num(r.rb) > 0 && (num(r.ra) !== num(it.ra) || num(r.rb) !== num(it.rb))) { ch.push(["Ratio", num(it.rb) ? fmtR(num(it.rb)) + " : " + fmtR(num(it.ra)) : "—", fmtR(num(r.rb)) + " : " + fmtR(num(r.ra))]); set.ra = String(r.ra); set.rb = String(r.rb); }
+    // out of stock when read struck; back in stock only when it's read with a quantity
+    if ((r.oos && !it.oos) || (!r.oos && it.oos && num(r.q) > 0)) { ch.push(["", it.oos ? "out of stock" : "in stock", r.oos ? "out of stock" : "back in stock"]); set.oos = r.oos ? 1 : 0; }
+    if (ch.length) rows.push({ it, ch, set });
+  }));
+  const extra = []; pool.forEach(L => L.forEach(x => { if (!used.has(x)) extra.push(x); }));
+  return { rows, missing, extra };
+}
+function impUpdate() {
+  const D = impDiff(IMP.res.posts || []), name = st.name || TYPES[st.type].name;
+  IMP.res = null; IMP.busy = null; renderImport();
+  const nm = x => x.ref && CAT.byId[x.ref] ? (CAT.byId[x.ref].parts ? giveName({ ref: x.ref }) : CAT.byId[x.ref].en) : x.name || x.hint || "?";
+  const pic = x => { const p = x.ref && CAT.byId[x.ref]; return p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"); };
+  const on = new Set(D.rows);
+  const body = h("div", { class: "updv" });
+  if (!D.rows.length) body.append(h("p", { class: "hint" }, D.missing.length === (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0)
+    ? "None of the items read is in “" + name + "”. Is it the right post?" : "Everything read is the same as in “" + name + "” — nothing to change."));
+  else body.append(h("p", { class: "hint" }, "Only the items already in “" + name + "” are updated — nothing is added. Untick what you want to keep as it is."));
+  D.rows.forEach(R => {
+    const cb = h("input", { type: "checkbox", checked: true, onchange: e => { if (e.target.checked) on.add(R); else on.delete(R); btn.textContent = "Update " + plural(on.size, "item"); btn.disabled = !on.size; } });
+    body.append(h("label", { class: "updr" }, cb, pic(R.it), h("div", null, h("b", null, nm(R.it)),
+      h("div", { class: "updc" }, R.ch.map(([k, a, b]) => h("span", null, k ? h("small", null, k + " ") : null, h("s", null, a), " → ", h("b", null, b)))))));
+  });
+  const fold = (t, L) => L.length ? h("details", { class: "updf" }, h("summary", null, t + " (" + L.length + ")"), h("p", { class: "hint" }, L.map(nm).join(" · "))) : null;
+  body.append(...[fold("Not in the screenshots — unchanged", D.missing), fold("Read but not in this post — ignored", D.extra)].filter(Boolean));
+  const btn = h("button", { class: "btn pri full", disabled: !D.rows.length, onclick: () => {
+    undoHint("“" + name + "” updated from a screenshot");
+    on.forEach(R => { Object.entries(R.set).forEach(([k, v]) => { if (k === "oos" && !v) delete R.it.oos; else R.it[k] = v; }); });
+    closeSheet(); renderAll(); changed(); tab("items"); toast(plural(on.size, "item") + " updated ✔");
+  } }, D.rows.length ? "Update " + plural(D.rows.length, "item") : "Nothing to update");
+  body.append(btn);
+  openSheet("Update “" + name + "”", body);
 }
 $("#impBtn").onclick = () => tab("imp");
 
