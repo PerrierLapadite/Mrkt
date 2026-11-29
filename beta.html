@@ -7424,7 +7424,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 01:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 02:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7697,14 +7697,14 @@ function scanGlyphs(P) {
   return out;
 }
 /** Which digit is this glyph (null = not a digit). */
-function scanDigit(g) {
+function scanDigit(g, loose) {
   let best = null, bd = 1e9, second = 1e9;
   for (const k in DIGITS) for (const t of DIGITS[k]) {
     let s = 0; for (let i = 0; i < 140; i++) { const e = g.v[i] - t.v[i]; s += e * e; }
     const dd = Math.sqrt(s / 140) + 1.2 * Math.abs(g.r - t.r);
     if (dd < bd) { if (best !== k) second = bd; bd = dd; best = k; } else if (k !== best && dd < second) second = dd;
   }
-  return bd < .34 ? { k: best, d: bd, gap: second - bd } : null;
+  return bd < (loose || .34) ? { k: best, d: bd, gap: second - bd } : null;
 }
 /** Digits side by side, same height and line → numbers. */
 function scanNumbers(P) {
@@ -7716,12 +7716,33 @@ function scanNumbers(P) {
   });
   const nums = [];
   groups.forEach(n => {
-    const ds = n.g.map(scanDigit);
-    if (ds.some(x => !x)) return;                         // a letter inside → a title, not a quantity
+    let ds = n.g.map(g => scanDigit(g)), fix = false;
+    // on a small or blurry picture (a video), a white speck of the picture behind, or the thin white seam between two
+    // digits, comes out as a little extra glyph: shorter than the digits and narrow → left out, it is not a digit
+    // (at most 2 specks, and fewer than the digits: a word with one round letter read as "0" stays a word)
+    // a thin "1" a bit off its template (blur): narrow, as tall as the digits, nearest to "1"
+    if (ds.some(x => x)) { const hd0 = Math.max(...n.g.filter((g, i) => ds[i]).map(g => g.h));
+      n.g.forEach((g, i) => { if (ds[i] || g.r >= .36 || g.h < .9 * hd0) return; const l = scanDigit(g, .46); if (l && l.k === "1") ds[i] = Object.assign(l, { gap: 0 }); }); }
+    const nNull = ds.filter(x => !x).length;
+    if (nNull && nNull <= 2 && nNull < ds.length - nNull) {
+      const hd = Math.max(...n.g.filter((g, i) => ds[i]).map(g => g.h)), wd = n.g.filter((g, i) => ds[i] && ds[i].k !== "1").map(g => g.w).sort((a, b) => a - b), wm = wd.length ? wd[wd.length >> 1] : hd * .5;
+      const keep = n.g.map((g, i) => {
+        if (ds[i]) return true;
+        if (g.h < .85 * hd) { if (g.w > .55 * wm) fix = true; return false; }
+        // squeezed between two digits with no room for one more, or mostly over the digit beside it
+        const A = n.g.filter((x, j) => ds[j]), L = A.filter(x => x.x0 < g.x0).pop(), Rr = A.find(x => x.x0 > g.x0);
+        if (L && Rr && Rr.x0 - L.x1 < .2 * hd) return false;
+        const ov = x => x ? Math.max(0, Math.min(x.x1, g.x1) - Math.max(x.x0, g.x0)) / g.w : 0;
+        if (Math.max(ov(L), ov(Rr)) > .4) return false;
+        return true;
+      });
+      n.g = n.g.filter((g, i) => keep[i]); ds = ds.filter((x, i) => keep[i]);
+    }
+    if (!ds.length || ds.some(x => !x)) return;           // a letter inside → a title, not a quantity
     const h = Math.max(...n.g.map(g => g.h)), pad = Math.round(h * .14);
     nums.push({ q: +ds.map(x => x.k).join(""), txt: ds.map(x => x.k).join(""), h,
       x0: Math.min(...n.g.map(g => g.x0)) - pad, y0: Math.min(...n.g.map(g => g.y0)) - pad, x1: Math.max(...n.g.map(g => g.x1)) + pad, y1: Math.max(...n.g.map(g => g.y1)) + pad,
-      sure: ds.every(x => x.gap > .05) });
+      sure: !fix && ds.every(x => x.gap > .05) });
   });
   return nums;
 }
@@ -7755,6 +7776,26 @@ function oneEach(rows) {
     });
     if (!moved) break;
   }
+}
+/** The barn and the silo list items by quantity, biggest first. A number that breaks that order (or wasn't read) sits
+ *  between its two neighbours: "3" between 93 and 90 can only be 93 (a first digit lost on a small, blurry video), and a
+ *  number between 131 and 131 is 131. Mended only when one value fits; the line stays orange, to check. */
+function qRepair(rows) {
+  const L = rows.filter(r => r.on !== false), ok = r => typeof r.q === "number" && !isNaN(r.q);
+  const bad = new Set();
+  L.forEach((r, i) => { if (!ok(r)) { bad.add(r); return; }
+    const p = L.slice(0, i).reverse().find(ok), n = L.slice(i + 1).find(ok);
+    if ((p && r.q > p.q && (!n || p.q >= n.q)) || (n && r.q < n.q && (!p || p.q >= n.q))) bad.add(r); });
+  L.forEach((r, i) => {
+    if (!bad.has(r)) return;
+    const p = L.slice(0, i).reverse().find(x => ok(x) && !bad.has(x)), n = L.slice(i + 1).find(x => ok(x) && !bad.has(x));
+    if (!p || !n || p.q < n.q) return;
+    const hi = p.q, lo = n.q, c = new Set();
+    if (hi === lo) c.add(hi);
+    else if (ok(r)) { const t = String(r.q); for (let d = 1; d <= 9; d++) c.add(+(d + t)); for (let d = 0; d <= 9; d++) c.add(+(t + d)); }
+    const fit = [...c].filter(v => v >= lo && v <= hi);
+    if (fit.length === 1) { r.q = fit[0]; r.qSure = false; r.sure = false; r.qMended = true; }
+  });
 }
 /** The barn and the silo list items by quantity, biggest first: a number bigger than the one before it was misread. */
 function qOrderCheck(list) {
@@ -8516,7 +8557,12 @@ async function scanVideo(file, pool, say, shot) {
   // each item is once in the barn: the same item in two segments (closed and opened again, scrolled back…) → the best view
   const best = new Map(); rows.forEach(r => { if (!r.ref) return; const b = best.get(r.ref); if (!b || (r.sure && !b.sure) || (r.sure === b.sure && r.wt > b.wt)) best.set(r.ref, r); });
   // a different quantity = a different square read as the same item → kept, to be checked (never lost silently)
-  const kept = rows.filter(r => { if (!r.ref) return true; const b = best.get(r.ref); return b === r || b.seg === r.seg || (!isNaN(r.q) && !isNaN(b.q) && r.q !== b.q); });
+  // and the same square only if a neighbour is the same too: two different squares side by side with the same quantity
+  // (a cheese fondue read as the lemon cake next to it, both 9) must both stay — one of them is to check, not lost
+  const segOf = new Map(); rows.forEach(r => { if (!segOf.has(r.seg)) segOf.set(r.seg, []); segOf.get(r.seg).push(r); });
+  const nb = r => { const L = segOf.get(r.seg), i = L.indexOf(r); return [L[i - 1], L[i + 1]].filter(Boolean).map(x => x.ref).filter(Boolean); };
+  const same = (r, b) => { const a = nb(r), c = nb(b); return !a.length || !c.length || a.some(x => c.includes(x)); };
+  const kept = rows.filter(r => { if (!r.ref) return true; const b = best.get(r.ref); return b === r || b.seg === r.seg || (!isNaN(r.q) && !isNaN(b.q) && r.q !== b.q) || !same(r, b); });
   // in the barn's order: the most complete pass gives it, the others' items go next to their neighbours
   const bySeg = new Map(); rows.forEach((r, i) => { if (!bySeg.has(r.seg)) bySeg.set(r.seg, []); bySeg.get(r.seg).push(r); });
   const ref = [...bySeg.values()].sort((a, b) => b.length - a.length)[0] || [], pos = new Map();
@@ -8524,7 +8570,7 @@ async function scanVideo(file, pool, say, shot) {
   bySeg.forEach(list => { let last = -1, k = 0; list.forEach(r => { if (r.ref && pos.has(r.ref) && list !== ref) { last = pos.get(r.ref); k = 0; } r.pos = list === ref ? ref.indexOf(r) : r.ref && pos.has(r.ref) ? pos.get(r.ref) : last + (++k) / 1000; }); });
   kept.sort((a, b) => a.pos - b.pos);
   // two squares given the same item: one is wrong → the one it fits less takes its next guess if it's close, and both stay orange
-  oneEach(kept);
+  oneEach(kept); qRepair(kept);
   const cnt = new Map(); kept.forEach(r => { if (r.ref) cnt.set(r.ref, (cnt.get(r.ref) || 0) + 1); });
   kept.forEach(r => { if (r.ref && cnt.get(r.ref) > 1) r.sure = false; });
   return { rows: kept, frames: R.frames.length, played: R.played };
