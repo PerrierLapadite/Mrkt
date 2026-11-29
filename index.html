@@ -1575,6 +1575,33 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .pchip.add{width:auto!important;padding:0 16px!important;font:750 15px var(--sans)!important;gap:6px!important}
 .pchip.add span:first-child{font-size:20px;font-weight:500}
 @media (max-width:999px){.pchip{height:42px!important;font-size:15px!important;padding:0 14px 0 12px!important}.pchip.add .pal{display:none}.pchip.add{width:42px!important;padding:0!important;justify-content:center}}
+
+/* Items → Bottom of the picture: the big line ("DM to buy") is edited where people look for it, with the notes */
+.ctain{font-weight:750;font-size:16px}
+.lbls{font-weight:600;text-transform:none;letter-spacing:0;color:var(--mut)}
+
+/* notes → deals: what was understood */
+.nrbox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:-2px}
+.nrh{font:800 12px var(--sans);color:var(--ok);width:100%}
+.nrc{padding:5px 10px;border-radius:9px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ink);font:700 13px var(--sans)}
+.nrbox .hint{width:100%}
+
+/* phone, Picture: condensed — the picture, Tall/Wide, the switches and the buttons on one screen */
+@media (max-width:999px){
+  #preview:not([data-pv=design]) .pv-wrap{padding:10px}
+  #preview:not([data-pv=design]) .pvtabs{margin-bottom:8px}
+  #preview:not([data-pv=design]) .cvbox{padding:8px}
+  #preview:not([data-pv=design]) #cv{max-height:none}
+  .pvshape{margin:8px 0 0!important;display:flex!important;justify-content:center;align-items:center;gap:10px}
+  .pvshape small{display:none}
+  .pvshape .seg{min-width:0!important}
+  .pvshape .seg button{min-height:34px!important;padding:0 12px!important;font-size:13px!important}
+  .pv-meta{margin:6px 0 0!important;font-size:12px!important}
+  .pvlinks{margin:2px 0 4px!important;gap:2px 14px!important}
+  .pvsw{padding:3px 2px!important}
+  .pv-actions{margin-top:6px!important}
+  .pv-actions .btn{min-height:44px!important}
+}
 </style>
 </head>
 <body data-tab="items">
@@ -1641,8 +1668,10 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       </div>
 
       <div class="card fieldset">
-        <div class="ch"><h2 id="dealsH">Notes</h2></div>
-        <div><textarea class="ta" data-k="details" rows="3" placeholder="One line per point — start with “-” for a bullet"></textarea></div>
+        <div class="ch"><h2 id="dealsH">Bottom of the picture</h2></div>
+        <div><label class="lbl">Big line</label><input class="inp ctain" data-k="cta" maxlength="40" placeholder="e.g. DM to buy — empty: none"></div>
+        <div><label class="lbl">Notes <small class="lbls">(under it, small)</small></label><textarea class="ta" data-k="details" rows="3" placeholder="One line per point — e.g. Paid in coins · −10% from 300 items (set up by itself)"></textarea></div>
+        <div class="nrbox" id="nrBox" hidden></div>
         <div id="dealsMore">
         <button type="button" class="more" id="dealsTog"><span id="dealsT">Discount &amp; total</span><small id="dealsSum"></small><i>›</i></button>
         <div class="fieldset" id="dealsBody" hidden>
@@ -1655,6 +1684,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <div class="pct" id="discBox">
           <div><label class="lbl">Discount</label><div class="box"><input id="disc" inputmode="decimal" placeholder="0"><span class="u">%</span></div></div>
           <div><label class="lbl">Discount name</label><input class="inp" data-k="discLabel" placeholder="Bundle deal"></div>
+          <div><label class="lbl">From (items in one order)</label><input class="inp" id="discAt" inputmode="numeric" placeholder="empty: always"></div>
         </div>
         <label class="switch">Show the total<input type="checkbox" id="showTot"></label>
         <div><label class="lbl">Total in</label><div class="seg" id="totSeg"><button data-u="coins">Coins</button><button data-u="rings">Rings</button><button data-u="blankets">Blankets</button></div></div>
@@ -3121,6 +3151,120 @@ const isCur = u => u === "ring" || u === "blanket";
 /** Conversions shown for the current post (≈ rings, ≈ blankets). */
 const convs = () => ["ring", "blanket"].filter(k => k === "ring" ? st.showR !== false : st.showB !== false);
 /** Buying posts — bulk bonus tiers: when someone sells me at least `at`% of an item's quantity at once, I pay +`pct`%. */
+/* ---------- notes → deals: a bulk bonus, a discount, a bulk ratio written in the notes is set up by itself ---------- */
+/** One number as written: 300 · 1,500 · 1 500 · 1.5k · 2m */
+const nrNum = t => { if (t == null) return 0; t = String(t).toLowerCase().replace(/\s/g, ""); const k = /k$/.test(t) ? 1e3 : /m$/.test(t) ? 1e6 : 1; t = t.replace(/[km]$/, ""); if (/^\d{1,3}([.,]\d{3})+$/.test(t)) t = t.replace(/[.,]/g, ""); return (parseFloat(t.replace(",", ".")) || 0) * k; };
+const NR_N = "(\\d[\\d.,]*\\s?[km]?)";
+const NR_UNIT = "(items?|pcs|pieces?|pi[eè]ces?|objets?|articles?|units?|unités?|products?|produits?|sets?|bem|sem|lem|tem|tool\\s*sets?|ensembles?|coins?|gold|pi[eè]ces d'or|%)";
+const nrUnit = u => !u ? "" : /^(sets?|bem|sem|lem|tem|tool|ensembles?)/.test(u) ? "sets" : /^(coins?|gold)/.test(u) ? "coins" : u === "%" ? "pct" : "items";
+/** Read one line of notes. → null (just a note) or { kind: "disc" | "bonus" | "ratio", pct, at, unit, ratio: [new a, new b], old: [a, b] } */
+function nrLine(raw, type) {
+  let s = " " + raw.toLowerCase().replace(/[−–—]/g, "-").replace(/≥|=>(?=\s*\d)/g, " >= ").replace(/[’']/g, "'").replace(/\s+/g, " ") + " ";
+  // ratios "40:89", with the one it replaces ("instead of 45:89", "au lieu de 45:89", "45:89 → 40:89")
+  const R = [...s.matchAll(/(\d+(?:[.,]\d+)?)\s*[:\/]\s*(\d+(?:[.,]\d+)?)/g)].map(m => ({ a: nrNum(m[1]), b: nrNum(m[2]), i: m.index, n: m[0].length }));
+  // ×MP prices "3.5xmp instead of 4xmp"
+  const X = [...s.matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(?:m\.?p\.?|max(?:\s*price)?)?(?![a-z])/g)].map(m => ({ v: nrNum(m[1]), i: m.index, n: m[0].length }));
+  const OLDW = /instead\s+of|au\s+lieu\s+(?:de|du|des)|rather\s+than|plut[oô]t\s+que|\bnot\b|\bvs\.?|\bwas\b|\bnormal(?:ly|ement)?\b|\busual(?:ly)?\b|d'habitude|\bcontre\b|\bpas\b/;
+  const ARROW = /->|→|=>|\bbecomes?\b|\bdevient\b|\bnow\b|\bthen\b/;
+  const pair = L => { if (L.length < 2) return L.length ? { nw: L[0] } : null; const mid = s.slice(L[0].i + L[0].n, L[1].i);
+    if (ARROW.test(mid)) return { nw: L[1], old: L[0] }; return { nw: L[0], old: L[1] }; };   // "A instead of B", "A (au lieu de B)", "A not B"
+  // percents: a bonus / a discount — or, before "of the quantity", how much of an item
+  const P = [...s.matchAll(/([+-]?)\s*(\d+(?:[.,]\d+)?)\s*%(\s*(?:of|de|du|des)\s+(?:the\s+|la\s+|l'|le\s+|an?\s+|each\s+|chaque\s+)?(?:quantit|qty|item|stock|objet|article|amount)[a-zé]*)?/g)];
+  const pcts = P.filter(m => !m[3]).map(m => ({ sign: m[1], v: nrNum(m[2]) })), pctAt = P.find(m => m[3]);
+  // what's left once the ratios, prices and percents are out: the threshold ("more than 300 items", "10+ BEM sets", "dès 100")
+  let t = s; [...R, ...X].forEach(m => { t = t.slice(0, m.i) + " ".repeat(m.n) + t.slice(m.i + m.n); }); t = t.replace(/[+-]?\s*\d+(?:[.,]\d+)?\s*%/g, m => " ".repeat(m.length));
+  let at = 0, unit = "";
+  const T1 = new RegExp("(?:more\\s+than|over|above|at\\s+least|min(?:imum)?|from|starting\\s+(?:at|from)|>=?|plus\\s+de|au\\s+moins|[aà]\\s+partir\\s+de|d[eè]s|au[- ]del[aà]\\s+de|sup[eé]rieur\\s+[aà]|beyond|exceeding|past)\\s*" + NR_N + "\\s*" + NR_UNIT + "?"),
+    T2 = new RegExp(NR_N + "\\s*\\+\\s*" + NR_UNIT + "?"),
+    T3 = new RegExp(NR_N + "\\s*" + NR_UNIT + "\\s*(?:or\\s+more|and\\s+(?:more|up|over|above)|ou\\s+plus|et\\s+plus|minimum|min\\b|\\+)"),
+    T4 = new RegExp("(?:buy|buying|take|taking|order|ordering|sell|selling|purchase|get|prends?|prenez|ach[eè]tes?|achetez|vends?|vendez|commandes?|commandez|for|pour|on|sur|with|avec)\\s+(?:me\\s+|moi\\s+|us\\s+|nous\\s+)?" + NR_N + "\\s*" + NR_UNIT);
+  for (const re of [T1, T2, T3, T4]) { const m = t.match(re); if (m && nrNum(m[1]) > 0) { at = nrNum(m[1]); unit = nrUnit((m[2] || "").trim()); break; } }
+  if (pctAt) { at = nrNum(pctAt[2]); unit = "pct"; }
+  if (!at && /full\s+(?:quantity|amount|stock)|everything\s+at\s+once|all\s+(?:of\s+it|at\s+once)|the\s+whole\s+(?:quantity|stock|lot)|toute?\s+la\s+(?:quantit[eé]|totalit[eé])|tout\s+(?:le\s+stock|d'un\s+coup)|la\s+totalit[eé]|en\s+entier/.test(s)) { at = 100; unit = "pct"; }
+  const OFF = /\boff\b|discount|remise|r[eé]duc|rabais|cheaper|less|moins|promo|sale\b|soldes?|saving|[eé]conomi/, ON = /bonus|extra|more\s+(?:coins|money|per)|en\s+plus|suppl[eé]ment|major|top\s*up|pay\s+(?:you\s+)?more|je\s+paie\s+plus|\bplus\s+cher/;
+  if (type === "trade") {
+    const r = pair(R); if (!r || !at) return null;
+    return { kind: "ratio", ratio: [r.nw.a, r.nw.b], old: r.old ? [r.old.a, r.old.b] : null, at, unit: unit === "pct" ? "" : unit };
+  }
+  // the % (or a price change written in ×MP)
+  let pct = 0, sign = "";
+  if (pcts.length) { pct = pcts[0].v; sign = pcts[0].sign; }
+  else { const x = pair(X); if (x && x.old && x.old.v > 0) { const d = (x.nw.v - x.old.v) / x.old.v * 100; pct = Math.abs(Math.round(d * 10) / 10); sign = d < 0 ? "-" : "+"; } }
+  if (!(pct > 0 && pct < 100)) return null;
+  if (type === "vente") {
+    if (sign === "+" || (!sign && ON.test(s) && !OFF.test(s))) return null;
+    if (!sign && !OFF.test(s) && !at) return null;              // a bare "10%" with nothing else isn't a deal
+    return { kind: "disc", pct, at: unit === "pct" ? 0 : at, unit: unit === "coins" ? "coins" : "items" };
+  }
+  if (type === "achat") {
+    if (sign === "-" || (!sign && OFF.test(s) && !ON.test(s))) return null;
+    if (!sign && !ON.test(s) && !at) return null;
+    return { kind: "bonus", pct, at: at || 1, unit: unit === "pct" ? "pct" : "items" };
+  }
+  return null;
+}
+const noteRulesOf = (text, type) => String(text || "").split("\n").map((l, i) => { const r = l.trim() ? nrLine(l, type) : null; return r ? Object.assign(r, { li: i, line: l.trim() }) : null; }).filter(Boolean);
+/** Which ratio group a "40:89 instead of 45:89" note is about, and in which order its numbers are (as shown: get : give). */
+function nrTarget(G, r) {
+  const [x, y] = r.ratio, eq = (a, b) => Math.abs(a - b) < 1e-6;
+  if (r.old) { const [o1, o2] = r.old;
+    for (const g of G) { const ra = num(g.ra), rb = num(g.rb);
+      if (eq(rb, o1) && eq(ra, o2)) return { g, rb: x, ra: y };
+      if (eq(ra, o1) && eq(rb, o2)) return { g, ra: x, rb: y }; } }
+  let best = null;   // no old ratio: the group with the same number at the same place, the other number closest
+  G.forEach(g => { const ra = num(g.ra), rb = num(g.rb);
+    if (eq(ra, y) && !eq(rb, x)) { const d = Math.abs(rb - x); if (!best || d < best.d) best = { g, rb: x, ra: y, d }; }
+    if (eq(rb, y) && !eq(ra, x)) { const d = Math.abs(ra - x); if (!best || d < best.d) best = { g, ra: x, rb: y, d }; } });
+  if (best) return best;
+  return G.length === 1 && !(eq(num(G[0].rb), x) && eq(num(G[0].ra), y)) ? { g: G[0], rb: x, ra: y } : null;
+}
+/** The notes' deals, set up: a discount (selling), bulk bonus tiers (buying), bulk ratios (trade). What was set by hand stays;
+    what came from the notes follows them (a line deleted → its deal goes). The lines understood aren't repeated on the picture:
+    the picture shows the deal itself, in its usual place. */
+function applyNoteRules() {
+  if (!st) return [];
+  const R = noteRulesOf(st.details, st.type);
+  if (st.type === "vente") {
+    const r = R.filter(x => x.kind === "disc").pop();
+    if (r) { if (!st.discAuto) st._discMan = { disc: st.disc || "", discAt: st.discAt || "", discAtU: st.discAtU || "" };
+      st.disc = String(r.pct); st.discAt = r.at ? String(r.at) : ""; st.discAtU = r.unit === "coins" ? "coins" : ""; st.discAuto = 1; r.ok = 1; }
+    else if (st.discAuto) { const m = st._discMan || {}; st.disc = m.disc || ""; st.discAt = m.discAt || ""; st.discAtU = m.discAtU || ""; delete st.discAuto; delete st._discMan; }
+  } else if (st.type === "achat") {
+    const L = R.filter(x => x.kind === "bonus").slice(0, 4);
+    st.bulk = (st.bulk || []).filter(t => !t.auto).concat(L.map(r => ({ mode: r.unit === "pct" ? "pct" : "order", at: String(r.at), pct: String(r.pct), auto: 1 })));
+    L.forEach(r => { r.ok = 1; });
+  } else {
+    st.wants.forEach(w => { if (w.bauto) { delete w.bat; delete w.bra; delete w.brb; delete w.bauto; } });
+    const G = ratioGroups(st.wants).filter(g => !g.none && num(g.ra) > 0 && num(g.rb) > 0);
+    R.filter(x => x.kind === "ratio").forEach(r => { const tg = nrTarget(G, r); if (!tg) return;
+      if (tg.g.items.some(w => num(w.bat) > 0 && !w.bauto)) return;                 // a bulk ratio set by hand stays
+      tg.g.items.forEach(w => { w.bat = String(r.at); w.bra = String(tg.ra); w.brb = String(tg.rb); w.bauto = 1; }); r.ok = 1; r.g = tg.g; r.tr = tg; });
+  }
+  const ok = R.filter(r => r.ok);
+  st.nrHide = ok.map(r => r.line);
+  if (!st.nrHide.length) delete st.nrHide;
+  return ok;
+}
+/** The notes as the picture shows them: without the lines turned into deals (kept when the picture can't show that deal:
+    a trade's bulk ratio is written over its group — no groups, the note line stays). */
+const picNotes = keep => { if (keep) return (st.details || "").trim(); const hide = new Set(st.nrHide || []); return (st.details || "").split("\n").filter(l => !hide.has(l.trim())).join("\n").trim(); };
+const discAtTxt = T => T.catU === "coins" ? "on orders of " + fmt(T.cat) + "+ coins" : "from " + fmt(T.cat) + " items in one order";
+/** Under the notes: what was understood (and set up). */
+function renderNoteRules() {
+  const box = $("#nrBox"); if (!box) return; box.textContent = "";
+  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line));
+  if (st.type === "trade") { const G = ratioGroups(st.wants).filter(g => !g.none && num(g.ra) > 0 && num(g.rb) > 0);
+    R.forEach(r => { const tg = nrTarget(G, r); if (tg) { r.tr = tg; r.g = tg.g; } }); }
+  if (!R.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.append(h("span", { class: "nrh" }, "✓ Set up from your notes"), ...R.map(r => h("span", { class: "nrc" },
+    r.kind === "disc" ? "−" + fmtR(r.pct) + "% " + (r.at ? (r.unit === "coins" ? "on orders of " + fmt(r.at) + "+ coins" : "from " + fmt(r.at) + " items") : "on everything")
+    : r.kind === "bonus" ? "+" + fmtR(r.pct) + "% " + (r.unit === "pct" ? (r.at >= 100 ? "for the full quantity" : "for " + fmtR(r.at) + "% of an item") : r.at > 1 ? "from " + fmt(r.at) + " items" : "on everything")
+    : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""))),
+    h("small", { class: "hint" }, "Shown on the picture as a deal (not repeated in the notes). Delete the line to remove it."));
+}
+let nrT = 0;
+const scheduleNoteRules = () => { clearTimeout(nrT); nrT = setTimeout(() => { applyNoteRules(); st.nrSrc = st.details || ""; renderNoteRules(); renderDeals(); if (st.type === "trade") renderLists(); renderSummary(); changed(); }, 350); };
 function bulkTiers(p) {
   p = p || st;
   if (!p || p.type !== "achat" || !Array.isArray(p.bulk)) return [];
@@ -3850,9 +3994,9 @@ function drawBeta0() {
   const wants = PG.n > 1 ? allW.slice(PG.cut[pi], PG.cut[pi + 1]) : allW;
   let S = 300; const G = st.bSpace === "compact" ? 4 : st.bSpace === "airy" ? 40 : (!st.bSpace && allW.length > 40) ? 8 : T.tile === "polaroid" || T.tile === "sticker" ? 22 : 14, M = st.bSpace === "airy" ? 76 : st.bSpace === "compact" ? 28 : 40;
   T.gap = G;
-  const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? (st.details || "").trim() : "", sub = lastPg ? (st.sub || "").trim() : "", title = (st.title || "").trim(), kick = (st.kicker || "").trim();
+  const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? picNotes(trade && !(G0 => G0.length <= 4 && wants.length >= G0.length * 2 && !G0.some(g => g.none && G0.length > 1))(ratioGroups(wants))) : "", sub = lastPg ? (st.sub || "").trim() : "", title = (st.title || "").trim(), kick = (st.kicker || "").trim();
   const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
-  const BT = trade || !lastPg ? [] : bulkTiers();
+  const BT = trade || !lastPg ? [] : bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkTxt(t)).concat(TT.cdisc ? ["−" + fmtR(TT.cdisc) + "%  ·  " + discAtTxt(TT)] : []);
   const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
@@ -4053,7 +4197,7 @@ function drawBeta0() {
     }
     if (BT.length) {
       if (showTot) { py += UB * .06; rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); py += UB * .06; }
-      BT.forEach(t => { txt("+" + fmtR(t.pct) + "%  ·  " + bulkTxt(t), W / 2, py + bS * .75, { f: "700", s: bS, c: T.acc, al: "center", maxW: IW - 2 * pp }); py += bS * 1.55; });
+      BT.forEach(t => { txt(t, W / 2, py + bS * .75, { f: "700", s: bS, c: T.acc, al: "center", maxW: IW - 2 * pp }); py += bS * 1.55; });
     }
     y += panH + 2 * pp;
   }
@@ -4091,7 +4235,14 @@ function pvFit() {
 /** the picture fitted whole in the stage (Design), or back to its normal size (Picture) */
 function pvCvFit() {
   const c = $("#cv"), box = c && c.parentElement, p = $("#preview"); if (!c || !box || !p) return;
-  if (p.dataset.pv !== "design") { c.style.width = c.style.height = ""; return; }
+  if (p.dataset.pv !== "design") { c.style.width = c.style.height = "";
+    if (innerWidth < 1000 && document.body.dataset.tab === "prev") {
+      const act = $("#preview .pv-actions"), nav = $("#tabbar"), b = box.getBoundingClientRect();
+      const top = b.top + scrollY, below = act ? act.getBoundingClientRect().bottom - b.bottom : 0, pad = b.height - c.getBoundingClientRect().height;
+      const avail = innerHeight - top - below - (nav ? nav.offsetHeight : 0) - Math.max(0, pad) - 14;
+      c.style.maxHeight = Math.max(240, Math.floor(avail)) + "px";
+    } else c.style.maxHeight = "";
+    return; }
   const b = box.getBoundingClientRect(), bw = b.width - 20, bh = b.height - 20; if (bw < 20 || bh < 20) return;
   const k = Math.min(bw / c.width, bh / c.height);
   c.style.width = Math.floor(c.width * k) + "px"; c.style.height = Math.floor(c.height * k) + "px";
@@ -4316,9 +4467,10 @@ function totals() {
   if (st._tot) return st._tot;                       // the order picture: the order's own total (discount, bulk bonus, special prices)
   const wants = st.wants.filter(w => ((w.name || "").trim() || w.ref) && !w.oos); // out of stock: not counted
   const sub = wants.reduce((a, w) => a + itemValue(w), 0);
-  const d = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc))); // buying posts use the bulk bonus instead
+  const d0 = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc))); // buying posts use the bulk bonus instead
+  const cond = d0 > 0 && num(st.discAt) > 0, d = cond ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
   const tot = sub * (1 - d / 100);
-  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE };
+  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: st.discAtU === "coins" ? "coins" : "items" };
 }
 /** Ratio "1 [mine] : 40 [theirs]" — width, or draw right-aligned at xr / centred at cx. */
 /** Out of stock on the picture: the row is faded and struck through (like ~~this~~ on Discord). */
@@ -4564,7 +4716,7 @@ function drawClassic() {
     W = Math.max(1080, 2 * M + cc * CW + (cc - 1) * CG); colW = (W - 2 * M - (cc - 1) * CG) / cc;
   }
   const hair = T.dark ? "rgba(240,229,207,.13)" : "rgba(42,29,20,.13)";
-  const details = (st.details || "").trim();
+  const details = picNotes(st.type === "trade" && st.layout !== "groups");
   const typeLabel = { trade: "TRADE", vente: "FOR SALE", achat: "BUYING" }[type];
 
   /* ---------- measure ---------- */
@@ -4614,7 +4766,7 @@ function drawClassic() {
   const showTot = !trade && st.showTotal !== false && TT.sub > 0;
   // the total grows with the picture, so it stays readable when the image gets wide (many items)
   const ts = Math.min(1.9, Math.max(1, W / 1080));
-  if (showTot) H += 8 + 26 * ts + (TT.disc ? 92 * ts : 0) + (88 + convK.length * 42) * ts + 26;
+  if (showTot) H += 8 + 26 * ts + (TT.disc || TT.cdisc ? 92 * ts : 0) + (88 + convK.length * 42) * ts + 26;
   // buying: bulk bonus box (each tier with the total of the whole list at that bonus)
   const BT = trade ? [] : bulkTiers(), bRow = (showTot ? 70 + (convK.length ? 30 : 0) : 54) * ts;
   if (BT.length) H += 24 + 56 * ts + BT.length * bRow + 18 * ts + 30;
@@ -4829,6 +4981,10 @@ function drawClassic() {
       txt((st.discLabel || "").trim() || "Discount", M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 240 * z });
       txt("−" + fmtR(TT.disc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
       y += 46 * z;
+    } else if (TT.cdisc) {
+      txt(((st.discLabel || "").trim() || "Discount") + " " + discAtTxt(TT), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 160 * z });
+      txt("−" + fmtR(TT.cdisc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
+      y += 92 * z;
     }
     const cy = y + 42 * z;
     txt("Total", M, cy + 2, { f: "D", s: 58 * z, c: T.ink });
@@ -4940,7 +5096,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  if (typeof pvFit === "function") pvFit();
+  if (typeof pvFit === "function") { pvFit(); if (t === "prev") requestAnimationFrame(pvCvFit); }
   if (t === "prev") draw();
   if (t === "order") renderOrder();
   if (t === "hist") renderHist();
@@ -5052,7 +5208,7 @@ function renameSheet(p, title) {
   setTimeout(() => { inp.focus(); inp.select(); }, 120);
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
-function renderAll() { betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
+function renderAll() { if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
 
 /* ---------- search ---------- */
 const CAT_EN = Object.assign({ pop: "Popular", recent: "Recent", all: "All", packs: "Expansion sets", ext: "Materials & tools", crops: "Crops", trees: "Trees & bushes", animal: "Animal goods" },
@@ -5768,7 +5924,7 @@ function bulkSheet(g) {
   const ra = h("input", { class: "inp", value: b0.ra || g.ra || "", inputMode: "decimal", placeholder: g.ra || "89", "aria-label": "You give" });
   const rb = h("input", { class: "inp", value: b0.rb || "", inputMode: "decimal", placeholder: g.rb || "40", "aria-label": "You get (items)" });
   const keep = (A, B, C) => { const tgt = SETTINGS.to !== "have" && curAddKey() === g.key;
-    g.items.forEach(w => { if (A) { w.bat = A; w.bra = B; w.brb = C; } else { delete w.bat; delete w.bra; delete w.brb; } });
+    g.items.forEach(w => { delete w.bauto; if (A) { w.bat = A; w.bra = B; w.brb = C; } else { delete w.bat; delete w.bra; delete w.brb; } });
     if (tgt) setAddR({ ra: g.ra, rb: g.rb, give: g.give, bulk: A ? { at: A, ra: B, rb: C } : null });
     closeSheet(); renderLists(); renderTarget(); changed(); };
   openSheet("Bulk ratio", [
@@ -5952,9 +6108,9 @@ function renderBulk() {
   const upd = () => { changed(); renderSummary(); const bt = bulkTiers(); $("#dealsSum").textContent = bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : ""; };
   list.forEach((t, i) => {
     const mode = t.mode === "qty" || t.mode === "order" ? "order" : "pct";
-    const a = h("input", { value: t.at || "", inputMode: "decimal", placeholder: "100", "aria-label": "Sold in one go (" + BULK_MODES[mode] + ")", oninput: () => { t.at = a.value; upd(); } });
+    const a = h("input", { value: t.at || "", inputMode: "decimal", placeholder: "100", "aria-label": "Sold in one go (" + BULK_MODES[mode] + ")", oninput: () => { t.at = a.value; delete t.auto; upd(); } });
     const mb = h("button", { type: "button", class: "u mode", title: "Tap to change: % of an item’s quantity · number of items sold at once", onclick: () => { t.mode = mode === "pct" ? "order" : "pct"; upd(); renderBulk(); } }, BULK_MODES[mode]);
-    const b = h("input", { value: t.pct || "", inputMode: "decimal", placeholder: "10", "aria-label": "Bonus (%)", oninput: () => { t.pct = b.value; upd(); } });
+    const b = h("input", { value: t.pct || "", inputMode: "decimal", placeholder: "10", "aria-label": "Bonus (%)", oninput: () => { t.pct = b.value; delete t.auto; upd(); } });
     rows.append(h("div", { class: "tier" },
       h("div", { class: "box" }, a, mb),
       h("span", { class: "tt" }, "→"),
@@ -5968,16 +6124,18 @@ function renderBulk() {
 function renderDeals() {
   const trade = st.type === "trade";
   const buy = st.type === "achat", bt = bulkTiers();
-  $("#dealsMore").hidden = trade; $("#dealsH").textContent = "Notes";
+  $("#dealsMore").hidden = trade; $("#dealsH").textContent = "Bottom of the picture";
   $("#dealsT").textContent = buy ? "Bulk bonus & total" : "Discount & total";
   $("#discBox").hidden = buy; $("#bulkBox").hidden = !buy;
   if (buy) renderBulk();
-  const sum = [!buy && num(st.disc) > 0 ? "−" + fmtR(num(st.disc)) + "%" : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
+  const sum = [!buy && num(st.disc) > 0 ? "−" + fmtR(num(st.disc)) + "%" + (num(st.discAt) > 0 ? " from " + fmt(num(st.discAt)) + (st.discAtU === "coins" ? " coins" : " items") : "") : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
   $("#dealsSum").textContent = sum;
   const open = dealsOpen == null ? (buy ? bt.length > 0 : num(st.disc) > 0) : dealsOpen;
   $("#dealsBody").hidden = !open; $("#dealsTog").classList.toggle("open", open);
   $("#dealsTog").onclick = () => { dealsOpen = !open; renderDeals(); };
-  const d = $("#disc"); if (document.activeElement !== d) d.value = st.disc || ""; d.oninput = () => { st.disc = d.value; changed(); renderSummary(); };
+  const d = $("#disc"); if (document.activeElement !== d) d.value = st.disc || ""; d.oninput = () => { st.disc = d.value; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
+  const da = $("#discAt"); if (document.activeElement !== da) da.value = st.discAt || ""; da.oninput = () => { st.discAt = da.value; st.discAtU = ""; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
+  renderNoteRules();
   d.onchange = () => { dealsOpen = true; renderDeals(); };
   $("#showTot").checked = st.showTotal !== false; $("#showTot").onchange = e => { st.showTotal = e.target.checked; dealsOpen = true; changed(); renderDeals(); };
   [["#showR", "showR"], ["#showB", "showB"]].forEach(([sel, k]) => { const c = $(sel); c.checked = st[k] !== false; c.onchange = () => { st[k] = c.checked; dealsOpen = true; changed(); renderDeals(); renderLists(); }; });
@@ -6008,7 +6166,7 @@ function renderCustom() {
 }
 function renderStyle() {
   // the same text can be in two places (Style and under the picture): both follow
-  $$("[data-k]").forEach(i => { if (document.activeElement !== i) i.value = st[i.dataset.k] || ""; i.oninput = () => { st[i.dataset.k] = i.value; $$('[data-k="' + i.dataset.k + '"]').forEach(o => { if (o !== i) o.value = i.value; }); if (i.dataset.k === "name") renderProfiles(); changed(); }; });
+  $$("[data-k]").forEach(i => { if (document.activeElement !== i) i.value = st[i.dataset.k] || ""; i.oninput = () => { st[i.dataset.k] = i.value; $$('[data-k="' + i.dataset.k + '"]').forEach(o => { if (o !== i) o.value = i.value; }); if (i.dataset.k === "name") renderProfiles(); if (i.dataset.k === "details") scheduleNoteRules(); changed(); }; });
   $$("#typeSeg button").forEach(b => { b.classList.toggle("on", b.dataset.y === st.type); b.onclick = () => { st.type = b.dataset.y; renderAll(); changed(); }; });
   const th = $("#themes"); th.textContent = "";
   Object.entries(THEMES).forEach(([k, T]) => th.append(h("button", { class: "theme" + (st.theme === k ? " on" : ""), onclick: () => { st.theme = k; renderStyle(); changed(); } }, h("i", { style: `background:${T.paper};--a:${T.acc};--k:${T.ink}` }), T.name)));
@@ -7033,7 +7191,9 @@ function renderOrder(force) {
   } else {
     const sub = rows.reduce((a, L) => a + (L.r.v || 0), 0), d = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc)));
     const bonus = rows.reduce((a, L) => a + ((L.r.v || 0) - (L.r.base || L.r.v || 0)), 0), hasTiers = st.type === "achat" && bulkTiers().length > 0;
-    const useD = d > 0 && ORDER.applyDisc, total = useD ? sub * (1 - d / 100) : sub;
+    const dAt = num(st.discAt), dHit = !dAt || (st.discAtU === "coins" ? sub >= dAt : (ORDER.oq || 0) >= dAt);
+    const useD = d > 0 && ORDER.applyDisc && dHit, total = useD ? sub * (1 - d / 100) : sub;
+    if (d > 0 && !dHit) { const miss = st.discAtU === "coins" ? Math.ceil(dAt - sub) : Math.ceil(dAt - (ORDER.oq || 0)); tot.append(h("p", { class: "bnext" }, (st.discAtU === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(d) + "% on the whole order")); }
     // buying: bulk breakdown — subtotal, bonus with the tiers reached, and what's missing for the next "items" tier
     // tiers don't add up: each line gets the biggest tier it reaches, so only the tiers really applied are shown
     const reached = [], next = [], top = Math.max(0, ...rows.map(L => L.r.bulk || 0));
@@ -8471,7 +8631,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 02:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 23:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
