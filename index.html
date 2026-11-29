@@ -1545,6 +1545,18 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .updc small{color:var(--mut);font-weight:700}
 .updf summary{font:700 13px var(--sans);color:var(--mut);cursor:pointer}
 .updbtn{margin-top:8px;width:100%}
+
+/* Items: ↻ Update next to the search (and to "Add items to my post") */
+.sbrow{display:flex;gap:8px;align-items:stretch}
+.sbrow>.addbtn,.sbrow>.sbox{flex:1;min-width:0}
+.updq{flex:none;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:44px;border-radius:14px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 14px var(--sans);cursor:pointer}
+.updq svg{width:18px;height:18px}
+.updq:active{transform:scale(.97)}
+@media (max-width:999px){.updq{min-height:50px}}
+@media (max-width:380px){.updq span{display:none}.updq{padding:0 13px}}
+.updsh{display:grid;gap:10px}
+.updsh .pickbig{width:100%;text-align:left}
+.updtx{display:grid;gap:8px;margin-top:4px}
 </style>
 </head>
 <body data-tab="items">
@@ -1565,11 +1577,14 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
     <!-- ===== ITEMS ===== -->
     <section class="panel" id="p-items">
       <div class="sbar" id="sbar">
+        <div class="sbrow">
         <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items to my post</button>
         <div class="sbox" id="sbox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input class="inp" id="q" type="search" placeholder="Search a product to add" autocomplete="off" autocapitalize="off" enterkeyhint="done">
           <button class="clr" id="qclr" aria-label="Clear">✕</button>
+        </div>
+        <button class="updq" id="updBtn" type="button" aria-label="Update the quantities of your items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Update</span></button>
         </div>
         <div class="target" id="target"><span class="lbl">Add to</span><div class="tchips" id="tchips"></div></div>
         <div class="sdrop card compact" id="sdrop" hidden>
@@ -5440,7 +5455,6 @@ function renderLists() {
       h("small", null, "Import: a screenshot of a post (yours or another seller's) or its text — the items, quantities and prices come in at once.")));
   }
   if (st.wants.length > 1) wl.append(clearAllBtn());
-  if (st.wants.length) wl.append(h("button", { class: "btn sm dashed updbtn", onclick: () => { IMP.mode = "upd"; tab("imp"); } }, "↻ Update quantities & prices from a screenshot"));
   $("#lfilter").hidden = st.wants.length + st.have.length < 7;
   if ($("#lfilter").hidden) $("#lf").value = ""; else applyListFilter();
   renderSummary(); requestAnimationFrame(updJump);
@@ -8414,7 +8428,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 00:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 00:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -9107,7 +9121,7 @@ function sigDist(a, b) { let s = 0, n = 0; for (let g = 0; g < a.wt.length; g++)
 const PS = { scan: null };
 // where a scan goes: "inv" (your inventory), "post" (the post's list), "order" (their barn → the order)
 const scanGet = w => w === "post" ? PS.scan : w === "order" ? ORDER.scan : IV.scan;
-const scanPut = (w, v) => { if (w === "post") PS.scan = v; else if (w === "order") ORDER.scan = v; else IV.scan = v; };
+const scanPut = (w, v) => { if (w === "post") { PS.scan = v; if (!v) PS.upd = false; } else if (w === "order") ORDER.scan = v; else IV.scan = v; };
 const scanDraw = w => w === "post" ? renderItemsScan() : w === "order" ? renderOrderScan() : renderInv();
 function renderOrderScan() { const box = $("#orderScan"); if (!box) return; box.textContent = ""; if (ORDER.scan) { box.append(scanCard("order")); if (!ORDER.scan.busy) box.scrollIntoView({ behavior: "smooth", block: "start" }); } }
 let scanWhere = "inv";
@@ -9168,14 +9182,26 @@ async function scanFiles(files, where) {
     });
     oneEach(rows);
     if (pool.length && pool.left > 20) warn.push(pool.left + " game pictures weren't ready in time (slow connection), so some items may be read wrong. Read it again in a minute: they keep loading, and the result gets better.");
+    if (where === "post" && PS.upd) updRows(rows);
     scanPut(where, { rows, shots: imgs.length, vids: vids.length, warn: warn.join(" "), mode: "upd", noPics: !pool.length, alsoInv: true, tot: vids.length === 1 && !imgs.length && tots.length === 1 ? tots[0] : null });
   } catch (e) { const m = (e && e.message) || String(e); scanPut(where, m === "stopped" ? null : { err: "Couldn't read it (" + m + "). Try again with the original screenshot or video." }); }
   SCN.stop = false; scanDraw(where);
 }
+const qtyN = n => fmt(n) + (n === 1 ? " quantity" : " quantities");
+/** Update mode: a line read as an item that isn't in the post → its closest picture that IS in the post (to check), else left out. */
+function updRows(rows) {
+  const inPost = new Set((st.wants || []).concat(st.type === "trade" ? st.have || [] : []).map(it => it.ref).filter(Boolean));
+  rows.forEach(r => {
+    if (r.ref && inPost.has(r.ref)) return;
+    const alt = (r.m || []).map(x => x.ref).find(ref => inPost.has(ref));
+    if (alt) { r.ref = alt; r.sure = false; } else { r.on = false; r.out = true; }
+  });
+}
 function scanCard(where) {
   where = where || "inv";
   const S = scanGet(where), redraw = () => scanDraw(where), ord = where === "order", post = where === "post" || ord;
-  const c = h("div", { class: "card fieldset scan" }, h("div", { class: "ch" }, h("h2", null, ord ? "Their barn → the order" : post ? "Add from screenshots" : "Check what was read")));
+  const upd = where === "post" && PS.upd;
+  const c = h("div", { class: "card fieldset scan" }, h("div", { class: "ch" }, h("h2", null, ord ? "Their barn → the order" : upd ? "Update the quantities" : post ? "Add from screenshots" : "Check what was read")));
   if (S.busy) { c.append(h("div", { class: "scanbusy" }, h("span", { class: "spin" }), h("span", { id: "scanMsg" }, S.msg), h("button", { class: "btn sm", onclick: () => { SCN.stop = true; scanPut(where, null); redraw(); } }, "Stop"))); return c; }
   if (S.err) { c.append(h("p", { class: "owarn" }, S.err), h("button", { class: "btn", onclick: () => { scanPut(where, null); redraw(); } }, "OK")); return c; }
   const R = S.rows, noQ = R.filter(r => r.on && isNaN(r.q)).length;
@@ -9185,7 +9211,7 @@ function scanCard(where) {
   const noRef = R.filter(r => r.on && !r.ref), noRefQ = noRef.reduce((a, r) => a + (isNaN(r.q) ? 0 : r.q), 0);
   const todo = R.filter(r => r.on && (!r.sure || !r.ref || isNaN(r.q) || isDup(r))).length;
   const src = S.txt ? "your list" : [S.shots ? plural(S.shots, "screenshot") : "", S.vids ? (S.vids > 1 ? S.vids + " videos" : "the video") : ""].filter(Boolean).join(" and ");
-  c.append(h("p", { class: "hint" }, plural(R.length, "item") + " found in " + src + ". Tap an item to fix it, untick what you don't want." + (todo ? " " + plural(todo, "line") + " to check (orange)." : "")));
+  c.append(h("p", { class: "hint" }, plural(upd ? R.filter(r => !r.out).length : R.length, "item") + (upd ? " of this post" : "") + " found in " + src + ". Tap an item to fix it, untick what you don't want." + (todo ? " " + plural(todo, "line") + " to check (orange)." : "")));
   if (S.warn) c.append(h("p", { class: "owarn" }, S.warn));
   // the game's own count in the window's title: every item found and every number right ⇔ the ticked lines add up to it
   if (S.tot && S.tot.used > 0) {
@@ -9200,6 +9226,7 @@ function scanCard(where) {
   if (S.noPics) c.append(h("p", { class: "owarn" }, "The game pictures couldn't be loaded (no internet?): pick each item by hand."));
   const list = h("div", { class: "slist" });
   R.forEach((r, ri) => {
+    if (upd && r.out) return;   // not in this post: listed apart, below
     const p = r.ref && CAT.byId[r.ref];
     const qi = h("input", { value: isNaN(r.q) ? "" : r.q, placeholder: "?", inputMode: "numeric", "aria-label": "Quantity", oninput: () => { r.q = qi.value.trim() === "" ? NaN : Math.round(num(qi.value)); } });
     list.append(h("div", { class: "srow" + (r.on ? "" : " off") + (!r.ref || !r.sure || isNaN(r.q) || isDup(r) ? " chk" : "") + (isDup(r) ? " dup" : ""), "data-i": ri },
@@ -9216,7 +9243,13 @@ function scanCard(where) {
   if (!S.txt && !(S.tot && S.tot.used > 0)) c.append(h("p", { class: "hint stot" }, h("b", null, "Total: " + tot), " — the same number as at the top of your " + (stores.length > 1 ? "Barn and Silo windows" : (stores[0] || "barn") === "silo" ? "Silo window" : "Barn window") + " in the game? Then everything was read right."));
   const n = R.filter(r => r.on && r.ref && r.q >= 0).length;
   c.append(list);
-  if (ord) c.append(h("p", { class: "hint" }, "Every ticked item goes in the order with this quantity (an item already in the order gets the new one). Items that aren't in your post are listed apart. Your inventory doesn't change."));
+  if (upd) {
+    const out = R.filter(r => r.out), cur = r => { const it = (st.wants || []).concat(st.have || []).find(x => x.ref === r.ref); return it ? num(it.q) : null; };
+    const chg = R.filter(r => r.on && r.ref && r.q >= 0 && cur(r) !== r.q).length;
+    c.append(h("p", { class: "hint" }, "Only the quantities of these items change in “" + (st.name || "this post") + "” — nothing is added, prices stay. " + (chg ? qtyN(chg) + " will change." : "The quantities are the same as in your post.")));
+    if (out.length) c.append(h("details", { class: "updf" }, h("summary", null, "Read but not in this post — ignored (" + out.length + ")"), h("p", { class: "hint" }, out.map(r => r.ref && CAT.byId[r.ref] ? CAT.byId[r.ref].en : r.txt || "?").join(" · "))));
+  }
+  else if (ord) c.append(h("p", { class: "hint" }, "Every ticked item goes in the order with this quantity (an item already in the order gets the new one). Items that aren't in your post are listed apart. Your inventory doesn't change."));
   else if (post) c.append(h("p", { class: "hint" }, "Added to " + (targetList() === st.have ? "“" + (st.haveTitle || "I have") + "”" : "your list") + " of “" + (st.name || "this post") + "”, with these quantities. Items already in the list get the new quantity."),
     h("label", { class: "switch sm" }, "Also update my inventory", h("input", { type: "checkbox", checked: S.alsoInv !== false, onchange: e => { S.alsoInv = e.target.checked; } })));
   else c.append(h("div", { class: "seg" }, h("button", { class: S.mode !== "rep" ? "on" : "", onclick: () => { S.mode = "upd"; redraw(); } }, "Update these items"),
@@ -9234,7 +9267,7 @@ function scanCard(where) {
     if (!n) return toast("Nothing to save: tick at least one line with an item and a number");
     scanSave(where);
   };
-  c.append(h("div", { class: "two" }, h("button", { class: "btn pri" + (!n || dups.length ? " soft" : ""), onclick: trySave }, (post ? "Add " : "Save ") + plural(n, "item")), h("button", { class: "btn", onclick: () => { scanPut(where, null); redraw(); } }, "Cancel")));
+  c.append(h("div", { class: "two" }, h("button", { class: "btn pri" + (!n || dups.length ? " soft" : ""), onclick: trySave }, (upd ? "Update " : post ? "Add " : "Save ") + plural(n, "item")), h("button", { class: "btn", onclick: () => { scanPut(where, null); redraw(); } }, "Cancel")));
   return c;
 }
 function scanPick(r, where) {
@@ -9250,6 +9283,15 @@ function scanPick(r, where) {
     h("button", { class: "btn dashed", style: "margin-top:10px", onclick: () => { r.on = false; closeSheet(); redraw(); } }, "Skip this one")]);
 }
 function scanSave(where) {
+  if (where === "post" && PS.upd) {
+    // the quantities only, of the items already in the post
+    const S0 = scanGet(where), L = (st.wants || []).concat(st.type === "trade" ? st.have || [] : []);
+    let n = 0;
+    S0.rows.filter(r => r.on && !r.out && r.ref && r.q >= 0).forEach(r => L.filter(it => it.ref === r.ref).forEach(it => { if (num(it.q) !== r.q) { it.q = String(r.q); n++; } }));
+    undoHint("Quantities of “" + (st.name || "this post") + "” updated");
+    scanPut(where, null); renderLists(); renderItemsScan(); changed(); toast(n ? qtyN(n) + " updated ✔" : "Nothing changed: same quantities");
+    return;
+  }
   const ord = where === "order", post = where === "post" || ord, S = scanGet(where), R = S.rows.filter(r => r.on && r.ref && r.q >= 0 && (r.q > 0 || !post));
   if (new Set(R.map(r => r.ref)).size < R.length) return toast("Two lines are the same item: fix or untick one first");
   if (ord) {
@@ -11859,13 +11901,12 @@ async function impRun(files, text) {
 }
 function renderImport() {
   const out = $("#impOut"); if (!out) return; out.textContent = "";
+  if (!IMP.busy && !IMP.res) IMP.mode = "";   // "Update" (from Items) only lasts while its screenshots are read
   const fileIn = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; if (f.length) impRun(f, ""); } });
   const ta = h("textarea", { class: "ta", rows: 5, value: IMP.text, placeholder: "Or paste the text of your post (Discord: long-press the message → Copy Text). ~~struck~~ lines become “out of stock”.", oninput: e => { IMP.text = e.target.value; } });
   out.append(h("div", { class: "card fieldset" },
     h("div", { class: "ch" }, h("h2", null, IMP.mode === "upd" ? "Update a post" : "Import a post")),
-    st ? h("div", { class: "seg" }, h("button", { class: IMP.mode === "upd" ? "" : "on", onclick: () => { IMP.mode = ""; renderImport(); } }, "＋ New post"),
-      h("button", { class: IMP.mode === "upd" ? "on" : "", onclick: () => { IMP.mode = "upd"; renderImport(); } }, "↻ Update “" + (st.name || TYPES[st.type].name) + "”")) : null,
-    IMP.mode === "upd" && st ? h("p", { class: "hint" }, "Screenshots or text of the post → only the items already in “" + (st.name || TYPES[st.type].name) + "” get the quantities, prices" + (st.type === "trade" ? ", ratios" : "") + " and stock read. Nothing is added; you check the changes first.") : null,
+
     IMP.mode === "upd" && st ? null : h("p", { class: "hint" }, "A picture made with Market Manager (the file or a screenshot of it), a screenshot of your Discord message, a picture made by another post maker, or the text → a new post, opened right away. What can't be recognised is kept as written, or marked “?” for you to pick."),
     h("button", { class: "btn pri full", onclick: () => fileIn.click() }, "📷 Screenshots of the post"), fileIn, ta,
     h("button", { class: "btn full", onclick: () => { if (!IMP.text.trim()) return toast("Paste the text first"); impRun(null, IMP.text); } }, "Read the text")));
@@ -11936,52 +11977,67 @@ function impCreate() {
 /* ---------- update a post from a screenshot / text: only the items already in it ---------- */
 /** What was read, matched to the current post's items: quantities, prices, ratios, out of stock. Nothing is added. */
 function impDiff(posts) {
+  // only the QUANTITIES of the items already in the post: prices, ratios and the rest stay as they are
   const key = x => x.ref ? "r:" + x.ref : x.name && x.name !== "?" ? "n:" + norm(x.name) : "";
   const pool = new Map();
   posts.forEach(P => [["wants", P.wants || []], ["have", P.have || []]].forEach(([side, L]) => L.forEach(x => { const k = key(x); if (!k) return; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(Object.assign({ side }, x)); })));
-  const used = new Set(), rows = [], missing = [], vente = st.type !== "trade";
-  const priceT = (p, pu) => p === "" || p == null ? "—" : pu === "xmp" ? fmtR(num(p)) + "×MP" : btShort(num(p)) + (pu === "ring" ? " rings" : pu === "blanket" ? " blankets" : "");
+  const used = new Set(), rows = [], missing = [], same = [];
   [["wants", st.wants || []], ["have", st.type === "trade" ? st.have || [] : []]].forEach(([side, L]) => L.forEach(it => {
     const k = key(it.ref ? it : { name: it.name }); if (!k) return;
-    const cand = (pool.get(k) || []).filter(x => !used.has(x)), r = cand.find(x => x.side === side) || cand[0];
+    const cand = (pool.get(k) || []).filter(x => !used.has(x) && x.q !== undefined && x.q !== ""), r = cand.find(x => x.side === side) || cand[0];
     if (!r) { missing.push(it); return; }
     used.add(r);
-    const ch = [], set = {};
-    if (r.q !== undefined && r.q !== "" && num(r.q) !== num(it.q)) { ch.push(["Qty", it.q ? fmt(num(it.q)) : "—", fmt(num(r.q))]); set.q = String(num(r.q)); }
-    if (vente && side === "wants" && r.p !== undefined && r.p !== "" && (num(r.p) !== num(it.p) || (r.pu || "coin") !== (it.pu || "coin"))) { ch.push(["Price", priceT(it.p, it.pu), priceT(r.p, r.pu || "coin")]); set.p = String(r.p); set.pu = r.pu || "coin"; }
-    if (!vente && side === "wants" && num(r.ra) > 0 && num(r.rb) > 0 && (num(r.ra) !== num(it.ra) || num(r.rb) !== num(it.rb))) { ch.push(["Ratio", num(it.rb) ? fmtR(num(it.rb)) + " : " + fmtR(num(it.ra)) : "—", fmtR(num(r.rb)) + " : " + fmtR(num(r.ra))]); set.ra = String(r.ra); set.rb = String(r.rb); }
-    // out of stock when read struck; back in stock only when it's read with a quantity
-    if ((r.oos && !it.oos) || (!r.oos && it.oos && num(r.q) > 0)) { ch.push(["", it.oos ? "out of stock" : "in stock", r.oos ? "out of stock" : "back in stock"]); set.oos = r.oos ? 1 : 0; }
-    if (ch.length) rows.push({ it, ch, set });
+    if (num(r.q) === num(it.q)) { same.push(it); return; }
+    rows.push({ it, ch: [["Qty", it.q ? fmt(num(it.q)) : "—", fmt(num(r.q))]], set: { q: String(Math.round(num(r.q))) } });
   }));
-  const extra = []; pool.forEach(L => L.forEach(x => { if (!used.has(x)) extra.push(x); }));
-  return { rows, missing, extra };
+  const extra = []; pool.forEach(L => L.forEach(x => { if (!used.has(x) && !(x.ref && missing.some(m => m.ref === x.ref))) extra.push(x); }));
+  return { rows, missing, extra, same };
 }
-function impUpdate() {
-  const D = impDiff(IMP.res.posts || []), name = st.name || TYPES[st.type].name;
-  IMP.res = null; IMP.busy = null; renderImport();
+function impUpdate(posts) {
+  const D = impDiff(posts || (IMP.res && IMP.res.posts) || []), name = st.name || TYPES[st.type].name;
+  if (!posts) { IMP.res = null; IMP.busy = null; IMP.mode = ""; renderImport(); tab("items"); }
   const nm = x => x.ref && CAT.byId[x.ref] ? (CAT.byId[x.ref].parts ? giveName({ ref: x.ref }) : CAT.byId[x.ref].en) : x.name || x.hint || "?";
   const pic = x => { const p = x.ref && CAT.byId[x.ref]; return p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"); };
   const on = new Set(D.rows);
   const body = h("div", { class: "updv" });
   if (!D.rows.length) body.append(h("p", { class: "hint" }, D.missing.length === (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0)
-    ? "None of the items read is in “" + name + "”. Is it the right post?" : "Everything read is the same as in “" + name + "” — nothing to change."));
-  else body.append(h("p", { class: "hint" }, "Only the items already in “" + name + "” are updated — nothing is added. Untick what you want to keep as it is."));
+    ? "None of the items read is in “" + name + "”. Is it the right post?" : "The quantities read are the same as in “" + name + "” — nothing to change."));
+  else body.append(h("p", { class: "hint" }, "Only the quantities of the items already in “" + name + "” change — nothing is added, prices stay. Untick what you want to keep as it is."));
   D.rows.forEach(R => {
     const cb = h("input", { type: "checkbox", checked: true, onchange: e => { if (e.target.checked) on.add(R); else on.delete(R); btn.textContent = "Update " + plural(on.size, "item"); btn.disabled = !on.size; } });
     body.append(h("label", { class: "updr" }, cb, pic(R.it), h("div", null, h("b", null, nm(R.it)),
       h("div", { class: "updc" }, R.ch.map(([k, a, b]) => h("span", null, k ? h("small", null, k + " ") : null, h("s", null, a), " → ", h("b", null, b)))))));
   });
   const fold = (t, L) => L.length ? h("details", { class: "updf" }, h("summary", null, t + " (" + L.length + ")"), h("p", { class: "hint" }, L.map(nm).join(" · "))) : null;
-  body.append(...[fold("Not in the screenshots — unchanged", D.missing), fold("Read but not in this post — ignored", D.extra)].filter(Boolean));
+  body.append(...[fold("Same quantity", D.same), fold("Not found — unchanged", D.missing), fold("Read but not in this post — ignored", D.extra)].filter(Boolean));
   const btn = h("button", { class: "btn pri full", disabled: !D.rows.length, onclick: () => {
     undoHint("“" + name + "” updated from a screenshot");
     on.forEach(R => { Object.entries(R.set).forEach(([k, v]) => { if (k === "oos" && !v) delete R.it.oos; else R.it[k] = v; }); });
-    closeSheet(); renderAll(); changed(); tab("items"); toast(plural(on.size, "item") + " updated ✔");
+    closeSheet(); renderAll(); changed(); tab("items"); toast(qtyN(on.size) + " updated ✔");
   } }, D.rows.length ? "Update " + plural(D.rows.length, "item") : "Nothing to update");
   body.append(btn);
   openSheet("Update “" + name + "”", body);
 }
+/** Items → ↻ Update: the quantities of the items already in this post, from your barn / silo, a post's picture, or a text. */
+function updSheet() {
+  if (!st) return;
+  const name = st.name || TYPES[st.type].name, n = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0);
+  if (!n) return toast("This post has no items yet: add some first");
+  const inv = h("input", { type: "file", accept: "image/*,video/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; if (!f.length) return; closeSheet(); PS.upd = true; scanFiles(f, "post"); } });
+  const pic = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; if (!f.length) return; closeSheet(); IMP.mode = "upd"; tab("imp"); impRun(f, ""); } });
+  const ta = h("textarea", { class: "ta", rows: 4, placeholder: "One item per line: Bolt 45 · 30 plank · duct tape x12", autocapitalize: "off" });
+  const readText = () => {
+    const L = parseList(ta.value || "").map(x => { const m = matchProduct(x.name); return m && m.p ? { ref: m.p.id, q: x.q, side: x.have ? "have" : "wants" } : { name: x.name, q: x.q }; }).filter(x => x.q !== "" && x.q != null);
+    if (!L.length) return toast("No item with a quantity found in the text");
+    closeSheet(); setTimeout(() => impUpdate([{ wants: L.filter(x => x.side !== "have"), have: L.filter(x => x.side === "have") }]), 260);
+  };
+  openSheet("Update the quantities", h("div", { class: "updsh" },
+    h("p", { class: "hint" }, "Only the " + plural(n, "item") + " already in “" + name + "” get their new quantity. Nothing is added, prices stay. You check the changes first."),
+    h("button", { class: "pickbig", onclick: () => inv.click() }, h("span", { class: "si" }, "📦"), h("span", null, h("b", null, "Barn / silo — screenshots or a video"), h("small", null, "Your storage as it is now: each item's number is read"))), inv,
+    h("button", { class: "pickbig", onclick: () => pic.click() }, h("span", { class: "si" }, "🖼️"), h("span", null, h("b", null, "Screenshots of a post"), h("small", null, "Your Discord message or a picture of the post, with its quantities"))), pic,
+    h("div", { class: "updtx" }, h("label", { class: "lbl" }, "📝 Or a text"), ta, h("button", { class: "btn pri full", onclick: readText }, "Read the text"))));
+}
+$("#updBtn").onclick = updSheet;
 $("#impBtn").onclick = () => tab("imp");
 
 
