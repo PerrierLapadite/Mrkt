@@ -8428,7 +8428,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 00:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 01:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -9188,14 +9188,11 @@ async function scanFiles(files, where) {
   SCN.stop = false; scanDraw(where);
 }
 const qtyN = n => fmt(n) + (n === 1 ? " quantity" : " quantities");
-/** Update mode: a line read as an item that isn't in the post → its closest picture that IS in the post (to check), else left out. */
+/** Update mode: a line read as an item that isn't in the post is left out (listed apart) — never turned into one of the
+   post's items: a barn has many items your post doesn't sell, and the closest picture in the post is just another item. */
 function updRows(rows) {
   const inPost = new Set((st.wants || []).concat(st.type === "trade" ? st.have || [] : []).map(it => it.ref).filter(Boolean));
-  rows.forEach(r => {
-    if (r.ref && inPost.has(r.ref)) return;
-    const alt = (r.m || []).map(x => x.ref).find(ref => inPost.has(ref));
-    if (alt) { r.ref = alt; r.sure = false; } else { r.on = false; r.out = true; }
-  });
+  rows.forEach(r => { if (!(r.ref && inPost.has(r.ref))) { r.on = false; r.out = true; } });
 }
 function scanCard(where) {
   where = where || "inv";
