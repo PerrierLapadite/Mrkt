@@ -1086,6 +1086,14 @@ details summary{-webkit-tap-highlight-color:transparent}
 .cvbox{border-radius:16px;padding:12px;background:radial-gradient(var(--line) 1px,transparent 1.3px) 0 0/14px 14px,var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
 #preview:not([data-pv=design]) #cv{width:auto!important;max-width:100%;max-height:68vh;margin:0 auto;border-radius:8px}
 .pv-meta{justify-content:center;gap:8px;font:600 12.5px var(--sans)!important}
+.pvshape{display:grid;justify-items:center;gap:5px;margin:12px 0 2px}
+.pvshape .seg{width:auto;min-width:220px}
+.pvshape .seg button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:38px;padding:0 16px;font:700 14px var(--sans)}
+.pvshape .dshape{width:auto;height:auto;background:none;box-shadow:none;display:inline-grid!important}
+.pvshape .dshape b{width:11px;height:17px;border-width:2px;border-radius:3px;border-color:currentColor}
+.pvshape .dshape.w b{width:19px;height:12px}
+.pvshape small{font:600 12px var(--sans);color:var(--mut)}
+#preview[data-pv=design] .pvshape{display:none}
 .pvpager{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;font:700 14px var(--sans);color:var(--ink)}
 .pvpager button{width:44px;height:38px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer}
 .pvpager button:disabled{opacity:.3}
@@ -1609,6 +1617,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="seg pvtabs" id="pvTabs"><button data-pv="pic" class="on">🖼️ Picture</button><button data-pv="design">🎨 Design</button></div>
       <div id="betaBar" class="betabar" hidden></div>
       <div class="cvbox"><canvas id="cv" width="1080" height="1600"></canvas></div>
+      <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
       <div class="pv-actions">
@@ -3709,7 +3718,7 @@ function drawBeta0() {
   if (sub) { y += U * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
   txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.mut, al: "center", maxW: IW });
   btFrame(T, W, H, U, M);
-  pvPager(PG.n, pi);
+  pvPager(PG.n, pi); pvShape();
 
   const mc = $("#miniCv"); if (mc) { const k = mc.width / W; if (mc.height !== Math.round(H * k)) mc.height = Math.round(H * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
   $("#pvSize").textContent = cv.width + " × " + cv.height + " px · " + C + (C > 1 ? " columns" : " column") + (mpMissing().length ? " · ⏳ max prices loading" : "");
@@ -3835,8 +3844,6 @@ function betaBar() {
   else if (DCAT === "shape") {
     O.append(lrow("Corners", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `--r:${Math.round(S.r * 34)}px` }), S.name))));
     O.append(lrow("Size", opts("bCols", 0, [[0, "Auto", "A"], [2, "Big", "2"], [3, "Medium", "3"], [4, "Small", "4"]], (v, g) => glyph(v ? g + " ▦" : "Auto", "font-size:" + (v ? 16 : 15) + "px"))));
-    O.append(lrow("Picture shape", opts("bWide", 0, [[0, "Tall"], [1, "Wide"]], v => h("i", { class: "dshape" + (v ? " w" : "") }, h("b")))));
-    if (st.bWide) O.append(h("p", { class: "dhint" }, "Wide: best on Discord on a computer, or with the phone turned sideways. Tall reads better on a phone held upright."));
     O.append(lrow("Picture", opts("bPic", "", [["", "Normal"], ["big", "Big"]], v => h("i", { class: "dfont", style: `font-size:${v ? 30 : 20}px` }, "🍰"))));
     O.append(lrow("Border", opts("bBorder", "", [["", "Thin"], ["bold", "Bold"], ["none", "None"]], v => h("i", { class: "dmini db-" + (v || "thin"), style: `--r:6px;--a:${L.acc}` }))));
     O.append(lrow("Shadow", opts("bShadow", "", [["", "Flat"], ["lift", "Lifted"]], v => h("i", { class: "dmini" + (v ? " lift" : ""), style: "--r:6px" }))));
@@ -4116,7 +4123,7 @@ function grain(T) {
 }
 
 function drawClassic() {
-  pvPager(1, 0);
+  pvPager(1, 0); pvShape();
   const T = THEMES[st.theme] || THEMES.grange;
   let W = 1080; const M = 76, type = st.type || "trade", trade = type === "trade";
   const wants = sortedWants();
@@ -5649,6 +5656,13 @@ async function download() {
   } catch (e) { if (!e || e.name !== "AbortError") toast("Export failed — reload the page and try again."); }
 }
 $("#dl").onclick = download;
+function pvShape() {
+  const box = $("#pvShape"); if (!box) return;
+  box.hidden = !!st.betaOff;
+  $$("#pvShape button").forEach(b => b.classList.toggle("on", (+b.dataset.w === 1) === !!st.bWide));
+  $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
+}
+$$("#pvShape button").forEach(b => b.onclick = () => { if (+b.dataset.w) st.bWide = 1; else delete st.bWide; pvShape(); changed(); scheduleDraw(); });
 $("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
 $("#pvNext").onclick = () => { PV_PAGE = Math.min(PV_PAGES - 1, PV_PAGE + 1); draw(); };
 $("#share").onclick = async () => {
@@ -8037,7 +8051,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 16:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 17:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
