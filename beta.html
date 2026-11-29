@@ -1201,9 +1201,6 @@ details summary{-webkit-tap-highlight-color:transparent}
 .omodes{margin:2px 0 10px}
 .omodes button{flex:1;padding:9px 6px;font-weight:700}
 .pkbar{display:grid;gap:10px;margin-bottom:12px}
-.pkstep{display:grid;gap:6px}
-.pkstep>span{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
-.pkseg button{min-height:36px;padding:0 4px;font:700 14px var(--sans)}
 .pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
 .tile.pk{position:relative;display:grid;padding:0;gap:0;min-height:0;overflow:hidden;border-radius:14px}
 .pkmain{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;width:100%;border:0;background:none;color:inherit;padding:10px 4px 8px;min-height:112px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1215,10 +1212,10 @@ details summary{-webkit-tap-highlight-color:transparent}
 .tile.pk.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surface))}
 .tile.pk .pkn{position:absolute;right:6px;top:6px;min-width:22px;background:var(--acc);color:#fff;border-radius:999px;font:800 12px/22px var(--sans);padding:0 7px;text-align:center}
 .tile.pk.oos{opacity:.5}
-.pkctl{display:grid;grid-template-columns:34px minmax(0,1fr) 34px;align-items:center;border-top:1px solid color-mix(in srgb,var(--acc) 30%,var(--line))}
-.pkctl button{height:38px;border:0;background:none;color:var(--acc);font:700 22px/1 var(--sans);cursor:pointer;touch-action:manipulation}
-.pkctl button:active{background:color-mix(in srgb,var(--acc) 15%,transparent)}
-.pkqi{width:100%;min-width:0;height:38px;border:0;background:none;text-align:center;font:800 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;outline:none}
+.pkctl{display:block;padding:0 8px 8px}
+.pkqi{display:block;width:100%;min-width:0;height:38px;border:1.5px solid color-mix(in srgb,var(--acc) 45%,var(--line2));border-radius:10px;background:var(--surface);text-align:center;font:800 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;outline:none;padding:0 4px}
+.pkqi::placeholder{font:600 13px var(--sans);color:var(--mut)}
+.pkqi:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
 .pkx{position:absolute;left:4px;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:var(--surface2);color:var(--mut);font:700 11px/24px var(--sans);padding:0;cursor:pointer}
 .tile.pk.on .pkst{display:none}
 .pksum{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font:600 13px var(--sans);color:var(--mut);text-align:center}
@@ -6787,17 +6784,8 @@ function pickSet(w, q) {
   else lines = Ls.concat([all ? { raw: cleanLine(pName(w)), name: pName(w), q: 1, qGuess: true, pick: w.uid } : { raw: cleanLine(pName(w)) + " x" + q, name: pName(w), q, qEdit: 1, pick: w.uid }]);
   orderSet(lines); orderDraftSoon();
 }
-/* Tap my items, like a basket: each tap on an item adds a step (1, 5, 10, 20, 50 — or all of it), never past what your
-   post has; under a picked item, − / its number / + to adjust, ✕ to take it out. The order lines below follow. */
-const PK_STEPS = [1, 5, 10, 20, 50, "all"];
-const pkStep = () => { const v = SETTINGS.pickStep; return v === "all" ? "all" : PK_STEPS.includes(+v) ? +v : 10; };
-function pickAdd(w, d) {
-  const stock = Math.round(num(w.q)) || 0, cur = pickQ(w);
-  if (d === "all") return pickSet(w, "all");
-  let q = Math.max(0, cur + d); if (stock > 0) q = Math.min(q, stock);
-  if (q === cur && d > 0) { toast(stock ? "That's all of it: " + fmt(stock) + " in your post" : "Set the number"); return; }
-  pickSet(w, q);
-}
+/* Tap my items: a tap picks an item (all of it, until you write a number); its box opens under it to write how many.
+   ✕ takes it out. The order lines below follow. */
 function renderPick() {
   const box = $("#oPick"); if (!box || box.hidden) return;
   // typing a number in the picker: don't rebuild it under your finger
@@ -6806,37 +6794,40 @@ function renderPick() {
   box.textContent = "";
   const items = postItems();
   if (!items.length) { box.append(h("p", { class: "hint" }, "Your post has no items yet — add some in Items.")); return; }
-  const step = pkStep();
   const fi = h("input", { class: "inp", type: "search", value: PK.f, placeholder: "Find in my post…", "aria-label": "Find in my post", oninput: () => { PK.f = fi.value; pickFilter(); } });
-  box.append(h("div", { class: "pkbar" },
-    h("div", { class: "pkstep" }, h("span", null, "Each tap adds"),
-      h("div", { class: "seg pkseg" }, PK_STEPS.map(v => h("button", { type: "button", class: step === v ? "on" : "", onclick: () => { SETTINGS.pickStep = v; saveSettings(); renderPick(); } }, v === "all" ? "All" : String(v))))),
-    items.length > 6 ? fi : null));
+  if (items.length > 6) box.append(h("div", { class: "pkbar" }, fi));
   const grid = h("div", { class: "pkgrid" });
+  let focusEl = null;
   items.forEach(w => {
-    const q = pickQ(w), on = pickLines(w).length > 0, trade = st.type === "trade", stock = Math.round(num(w.q)) || 0;
+    const q = pickQ(w), mine = pickLines(w), on = mine.length > 0, trade = st.type === "trade", stock = Math.round(num(w.q)) || 0;
+    const auto = on && mine[0]._auto > 0;   // no number written: all of it (or not known yet)
     const sub = trade ? (num(w.rb) ? ratioLabel(w.ra, w.rb) : "") : num(w.p) ? (w.pu === "xmp" ? fmtR(num(w.p)) + "×MP" : fmtP(unitPrice(w)) + " ea") : "";
-    const main = h("button", { type: "button", class: "pkmain", title: pName(w), onclick: () => pickAdd(w, step) },
-      thumb(itemState(w), w.e), h("b", null, pName(w)), sub ? h("small", null, sub) : null,
-      stock ? h("i", { class: "pkst" }, fmt(stock)) : null,
-      on ? h("span", { class: "pkn" }, fmt(q)) : null);
-    const t = h("div", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)) }, main);
+    const t = h("div", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)) });
+    let qi = null;
+    const main = h("button", { type: "button", class: "pkmain", title: pName(w), onclick: () => {
+      if (on) { if (qi) qi.focus(); return; }
+      PK.focus = w.uid; pickSet(w, "all");
+    } }, thumb(itemState(w), w.e), h("b", null, pName(w)), sub ? h("small", null, sub) : null,
+      stock ? h("i", { class: "pkst" }, fmt(stock)) : null);
+    t.append(main);
     if (on) {
-      const qi = h("input", { class: "pkqi", inputMode: "numeric", value: String(q), "aria-label": "Quantity of " + pName(w),
-        onfocus: e => e.target.select(),
-        onchange: e => { let v = Math.round(num(e.target.value)) || 0; if (stock > 0) v = Math.min(v, stock); pickSet(w, v); e.target.blur(); },
-        onkeydown: e => { if (e.key === "Enter") e.target.blur(); } });
-      const dec = step === "all" ? 1 : step;
-      t.append(h("div", { class: "pkctl" },
-        h("button", { type: "button", "aria-label": "Less", onclick: () => pickAdd(w, -dec) }, "−"), qi,
-        h("button", { type: "button", "aria-label": "More", onclick: () => pickAdd(w, dec) }, "+")),
-        h("button", { type: "button", class: "pkx", "aria-label": "Take out", onclick: () => pickSet(w, 0) }, "✕"));
+      const set = v => { let n = Math.round(num(v)) || 0; if (stock > 0) n = Math.min(n, stock); pickSet(w, n > 0 ? n : "all"); };
+      const go = debounce(() => set(qi.value), 350);
+      qi = h("input", { class: "pkqi", inputMode: "numeric", enterKeyHint: "done", value: auto ? "" : String(q), placeholder: stock ? "All · " + fmt(stock) : "How many?", "aria-label": "How many " + pName(w),
+        oninput: () => { qi.value = qi.value.replace(/[^\d]/g, ""); go(); },
+        onchange: () => { set(qi.value); },
+        onblur: () => { if (stock > 0 && num(qi.value) > stock) { qi.value = String(stock); set(stock); } },
+        onkeydown: e => { if (e.key === "Enter") qi.blur(); } });
+      t.append(h("label", { class: "pkctl" }, qi), h("button", { type: "button", class: "pkx", "aria-label": "Take out", onclick: () => pickSet(w, 0) }, "✕"));
+      if (PK.focus === w.uid) focusEl = qi;
     }
     grid.append(t);
   });
   box.append(grid, h("div", { class: "pksum", id: "pkSum" }));
   pickFilter(); pickSum();
   if (Math.abs(scrollY - keepY) > 2) scrollTo(0, keepY);
+  // a fresh pick: its number box ready to type in
+  if (focusEl) { PK.focus = null; requestAnimationFrame(() => { try { focusEl.focus({ preventScroll: true }); } catch (e) { focusEl.focus(); } }); }
 }
 setTimeout(() => setOMode(OM()), 0);
 function pickFilter() { const f = norm(PK.f || ""); $$("#oPick .tile.pk").forEach(t => { t.hidden = !!f && !t.dataset.k.includes(f); }); }
@@ -6844,7 +6835,7 @@ function pickSum() {
   const el = $("#pkSum"); if (!el) return;
   const n = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).length;
   el.textContent = "";
-  if (!n) { el.append("Tap an item to add it — each tap adds more. − / + under it to adjust."); return; }
+  if (!n) { el.append("Tap the items they want, then write how many under each (empty = all of it)."); return; }
   const pcs = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).reduce((a, L) => a + pickQ(L.r.w), 0);
   el.append(h("span", null, h("b", null, plural(n, "item")), " · " + fmt(pcs) + " pieces" + (st.type !== "trade" && ORDER.total ? " · " + fmt(Math.round(ORDER.total)) + " coins" : "")),
     h("button", { type: "button", class: "btn sm", onclick: () => { const o = $("#orderOut"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "See the order ↓"),
@@ -7839,7 +7830,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 09:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 09:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
