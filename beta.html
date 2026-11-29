@@ -1121,6 +1121,19 @@ details summary{-webkit-tap-highlight-color:transparent}
 .dcats{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0;border-top:1px solid var(--line)}
 .dcats button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:none;color:var(--mut);font:700 13.5px var(--sans);white-space:nowrap}
 .dcats button.on{background:var(--ink);color:var(--bg)}
+/* phone: the editor is fixed over the page (from the top to the tab bar) — the page under it can't move, the browser bars
+   coming and going don't shake it; only the rows of choices slide, each in its own direction */
+@media (max-width:999px){
+  #preview[data-pv=design]{position:fixed;left:0;right:0;top:0;bottom:var(--navH,72px);z-index:38;background:var(--bg);padding:calc(var(--safe-t) + 8px) 8px 6px;overscroll-behavior:none;touch-action:none;animation:none}
+  #preview[data-pv=design] .pv-wrap{height:100%}
+  #preview[data-pv=design] .dopts{touch-action:pan-y;overscroll-behavior:contain}
+  #preview[data-pv=design] .drow,#preview[data-pv=design] .dcats{touch-action:pan-x;overscroll-behavior:contain}
+  #preview[data-pv=design] input,#preview[data-pv=design] textarea,#preview[data-pv=design] button{touch-action:manipulation}
+  html.pvlock,html.pvlock body{overflow:hidden;overscroll-behavior:none}
+  html.pvlock #jump{display:none}
+  /* Picture: the whole picture and its buttons on one screen, nothing to scroll */
+  #preview:not([data-pv=design]) #cv{max-height:max(220px,calc(100svh - 430px - var(--safe-t) - var(--safe-b)))}
+}
 .betatag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e0533a;color:#fff;font:800 12px var(--sans);vertical-align:middle}
 .mever{margin:6px 4px 2px;color:var(--mut);font-size:12px;text-align:center}
 .impchk{grid-column:1/-1;font-size:13px;font-weight:700;color:#c0392b;padding:6px 0 0}.impchk.ok{color:#2f8f46}
@@ -3438,9 +3451,11 @@ function draw() {
 let PVTAB = "pic", DCAT = "colours";
 function pvFit() {
   const p = $("#preview"); if (!p) return;
-  if (p.dataset.pv !== "design") { p.style.removeProperty("--pvH"); pvCvFit(); return; }
-  const nav = $("#tabbar"), nh = innerWidth >= 1000 || !nav ? 0 : nav.offsetHeight;
-  p.style.setProperty("--pvH", Math.max(440, innerHeight - nh - (innerWidth >= 1000 ? 24 : 14)) + "px");
+  const des = p.dataset.pv === "design", phone = innerWidth < 1000, nav = $("#tabbar");
+  // phone: fixed editor over the page, the page itself held still while it's open
+  document.documentElement.classList.toggle("pvlock", des && phone && document.body.dataset.tab === "prev");
+  if (nav) p.style.setProperty("--navH", nav.offsetHeight + "px");
+  if (des && !phone) p.style.setProperty("--pvH", Math.max(440, innerHeight - 24) + "px"); else p.style.removeProperty("--pvH");
   pvCvFit();
 }
 /** the picture fitted whole in the stage (Design), or back to its normal size (Picture) */
@@ -3451,13 +3466,11 @@ function pvCvFit() {
   const k = Math.min(bw / c.width, bh / c.height);
   c.style.width = Math.floor(c.width * k) + "px"; c.style.height = Math.floor(c.height * k) + "px";
 }
-addEventListener("resize", debounce(pvFit, 120));
+addEventListener("resize", debounce(pvFit, 80));
 function pvTab(t) {
   PVTAB = t; $("#preview").dataset.pv = t;
   $$("#pvTabs button").forEach(b => b.classList.toggle("on", b.dataset.pv === t));
-  betaBar(); pvFit(); scheduleDraw();
-  // the editor fills the screen: brought to the top
-  const w = $(".pv-wrap"); if (w && innerWidth < 1000) scrollTo({ top: w.getBoundingClientRect().top + scrollY - 6 });
+  betaBar(); pvFit(); scheduleDraw(); requestAnimationFrame(pvCvFit);
 }
 $$("#pvTabs button").forEach(b => b.onclick = () => pvTab(b.dataset.pv));
 function fontReady() { const F = BT_FONTS[st.bFont]; if (F && st.bFont !== "bold" && document.fonts && document.fonts.load) document.fonts.load("700 40px " + F.css.split(",")[0]).then(scheduleDraw).catch(() => {}); }
@@ -4191,6 +4204,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (typeof pvFit === "function") pvFit();
   if (t === "prev") draw();
   if (t === "order") renderOrder();
   if (t === "hist") renderHist();
@@ -7629,7 +7643,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 07:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 07:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
