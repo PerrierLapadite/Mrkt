@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3ecdf;--surface:#fffcf5;--surface2:#f7f1e4;--ink:#241a12;--mut:#7a6a58;--line:#e3d8c4;--line2:#cdbfa6;
@@ -1079,6 +1079,33 @@ details summary{-webkit-tap-highlight-color:transparent}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .betabar{display:grid;gap:8px;margin-bottom:10px}.betabar .seg{display:flex;flex-wrap:wrap;gap:6px}.betabar .seg button{flex:1;min-width:0;padding:9px 10px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font:700 14px var(--sans)}.betabar .seg button.on{background:var(--ink);color:var(--bg)}
+/* Preview → Design: the picture small on top (it follows the choices), the choices under it */
+.pvtabs{margin-bottom:12px}
+.pvtabs button{font:700 14.5px var(--sans)}
+#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta,#pvTexts{display:none}
+#preview:not([data-pv=design]) #pvDesign{display:none}
+#preview[data-pv=design] .cvbox{position:sticky;top:calc(var(--safe-t,0px) + 6px);z-index:3;background:var(--surface);padding:4px 0 10px;margin:-4px 0 0;border-bottom:1px solid var(--line)}
+#preview[data-pv=design] #cv{width:auto!important;max-width:100%;max-height:min(36vh,330px);margin:0 auto}
+.pvdesign{display:grid;gap:16px;padding-top:14px}
+.dsec{display:grid;gap:8px}
+.dsec>h4{margin:0;font:800 12.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.dchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.dchips.c3{grid-template-columns:repeat(3,1fr)}.dchips.c2{grid-template-columns:repeat(2,1fr)}
+.dchip{border:1.5px solid var(--line2);border-radius:14px;background:var(--surface2,var(--surface));padding:7px 6px 6px;display:grid;justify-items:center;gap:5px;font:700 12.5px var(--sans);color:var(--ink);min-width:0;cursor:pointer;transition:transform .12s,border-color .15s}
+.dchip:active{transform:scale(.96)}
+.dchip.on{border-color:var(--acc,#e0533a);box-shadow:0 0 0 2px var(--acc,#e0533a) inset}
+.dchip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dsw{width:100%;aspect-ratio:1.25;border-radius:9px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.dsw b{position:absolute;left:22%;right:22%;top:18%;bottom:14%;border-radius:6px;overflow:hidden;border:1px solid var(--l)}
+.dsw b::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:var(--bd)}
+.dsw b::after{content:"";position:absolute;right:10%;bottom:10%;width:34%;height:22%;border-radius:3px;background:var(--k);opacity:.75}
+.dfont{font-size:22px;line-height:1.1;font-weight:700;padding:6px 0 2px}
+.dmini{width:46px;height:38px;position:relative;border:2px solid var(--mut);overflow:hidden;background:var(--surface)}
+.dmini.band::before{content:"";position:absolute;left:0;right:0;top:0;height:32%;background:var(--bd);border-bottom:var(--bl,0) solid var(--line2)}
+.dpat{width:100%;aspect-ratio:1.25;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line2);background-color:#fff6c9}
+.dfoot{display:flex;flex-wrap:wrap;gap:8px}
+.dfoot .btn{flex:1}
+.dnote{font-size:12.5px;color:var(--mut);margin:0}
 .betatag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e0533a;color:#fff;font:800 12px var(--sans);vertical-align:middle}
 .mever{margin:6px 4px 2px;color:var(--mut);font-size:12px;text-align:center}
 .impchk{grid-column:1/-1;font-size:13px;font-weight:700;color:#c0392b;padding:6px 0 0}.impchk.ok{color:#2f8f46}
@@ -1455,14 +1482,16 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 
   <aside id="preview">
     <div class="pv-wrap">
-      <div id="betaBar" class="betabar"></div>
-      <canvas id="cv" width="1080" height="1600"></canvas>
+      <div class="seg pvtabs" id="pvTabs"><button data-pv="pic" class="on">🖼️ Picture</button><button data-pv="design">🎨 Design</button></div>
+      <div id="betaBar" class="betabar" hidden></div>
+      <div class="cvbox"><canvas id="cv" width="1080" height="1600"></canvas></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
         <button class="btn" id="copy">Copy</button>
       </div>
+      <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
         <summary>✎ Texts on the picture <small>title, your name, stamp, notes</small></summary>
         <div class="pvt">
@@ -3041,7 +3070,8 @@ addEventListener("resize", debounce(() => { if (drawDirty && cvShown()) schedule
 /* ---------- text ---------- */
 /** f: "D" = display (heaviest weight), otherwise a weight, add "i" for italic (e.g. "600i"). */
 const SITE_URL = "perrierlapadite.github.io/Mrkt"; // printed small at the bottom of every picture
-function font(f, s) { ctx.font = f === "D" ? `800 ${s}px ${SANS}` : `${f.endsWith("i") ? "italic " : ""}${parseInt(f) || 600} ${s}px ${SANS}`; }
+let PF = null;   // the font of the New look's picture while it is drawn (Design → Font), else the app's
+function font(f, s) { const F = PF || SANS; ctx.font = f === "D" ? `800 ${s}px ${F}` : `${f.endsWith("i") ? "italic " : ""}${parseInt(f) || 600} ${s}px ${F}`; }
 function ls(v) { if ("letterSpacing" in ctx) ctx.letterSpacing = (v || 0) + "px"; }
 function ellipsis(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t.trimEnd() + "…"; }
 function measure(t, f, s, sp) { font(f, s); ls(sp); const m = ctx.measureText(t).width; ls(0); return m; }
@@ -3103,9 +3133,36 @@ function starShape(cx, cy, r, c) { ctx.beginPath(); for (let i = 0; i < 10; i++)
 const BT_THEMES = {
   cream: { name: "Cream", bg: "#fff6c9", chip: "#ffffff", cell: "rgba(255,255,255,.42)", line: "rgba(120,96,40,.28)", ink: "#141414", mut: "#5c5232", acc: "#b5321e", dark: 0 },
   white: { name: "White", bg: "#ffffff", chip: "#ffffff", cell: "#f4f4f2", line: "rgba(0,0,0,.12)", ink: "#111111", mut: "#5d5d5d", acc: "#c0392b", dark: 0 },
+  barn:  { name: "Barn",  bg: "#f4ead7", chip: "#ffffff", cell: "#fbf5e8", line: "rgba(42,29,20,.18)", ink: "#2a1d14", mut: "#7c6854", acc: "#b5321e", dark: 0 },
+  meadow:{ name: "Meadow", bg: "#e6f2d3", chip: "#ffffff", cell: "#f5faec", line: "rgba(50,90,30,.22)", ink: "#1d3116", mut: "#56704a", acc: "#3c8a2c", dark: 0 },
+  sky:   { name: "Sky",   bg: "#dbeaf8", chip: "#ffffff", cell: "#f2f8fe", line: "rgba(30,70,120,.2)", ink: "#13253a", mut: "#4d6884", acc: "#2a6bb0", dark: 0 },
+  rose:  { name: "Rose",  bg: "#fbe2e5", chip: "#ffffff", cell: "#fff4f5", line: "rgba(140,40,60,.2)", ink: "#3a1720", mut: "#8a5560", acc: "#cf3f5c", dark: 0 },
   night: { name: "Night", bg: "#1b1c22", chip: "#353847", cell: "#262833", line: "rgba(255,255,255,.10)", ink: "#f4f1e8", mut: "#a9a6b8", acc: "#f0b43c", dark: 1 },
-  barn:  { name: "Barn",  bg: "#f4ead7", chip: "#ffffff", cell: "#fbf5e8", line: "rgba(42,29,20,.18)", ink: "#2a1d14", mut: "#7c6854", acc: "#b5321e", dark: 0 }
+  cocoa: { name: "Cocoa", bg: "#2a1f18", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", dark: 1 }
 };
+/* the New look's other choices (Preview → Design): few, each one seen at a glance */
+const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" } };
+const BT_BANDS = { dark: "Dark", color: "Colour", light: "Light" };
+const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", r: .16 }, square: { name: "Square", r: .015 } };
+const BT_BGS = { plain: "Plain", dots: "Dots", check: "Gingham", stripes: "Stripes" };
+const btLook = () => {
+  const T0 = BT_THEMES[st.bTheme] || BT_THEMES.cream, band = BT_BANDS[st.bBand] ? st.bBand : "dark";
+  const T = Object.assign({}, T0);
+  // the price band (and the ratio pills): dark ink, the theme's colour, or light with a thin line under it
+  T.band = band === "color" ? T0.acc : band === "light" ? T0.chip : T0.ink;
+  T.bandFg = band === "color" ? "#ffffff" : band === "light" ? T0.ink : T0.dark ? T0.bg : "#ffffff";
+  T.bandLine = band === "light"; T.r = (BT_SHAPES[st.bShape] || BT_SHAPES.round).r; T.bgp = BT_BGS[st.bBg] ? st.bBg : "plain";
+  return T;
+};
+/** the paper's pattern, faint, under everything */
+function btPattern(T, W, H, U) {
+  if (T.bgp === "plain") return;
+  ctx.save(); ctx.fillStyle = T.line; ctx.strokeStyle = T.line;
+  if (T.bgp === "dots") { const g = U * .16, r = Math.max(2, g * .09); ctx.globalAlpha = .9; for (let y = g / 2; y < H; y += g) for (let x = (Math.round(y / g) % 2 ? g / 2 : 0) + g / 4; x < W; x += g) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
+  else if (T.bgp === "check") { const g = U * .22; ctx.globalAlpha = .32; for (let x = 0; x < W; x += g * 2) ctx.fillRect(x, 0, g, H); for (let y = 0; y < H; y += g * 2) ctx.fillRect(0, y, W, g); }
+  else if (T.bgp === "stripes") { const g = U * .14; ctx.globalAlpha = .55; ctx.lineWidth = g * .38; for (let x = -H; x < W; x += g) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); } }
+  ctx.restore();
+}
 /** "3500", "12.5k", "150k", "1.2m" — short, like on Discord */
 function btShort(v) {
   if (!(v > 0)) return "";
@@ -3135,15 +3192,16 @@ function btPrice(w) {
 /** a rounded label: { x, y (top), h, w } → background + edge */
 function btChip(x, y, w, hh, bg, edge) { rr(x, y, w, hh, hh / 2); ctx.fillStyle = bg; ctx.fill(); if (edge) { ctx.lineWidth = Math.max(1.5, hh * .045); ctx.strokeStyle = edge; ctx.stroke(); } }
 function btTile(w, x, y, S, T, kind) {
-  const oos = !!w.oos, r = S * .07, bandH = S * .22;
+  const oos = !!w.oos, r = S * (T.r || .07), bandH = S * .22;
   const top = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;
   // the square
-  rr(x, y, S, S, r); ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = Math.max(2, S * .007); ctx.strokeStyle = T.line; ctx.stroke();
+  rr(x, y, S, S, r); if (T.bgp && T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = Math.max(2, S * .007); ctx.strokeStyle = T.line; ctx.stroke();
   // top band: the price (or the ratio), white on dark, across the whole square
   if (top) {
     ctx.save(); rr(x, y, S, S, r); ctx.clip();
-    ctx.fillStyle = oos ? T.mut : T.ink; ctx.fillRect(x, y, S, bandH);
-    const fg = T.dark ? T.bg : "#ffffff", cy = y + bandH / 2 + 1, ps = S * .155;
+    ctx.fillStyle = oos ? T.mut : T.band || T.ink; ctx.fillRect(x, y, S, bandH);
+    if (T.bandLine) { ctx.fillStyle = T.line; ctx.fillRect(x, y + bandH - Math.max(2, S * .007), S, Math.max(2, S * .007)); }
+    const fg = oos ? "#ffffff" : T.bandFg || (T.dark ? T.bg : "#ffffff"), cy = y + bandH / 2 + 1, ps = S * .155;
     if (top.ratio) {
       const t = fmtRt(num(w.rb)) + " : " + fmtRt(num(w.ra)), g = giveItem(w), parts = giveParts(g).slice(0, 3), iz = bandH * .78;
       const iw = parts.length ? iz * (1 + (parts.length - 1) * .62) + S * .03 : 0, tw = Math.min(measure(t, "800", ps), S * .92 - iw), x0 = x + (S - tw - iw) / 2;
@@ -3201,7 +3259,11 @@ function cvFit(W, H) {
   return k;
 }
 function drawBeta() {
-  const T = BT_THEMES[st.bTheme] || BT_THEMES.cream;
+  PF = (BT_FONTS[st.bFont] || BT_FONTS.bold).css;
+  try { return drawBeta0(); } finally { PF = null; }
+}
+function drawBeta0() {
+  const T = btLook();
   const type = st.type || "trade", trade = type === "trade";
   const wants = sortedWants(), have = trade ? haveList() : [];
   const TT = totals();
@@ -3270,6 +3332,7 @@ function drawBeta() {
   /* paper */
   ctx.globalAlpha = 1; ctx.shadowColor = "transparent";
   ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+  btPattern(T, W, H, U);
 
   /* head: title, then the type and your name */
   let y = M;
@@ -3298,8 +3361,8 @@ function drawBeta() {
       font("800", gH); const a = fmtRt(num(g.rb)), b = fmtRt(num(g.ra));
       let x = M; ctx.save();
       const bw = measure(a + " : " + b, "800", gH) + iz * (1 + (parts.length - 1) * .62) + gH * 1.6;
-      rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = T.ink; ctx.fill(); ctx.restore();
-      x += gH * .6; x += txt(a + " : " + b, x, cy + 1, { f: "800", s: gH, c: T.dark ? T.bg : "#ffffff" });
+      rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); } ctx.restore();
+      x += gH * .6; x += txt(a + " : " + b, x, cy + 1, { f: "800", s: gH, c: T.bandFg });
       parts.forEach((it, i) => icon(picState(it), it.e, x + gH * .3 + iz / 2 + i * iz * .62, cy, iz, 1));
       let x2 = M + bw + gH * .5;
       if (g.bulk) txt(fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + " → " + fmtR(num(g.bulk.rb)) + " : " + fmtR(num(g.bulk.ra)), x2, cy + 1, { f: "700", s: gH * .72, c: T.acc, maxW: W - M - x2 });
@@ -3313,7 +3376,7 @@ function drawBeta() {
   if (cta) { y += U * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.ink, al: "center" }); y += ctaS * 1.12; }
   if (panH) {
     y += U * .16;
-    rr(M, y, IW, panH + 2 * pp, U * .07); ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
+    rr(M, y, IW, panH + 2 * pp, U * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
     let py = y + pp;
     if (showTot) {
       const cy1 = py + tot1 * .55, cy2 = cy1 + tot1 * .55 + tot2 * .95;
@@ -3355,13 +3418,58 @@ function draw() {
   // the cost counted up to the next frame: the phone paints the canvas after the script, and that part is the heavy one
   try { return st.betaOff ? drawClassic() : drawBeta(); } finally { drawEnd = performance.now(); drawCost = drawEnd - t; requestAnimationFrame(() => { const n = performance.now(); if (n - t < 2000) { drawCost = n - t; drawEnd = n; } }); }
 }
-/* the beta switch and the colours, above the picture */
+/* Preview → Design: the look of the picture, each choice seen at a glance (the picture, small on top, follows) */
+let PVTAB = "pic";
+function pvTab(t) {
+  PVTAB = t; $("#preview").dataset.pv = t;
+  $$("#pvTabs button").forEach(b => b.classList.toggle("on", b.dataset.pv === t));
+  if (t === "design") betaBar();
+  scheduleDraw();
+}
+$$("#pvTabs button").forEach(b => b.onclick = () => { pvTab(b.dataset.pv); const p = $("#preview"); if (p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: "start" }); });
+function fontReady() { const F = BT_FONTS[st.bFont]; if (F && st.bFont !== "bold" && document.fonts && document.fonts.load) document.fonts.load("700 40px " + F.css.split(",")[0]).then(scheduleDraw).catch(() => {}); }
+// the texts and the Classic look's paper and layout live in Design; kept in a hidden holder while not shown (never lost)
+const D_HOLD = h("div", { hidden: true }), D_KEEP = [$("#pvTexts .pvt"), $("#themes") && $("#themes").closest(".card"), $("#layouts") && $("#layouts").closest(".card")].filter(Boolean);
+D_KEEP.forEach(n => D_HOLD.append(n)); document.body.append(D_HOLD);
+const DESIGN_KEYS = ["betaOff", "bTheme", "bBand", "bFont", "bShape", "bBg", "theme", "layout"];
 function betaBar() {
-  const bar = $("#betaBar"); if (!bar) return; bar.textContent = "";
-  const seg = (opts, cur, set) => h("div", { class: "seg" }, opts.map(([v, l]) => h("button", { class: cur === v ? "on" : "", onclick: () => { set(v); betaBar(); changed(); scheduleDraw(); renderStyle(); } }, l)));
-  bar.append(seg([["new", "New render β"], ["old", "Classic"]], st.betaOff ? "old" : "new", v => { st.betaOff = v === "old"; }));
-  if (!st.betaOff) bar.append(h("div", { class: "lbl" }, "Sort the items by"), seg([["qty", "Quantity"], ["price", "Price"]], sortKey(), v => { st.sort = v; st.sortV = 1; }));
-  if (!st.betaOff) bar.append(seg(Object.entries(BT_THEMES).map(([k, t]) => [k, t.name]), st.bTheme && BT_THEMES[st.bTheme] ? st.bTheme : "cream", v => { st.bTheme = v; }));
+  const box = $("#pvDesign"); if (!box) return;
+  fontReady();
+  if (PVTAB !== "design") return;
+  D_KEEP.forEach(n => D_HOLD.append(n));
+  box.textContent = "";
+  const pick = (k, v) => { st[k] = v; fontReady(); betaBar(); changed(); scheduleDraw(); renderStyle(); };
+  const sec = (t, ...c) => h("div", { class: "dsec" }, h("h4", null, t), ...c);
+  const chips = (cls, list) => h("div", { class: "dchips " + (cls || "") }, list);
+  const chip = (on, onclick, vis, label) => h("button", { type: "button", class: "dchip" + (on ? " on" : ""), onclick, "aria-pressed": on ? "true" : "false" }, vis, h("span", null, label));
+  const pill = (opts, cur, set) => h("div", { class: "seg" }, opts.map(([v, l]) => h("button", { type: "button", class: cur === v ? "on" : "", onclick: () => set(v) }, l)));
+  box.append(sec("Look", pill([["new", "New look"], ["old", "Classic"]], st.betaOff ? "old" : "new", v => pick("betaOff", v === "old"))));
+  if (!st.betaOff) {
+    const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", L = btLook();
+    box.append(sec("Colours", chips("", Object.entries(BT_THEMES).map(([k, T]) => {
+      const bd = st.bBand === "color" ? T.acc : st.bBand === "light" ? T.chip : T.ink;
+      return chip(th === k, () => pick("bTheme", k), h("i", { class: "dsw", style: `background:${T.bg}` }, h("b", { style: `background:${T.cell};--bd:${bd};--k:${T.ink};--l:${T.line}` })), T.name);
+    }))));
+    box.append(sec("Price band", chips("c3", Object.entries(BT_BANDS).map(([k, n]) => {
+      const T = BT_THEMES[th], bd = k === "color" ? T.acc : k === "light" ? T.chip : T.ink;
+      return chip((st.bBand || "dark") === k, () => pick("bBand", k), h("i", { class: "dmini band", style: `border-radius:8px;background:${T.cell};border-color:${T.line};--bd:${bd};--bl:${k === "light" ? "2px" : "0"}` }), n);
+    }))));
+    box.append(sec("Font", chips("c3", Object.entries(BT_FONTS).map(([k, F]) => chip((st.bFont || "bold") === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "150k"), F.name)))));
+    box.append(sec("Squares", chips("c3", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `border-radius:${Math.round(S.r * 46)}px` }), S.name)))));
+    const pat = { plain: "none", dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)` };
+    box.append(sec("Background", chips("", Object.entries(BT_BGS).map(([k, n]) => chip((st.bBg || "plain") === k, () => pick("bBg", k), h("i", { class: "dpat", style: `background:${pat[k]};background-color:${L.bg}` }), n)))));
+    box.append(sec("Sort the items by", pill([["qty", "Quantity"], ["price", "Price"]], sortKey(), v => { st.sortV = 1; pick("sort", v); })));
+  } else {
+    // the Classic look keeps its own paper and layout
+    const host = h("div", { class: "stack" });
+    D_KEEP.slice(1).forEach(c => host.append(c));
+    box.append(host);
+  }
+  if (D_KEEP[0]) box.append(sec("Texts on the picture", D_KEEP[0]));
+  const others = STATE.list.filter(p => p !== st);
+  box.append(h("div", { class: "dfoot" },
+    others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
+    h("button", { type: "button", class: "btn dashed", onclick: () => { ["bTheme", "bBand", "bFont", "bShape", "bBg"].forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")));
 }
 
 /* ---------- data helpers ---------- */
@@ -7481,7 +7589,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 03:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 06:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7500,7 +7608,7 @@ function renderMeMenu() {
       // the inventory: a round button next to the profile
       h("button", { class: "meinv", type: "button", role: "menuitem", "aria-label": "Inventory", title: invAny() ? "Inventory · " + fmt(invCount()) + " items" : "Inventory — your barn & silo", onclick: () => { closeMe(); tab("inv"); } }, h("span", null, "📦"), h("small", null, "Inventory"))),
     go("🕘", "History & stats", HIST.length ? fmt(HIST.length) + " deals" + (S ? " · " + short(Math.round(S.in)) + " coins in" : "") : "Your deals, and what they add up to", () => tab("hist")),
-    go("🎨", "Style & backup", "Paper, layout, texts · backup of everything", () => tab("style")),
+    go("🎨", "Style & backup", "Texts · backup of everything", () => tab("style")),
     appInstalled() ? null : go("📲", "Install as an app", "On your home screen: opens at once, works without network", installApp),
     h("a", { class: "meit", role: "menuitem", href: "guide.html", target: "_blank", rel: "noopener", onclick: closeMe }, h("span", { class: "mi" }, "📖"), h("span", { class: "mt" }, h("b", null, "Guide"), h("small", null, "How everything works")), h("span", { class: "mg" }, "↗")),
     h("p", { class: "mever" }, "Version " + APP_VER + " · if this isn't the latest, reload the page"));
