@@ -1145,6 +1145,28 @@ details summary{-webkit-tap-highlight-color:transparent}
 .dhead.h-center b,.dhead.h-center u{margin:0 auto}
 .dhead.h-banner b{width:100%;height:14px;background:var(--bd);border-radius:4px}
 .dhead.h-banner u{display:none}
+.dhead.h-ribbon b{width:100%;height:14px;background:var(--bd);border-radius:2px;clip-path:polygon(0 0,100% 0,92% 50%,100% 100%,0 100%,8% 50%)}
+.dhead.h-ribbon u{margin:0 auto}
+.dhead.h-underline u{background:var(--a);height:4px;width:45%}
+.dprow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.dpre{border:0;background:none;padding:0;display:grid;gap:6px;justify-items:center;font:700 12px var(--sans);color:var(--mut);cursor:pointer;min-width:0}
+.dpre img,.dpre>i{display:block;width:100%;aspect-ratio:16/18;object-fit:cover;object-position:top;border-radius:12px;box-shadow:0 0 0 1px var(--line2),0 3px 10px rgba(0,0,0,.25);background:var(--surface2)}
+.dpre:active img{transform:scale(.97)}
+.dpre.on{color:var(--ink)}
+.dpre.on img{box-shadow:0 0 0 2.5px var(--surface),0 0 0 5px var(--acc,#e0533a)}
+.dpre span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dpv s.bottom{left:0;right:0;bottom:0;height:32%}
+.dmini.db-bold::after{border:4px solid var(--a)}
+.dmini.db-none::after{border-color:transparent;background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.dframe.f-corners::after{inset:6px;border-radius:0;background:linear-gradient(var(--a),var(--a)) 0 0/14px 3px,linear-gradient(var(--a),var(--a)) 0 0/3px 14px,linear-gradient(var(--a),var(--a)) 100% 0/14px 3px,linear-gradient(var(--a),var(--a)) 100% 0/3px 14px,linear-gradient(var(--a),var(--a)) 0 100%/14px 3px,linear-gradient(var(--a),var(--a)) 0 100%/3px 14px,linear-gradient(var(--a),var(--a)) 100% 100%/14px 3px,linear-gradient(var(--a),var(--a)) 100% 100%/3px 14px;background-repeat:no-repeat}
+.dcta{display:grid!important;place-items:center;background:var(--surface2)}
+.dcta b{font:800 15px var(--sans);color:var(--ink)}
+.dcta.c-text b{font-size:20px}
+.dcta.c-button b{background:var(--a);color:#fff;border-radius:999px;padding:3px 10px;font-size:13px}
+.dcta.c-stamp b{border:2px solid var(--a);color:var(--a);border-radius:4px;padding:1px 7px;transform:rotate(-7deg);font-size:13px;letter-spacing:.06em}
+.dsp{display:grid!important;grid-template-columns:1fr 1fr;align-content:center;justify-content:center;background:var(--surface2);padding:7px 12px}
+.dsp b{display:block;aspect-ratio:1;border-radius:3px;background:var(--mut);opacity:.7}
+.dsp.s-compact{gap:2px;padding:6px 14px}.dsp.s-normal{gap:5px}.dsp.s-airy{gap:9px;padding:9px 13px}
 .dtexts .pvt{display:grid;gap:10px}
 .dfoot{display:grid;gap:8px;margin-top:12px}
 .dcats{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0;border-top:1px solid var(--line)}
@@ -3230,16 +3252,20 @@ const BT_THEMES = {
   sky:   { name: "Sky",   bg: "#dbeaf8", chip: "#ffffff", cell: "#f2f8fe", line: "rgba(30,70,120,.2)", ink: "#13253a", mut: "#4d6884", acc: "#2a6bb0", dark: 0 },
   rose:  { name: "Rose",  bg: "#fbe2e5", chip: "#ffffff", cell: "#fff4f5", line: "rgba(140,40,60,.2)", ink: "#3a1720", mut: "#8a5560", acc: "#cf3f5c", dark: 0 },
   night: { name: "Night", bg: "#1b1c22", chip: "#353847", cell: "#262833", line: "rgba(255,255,255,.10)", ink: "#f4f1e8", mut: "#a9a6b8", acc: "#f0b43c", dark: 1 },
-  cocoa: { name: "Cocoa", bg: "#2a1f18", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", dark: 1 }
+  cocoa: { name: "Cocoa", bg: "#2a1f18", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", dark: 1 },
+  mint:  { name: "Mint",  bg: "#dcf3ea", chip: "#ffffff", cell: "#f1fbf7", line: "rgba(20,100,80,.2)", ink: "#12302a", mut: "#4d7268", acc: "#16977a", dark: 0 },
+  peach: { name: "Peach", bg: "#fde5d4", chip: "#ffffff", cell: "#fff5ee", line: "rgba(150,70,30,.2)", ink: "#3b1d10", mut: "#8c5d45", acc: "#e8703a", dark: 0 },
+  lilac: { name: "Lilac", bg: "#ebe3f8", chip: "#ffffff", cell: "#f8f5fd", line: "rgba(80,50,130,.2)", ink: "#251a3c", mut: "#6c5c88", acc: "#7b52c9", dark: 0 },
+  forest:{ name: "Forest", bg: "#16261d", chip: "#2d4636", cell: "#203428", line: "rgba(220,255,230,.12)", ink: "#eef6ef", mut: "#9db7a5", acc: "#e3b341", dark: 1 }
 };
 /* the New look's other choices (Preview → Design): few, each one seen at a glance */
 const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" } };
 const BT_BANDS = { dark: "Dark", color: "Colour", light: "Light" };
 const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", r: .16 }, square: { name: "Square", r: .015 } };
-const BT_BGS = { plain: "Plain", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood" };
+const BT_BGS = { plain: "Plain", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood", hearts: "Hearts", snow: "Snow", confetti: "Confetti" };
 const BT_ACCENTS = ["#d0453a", "#e8812f", "#d9a21b", "#3c8a2c", "#1f9a8f", "#2a6bb0", "#7b4fc9", "#d6458a", "#8a5a32", "#1c1c1c"];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal"];
 /* ready-made looks: one tap sets everything (then each choice can still be changed) */
 const BT_PRESETS = [
   { name: "Simple", e: "", v: {} },
@@ -3249,7 +3275,13 @@ const BT_PRESETS = [
   { name: "Meadow", e: "🐔", v: { bTheme: "meadow", bBand: "light", bFont: "round", bBg: "check", bEmoji: "🐔", bShadow: "lift" } },
   { name: "Ocean", e: "💎", v: { bTheme: "sky", bBand: "color", bBg: "gradient", bHead: "banner", bEmoji: "💎", bShadow: "lift" } },
   { name: "Cocoa", e: "🔥", v: { bTheme: "cocoa", bBand: "light", bFont: "slab", bBg: "planks", bFrame: "thin", bEmoji: "🔥" } },
-  { name: "Minimal", e: "", v: { bTheme: "white", bShape: "square", bQty: "small", bNames: 1 } }
+  { name: "Minimal", e: "", v: { bTheme: "white", bShape: "square", bQty: "small", bNames: 1 } },
+  { name: "Pastel", e: "✨", v: { bTheme: "lilac", bBand: "color", bFont: "round", bShape: "bubble", bBg: "dots", bHead: "ribbon", bEmoji: "✨", bQty: "badge", bCta: "button" } },
+  { name: "Retro", e: "", v: { bTheme: "peach", bBand: "dark", bFont: "slab", bBg: "stripes", bFrame: "double", bHead: "underline", bCta: "stamp", bBorder: "bold" } },
+  { name: "Halloween", e: "🎃", v: { bTheme: "night", bBand: "color", bAccent: "#e8812f", bFont: "slab", bBg: "stars", bHead: "banner", bEmoji: "🎃", bFrame: "corners", bCta: "stamp", bShadow: "lift" } },
+  { name: "Christmas", e: "🎄", v: { bTheme: "forest", bBand: "color", bAccent: "#d0453a", bFont: "round", bBg: "snow", bHead: "ribbon", bEmoji: "🎄", bFrame: "stitch", bCta: "button" } },
+  { name: "Valentine", e: "❤️", v: { bTheme: "rose", bBand: "color", bFont: "round", bShape: "bubble", bBg: "hearts", bHead: "center", bEmoji: "❤️", bQty: "badge", bTitleC: "accent" } },
+  { name: "Party", e: "🎁", v: { bTheme: "white", bBand: "color", bAccent: "#7b4fc9", bFont: "round", bBg: "confetti", bHead: "ribbon", bEmoji: "🎁", bCta: "button", bShadow: "lift", bPic: "big" } }
 ];
 const btMix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const btLook = () => {
@@ -3265,9 +3297,16 @@ const btLook = () => {
     if (lb != null && band !== "light") { const ink = T0.dark ? "#16130f" : T0.ink; const lk = L(ink); if (lk != null && con(lb, lk) > con(lb, 1) * 1.15) T.bandFg = ink; } }
   T.bandLine = band === "light"; T.r = (BT_SHAPES[st.bShape] || BT_SHAPES.round).r; T.bgp = BT_BGS[st.bBg] ? st.bBg : "plain";
   T.qty = st.bQty || "big"; T.price = st.bPrice || "band"; T.names = !!st.bNames; T.lift = st.bShadow === "lift";
+  T.titleC = st.bTitleC === "accent" ? T0.acc : T0.ink; T.bigPic = st.bPic === "big"; T.border = st.bBorder || ""; T.cta = st.bCta || "text"; T.space = st.bSpace || "";
   T.frame = st.bFrame || "none"; T.head = st.bHead || "plain"; T.emoji = st.bEmoji || ""; T.cols = Math.max(0, Math.min(6, +st.bCols || 0));
   return T;
 };
+/** white or dark text on a colour: whichever stands out more */
+function btFg(c, T) {
+  const m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (!m) return "#ffffff";
+  const v = [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255).map(u => u <= .04 ? u / 12.9 : Math.pow((u + .055) / 1.055, 2.4)), l = .2126 * v[0] + .7152 * v[1] + .0722 * v[2];
+  return (1.05 / (l + .05)) >= (l + .05) / .07 * .87 ? "#ffffff" : "#16130f";
+}
 /** a frame around the whole picture: thin, double, or stitched like a fabric label */
 function btFrame(T, W, H, U, M) {
   if (!T.frame || T.frame === "none") return;
@@ -3276,6 +3315,11 @@ function btFrame(T, W, H, U, M) {
   if (T.frame === "thin") { ctx.globalAlpha = .55; box(M * .38, Math.max(3, U * .012), U * .05); }
   else if (T.frame === "double") { ctx.globalAlpha = .6; box(M * .25, Math.max(4, U * .016), U * .06); box(M * .55, Math.max(2, U * .007), U * .04); }
   else if (T.frame === "stitch") { ctx.setLineDash([U * .055, U * .04]); ctx.lineCap = "round"; box(M * .4, Math.max(4, U * .016), U * .06); }
+  else if (T.frame === "corners") {
+    // brackets in the four corners, in the accent colour
+    ctx.strokeStyle = T.acc; ctx.lineWidth = Math.max(5, U * .02); ctx.lineCap = "round"; const o = M * .4, L = U * .32;
+    [[o, o, 1, 1], [W - o, o, -1, 1], [o, H - o, 1, -1], [W - o, H - o, -1, -1]].forEach(([x, y, dx, dy]) => { ctx.beginPath(); ctx.moveTo(x, y + dy * L); ctx.lineTo(x, y); ctx.lineTo(x + dx * L, y); ctx.stroke(); });
+  }
   ctx.restore();
 }
 /** the paper's pattern, faint, under everything */
@@ -3288,6 +3332,14 @@ function btPattern(T, W, H, U) {
   else if (T.bgp === "stars") { const g = U * .3; let k = 0; for (let y = g / 2; y < H; y += g, k++) for (let x = (k % 2 ? g / 2 : 0) + g / 4; x < W; x += g) { ctx.globalAlpha = (x * 7 + y * 3) % 5 < 2 ? .5 : .9; starShape(x, y, g * (((x + y) % 3) ? .09 : .13), T.line); } }
   else if (T.bgp === "planks") { const g = U * .3, lw = Math.max(2, U * .012); ctx.globalAlpha = .9; ctx.lineWidth = lw; let k = 0;
     for (let y = g; y < H + g; y += g, k++) { ctx.fillRect(0, y - lw / 2, W, lw); for (let x = (k % 3) * g * 1.3 + g * .8; x < W; x += g * 3.9) ctx.fillRect(x, y - g, lw, g); } }
+  else if (T.bgp === "hearts") { const g = U * .32; let k = 0; ctx.globalAlpha = .9;
+    for (let y = g / 2; y < H + g; y += g, k++) for (let x = (k % 2 ? g / 2 : 0) + g / 4; x < W + g; x += g) { const z = g * (((x + y) % 3) ? .13 : .18); ctx.beginPath(); ctx.moveTo(x, y + z * .9); ctx.bezierCurveTo(x - z * 1.6, y - z * .2, x - z * .5, y - z * 1.2, x, y - z * .35); ctx.bezierCurveTo(x + z * .5, y - z * 1.2, x + z * 1.6, y - z * .2, x, y + z * .9); ctx.fill(); } }
+  else if (T.bgp === "snow") { const g = U * .26; let k = 0; ctx.lineCap = "round"; ctx.fillStyle = ctx.strokeStyle = T.dark ? "rgba(255,255,255,.42)" : "rgba(110,145,190,.38)";
+    for (let y = g / 2; y < H + g; y += g, k++) for (let x = (k % 2 ? g / 2 : 0) + g / 4; x < W + g; x += g) { const big = ((x * 3 + y * 7) | 0) % 4 === 0, z = g * (big ? .12 : .045);
+      if (!big) { ctx.globalAlpha = .9; ctx.beginPath(); ctx.arc(x, y, z, 0, 7); ctx.fill(); continue; }
+      ctx.globalAlpha = .8; ctx.lineWidth = Math.max(2, z * .22); for (let a = 0; a < 3; a++) { const t = a * Math.PI / 3; ctx.beginPath(); ctx.moveTo(x - Math.cos(t) * z, y - Math.sin(t) * z); ctx.lineTo(x + Math.cos(t) * z, y + Math.sin(t) * z); ctx.stroke(); } } }
+  else if (T.bgp === "confetti") { const g = U * .24, cols = [T.acc, "#e8812f", "#2a9d8f", "#d6458a", "#d9a21b", "#5b7fd6"]; let k = 0;
+    for (let y = g / 2; y < H + g; y += g, k++) for (let x = (k % 2 ? g / 2 : 0) + g / 4; x < W + g; x += g) { const h0 = ((x * 13 + y * 7) | 0); ctx.save(); ctx.globalAlpha = T.dark ? .6 : .62; ctx.fillStyle = cols[h0 % cols.length]; ctx.translate(x + (h0 % 17) - 8, y + (h0 % 11) - 5); ctx.rotate((h0 % 360) * Math.PI / 180); ctx.fillRect(-g * .07, -g * .025, g * .14, g * .05); ctx.restore(); } }
   else if (T.bgp === "gradient") { const gr = ctx.createLinearGradient(0, 0, W * .3, H); gr.addColorStop(0, T.bg); gr.addColorStop(1, btMix(T.bg, T.acc, T.dark ? .3 : .26)); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
   ctx.restore();
 }
@@ -3323,25 +3375,28 @@ function btTile(w, x, y, S, T, kind) {
   const oos = !!w.oos, r = S * (T.r || .07), bandH = S * .245;
   const top0 = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;
   // Design → Price: on a band across the top (default), as a small badge over the picture, or not shown (sale only)
-  const pmode = kind === "sale" ? T.price || "band" : "band", top = pmode === "band" ? top0 : null, badge = pmode === "badge" ? top0 : null;
+  const pmode = kind === "sale" ? T.price || "band" : "band", top = pmode === "band" || pmode === "bottom" ? top0 : null, badge = pmode === "badge" ? top0 : null;
+  // Design → Price → Bottom: the band under the picture, like a price tag; the quantity then goes to the top corner
+  const low = pmode === "bottom" && !!top, by0 = low ? y + S - bandH : y, foot = low ? bandH : 0;
   if (T.lift && !oos) { ctx.save(); ctx.shadowColor = T.dark ? "rgba(0,0,0,.55)" : "rgba(70,45,15,.22)"; ctx.shadowBlur = S * .07; ctx.shadowOffsetY = S * .025; rr(x, y, S, S, r); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore(); }
   // the square
-  rr(x, y, S, S, r); if (T.bgp && T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = Math.max(2, S * .007); ctx.strokeStyle = T.line; ctx.stroke();
+  rr(x, y, S, S, r); if (T.bgp && T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill();
+  ctx.lineWidth = T.border === "bold" ? Math.max(5, S * .022) : Math.max(2, S * .007); ctx.strokeStyle = T.border === "bold" ? T.acc : T.line; if (T.border !== "none") ctx.stroke();
   // top band: the price (or the ratio), white on dark, across the whole square
   if (top) {
     ctx.save(); rr(x, y, S, S, r); ctx.clip();
-    ctx.fillStyle = oos ? T.mut : T.band || T.ink; ctx.fillRect(x, y, S, bandH);
-    if (T.bandLine) { ctx.fillStyle = T.line; ctx.fillRect(x, y + bandH - Math.max(2, S * .007), S, Math.max(2, S * .007)); }
-    const fg = oos ? "#ffffff" : T.bandFg || (T.dark ? T.bg : "#ffffff"), cy = y + bandH / 2 + 1, ps = S * .18;
+    ctx.fillStyle = oos ? T.mut : T.band || T.ink; ctx.fillRect(x, by0, S, bandH);
+    if (T.bandLine) { ctx.fillStyle = T.line; ctx.fillRect(x, low ? by0 : by0 + bandH - Math.max(2, S * .007), S, Math.max(2, S * .007)); }
+    const fg = oos ? "#ffffff" : T.bandFg || (T.dark ? T.bg : "#ffffff"), cy = by0 + bandH / 2 + 1, ps = S * .18;
     if (top.ratio) {
       const t = fmtRt(num(w.rb)) + " : " + fmtRt(num(w.ra)), g = giveItem(w), parts = giveParts(g).slice(0, 3), iz = bandH * .78;
       const iw = parts.length ? iz * (1 + (parts.length - 1) * .62) + S * .03 : 0, tw = Math.min(measure(t, "800", ps), S * .92 - iw), x0 = x + (S - tw - iw) / 2;
       txt(t, x0, cy, { f: "800", s: ps, c: fg, maxW: S * .92 - iw });
-      parts.forEach((it, k) => icon(picState(it), it.e, x0 + tw + S * .03 + iz / 2 + k * iz * .62, y + bandH / 2, iz, 1));
+      parts.forEach((it, k) => icon(picState(it), it.e, x0 + tw + S * .03 + iz / 2 + k * iz * .62, by0 + bandH / 2, iz, 1));
     } else {
       const t = top.unit === "mp" ? top.t + "MP" : top.t, iw = top.unit === "mp" ? 0 : bandH * .7, tw = Math.min(measure(t, "800", ps), S * .9 - iw), x0 = x + (S - tw - iw) / 2;
       txt(t, x0, cy, { f: "800", s: ps, c: fg, maxW: S * .9 - iw });
-      const cx = x0 + tw + iw * .58, ccy = y + bandH / 2;
+      const cx = x0 + tw + iw * .58, ccy = by0 + bandH / 2;
       if (top.unit === "coin") coin(cx, ccy, bandH * .25); else if (top.unit === "ring") ringIcon(cx, ccy, bandH * .29); else if (top.unit === "blanket") blanketIcon(cx, ccy, bandH * .27);
     }
     ctx.restore();
@@ -3349,12 +3404,12 @@ function btTile(w, x, y, S, T, kind) {
   // sets, page mixes and Help: the name under the band, so nobody wonders what it is
   const P0 = w.ref && CAT.byId[w.ref], named = P0 && (P0.parts || P0.mix || P0.id === "help");
   const capS = S * .09, capH = named ? capS * 1.5 : 0;
-  if (named) txt(pName(w), x + S / 2, y + (top ? bandH : 0) + capH * .58, { f: "800", s: capS, c: oos ? T.mut : T.ink, al: "center", maxW: S * .9 });
+  if (named) txt(pName(w), x + S / 2, y + (top && !low ? bandH : 0) + capH * .58, { f: "800", s: capS, c: oos ? T.mut : T.ink, al: "center", maxW: S * .9 });
   // the picture, in the room left under the band
-  const t0 = (top ? bandH : 0) + capH, q = num(w.q), qS = S * .23;
+  const t0 = (top && !low ? bandH : 0) + capH, q = num(w.q), qS = S * .23;
   ctx.save(); rr(x, y, S, S, r); ctx.clip(); if (oos) ctx.globalAlpha = .25;
-  const room = S - t0, iz = Math.min(S * .74, room * .86) * (badge ? .9 : 1);
-  icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : .46), iz, 1);
+  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? .86 : .74), room * (T.bigPic ? .96 : .86)) * (badge ? .9 : 1);
+  icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : low ? .5 : .46), iz, 1);
   ctx.restore();
   // the price as a badge in the top-left corner
   if (badge && !badge.ratio) {
@@ -3368,17 +3423,17 @@ function btTile(w, x, y, S, T, kind) {
   const showName = T.names && !named && !oos;
   // (as big as fits: a long name gets smaller down to a floor, then is cut)
   if (showName) { const nm = pName(w), mw = q > 0 && T.qty !== "none" ? S * (T.qty === "big" ? .5 : .56) : S * .88, ns = Math.max(S * .075, Math.min(S * .105, S * .105 * mw / Math.max(1, measure(nm, "800", S * .105))));
-    txt(nm, x + S * .06, y + S - S * .08, { f: "800", s: ns, c: T.ink, maxW: mw }); }
+    txt(nm, x + S * .06, y + S - foot - S * .08, { f: "800", s: ns, c: T.ink, maxW: low ? S * .88 : mw }); }
   // quantity: big in the corner (default), a badge, small "×50", or not shown
   if (q > 0 && !oos && T.qty === "badge") {
-    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .165, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = y + S - S * .05 - bh;
+    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .165, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = low ? y + S * .05 : y + S - S * .05 - bh;
     rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
     txt(t, bx + bw / 2, by + bh / 2 + 1, { f: "800", s: qs, c: T.bandFg, al: "center", maxW: S * .6 });
   } else if (q > 0 && !oos && T.qty === "small") {
     const t = "×" + (q < 1e4 ? String(Math.round(q)) : fmt(q));
-    txt(t, x + S - S * .06, y + S - S * .085, { f: "800", s: S * .14, c: T.ink, al: "right" });
+    txt(t, x + S - S * .06, low ? y + S * .11 : y + S - S * .085, { f: "800", s: S * .14, c: T.ink, al: "right" });
   } else if (q > 0 && !oos && T.qty !== "none") {
-    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), bx = x + S - S * .06, by = y + S - S * .055;
+    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), bx = x + S - S * .06, by = low ? y + S * .06 + qS * .8 : y + S - S * .055;
     ctx.save(); font("800", qS); let z = qS; while (ctx.measureText(t).width > S * .8 && z > qS * .6) { z--; font("800", z); }
     ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
     ctx.lineWidth = z * .28; ctx.strokeStyle = T.dark ? "rgba(27,28,34,.9)" : "rgba(255,255,255,.92)"; ctx.strokeText(t, bx, by);
@@ -3386,7 +3441,7 @@ function btTile(w, x, y, S, T, kind) {
   }
   // a short note: bottom-left, small
   const note = (w.note || "").trim();
-  if (note && !oos) txt(note, x + S * .06, y + S - S * (showName ? .19 : .1), { f: "700", s: S * .1, c: T.mut, maxW: S * .5 });
+  if (note && !oos) txt(note, x + S * .06, y + S - foot - S * (showName ? .19 : .1), { f: "700", s: S * .1, c: T.mut, maxW: S * .5 });
   // sold out / no longer needed: a full-width band across the middle, strong colour, big letters
   if (oos) {
     const lab = st.type === "achat" || kind === "trade" || kind === "tq" ? "NOT NEEDED" : kind === "have" ? "GONE" : "SOLD OUT";
@@ -3418,7 +3473,7 @@ function drawBeta0() {
   const type = st.type || "trade", trade = type === "trade";
   const wants = sortedWants(), have = trade ? haveList() : [];
   const TT = totals();
-  let S = 300; const G = 14, M = 40;
+  let S = 300; const G = st.bSpace === "compact" ? 8 : st.bSpace === "airy" ? 24 : 14, M = st.bSpace === "airy" ? 56 : 40;
   const cta = (st.cta || "").trim(), notes = (st.details || "").trim(), sub = (st.sub || "").trim(), title = (st.title || "").trim(), kick = (st.kicker || "").trim(), user = (st.user || "").trim();
   const BT = trade ? [] : bulkTiers();
   const units = wants.reduce((a, w) => a + (num(w.q) || 0), 0);
@@ -3445,7 +3500,7 @@ function drawBeta0() {
   if (!grouped && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
   if (T.cols) C = Math.max(1, Math.min(T.cols, most));   // Design → Squares → Size: the columns you chose
   // few items: bigger squares, so the picture is never small (Discord doesn't enlarge it)
-  S = Math.max(300, Math.floor((1040 - 2 * M - (C - 1) * G) / C));
+  S = Math.max(300, Math.floor(((st.bSpace === "airy" ? 1080 : 1040) - 2 * M - (C - 1) * G) / C));
   const W = C * S + (C - 1) * G + 2 * M, IW = W - 2 * M;
   // text unit: follows the squares; on a wide picture it grows with the width, so the text stays readable once Discord shrinks it
   const U = Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
@@ -3456,11 +3511,12 @@ function drawBeta0() {
   const pS = U * .11, tS = title ? fit(title, "800", U * .27, IW, U * .15) : 0, kS = U * .12;
   // title on the left, your name on the right of it; the type label under the title
   const uS = pS * 1.1, uW = user ? measure(user, "700", uS) : 0;
-  const head = T.head, hp = head === "banner" ? U * .075 : 0, titleE = title && T.emoji ? T.emoji + " " + title : title;
-  const tS2 = title ? fit(titleE, "800", tS, (head === "center" ? IW : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
+  const head = T.head, hp = head === "banner" || head === "ribbon" ? U * .075 : 0, titleE = title && T.emoji ? T.emoji + " " + title : title;
+  const tS2 = title ? fit(titleE, "800", tS, (head === "center" || head === "ribbon" ? IW - (head === "ribbon" ? U * .5 : 0) : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
   // a title says it already ("Shop open"): no SELLING label under it
   const showType = !title;
-  const headH = !title ? 0 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06 : tS * 1.12;
+  const headH = !title ? 0 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06
+    : head === "ribbon" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "underline" ? tS * 1.12 + U * .1 : tS * 1.12;
   let H = M + headH + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
   const secS = U * .11, secH = secS * 2.3;
   if (have.length) H += secH + Math.ceil(have.length / C) * (S + G) + U * .06;
@@ -3470,7 +3526,8 @@ function drawBeta0() {
   GR.forEach(g => { if (grouped) H += gHead; H += Math.ceil(g.items.length / C) * (S + G); });
   H -= G;
   if (!wants.length) H += S * .5;
-  const ctaS = cta ? fit(cta, "800", U * .39, IW, U * .17) : 0; if (cta) H += U * .16 + ctaS * 1.12;
+  const ctaK = T.cta, ctaS = cta ? fit(cta, "800", ctaK === "button" ? U * .3 : ctaK === "stamp" ? U * .3 : U * .39, ctaK === "text" ? IW : IW * .78, U * .15) : 0;
+  if (cta) H += U * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12);
   const showTot = !trade && st.showTotal !== false && TT.sub > 0, totS = U * .16;
   const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
   const tot1 = fit(fmt(TT.tot) + "00", "800", U * .23, IW * .9, U * .13), tot2 = U * .125, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
@@ -3499,10 +3556,21 @@ function drawBeta0() {
     const cy = y + hp + tS * .58; txt(titleE, M + hp * 1.3, cy, { f: "800", s: tS2, c: T.bandFg });
     if (user) { ctx.save(); ctx.globalAlpha = .82; txt(user, W - M - hp * 1.3, cy, { f: "700", s: uS, c: T.bandFg, al: "right" }); ctx.restore(); }
     y += headH;
+  } else if (title && head === "ribbon") {
+    // a ribbon across: notched ends folded behind, the title centred on it, your name under it
+    const bh = tS * 1.12 + 2 * hp, ins = U * .25, nt = bh * .32, x0 = M, x1 = W - M;
+    ctx.save(); ctx.fillStyle = btMix(/^#/.test(T.band) ? T.band : T.acc, "#000000", .25);
+    [[x0, 1], [x1, -1]].forEach(([e, d]) => { ctx.beginPath(); ctx.moveTo(e, y + bh * .22); ctx.lineTo(e + d * ins * 1.15, y + bh * .22); ctx.lineTo(e + d * ins * 1.15, y + bh * 1.12); ctx.lineTo(e, y + bh * 1.12); ctx.lineTo(e + d * nt, y + bh * .67); ctx.closePath(); ctx.fill(); });
+    ctx.fillStyle = T.band; ctx.beginPath(); ctx.rect(x0 + ins * .55, y, x1 - x0 - ins * 1.1, bh); ctx.fill(); ctx.restore();
+    txt(titleE, W / 2, y + hp + tS * .58, { f: "800", s: tS2, c: T.bandFg, al: "center" });
+    y += bh + U * .06; if (user) { txt(user, W / 2, y + uS * .75, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.6; }
+  } else if (title && head === "underline") {
+    const cy = y + tS * .55, tw = txt(titleE, M, cy, { f: "800", s: tS2, c: T.titleC }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" });
+    ctx.fillStyle = T.acc; rr(M, y + tS * 1.06, Math.min(tw, IW * .6), U * .045, U * .022); ctx.fill(); y += tS * 1.12 + U * .1;
   } else if (title && head === "center") {
-    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.ink, al: "center" }); y += tS * 1.12;
+    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.titleC, al: "center" }); y += tS * 1.12;
     if (user) { txt(user, W / 2, y + uS * .7, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.7; }
-  } else if (title) { const cy = y + tS * .55; txt(titleE, M, cy, { f: "800", s: tS2, c: T.ink }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" }); y += tS * 1.12; }
+  } else if (title) { const cy = y + tS * .55; txt(titleE, M, cy, { f: "800", s: tS2, c: T.titleC }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" }); y += tS * 1.12; }
   if (kick) { txt(kick, M, y + kS * .6, { f: "600", s: kS, c: T.mut, maxW: IW }); y += kS * 1.5; }
   if (!showType) y += U * .15;
   else {
@@ -3539,7 +3607,18 @@ function drawBeta0() {
   y -= G;
 
   /* under the grid: the stamp, the total, bulk, notes */
-  if (cta) { y += U * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.ink, al: "center" }); y += ctaS * 1.12; }
+  if (cta && ctaK === "button") {
+    // a big button in the accent colour
+    y += U * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW, tw + ctaS * 2), bh = ctaS * 1.75, bx = W / 2 - bw / 2;
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = ctaS * .4; ctx.shadowOffsetY = ctaS * .12; rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); ctx.restore();
+    txt(cta, W / 2, y + bh / 2 + 1, { f: "800", s: ctaS, c: btFg(T.acc, T), al: "center", maxW: bw - ctaS }); y += ctaS * 2;
+  } else if (cta && ctaK === "stamp") {
+    // a rubber stamp, tilted, outlined in the accent colour
+    y += U * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW * .9, tw + ctaS * 1.4), bh = ctaS * 1.6, cx = W / 2, cy = y + ctaS;
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.06); ctx.strokeStyle = T.acc; ctx.lineWidth = Math.max(5, ctaS * .1);
+    rr(-bw / 2, -bh / 2, bw, bh, ctaS * .2); ctx.stroke(); ctx.lineWidth = Math.max(2, ctaS * .04); rr(-bw / 2 + ctaS * .14, -bh / 2 + ctaS * .14, bw - ctaS * .28, bh - ctaS * .28, ctaS * .14); ctx.stroke();
+    txt(cta.toUpperCase(), 0, 1, { f: "800", s: ctaS * .92, c: T.acc, al: "center", maxW: bw - ctaS * .5, sp: 2 }); ctx.restore(); y += ctaS * 2.1;
+  } else if (cta) { y += U * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
   if (panH) {
     y += U * .16;
     rr(M, y, IW, panH + 2 * pp, U * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
@@ -3617,6 +3696,24 @@ function fontReady() { const F = BT_FONTS[st.bFont]; if (F && st.bFont !== "bold
 const D_HOLD = h("div", { hidden: true }), D_KEEP = [$("#pvTexts .pvt"), $("#themes") && $("#themes").closest(".card"), $("#layouts") && $("#layouts").closest(".card")].filter(Boolean);
 D_KEEP.forEach(n => D_HOLD.append(n)); document.body.append(D_HOLD);
 const DESIGN_KEYS = ["betaOff", "theme", "layout"].concat(BT_KEYS);
+// Ready-made: each look drawn once with your own post (its top), kept until the post changes
+let BTPT = { key: "", list: [] };
+function btPresetThumbs() {
+  const key = JSON.stringify([st.title, st.user, st.type, st.cta, (st.wants || []).length, (st.wants || []).slice(0, 8).map(w => (w.ref || w.e) + "|" + w.q + "|" + w.p), (st.have || []).length, document.fonts && document.fonts.status]);
+  if (BTPT.key === key) return BTPT.list;
+  const save = {}; BT_KEYS.forEach(k => { save[k] = st[k]; }); const list = [];
+  try {
+    for (const P of BT_PRESETS) {
+      BT_KEYS.forEach(k => delete st[k]); Object.assign(st, P.v);
+      PF = (BT_FONTS[st.bFont] || BT_FONTS.bold).css; try { drawBeta0(); } finally { PF = null; }
+      const tw = 160, th = 180, k = tw / cv.width, c = document.createElement("canvas"); c.width = tw; c.height = th;
+      const g = c.getContext("2d"); g.fillStyle = (BT_THEMES[st.bTheme] || BT_THEMES.cream).bg; g.fillRect(0, 0, tw, th);
+      g.drawImage(cv, 0, 0, cv.width, Math.min(cv.height, th / k), 0, 0, tw, Math.min(th, cv.height * k));
+      list.push(c.toDataURL("image/jpeg", .85));
+    }
+  } catch (e) {} finally { BT_KEYS.forEach(k => { if (save[k] === undefined) delete st[k]; else st[k] = save[k]; }); draw(); }
+  BTPT = { key, list }; return list;
+}
 function betaBar() {
   const box = $("#pvDesign"); if (!box) return;
   fontReady();
@@ -3625,23 +3722,27 @@ function betaBar() {
   box.textContent = "";
   const pick = (k, v) => { st[k] = v; fontReady(); betaBar(); changed(); scheduleDraw(); renderStyle(); };
   const chip = (on, onclick, vis, label) => h("button", { type: "button", class: "dchip" + (on ? " on" : ""), onclick, "aria-pressed": on ? "true" : "false" }, vis, h("span", null, label));
-  const row = list => h("div", { class: "drow" + (list.length > 5 ? " grid" : "") }, list);
+  const row = list => h("div", { class: "drow" + (list.length > 4 ? " grid" : "") }, list);
   const lrow = (label, list) => h("div", { class: "dgrp" }, h("h5", null, label), row(list));
   const opts = (k, def, list, vis) => list.map(([v, n, ...x]) => chip((st[k] === undefined || st[k] === "" ? def : st[k]) === v, () => pick(k, v), vis(v, ...x), n));
   const glyph = (t, css) => h("i", { class: "dfont", style: css || "" }, t);
   const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", T = BT_THEMES[th], L = btLook();
   const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "Look"]]
-    : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["sort", "Sort"], ["more", "Look"]];
+    : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["bottom", "Bottom"], ["sort", "Sort"], ["more", "Look"]];
   if (!cats.some(c => c[0] === DCAT)) DCAT = cats[0][0];
   const O = h("div", { class: "dopts" });
-  const pat = { plain: "none", gradient: `linear-gradient(160deg,transparent 30%,${L.acc}55)`, dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)`, stars: `radial-gradient(circle at 30% 30%,${L.line} 1.6px,transparent 2.4px) 0 0/12px 12px`, planks: `linear-gradient(${L.line} 1.5px,transparent 1.5px) 0 0/100% 12px` };
+  const pat = { plain: "none", gradient: `linear-gradient(160deg,transparent 30%,${L.acc}55)`, dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)`, stars: `radial-gradient(circle at 30% 30%,${L.line} 1.6px,transparent 2.4px) 0 0/12px 12px`, planks: `linear-gradient(${L.line} 1.5px,transparent 1.5px) 0 0/100% 12px`,
+    hearts: `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path d='M8 13 C2 9 2 4 5.5 4 C7 4 8 5.5 8 5.5 C8 5.5 9 4 10.5 4 C14 4 14 9 8 13Z' fill='${L.acc}' opacity='.45'/></svg>`)}") 0 0/16px 16px`,
+    snow: `radial-gradient(circle,${T.dark ? "#ffffff" : "#9fb7d0"} 1.4px,transparent 1.8px) 0 0/10px 10px,radial-gradient(circle,${T.dark ? "#ffffff" : "#9fb7d0"} 2.2px,transparent 2.8px) 5px 5px/20px 20px`,
+    confetti: `linear-gradient(30deg,#e8812f 0 3px,transparent 3px) 0 0/13px 11px,linear-gradient(120deg,#2a9d8f 0 3px,transparent 3px) 6px 4px/14px 12px,linear-gradient(60deg,${L.acc} 0 3px,transparent 3px) 3px 7px/12px 13px` };
   if (DCAT === "presets") {
     O.append(h("p", { class: "dhint" }, "One tap sets a whole look — then change anything you like in the other topics."));
-    O.append(row(BT_PRESETS.map(P => {
-      const v = P.v, t = BT_THEMES[v.bTheme || "cream"], acc = v.bAccent || t.acc, bd = v.bBand === "color" ? acc : v.bBand === "light" ? t.chip : t.ink;
-      const nz = x => x === undefined || x === "" || x === 0 ? undefined : x, on = BT_KEYS.every(k => nz(st[k]) === nz(v[k]));
-      return chip(on, () => { BT_KEYS.forEach(k => delete st[k]); Object.assign(st, v); fontReady(); betaBar(); changed(); scheduleDraw(); },
-        h("i", { class: "dsw", style: `background:${(pat[v.bBg || "plain"] || "none").replace(L.line, t.line).replace(L.acc, acc)};background-color:${t.bg}` }, h("b", { style: `background:${t.cell};--bd:${bd};--k:${t.ink};--l:${t.line};border-radius:${v.bShape === "bubble" ? 9 : v.bShape === "square" ? 1 : 5}px` }), P.e ? h("em", { class: "dem" }, P.e) : null), P.name);
+    // each look drawn with YOUR post (its top part), so you see what you'll get
+    const thumbs = btPresetThumbs();
+    O.append(h("div", { class: "dprow" }, BT_PRESETS.map((P, i) => {
+      const v = P.v, nz = x => x === undefined || x === "" || x === 0 ? undefined : x, on = BT_KEYS.every(k => nz(st[k]) === nz(v[k]));
+      return h("button", { type: "button", class: "dpre" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", onclick: () => { BT_KEYS.forEach(k => delete st[k]); Object.assign(st, v); fontReady(); betaBar(); changed(); scheduleDraw(); } },
+        thumbs[i] ? h("img", { src: thumbs[i], alt: "" }) : h("i"), h("span", null, (P.e ? P.e + " " : "") + P.name));
     })));
   }
   else if (DCAT === "colours") {
@@ -3657,7 +3758,7 @@ function betaBar() {
       h("label", { class: "ddot pick", title: "Any colour" }, "+", h("input", { type: "color", value: cur || BT_THEMES[th].acc, oninput: e => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; st.bAccent = e.target.value; changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
   }
   else if (DCAT === "band") {
-    O.append(lrow("Where", opts("bPrice", "band", [["band", "Band"], ["badge", "Badge"], ["none", "Hidden"]], v => h("i", { class: "dpv" }, h("span", null, v !== "none" ? h("s", { class: v }) : null)))));
+    O.append(lrow("Where", opts("bPrice", "band", [["band", "Top"], ["bottom", "Bottom"], ["badge", "Badge"], ["none", "Hidden"]], v => h("i", { class: "dpv" }, h("span", null, v !== "none" ? h("s", { class: v }) : null)))));
     O.append(lrow("Colour", Object.entries(BT_BANDS).map(([k, n]) => {
       const bd = k === "color" ? T.acc : k === "light" ? T.chip : T.ink;
       return chip((st.bBand || "dark") === k, () => pick("bBand", k), h("i", { class: "dmini band", style: `background:${T.bg};--r:6px;--bd:${bd};--bl:${k === "light" ? T.line : bd};--c:${T.cell};--l:${T.line}` }), n);
@@ -3667,18 +3768,26 @@ function betaBar() {
     O.append(lrow("Quantity", opts("bQty", "big", [["big", "Big", "50"], ["badge", "Badge", "50"], ["small", "Small", "×50"], ["none", "Hidden", "–"]], (v, g) => v === "badge" ? h("i", { class: "dfont" }, h("span", { class: "qpill" }, g)) : glyph(g, v === "small" ? "font-size:15px" : v === "big" ? "font-size:26px;font-weight:800" : ""))));
     O.append(lrow("Item names", opts("bNames", 0, [[0, "Off", "🍰"], [1, "On", "🍰"]], (v, g) => h("i", { class: "dfont dname" + (v ? " on" : "") }, g))));
   }
-  else if (DCAT === "frame") O.append(row(opts("bFrame", "none", [["none", "None"], ["thin", "Thin"], ["double", "Double"], ["stitch", "Stitched"]], v => h("i", { class: "dframe f-" + v, style: `--a:${L.acc}` }))));
+  else if (DCAT === "frame") O.append(row(opts("bFrame", "none", [["none", "None"], ["thin", "Thin"], ["double", "Double"], ["stitch", "Stitched"], ["corners", "Corners"]], v => h("i", { class: "dframe f-" + v, style: `--a:${L.acc}` }))));
+  else if (DCAT === "bottom") {
+    O.append(lrow("Call to action", opts("bCta", "text", [["text", "Big text"], ["button", "Button"], ["stamp", "Stamp"]], v => h("i", { class: "dcta c-" + v, style: `--a:${L.acc}` }, h("b", null, "DM")))));
+    O.append(lrow("Total", opts("showTotal", true, [[true, "Shown"], [false, "Hidden"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800" + (v ? "" : ";opacity:.35;text-decoration:line-through") }, "54k"))));
+    O.append(lrow("Spacing", opts("bSpace", "", [["compact", "Compact"], ["", "Normal"], ["airy", "Airy"]], v => h("i", { class: "dsp s-" + (v || "normal") }, h("b"), h("b"), h("b"), h("b")))));
+  }
   else if (DCAT === "font") O.append(row(Object.entries(BT_FONTS).map(([k, F]) => chip((st.bFont || "bold") === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "150k"), F.name))));
   else if (DCAT === "shape") {
     O.append(lrow("Corners", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `--r:${Math.round(S.r * 34)}px` }), S.name))));
     O.append(lrow("Size", opts("bCols", 0, [[0, "Auto", "A"], [2, "Big", "2"], [3, "Medium", "3"], [4, "Small", "4"]], (v, g) => glyph(v ? g + " ▦" : "Auto", "font-size:" + (v ? 16 : 15) + "px"))));
+    O.append(lrow("Picture", opts("bPic", "", [["", "Normal"], ["big", "Big"]], v => h("i", { class: "dfont", style: `font-size:${v ? 30 : 20}px` }, "🍰"))));
+    O.append(lrow("Border", opts("bBorder", "", [["", "Thin"], ["bold", "Bold"], ["none", "None"]], v => h("i", { class: "dmini db-" + (v || "thin"), style: `--r:6px;--a:${L.acc}` }))));
     O.append(lrow("Shadow", opts("bShadow", "", [["", "Flat"], ["lift", "Lifted"]], v => h("i", { class: "dmini" + (v ? " lift" : ""), style: "--r:6px" }))));
   }
   else if (DCAT === "bg") O.append(row(Object.entries(BT_BGS).map(([k, n]) => chip((st.bBg || "plain") === k, () => pick("bBg", k), h("i", { style: `background:${pat[k]};background-color:${L.bg}` }), n))));
   else if (DCAT === "sort") O.append(row([["qty", "Quantity", "123"], ["price", "Price", "150k"]].map(([k, n, ic]) => chip(sortKey() === k, () => { st.sortV = 1; pick("sort", k); }, h("i", { class: "dfont" }, ic), n))));
   else if (DCAT === "texts") {
     if (!st.betaOff) {
-      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["banner", "Banner"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band}` }, h("b"), h("u")))));
+      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["banner", "Banner"], ["ribbon", "Ribbon"], ["underline", "Underline"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band === L.ink ? L.acc : L.band};--a:${L.acc}` }, h("b"), h("u")))));
+      O.append(lrow("Title colour", opts("bTitleC", "", [["", "Ink"], ["accent", "Accent"]], v => h("i", { class: "dfont", style: `color:${v ? L.acc : "var(--ink)"};font-size:19px;font-weight:800` }, "Aa"))));
       O.append(h("div", { class: "dgrp" }, h("h5", null, "Next to the title"), h("div", { class: "ddots emo" }, BT_EMOJIS.map(e => h("button", { type: "button", class: "ddot" + ((st.bEmoji || "") === e ? " on" : ""), onclick: () => pick("bEmoji", e) }, e || "∅")))));
     }
     if (D_KEEP[0]) O.append(h("div", { class: "dgrp dtexts" }, h("h5", null, "Texts"), D_KEEP[0]));
@@ -7848,7 +7957,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 14:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 15:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
