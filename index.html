@@ -7423,7 +7423,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 02:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 02:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7436,7 +7436,7 @@ function renderMeMenu() {
   const go = (icon, title, sub, fn) => h("button", { class: "meit", role: "menuitem", onclick: () => { closeMe(); fn(); } }, h("span", { class: "mi" }, icon), h("span", { class: "mt" }, h("b", null, title), h("small", null, sub)), h("span", { class: "mg" }, "›"));
   const ps = h("input", { class: "inp", value: SETTINGS.pseudo || "", placeholder: "On your pictures", maxLength: 40, autocapitalize: "off", "aria-label": "Your pseudo, shown on your pictures", oninput: e => { setPseudo(e.target.value.trim()); const av = m.querySelector(".meav"); if (av) av.textContent = (SETTINGS.pseudo || "").trim() ? [...SETTINGS.pseudo.trim()][0].toUpperCase() : "👤"; } });
   const S = HIST.length ? computeStatsAll() : null;
-  m.append(h("button", { class: "x", "aria-label": "Close", onclick: closeMe }, "×"),
+  put(m, h("button", { class: "x", "aria-label": "Close", onclick: closeMe }, "×"),
     h("div", { class: "mehead" }, h("span", { class: "meav" }, (SETTINGS.pseudo || "").trim() ? [...SETTINGS.pseudo.trim()][0].toUpperCase() : "👤"),
       h("div", { class: "mps" }, h("label", null, "Your pseudo"), ps),
       // the inventory: a round button next to the profile
