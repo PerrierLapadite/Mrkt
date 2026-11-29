@@ -1508,6 +1508,32 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dkchips{display:flex;flex-wrap:wrap;gap:6px}
 .dkchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:10px;padding:4px 10px 4px 5px;font-size:14px;background:var(--surface)}
 .dkchip.short{border-color:#c8361f;background:rgba(200,54,31,.08)}
+
+/* Design → Colours: theme cards in their own colours, square swatches, the groups */
+.dchip>i.dth{background:linear-gradient(160deg,var(--bg),var(--bg2))}
+.dth u{position:absolute;left:8px;right:22px;top:8px;height:9px;border-radius:4px;background:var(--a)}
+.dth b{position:absolute;bottom:8px;width:14px;height:17px;border-radius:4px;background:var(--c);box-shadow:inset 0 0 0 1px var(--l)}
+.dth b:nth-of-type(1){left:8px}.dth b:nth-of-type(2){left:25px}.dth b:nth-of-type(3){left:42px}
+.dth s{position:absolute;right:6px;top:6px;display:grid;gap:2px}
+.dth em{display:block;width:6px;height:4px;border-radius:2px;background:var(--g)}
+.dsqs{display:flex;flex-wrap:wrap;gap:8px;padding:3px}
+.dsqs.one{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:4px 3px 6px;-webkit-overflow-scrolling:touch}
+.dsqs.one::-webkit-scrollbar{display:none}
+.dsq{flex:none;width:36px;height:36px;border-radius:11px;border:0;padding:0;position:relative;cursor:pointer;display:grid;place-items:center;font:800 13px var(--sans);color:#fff;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--c,#888) 78%,#fff) 0%,var(--c,#888) 48%,color-mix(in srgb,var(--c,#888) 82%,#000) 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),0 1px 2px rgba(0,0,0,.18);transition:transform .12s}
+.dsq:active{transform:scale(.92)}
+.dsq.on{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink)}
+.dsq.on::after{content:"✓";position:absolute;inset:0;display:grid;place-items:center;font:900 15px var(--sans);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.dsq small{font:800 13px var(--sans);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.dsq.on small{opacity:0}
+.dsq.auto small{opacity:1}
+.dsq.auto.on::after{content:""}
+.dsq.pick{background:conic-gradient(#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c);font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.dsq.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.dgline{display:grid;gap:4px}
+.dgtag{justify-self:start;max-width:100%;padding:4px 10px;border-radius:8px;background:var(--c);color:var(--f);font:800 13px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgtag small{font-weight:700;opacity:.8}
+.dgcs .dlink{justify-self:start}
 </style>
 </head>
 <body data-tab="items">
@@ -3350,34 +3376,71 @@ function starShape(cx, cy, r, c) { ctx.beginPath(); for (let i = 0; i < 10; i++)
    One square per item, the game picture big, price top-left, quantity big bottom-right.
    Columns are chosen so the picture stays about as tall as wide: Discord shows it whole, readable while scrolling. */
 const BT_THEMES = {
-  cream: { name: "Cream", bg: "#fff6c9", chip: "#ffffff", cell: "rgba(255,255,255,.42)", line: "rgba(120,96,40,.28)", ink: "#141414", mut: "#5c5232", acc: "#b5321e", dark: 0 },
-  white: { name: "White", bg: "#ffffff", chip: "#ffffff", cell: "#f4f4f2", line: "rgba(0,0,0,.12)", ink: "#111111", mut: "#5d5d5d", acc: "#c0392b", dark: 0 },
-  barn:  { name: "Barn",  bg: "#f4ead7", chip: "#ffffff", cell: "#fbf5e8", line: "rgba(42,29,20,.18)", ink: "#2a1d14", mut: "#7c6854", acc: "#b5321e", dark: 0 },
-  meadow:{ name: "Meadow", bg: "#e6f2d3", chip: "#ffffff", cell: "#f5faec", line: "rgba(50,90,30,.22)", ink: "#1d3116", mut: "#56704a", acc: "#3c8a2c", dark: 0 },
-  sky:   { name: "Sky",   bg: "#dbeaf8", chip: "#ffffff", cell: "#f2f8fe", line: "rgba(30,70,120,.2)", ink: "#13253a", mut: "#4d6884", acc: "#2a6bb0", dark: 0 },
-  rose:  { name: "Rose",  bg: "#fbe2e5", chip: "#ffffff", cell: "#fff4f5", line: "rgba(140,40,60,.2)", ink: "#3a1720", mut: "#8a5560", acc: "#cf3f5c", dark: 0 },
-  night: { name: "Night", bg: "#1b1c22", chip: "#353847", cell: "#262833", line: "rgba(255,255,255,.10)", ink: "#f4f1e8", mut: "#a9a6b8", acc: "#f0b43c", dark: 1 },
-  cocoa: { name: "Cocoa", bg: "#2a1f18", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", dark: 1 },
-  mint:  { name: "Mint",  bg: "#dcf3ea", chip: "#ffffff", cell: "#f1fbf7", line: "rgba(20,100,80,.2)", ink: "#12302a", mut: "#4d7268", acc: "#16977a", dark: 0 },
-  peach: { name: "Peach", bg: "#fde5d4", chip: "#ffffff", cell: "#fff5ee", line: "rgba(150,70,30,.2)", ink: "#3b1d10", mut: "#8c5d45", acc: "#e8703a", dark: 0 },
-  lilac: { name: "Lilac", bg: "#ebe3f8", chip: "#ffffff", cell: "#f8f5fd", line: "rgba(80,50,130,.2)", ink: "#251a3c", mut: "#6c5c88", acc: "#7b52c9", dark: 0 },
-  forest:{ name: "Forest", bg: "#16261d", chip: "#2d4636", cell: "#203428", line: "rgba(220,255,230,.12)", ink: "#eef6ef", mut: "#9db7a5", acc: "#e3b341", dark: 1 }
+  /* bg → bg2: the paper, a soft gradient · acc: title band & badges · gc: the groups' colours (none is the accent) */
+  cream: { name: "Cream", bg: "#fff6c9", bg2: "#fde9a6", chip: "#ffffff", cell: "rgba(255,255,255,.42)", line: "rgba(120,96,40,.28)", ink: "#141414", mut: "#5c5232", acc: "#b5321e", gc: ["#2f6db5", "#2e8b57", "#7a4fc0", "#d9822b", "#c2416f", "#1f8a8a"], dark: 0 },
+  white: { name: "White", bg: "#ffffff", bg2: "#f1f1ee", chip: "#ffffff", cell: "#f4f4f2", line: "rgba(0,0,0,.12)", ink: "#111111", mut: "#5d5d5d", acc: "#c0392b", gc: ["#2a6bb0", "#2e8b57", "#7b4fc9", "#e07b28", "#c2416f", "#14897f"], dark: 0 },
+  barn:  { name: "Barn",  bg: "#f4ead7", bg2: "#ead8b8", chip: "#ffffff", cell: "#fbf5e8", line: "rgba(42,29,20,.18)", ink: "#2a1d14", mut: "#7c6854", acc: "#b5321e", gc: ["#3a6e9e", "#5b8a32", "#c98a1b", "#7a4a8c", "#2f7f74", "#a0522d"], dark: 0 },
+  sand:  { name: "Sand",  bg: "#f5ecdc", bg2: "#e8d5b5", chip: "#fffaf0", cell: "#fbf5ea", line: "rgba(110,80,40,.2)", ink: "#2c2116", mut: "#7d6a52", acc: "#c4692b", gc: ["#3f7a74", "#6d5aa8", "#b0413e", "#4f7d3a", "#2f5f9e", "#b88a1e"], dark: 0 },
+  meadow:{ name: "Meadow", bg: "#e9f4d8", bg2: "#d4e9b6", chip: "#ffffff", cell: "#f5faec", line: "rgba(50,90,30,.22)", ink: "#1d3116", mut: "#56704a", acc: "#3c8a2c", gc: ["#d9822b", "#2f6db5", "#c2416f", "#7a4fc0", "#b5321e", "#1f8a8a"], dark: 0 },
+  mint:  { name: "Mint",  bg: "#dff5ec", bg2: "#c3eadb", chip: "#ffffff", cell: "#f1fbf7", line: "rgba(20,100,80,.2)", ink: "#12302a", mut: "#4d7268", acc: "#16977a", gc: ["#e06d4a", "#3d6fc0", "#8a55c9", "#d9a21b", "#cf4a78", "#3c8a2c"], dark: 0 },
+  sky:   { name: "Sky",   bg: "#e2eefa", bg2: "#c8dcf3", chip: "#ffffff", cell: "#f2f8fe", line: "rgba(30,70,120,.2)", ink: "#13253a", mut: "#4d6884", acc: "#2a6bb0", gc: ["#e0703a", "#2e9b6e", "#8a55d0", "#d4a017", "#d2496f", "#1f8a99"], dark: 0 },
+  lilac: { name: "Lilac", bg: "#efe8fa", bg2: "#ddd0f3", chip: "#ffffff", cell: "#f8f5fd", line: "rgba(80,50,130,.2)", ink: "#251a3c", mut: "#6c5c88", acc: "#7b52c9", gc: ["#e06d6d", "#2f8f9a", "#d99a2b", "#4a7fd0", "#c24f9a", "#4f9a5a"], dark: 0 },
+  rose:  { name: "Rose",  bg: "#fde6e9", bg2: "#f8cdd4", chip: "#ffffff", cell: "#fff4f5", line: "rgba(140,40,60,.2)", ink: "#3a1720", mut: "#8a5560", acc: "#cf3f5c", gc: ["#7b52c9", "#2f8f83", "#e0803a", "#3f73c4", "#b8457e", "#5f9a3a"], dark: 0 },
+  peach: { name: "Peach", bg: "#feeadb", bg2: "#fbd3b8", chip: "#ffffff", cell: "#fff5ee", line: "rgba(150,70,30,.2)", ink: "#3b1d10", mut: "#8c5d45", acc: "#e8703a", gc: ["#2f7fa3", "#8d4fbf", "#3c8a4a", "#c9415e", "#c99a1b", "#3a5fb0"], dark: 0 },
+  sunset:{ name: "Sunset", bg: "#ffe6cf", bg2: "#ffc7d1", chip: "#ffffff", cell: "#fff4ee", line: "rgba(150,60,60,.2)", ink: "#3a1a1a", mut: "#8a5555", acc: "#e0533a", gc: ["#7b4fc9", "#c2416f", "#2f7f9a", "#d99a1b", "#3c8a4a", "#5a5fd0"], dark: 0 },
+  night: { name: "Night", bg: "#1b1c22", bg2: "#272a3a", chip: "#353847", cell: "#262833", line: "rgba(255,255,255,.10)", ink: "#f4f1e8", mut: "#a9a6b8", acc: "#f0b43c", gc: ["#5b8def", "#e8645a", "#46b39a", "#b07ce8", "#e88a3c", "#e05f9a"], dark: 1 },
+  slate: { name: "Slate", bg: "#22272e", bg2: "#2e3540", chip: "#3a434e", cell: "#2a3038", line: "rgba(255,255,255,.10)", ink: "#eef1f5", mut: "#9aa5b1", acc: "#6ea8fe", gc: ["#f2a65a", "#5fc4a8", "#e86a7a", "#b39cf0", "#e8c547", "#7cc96b"], dark: 1 },
+  ocean: { name: "Ocean", bg: "#0f2433", bg2: "#14404f", chip: "#1f4a5e", cell: "#173446", line: "rgba(200,240,255,.12)", ink: "#eaf6fb", mut: "#93b6c6", acc: "#3fc1c9", gc: ["#f2a65a", "#e86a7a", "#9b8cf0", "#7cc96b", "#e8c547", "#5fa8f0"], dark: 1 },
+  forest:{ name: "Forest", bg: "#16261d", bg2: "#1f3a2a", chip: "#2d4636", cell: "#203428", line: "rgba(220,255,230,.12)", ink: "#eef6ef", mut: "#9db7a5", acc: "#e3b341", gc: ["#e2725b", "#7fb2e8", "#c89be0", "#f08a5d", "#5fc4a8", "#e07a9a"], dark: 1 },
+  berry: { name: "Berry", bg: "#2a1424", bg2: "#401b36", chip: "#4a2540", cell: "#351c2f", line: "rgba(255,210,235,.12)", ink: "#fbeef6", mut: "#c49ab3", acc: "#ff6f91", gc: ["#ffc75f", "#6fd3c0", "#a98bff", "#ff9671", "#7ab8ff", "#c3e86b"], dark: 1 },
+  cocoa: { name: "Cocoa", bg: "#2a1f18", bg2: "#3b2a1f", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", gc: ["#e2725b", "#6fb0a0", "#b98ad6", "#7aa0e0", "#d6b04a", "#e07a9a"], dark: 1 }
 };
 /* the New look's other choices (Preview → Design): few, each one seen at a glance */
 const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" } };
 const BT_BANDS = { dark: "Dark", color: "Colour", light: "Light" };
 const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", r: .16 }, square: { name: "Square", r: .015 } };
 const BT_BGS = { plain: "Plain", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood", hearts: "Hearts", snow: "Snow", confetti: "Confetti" };
-const BT_ACCENTS = ["#d0453a", "#e8812f", "#d9a21b", "#3c8a2c", "#1f9a8f", "#2a6bb0", "#7b4fc9", "#d6458a", "#8a5a32", "#1c1c1c"];
+const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
+  ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol"];
 /* groups (same price, same ratio) each in its own colour: the 1st in the price colour, then these */
 const BT_GCOLS = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a", "#c2416f", "#8a5a32"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
-function btGroupColor(T, gi) {
-  if (!gi || st.bGroupC === "one") return T.band;
-  const alt = BT_GCOLS.filter(c => c.toLowerCase() !== String(T.band).toLowerCase());
-  return alt[(gi - 1) % alt.length];
+let BT_GLIST = [];   // those groups: { key, label, c } — Design → Colours lets you set each one's colour
+const btHex = c => /^#[0-9a-f]{6}$/i.test(c || "");
+const btDist = (a, b) => { if (!btHex(a) || !btHex(b)) return 999; const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
+/** the theme's group colours, minus any too close to the title band (a group never looks like the title) */
+function btGroupPal(T) { const pal = (T.gc || BT_GCOLS).filter(c => btDist(c, T.band) > 70 && btDist(c, T.acc) > 70); return pal.length ? pal : BT_GCOLS; }
+/** a group's key: the same price / the same ratio keeps its colour when items move */
+const btGroupKey = (g, trade) => trade ? "r:" + num(g.rb) + ":" + num(g.ra) + ":" + ((g.items[0] && giveItem(g.items[0]) || {}).ref || "") : g.price ? "p:" + g.price.unit + ":" + g.price.t : "";
+function btGroupColor(T, gi, key, n) {
+  if (st.bGroupC === "one" || (n || 0) < 2) return T.band;
+  const c = st.bGcol && st.bGcol[key]; if (btHex(c)) return c;
+  const pal = btGroupPal(T); return pal[gi % pal.length];
+}
+/** Design: one row per group of the picture — its label in its colour, then the colours to pick (the theme's first) */
+function btGroupColorsUI(L) {
+  const box = h("div", { class: "dgrp dgcs" }, h("h5", null, "Group colours"));
+  if (st.bGroupC === "one") { box.append(h("p", { class: "dhint" }, "All groups share the title's colour — turn on “A colour each” in Price to colour them.")); return box; }
+  if (BT_GLIST.length < 2) { box.append(h("p", { class: "dhint" }, "When your items have different prices (or ratios), each group gets its own colour — set it here.")); return box; }
+  const pal = [...new Set(btGroupPal(L).concat(BT_ACCENTS.map(a => a[0])))];
+  const set = (k, c) => { st.bGcol = Object.assign({}, st.bGcol || {}); if (c) st.bGcol[k] = c; else delete st.bGcol[k]; if (!Object.keys(st.bGcol).length) delete st.bGcol; betaBar(); changed(); scheduleDraw(); };
+  const pal0 = btGroupPal(L);
+  BT_GLIST.forEach((g, i) => {
+    // the colours as they are now (the list is from the last drawing: the theme may just have changed)
+    const own = st.bGcol && btHex(st.bGcol[g.key]) ? st.bGcol[g.key] : "", auto = st.bGroupC === "one" ? L.band : pal0[i % pal0.length];
+    g = Object.assign({}, g, { c: own || auto });
+    const list = own && pal.indexOf(own) > 6 ? [own].concat(pal.filter(c => c !== own)) : pal;
+    box.append(h("div", { class: "dgline" },
+      h("span", { class: "dgtag", style: `--c:${g.c};--f:${btFg(g.c, L)}` }, g.label, h("small", null, " · " + g.n)),
+      h("div", { class: "dsqs one" },
+        h("button", { type: "button", class: "dsq auto" + (!own ? " on" : ""), style: `--c:${auto}`, title: "Automatic (the theme's)", "aria-label": "Automatic", onclick: () => set(g.key, "") }, h("small", null, "A")),
+        list.map(c => h("button", { type: "button", class: "dsq" + (own === c ? " on" : ""), style: `--c:${c}`, "aria-label": c, onclick: () => set(g.key, c) })),
+        h("label", { class: "dsq pick", title: "Any colour" }, "+", h("input", { type: "color", value: g.c, oninput: e => { st.bGcol = Object.assign({}, st.bGcol || {}, { [g.key]: e.target.value }); changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
+  });
+  if (st.bGcol) box.append(h("button", { type: "button", class: "dlink", onclick: () => { delete st.bGcol; betaBar(); changed(); scheduleDraw(); } }, "↺ Theme's colours for all groups"));
+  return box;
 }
 /* the squares' styles: each one a different object, not a variation of the same card */
 const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: "Price tag", shelf: "Shelf", solid: "Solid", minimal: "Minimal" };
@@ -3751,6 +3814,9 @@ function drawBeta0() {
   const grouped = trade ? GR.length <= 4 && wants.length >= GR.length * 2 && !GR.some(g => g.none && GR.length > 1) : GR.length > 0;
   if (!grouped) GR = [{ items: wants, solo: true }];
   BT_GROUPS = grouped ? GR.length : 0;
+  BT_GLIST = grouped && GR.length > 1 ? GR.map((g, i) => { const k = btGroupKey(g, trade);
+    const lb = trade ? fmtRt(num(g.rb)) + " : " + fmtRt(num(g.ra)) + " " + giveName(giveItem(g.items[0]) || {}) : g.price ? (g.price.unit === "mp" ? g.price.t + "MP" : g.price.t + (g.price.unit === "coin" ? " coins" : g.price.unit === "ring" ? " rings" : g.price.unit === "blanket" ? " blankets" : "")) : "Group " + (i + 1);
+    return { key: k, label: lb.trim(), n: g.items.length, c: btGroupColor(T, i, k, GR.length) }; }) : [];
   // columns: the fewest that keep the picture at most ~1.55× taller than wide (Discord shows it whole while scrolling)
   const rowsOf = c => GR.reduce((a, g) => a + Math.ceil(g.items.length / c), 0);
   const est = c => {
@@ -3824,7 +3890,8 @@ function drawBeta0() {
 
   /* paper */
   ctx.globalAlpha = 1; ctx.shadowColor = "transparent";
-  ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+  if (btHex(T.bg2) && T.bgp !== "gradient") { const gr = ctx.createLinearGradient(0, 0, W * .35, H); gr.addColorStop(0, T.bg); gr.addColorStop(1, T.bg2); ctx.fillStyle = gr; } else ctx.fillStyle = T.bg;
+  ctx.fillRect(0, 0, W, H);
   btPattern(T, W, H, U);
 
   /* head: title, then the type and your name */
@@ -3873,9 +3940,9 @@ function drawBeta0() {
       // the price once for the group ("4×MP each"), the squares under it without their own band
       const gS = pgS, cy = y + pgHead * .46, pr = g.price, t = pr.unit === "mp" ? pr.t + "MP" : pr.t, iw = pr.unit === "mp" ? 0 : gS * 1.15;
       // the 1st group in the price colour, the next ones in other strong colours: 4×MP and 8×MP told apart at a glance
-      const gi = GR.indexOf(g), gc = btGroupColor(T, gi), gf = gc === T.band ? T.bandFg : btFg(gc, T);
+      const gi = GR.indexOf(g), gc = btGroupColor(T, gi, btGroupKey(g, trade), GR.length), gf = gc === T.band ? T.bandFg : btFg(gc, T);
       const each = " each", tw = measure(t, "800", gS), ew = measure(each, "700", gS * .55), bw = tw + iw + ew + gS * 1.1, bh = gS * 1.6;
-      ctx.save(); rr(M, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gi === 0 && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+      ctx.save(); rr(M, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gc === T.band && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
       // a rule in the group's colour across the rest of the width
       ctx.fillStyle = gc; ctx.globalAlpha = .55; ctx.fillRect(M + bw + gS * .35, cy - gS * .05, IW - bw - gS * .35, Math.max(3, gS * .1)); ctx.restore();
       let x = M + gS * .55; x += txt(t, x, cy + 1, { f: "800", s: gS, c: gf });
@@ -3887,7 +3954,7 @@ function drawBeta0() {
       y += pgHead;
     } else if (grouped) {
       // "60 : 89 [BEM]" once for the whole row(s), and the bigger deal ratio next to it
-      const w0 = g.items[0], gi = giveItem(w0), parts = giveParts(gi).slice(0, 4), iz = gH * 1.5, cy = y + gHead * .45, gc = btGroupColor(T, GR.indexOf(g)), gf = gc === T.band ? T.bandFg : btFg(gc, T);
+      const w0 = g.items[0], gi = giveItem(w0), parts = giveParts(gi).slice(0, 4), iz = gH * 1.5, cy = y + gHead * .45, gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), GR.length), gf = gc === T.band ? T.bandFg : btFg(gc, T);
       font("800", gH); const a = fmtRt(num(g.rb)), b = fmtRt(num(g.ra));
       let x = M; ctx.save();
       const bw = measure(a + " : " + b, "800", gH) + iz * (1 + (parts.length - 1) * .62) + gH * 1.6;
@@ -3899,7 +3966,7 @@ function drawBeta0() {
       y += gHead;
     }
     let T2 = null;
-    if (grouped && GR.length > 1 && st.bGroupC !== "one") { const gc = btGroupColor(T, GR.indexOf(g)); T2 = Object.assign({}, T, { band: gc, bandFg: gc === T.band ? T.bandFg : btFg(gc, T), bandLine: gc === T.band && T.bandLine, edge: T.border !== "none" ? gc : null }); }
+    if (grouped && GR.length > 1 && st.bGroupC !== "one") { const gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), GR.length); T2 = Object.assign({}, T, { band: gc, bandFg: gc === T.band ? T.bandFg : btFg(gc, T), bandLine: gc === T.band && T.bandLine, edge: T.border !== "none" ? gc : null }); }
     grid(g.items, trade ? (grouped ? "tq" : "trade") : g.price ? "sq" : "sale", T2);
   });
   y -= G;
@@ -4066,19 +4133,26 @@ function betaBar() {
     })));
   }
   else if (DCAT === "colours") {
-    O.append(lrow("Theme", Object.entries(BT_THEMES).map(([k, t]) => {
-      const bd = st.bBand === "color" ? (st.bAccent || t.acc) : st.bBand === "light" ? t.chip : t.ink;
-      return chip(th === k, () => pick("bTheme", k), h("i", { class: "dsw", style: `background:${t.bg}` }, h("b", { style: `background:${t.cell};--bd:${bd};--k:${t.ink};--l:${t.line}` })), t.name);
-    })));
+    // themes: each card in its OWN colours (paper, band, squares, its group colours) — picking one brings its accent back
+    const card = (k, t) => chip(th === k, () => { delete st.bAccent; pick("bTheme", k); },
+      h("i", { class: "dth", style: `--bg:${t.bg};--bg2:${t.bg2 || t.bg};--c:${t.cell};--l:${t.line};--a:${t.acc};--k:${t.ink}` }, h("u"), h("b"), h("b"), h("b"),
+        h("s", null, (t.gc || []).slice(0, 3).map(c => h("em", { style: `--g:${c}` })))), t.name);
+    const ents = Object.entries(BT_THEMES);
+    O.append(lrow("Light", ents.filter(([, t]) => !t.dark).map(([k, t]) => card(k, t))));
+    O.append(lrow("Dark", ents.filter(([, t]) => t.dark).map(([k, t]) => card(k, t))));
     // the accent: the price band (in "Colour"), badges, stitches, the glow — choosing one puts the band in colour
-    const cur = st.bAccent || "";
-    O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent colour"), h("div", { class: "ddots" },
-      h("button", { type: "button", class: "ddot def" + (!cur ? " on" : ""), style: `--c:${BT_THEMES[th].acc}`, title: "The theme's own", onclick: () => pick("bAccent", "") }, "A"),
-      BT_ACCENTS.map(c => h("button", { type: "button", class: "ddot" + (cur === c ? " on" : ""), style: `--c:${c}`, "aria-label": c, onclick: () => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; pick("bAccent", c); } })),
-      h("label", { class: "ddot pick", title: "Any colour" }, "+", h("input", { type: "color", value: cur || BT_THEMES[th].acc, oninput: e => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; st.bAccent = e.target.value; changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
+    const cur = st.bAccent || "", setAcc = c => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; pick("bAccent", c); };
+    const sw = (c, nm, on, onclick, x) => h("button", { type: "button", class: "dsq" + (on ? " on" : ""), style: `--c:${c}`, title: nm, "aria-label": nm, "aria-pressed": on ? "true" : "false", onclick }, x || null);
+    O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent · goes with " + T.name),
+      h("div", { class: "dsqs" }, sw(T.acc, T.name + " accent", !cur, () => pick("bAccent", ""), h("small", null, "A")), (T.gc || []).map(c => sw(c, c, cur === c, () => setAcc(c))))));
+    O.append(h("div", { class: "dgrp" }, h("h5", null, "All colours"), h("div", { class: "dsqs" },
+      BT_ACCENTS.map(([c, nm]) => sw(c, nm, cur === c, () => setAcc(c))),
+      h("label", { class: "dsq pick", title: "Any colour" }, "+", h("input", { type: "color", value: cur || T.acc, oninput: e => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; st.bAccent = e.target.value; changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
+    O.append(btGroupColorsUI(L));
   }
   else if (DCAT === "band") {
     O.append(lrow("Groups (same price or ratio)", opts("bGroupC", "", [["", "A colour each"], ["one", "One colour"]], v => h("i", { class: "dgc" + (v ? " one" : "") }, h("b"), h("b"), h("b")))));
+    if (st.bGroupC !== "one") O.append(btGroupColorsUI(L));
     O.append(lrow("Same price on many items", opts("bGroup", "", [["", "Once per group"], ["off", "On each square"]], v => h("i", { class: "dfont", style: "font-size:13px;font-weight:800" }, v ? "4× 4× 4×" : "4× ▦"))));
     if (L.tile !== "card") O.append(h("p", { class: "dhint" }, "The “" + BT_TILES[L.tile] + "” style places the price itself — choose “Card” in Squares to move it."));
     else O.append(lrow("Where", opts("bPrice", "band", [["band", "Top"], ["bottom", "Bottom"], ["badge", "Badge"], ["none", "Hidden"]], v => h("i", { class: "dpv" }, h("span", null, v !== "none" ? h("s", { class: v }) : null)))));
@@ -4129,7 +4203,7 @@ function betaBar() {
     // (New look / Classic: the link under the picture, in Picture — not here a second time)
     const others = STATE.list.filter(p => p !== st);
     O.append(h("div", { class: "dfoot" },
-      others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
+      others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k] && typeof st[k] === "object" ? JSON.parse(JSON.stringify(st[k])) : st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
       h("button", { type: "button", class: "btn dashed", onclick: () => { BT_KEYS.forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")));
   }
   const C = h("div", { class: "dcats", role: "tablist" }, cats.map(([k, n]) => h("button", { type: "button", class: DCAT === k ? "on" : "", role: "tab", onclick: () => { DCAT = k; betaBar(); pvCvFit(); } }, n)));
@@ -8326,7 +8400,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 22:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 23:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
