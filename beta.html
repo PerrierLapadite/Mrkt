@@ -3428,7 +3428,8 @@ function btTile(w, x, y, S, T, kind) {
   if (T.lift && !oos) { ctx.save(); ctx.shadowColor = T.dark ? "rgba(0,0,0,.55)" : "rgba(70,45,15,.22)"; ctx.shadowBlur = S * .07; ctx.shadowOffsetY = S * .025; rr(x, y, S, S, r); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore(); }
   // the square
   rr(x, y, S, S, r); if (T.bgp && T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill();
-  ctx.lineWidth = T.border === "bold" ? Math.max(5, S * .022) : Math.max(2, S * .007); ctx.strokeStyle = T.border === "bold" ? T.acc : T.line; if (T.border !== "none") ctx.stroke();
+  // (a price group's squares: edged in the group's colour)
+  ctx.lineWidth = T.border === "bold" ? Math.max(5, S * .022) : T.edge ? Math.max(4, S * .014) : Math.max(2, S * .007); ctx.strokeStyle = T.edge || (T.border === "bold" ? T.acc : T.line); if (T.border !== "none") ctx.stroke();
   // top band: the price (or the ratio), white on dark, across the whole square
   if (top) {
     ctx.save(); rr(x, y, S, S, r); ctx.clip();
@@ -3455,7 +3456,7 @@ function btTile(w, x, y, S, T, kind) {
   // the picture, in the room left under the band
   const t0 = (top && !low ? bandH : 0) + capH, q = num(w.q), qS = S * .23;
   ctx.save(); rr(x, y, S, S, r); ctx.clip(); if (oos) ctx.globalAlpha = .25;
-  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? .86 : .74), room * (T.bigPic ? .96 : .86)) * (badge ? .9 : 1);
+  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? .9 : .8), room * (T.bigPic ? .97 : .9)) * (badge ? .9 : 1);
   icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : low ? .5 : .46), iz, 1);
   ctx.restore();
   // the price as a badge in the top-left corner
@@ -3579,7 +3580,9 @@ function drawBeta0() {
   if (trade && (!grouped || !have.length)) H += secH;
   else if (trade) H += secH;
   const gH = U * .165, gHead = gH * 2.3;
-  GR.forEach(g => { if (grouped) H += gHead; H += Math.ceil(g.items.length / C) * (S + G); });
+  // a price group's heading: big (the price is what you check first), each group in its own colour
+  const pgS = Math.max(gH * 1.85, S * (st.bWide && C > 6 ? .58 : .4)), pgHead = pgS * 2;
+  GR.forEach(g => { if (grouped) H += g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
   H -= G;
   if (!wants.length) H += S * .5;
   const ctaK = T.cta, ctaS = cta ? fit(cta, "800", ctaK === "button" ? U * .3 : ctaK === "stamp" ? U * .3 : U * .39, ctaK === "text" ? IW : IW * .78, U * .15) : 0;
@@ -3636,8 +3639,8 @@ function drawBeta0() {
     if (user && !title) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right", maxW: IW - tw - pS * 3 });
     y += ph + U * .15;
   }
-  const grid = (list, kind) => {
-    list.forEach((w, i) => { const r = Math.floor(i / C), c = i % C; btTile(w, M + c * (S + G), y + r * (S + G), S, T, kind); });
+  const grid = (list, kind, T2) => {
+    list.forEach((w, i) => { const r = Math.floor(i / C), c = i % C; btTile(w, M + c * (S + G), y + r * (S + G), S, T2 || T, kind); });
     y += Math.ceil(list.length / C) * (S + G);
   };
   const sec = t => { txt(t, M, y + secH * .45, { f: "800", s: secS, c: T.mut, sp: 3 }); y += secH; };
@@ -3647,14 +3650,21 @@ function drawBeta0() {
   GR.forEach(g => {
     if (grouped && g.price) {
       // the price once for the group ("4×MP each"), the squares under it without their own band
-      const cy = y + gHead * .45, pr = g.price, t = pr.unit === "mp" ? pr.t + "MP" : pr.t, iw = pr.unit === "mp" ? 0 : gH * 1.15;
-      const each = " each", tw = measure(t, "800", gH), ew = measure(each, "700", gH * .7), bw = tw + iw + ew + gH * 1.4;
-      ctx.save(); rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); } ctx.restore();
-      let x = M + gH * .6; x += txt(t, x, cy + 1, { f: "800", s: gH, c: T.bandFg });
-      if (pr.unit === "coin") coin(x + iw * .5, cy, gH * .4); else if (pr.unit === "ring") ringIcon(x + iw * .5, cy, gH * .46); else if (pr.unit === "blanket") blanketIcon(x + iw * .5, cy, gH * .44);
-      x += iw; ctx.save(); ctx.globalAlpha = .8; txt(each, x, cy + 1, { f: "700", s: gH * .7, c: T.bandFg }); ctx.restore();
-      txt(plural(g.items.length, "item"), M + bw + gH * .5, cy + 1, { f: "700", s: gH * .72, c: T.mut });
-      y += gHead;
+      const gS = pgS, cy = y + pgHead * .46, pr = g.price, t = pr.unit === "mp" ? pr.t + "MP" : pr.t, iw = pr.unit === "mp" ? 0 : gS * 1.15;
+      // the 1st group in the price colour, the next ones in other strong colours: 4×MP and 8×MP told apart at a glance
+      const gi = GR.indexOf(g), alt = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a"].filter(c => c.toLowerCase() !== String(T.band).toLowerCase());
+      const gc = gi === 0 ? T.band : alt[(gi - 1) % alt.length], gf = gi === 0 ? T.bandFg : "#ffffff"; g.gc = gc;
+      const each = " each", tw = measure(t, "800", gS), ew = measure(each, "700", gS * .55), bw = tw + iw + ew + gS * 1.1, bh = gS * 1.6;
+      ctx.save(); rr(M, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gi === 0 && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+      // a rule in the group's colour across the rest of the width
+      ctx.fillStyle = gc; ctx.globalAlpha = .55; ctx.fillRect(M + bw + gS * .35, cy - gS * .05, IW - bw - gS * .35, Math.max(3, gS * .1)); ctx.restore();
+      let x = M + gS * .55; x += txt(t, x, cy + 1, { f: "800", s: gS, c: gf });
+      if (pr.unit === "coin") coin(x + iw * .5, cy, gS * .4); else if (pr.unit === "ring") ringIcon(x + iw * .5, cy, gS * .46); else if (pr.unit === "blanket") blanketIcon(x + iw * .5, cy, gS * .44);
+      x += iw; ctx.save(); ctx.globalAlpha = .85; txt(each, x, cy + gS * .08, { f: "700", s: gS * .55, c: gf }); ctx.restore();
+      { const nt = plural(g.items.length, "item"), ns = gS * .5, nw = measure(nt, "700", ns), nx = W - M - nw - gS * .2;
+        ctx.save(); rr(nx - gS * .3, cy - ns * .85, nw + gS * .6, ns * 1.7, ns * .5); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore();
+        txt(nt, nx, cy + 1, { f: "700", s: ns, c: T.mut }); }
+      y += pgHead;
     } else if (grouped) {
       // "60 : 89 [BEM]" once for the whole row(s), and the bigger deal ratio next to it
       const w0 = g.items[0], gi = giveItem(w0), parts = giveParts(gi).slice(0, 4), iz = gH * 1.5, cy = y + gHead * .45;
@@ -3668,7 +3678,7 @@ function drawBeta0() {
       if (g.bulk) txt(fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + " → " + fmtR(num(g.bulk.rb)) + " : " + fmtR(num(g.bulk.ra)), x2, cy + 1, { f: "700", s: gH * .72, c: T.acc, maxW: W - M - x2 });
       y += gHead;
     }
-    grid(g.items, trade ? (grouped ? "tq" : "trade") : g.price ? "sq" : "sale");
+    grid(g.items, trade ? (grouped ? "tq" : "trade") : g.price ? "sq" : "sale", g.price && g.gc && T.border !== "none" ? Object.assign({}, T, { edge: g.gc }) : null);
   });
   y -= G;
 
@@ -8060,7 +8070,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 17:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 18:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
