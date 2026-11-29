@@ -1093,7 +1093,10 @@ details summary{-webkit-tap-highlight-color:transparent}
 .pvshape .dshape b{width:11px;height:17px;border-width:2px;border-radius:3px;border-color:currentColor}
 .pvshape .dshape.w b{width:19px;height:12px}
 .pvshape small{font:600 12px var(--sans);color:var(--mut)}
-#preview[data-pv=design] .pvshape,#preview[data-pv=design] .pvlook{display:none}
+#preview[data-pv=design] .pvshape,#preview[data-pv=design] .pvlinks{display:none}
+.pvlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:2px 0 10px}
+.pvlinks .pvlook{margin:0}
+.pvlinks .pvlook[hidden]{display:none}
 .pvlook{display:block;margin:2px auto 10px;border:0;background:none;padding:4px 8px;font:600 12px var(--sans);color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);cursor:pointer}
 .pvpager{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;font:700 14px var(--sans);color:var(--ink)}
 .pvpager button{width:44px;height:38px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer}
@@ -1621,7 +1624,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
-      <button type="button" class="pvlook" id="pvLook"></button>
+      <div class="pvlinks"><button type="button" class="pvlook" id="pvGroup"></button><button type="button" class="pvlook" id="pvLook"></button></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
@@ -3456,8 +3459,8 @@ function btTile(w, x, y, S, T, kind) {
   // the picture, in the room left under the band
   const t0 = (top && !low ? bandH : 0) + capH, q = num(w.q), qS = S * .23;
   ctx.save(); rr(x, y, S, S, r); ctx.clip(); if (oos) ctx.globalAlpha = .25;
-  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? .9 : .8), room * (T.bigPic ? .97 : .9)) * (badge ? .9 : 1);
-  icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : low ? .5 : .46), iz, 1);
+  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? .96 : .9), room * (T.bigPic ? 1 : .96)) * (badge ? .9 : 1);
+  icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : low ? .5 : top ? .46 : .44), iz, 1);
   ctx.restore();
   // the price as a badge in the top-left corner
   if (badge && !badge.ratio) {
@@ -3581,7 +3584,7 @@ function drawBeta0() {
   else if (trade) H += secH;
   const gH = U * .165, gHead = gH * 2.3;
   // a price group's heading: big (the price is what you check first), each group in its own colour
-  const pgS = Math.max(gH * 1.85, S * (st.bWide && C > 6 ? .58 : .4)), pgHead = pgS * 2;
+  const pgS = Math.max(gH * 1.5, S * (st.bWide && C > 6 ? .46 : .32)), pgHead = pgS * 2.05;
   GR.forEach(g => { if (grouped) H += g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
   H -= G;
   if (!wants.length) H += S * .5;
@@ -5675,11 +5678,16 @@ async function download() {
 $("#dl").onclick = download;
 function pvShape() {
   const lk = $("#pvLook"); if (lk) lk.textContent = st.betaOff ? "Use the new look" : "Use the classic look";
+  // price groups: offered when the post has them (≥ 10 items at ≤ 4 prices)
+  const gb = $("#pvGroup");
+  if (gb) { let can = false; if (!st.betaOff && st.type !== "trade") { const k = st.bGroup; delete st.bGroup; try { can = btPriceGroups(sortedWants()).length > 0; } catch (e) {} if (k !== undefined) st.bGroup = k; }
+    gb.hidden = !can; gb.textContent = (st.bGroup === "off" ? "☐" : "☑") + " Group by price"; gb.setAttribute("aria-pressed", st.bGroup === "off" ? "false" : "true"); }
   const box = $("#pvShape"); if (!box) return;
   box.hidden = !!st.betaOff;
   $$("#pvShape button").forEach(b => b.classList.toggle("on", (+b.dataset.w === 1) === !!st.bWide));
   $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
 }
+$("#pvGroup").onclick = () => { if (st.bGroup === "off") delete st.bGroup; else st.bGroup = "off"; pvShape(); changed(); scheduleDraw(); };
 $("#pvLook").onclick = () => { if (st.betaOff) delete st.betaOff; else st.betaOff = true; pvShape(); changed(); scheduleDraw(); renderStyle(); };
 $$("#pvShape button").forEach(b => b.onclick = () => { if (+b.dataset.w) st.bWide = 1; else delete st.bWide; pvShape(); changed(); scheduleDraw(); });
 $("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
@@ -8070,7 +8078,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 18:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 18:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
