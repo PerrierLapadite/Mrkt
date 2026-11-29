@@ -1216,7 +1216,9 @@ details summary{-webkit-tap-highlight-color:transparent}
 .pkqi{display:block;width:100%;min-width:0;height:38px;border:1.5px solid color-mix(in srgb,var(--acc) 45%,var(--line2));border-radius:10px;background:var(--surface);text-align:center;font:800 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;outline:none;padding:0 4px}
 .pkqi::placeholder{font:600 13px var(--sans);color:var(--mut)}
 .pkqi:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
-.pkx{position:absolute;left:4px;top:3px;width:24px;height:24px;border-radius:50%;border:0;background:var(--surface2);color:var(--mut);font:700 11px/24px var(--sans);padding:0;cursor:pointer}
+.pkx{position:absolute;right:0;top:0;z-index:2;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;font:800 15px/1 var(--sans);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pkx::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line2);z-index:-1}
+.pkx:active::before{background:var(--acc)}
 .tile.pk.on .pkst{display:none}
 .pksum{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font:600 13px var(--sans);color:var(--mut);text-align:center}
 .pksum span{flex-basis:100%}.pksum b{color:var(--ink)}
@@ -6805,20 +6807,27 @@ function renderPick() {
     const t = h("div", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)) });
     let qi = null;
     const main = h("button", { type: "button", class: "pkmain", title: pName(w), onclick: () => {
+      if (Date.now() < (PK.quiet || 0)) return;
       if (on) { if (qi) qi.focus(); return; }
       PK.focus = w.uid; pickSet(w, "all");
     } }, thumb(itemState(w), w.e), h("b", null, pName(w)), sub ? h("small", null, sub) : null,
       stock ? h("i", { class: "pkst" }, fmt(stock)) : null);
     t.append(main);
     if (on) {
-      const set = v => { let n = Math.round(num(v)) || 0; if (stock > 0) n = Math.min(n, stock); pickSet(w, n > 0 ? n : "all"); };
+      // (only while it is still picked: the box losing focus after ✕ must not put the item back)
+      const set = v => { if (!pickLines(w).length) return; let n = Math.round(num(v)) || 0; if (stock > 0) n = Math.min(n, stock); pickSet(w, n > 0 ? n : "all"); };
       const go = debounce(() => set(qi.value), 350);
       qi = h("input", { class: "pkqi", inputMode: "numeric", enterKeyHint: "done", value: auto ? "" : String(q), placeholder: stock ? "All · " + fmt(stock) : "How many?", "aria-label": "How many " + pName(w),
         oninput: () => { qi.value = qi.value.replace(/[^\d]/g, ""); go(); },
         onchange: () => { set(qi.value); },
         onblur: () => { if (stock > 0 && num(qi.value) > stock) { qi.value = String(stock); set(stock); } },
         onkeydown: e => { if (e.key === "Enter") qi.blur(); } });
-      t.append(h("label", { class: "pkctl" }, qi), h("button", { type: "button", class: "pkx", "aria-label": "Take out", onclick: () => pickSet(w, 0) }, "✕"));
+      // ✕ acts on touch-down: a tap while the number box is open would first close the keyboard and rebuild the list,
+      // and the tap got lost — now the box keeps its focus until the item is out
+      // (the tap's own "click" that follows lands on the item under it once the list is redrawn: ignored for a moment)
+      const out = e => { e.preventDefault(); e.stopPropagation(); if (!pickLines(w).length) return; PK.quiet = Date.now() + 600; pickSet(w, 0);
+        const a = document.activeElement; if (a && box.contains(a)) a.blur(); renderPick(); };
+      t.append(h("label", { class: "pkctl" }, qi), h("button", { type: "button", class: "pkx", "aria-label": "Take out " + pName(w), onpointerdown: out, onclick: out }, "✕"));
       if (PK.focus === w.uid) focusEl = qi;
     }
     grid.append(t);
@@ -7830,7 +7839,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 09:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 12:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -8097,16 +8106,19 @@ function scanGlyphs(P) {
     const w = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1;
     if (h < 8 || h > H / 4 || w > h * 1.4) return;
     // outline: walk out of the glyph in 4 directions, a dark pixel must come within ~h/6
-    const reach = Math.max(2, Math.round(h / 6)); let seen = 0, dark = 0;
+    const reach = Math.max(2, Math.round(h / 6)); let seen = 0, dark = 0, dim = 0;
     for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) {
       const p = y * W + x; if (lab[p] !== c.id) continue;
       [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([dx, dy]) => {
         const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= H || lab[yy * W + xx] === c.id) return;
         seen++;
-        for (let s = 1; s <= reach; s++) { const X = x + dx * s, Y = y + dy * s; if (X < 0 || Y < 0 || X >= W || Y >= H) break; const j = (Y * W + X) * 4; if (lum(d, j) < 95) { dark++; break; } }
+        let lo = 255; for (let s = 1; s <= reach; s++) { const X = x + dx * s, Y = y + dy * s; if (X < 0 || Y < 0 || X >= W || Y >= H) break; const j = (Y * W + X) * 4; lo = Math.min(lo, lum(d, j)); if (lo < 95) break; }
+        if (lo < 95) dark++; if (lo < 135) dim++;
       });
     }
-    if (!seen || dark / seen < .72) return;
+    // (a thin "1" in a blurry, compressed video: its outline comes out grey, not black, where it touches the picture —
+    //  a narrow glyph is kept when its outline is at least grey all round)
+    if (!seen || (dark / seen < .72 && !(w / h < .42 && dark / seen >= .5 && dim / seen >= .8) && !(w / h < .8 && dark / seen >= .45 && dim / seen >= .88))) return;
     // 10×14 shape of the glyph
     const v = new Float32Array(140);
     for (let gy = 0; gy < 14; gy++) for (let gx = 0; gx < 10; gx++) {
@@ -8131,6 +8143,23 @@ function scanDigit(g, loose) {
   return bd < (loose || .34) ? { k: best, d: bd, gap: second - bd } : null;
 }
 /** Digits side by side, same height and line → numbers. */
+/** The window's title, "BARN STORAGE: 2944/4600": how many items the game counts in it (a check on what was read).
+ *  Digits, a slash taller than them, digits, all on one line in the top part. */
+function scanTitleTotal(P) {
+  const G = scanGlyphs(P).filter(g => g.y1 < P.H * .3).sort((a, b) => a.x0 - b.x0);
+  for (const s of G) {
+    if (scanDigit(s)) continue;
+    // the slash: not a digit, taller than its neighbours, with digits right before and after it
+    const line = G.filter(g => g !== s && Math.abs((g.y0 + g.y1) / 2 - (s.y0 + s.y1) / 2) < s.h * .35 && g.h > s.h * .7 && g.h <= s.h * 1.02);
+    const left = line.filter(g => g.x1 <= s.x0 + 2).sort((a, b) => b.x0 - a.x0), right = line.filter(g => g.x0 >= s.x1 - 2).sort((a, b) => a.x0 - b.x0);
+    const take = (L, dir) => { const out = []; let edge = dir < 0 ? s.x0 : s.x1;
+      for (const g of L) { const gap = dir < 0 ? edge - g.x1 : g.x0 - edge; if (gap > g.h * .6) break; const d = scanDigit(g, .4); if (!d) break; out.push(d.k); edge = dir < 0 ? g.x0 : g.x1; }
+      return dir < 0 ? out.reverse().join("") : out.join(""); };
+    const a = take(left, -1), b = take(right, 1);
+    if (a.length >= 1 && b.length >= 2 && +a <= +b) return { used: +a, cap: +b };
+  }
+  return null;
+}
 function scanNumbers(P) {
   const G = scanGlyphs(P).sort((a, b) => a.x0 - b.x0), groups = [];
   G.forEach(g => {
@@ -8217,7 +8246,9 @@ function qRepair(rows) {
     const hi = p.q, lo = n.q, c = new Set();
     if (hi === lo) c.add(hi);
     else if (ok(r)) { const t = String(r.q); for (let d = 1; d <= 9; d++) c.add(+(d + t)); for (let d = 0; d <= 9; d++) c.add(+(t + d)); }
-    const fit = [...c].filter(v => v >= lo && v <= hi);
+    // the usual slip is a thin "1" lost against the picture: a "1" put back first ("1" between 12 and 11 → 11)
+    const t1 = ok(r) ? String(r.q) : null, one = t1 ? [+("1" + t1), +(t1 + "1")].filter(v => v >= lo && v <= hi) : [];
+    const fit = new Set(one).size === 1 ? [one[0]] : [...c].filter(v => v >= lo && v <= hi);
     if (fit.length === 1) { r.q = fit[0]; r.qSure = false; r.sure = false; r.qMended = true; }
   });
 }
@@ -8509,7 +8540,7 @@ function updScan(msg) { const S = scanGet(scanWhere); if (S) S.msg = msg; const 
 const isVideo = f => /^video\//.test(f.type || "") || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || "");
 async function scanFiles(files, where) {
   where = scanWhere = where || "inv";
-  const vids = files.filter(isVideo), imgs = files.filter(f => !isVideo(f));
+  const vids = files.filter(isVideo), imgs = files.filter(f => !isVideo(f)), tots = [];
   scanPut(where, { busy: true, msg: vids.length ? "Opening the video…" : "Reading your screenshots…" });
   if (where === "inv") { if (document.body.dataset.tab !== "inv") tab("inv"); else renderInv(); } else if (where === "order") renderOrderScan(); else { closeDrop(); renderItemsScan(); }
   try {
@@ -8534,7 +8565,7 @@ async function scanFiles(files, where) {
     }
     // screen recordings: the whole barn / silo scrolled
     for (const [k, f] of vids.entries()) {
-      try { const r = await scanVideo(f, pool, m => updScan((vids.length > 1 ? "Video " + (k + 1) + ": " : "") + m), imgs.length + k); rows.push(...r.rows); if (!r.rows.length) warn.push("Nothing could be read in " + (vids.length > 1 ? "video " + (k + 1) : "the video") + "."); }
+      try { const r = await scanVideo(f, pool, m => updScan((vids.length > 1 ? "Video " + (k + 1) + ": " : "") + m), imgs.length + k); rows.push(...r.rows); if (r.tot) tots.push(r.tot); if (!r.rows.length) warn.push("Nothing could be read in " + (vids.length > 1 ? "video " + (k + 1) : "the video") + "."); }
       catch (e) { if ((e && e.message) === "stopped") throw e; warn.push((vids.length > 1 ? "Video " + (k + 1) : "The video") + ": " + ((e && e.message) || e) + "."); }
     }
     if (!rows.length) { scanPut(where, { err: (warn.join(" ") || "No item found.") + " Record the Barn or Silo window while you scroll it slowly from the top to the bottom." }); scanDraw(where); return; }
@@ -8562,7 +8593,7 @@ async function scanFiles(files, where) {
     });
     oneEach(rows);
     if (pool.length && pool.left > 20) warn.push(pool.left + " game pictures weren't ready in time (slow connection), so some items may be read wrong. Read it again in a minute: they keep loading, and the result gets better.");
-    scanPut(where, { rows, shots: imgs.length, vids: vids.length, warn: warn.join(" "), mode: "upd", noPics: !pool.length, alsoInv: true });
+    scanPut(where, { rows, shots: imgs.length, vids: vids.length, warn: warn.join(" "), mode: "upd", noPics: !pool.length, alsoInv: true, tot: vids.length === 1 && !imgs.length && tots.length === 1 ? tots[0] : null });
   } catch (e) { const m = (e && e.message) || String(e); scanPut(where, m === "stopped" ? null : { err: "Couldn't read it (" + m + "). Try again with the original screenshot or video." }); }
   SCN.stop = false; scanDraw(where);
 }
@@ -8581,6 +8612,13 @@ function scanCard(where) {
   const src = S.txt ? "your list" : [S.shots ? plural(S.shots, "screenshot") : "", S.vids ? (S.vids > 1 ? S.vids + " videos" : "the video") : ""].filter(Boolean).join(" and ");
   c.append(h("p", { class: "hint" }, plural(R.length, "item") + " found in " + src + ". Tap an item to fix it, untick what you don't want." + (todo ? " " + plural(todo, "line") + " to check (orange)." : "")));
   if (S.warn) c.append(h("p", { class: "owarn" }, S.warn));
+  // the game's own count in the window's title: every item found and every number right ⇔ the ticked lines add up to it
+  if (S.tot && S.tot.used > 0) {
+    const sum = R.filter(r => r.on && !isNaN(r.q)).reduce((a, r) => a + r.q, 0), d = S.tot.used - sum;
+    c.append(h("p", { class: "omsg" + (d === 0 ? " ok" : "") }, d === 0
+      ? h("span", null, h("b", null, "✓ " + fmt(sum) + " items"), " — exactly what the window says (" + fmt(S.tot.used) + "/" + fmt(S.tot.cap) + "): nothing missed, no number wrong.")
+      : h("span", null, h("b", null, fmt(sum) + " read, the window says " + fmt(S.tot.used)), d > 0 ? " — " + fmt(d) + " missing: items not reached (record from the very top to the very end, slowly) or a number read too low. Check the orange lines." : " — " + fmt(-d) + " too many: a number read too high or an item counted twice. Check the orange lines.")));
+  }
   if (noRef.length) c.append(h("p", { class: "owarn" }, plural(noRef.length, "line") + " with no item picked" + (noRefQ ? " (" + fmt(noRefQ) + " in all)" : "") + ": they won't be saved. Tap them to pick the item, or untick them."));
   if (dups.length) { const nm = [...new Set(dups.map(r => (CAT.byId[r.ref] || {}).en || r.ref))]; c.append(h("p", { class: "owarn" }, plural(dups.length, "line") + " read as the same item (" + nm.join(", ") + "): only one can be right. Tap the wrong one and pick its real item, or untick it.")); }
   if (noQ) c.append(h("p", { class: "owarn" }, plural(noQ, "item") + " without a number" + (S.txt ? "" : " (hidden or unreadable)") + ": type how many you have, or untick it."));
@@ -8600,7 +8638,7 @@ function scanCard(where) {
   // only what Save keeps (an item picked, a number) — so this total is the one your inventory will show
   const sum = s0 => R.filter(r => r.on && r.ref && r.q >= 0 && (!s0 || invStore(r.ref) === s0)).reduce((a, r) => a + r.q, 0);
   const tot = stores.length > 1 ? stores.map(s0 => s0[0].toUpperCase() + s0.slice(1) + " " + fmt(sum(s0))).join(" · ") : fmt(sum());
-  if (!S.txt) c.append(h("p", { class: "hint stot" }, h("b", null, "Total: " + tot), " — the same number as at the top of your " + (stores.length > 1 ? "Barn and Silo windows" : (stores[0] || "barn") === "silo" ? "Silo window" : "Barn window") + " in the game? Then everything was read right."));
+  if (!S.txt && !(S.tot && S.tot.used > 0)) c.append(h("p", { class: "hint stot" }, h("b", null, "Total: " + tot), " — the same number as at the top of your " + (stores.length > 1 ? "Barn and Silo windows" : (stores[0] || "barn") === "silo" ? "Silo window" : "Barn window") + " in the game? Then everything was read right."));
   const n = R.filter(r => r.on && r.ref && r.q >= 0).length;
   c.append(list);
   if (ord) c.append(h("p", { class: "hint" }, "Every ticked item goes in the order with this quantity (an item already in the order gets the new one). Items that aren't in your post are listed apart. Your inventory doesn't change."));
@@ -8706,8 +8744,8 @@ function vidSeek(v, t) {
   }), 6000, "the video stopped answering (seek)");
 }
 /** The frame now on screen → pixels (at most 1600 wide; turned if the video is sideways). */
-function vidPixels(v, rot) {
-  const vw = v.videoWidth, vh = v.videoHeight, sw = rot % 180 ? vh : vw, sh = rot % 180 ? vw : vh, k = 1600 / Math.max(sw, sh);
+function vidPixels(v, rot, mul) {
+  const vw = v.videoWidth, vh = v.videoHeight, sw = rot % 180 ? vh : vw, sh = rot % 180 ? vw : vh, k = 1600 * (mul || 1) / Math.max(sw, sh);
   const W = Math.round(sw * k), H = Math.round(sh * k), c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d", { willReadFrequently: true });
   if (rot) { g.translate(W / 2, H / 2); g.rotate(rot * Math.PI / 180); g.drawImage(v, -vw * k / 2, -vh * k / 2, vw * k, vh * k); g.setTransform(1, 0, 0, 1, 0, 0); }
@@ -8761,13 +8799,24 @@ async function vidRead(file, say) {
   const { v, close } = await vidOpen(file);
   try {
     const dur = v.duration, frames = [];
-    let rot = null, X = null;
+    let rot = null, X = null, mul = 1, totSeen = 0;
     const pix = () => {
       if (rot === null) {                                   // sideways video? the turn that shows the storage window
-        for (const r of [0, 90, 270]) { const P = vidPixels(v, r); if (vidIsPanel(P) && scanNumbers(P).length >= 3) { rot = r; return P; } P.c.width = P.c.height = 0; }
+        for (const r of [0, 90, 270]) {
+          const P = vidPixels(v, r), N = vidIsPanel(P) ? scanNumbers(P) : [];
+          if (N.length >= 3) {
+            rot = r;
+            // small numbers (a low-resolution or landscape video: the window is a small part of it) → the frames drawn bigger,
+            // so a thin "1" or a blurred "4" keeps its shape (digits ~50 px high)
+            const hm = N.map(n => n.h).sort((a, b) => a - b)[N.length >> 1];
+            if (hm < 44) { mul = Math.min(1.8, 50 / hm, 2900 / Math.max(P.W, P.H)); if (mul > 1.1) { P.c.width = P.c.height = 0; return vidPixels(v, rot, mul); } mul = 1; }
+            return P;
+          }
+          P.c.width = P.c.height = 0;
+        }
         return vidPixels(v, 0);
       }
-      return vidPixels(v, rot);
+      return vidPixels(v, rot, mul);
     };
     // one frame → its numbers, its fingerprint and a light copy
     const use = async (P, t) => {
@@ -8778,6 +8827,10 @@ async function vidRead(file, say) {
         if (G.length >= 3) X = { x0: Math.max(0, Math.min(...G.map(n => n.x0)) - 3.2 * h), x1: Math.min(P.W - 1, Math.max(...G.map(n => n.x1)) + .6 * h), y0: Math.max(0, Math.round(Math.min(...G.map(n => n.y0)) - 1.3 * h)), y1: Math.min(P.H - 1, Math.round(Math.max(...G.map(n => n.y1)) + .4 * h)) };
       }
       const f = { t, panel: panel && N.length > 0, N, W: P.W, H: P.H };
+      if (f.panel && totSeen < 12) { totSeen++; try { f.tot = scanTitleTotal(P); } catch (e) {} }
+      // a frame of the window whose numbers are blurred by the scroll still says how far it moved (its fingerprint):
+      // without it, a fast scroll left a hole and the list after it was put at the wrong place
+      if (panel && !f.panel && X) f.prof = vidProfile(P, X.x0, X.x1);
       if (f.panel && X) {
         f.prof = vidProfile(P, X.x0, X.x1);
         f.cx = Math.round(X.x0); const cw = Math.round(X.x1 - X.x0), c = document.createElement("canvas"); c.width = cw; c.height = P.H;
@@ -8860,7 +8913,10 @@ function vidSquares(R) {
   const hAll = F.flatMap(f => f.N.map(n => n.h)).sort((a, b) => a - b), h = hAll[hAll.length >> 1] || 30;
   // segments: frames that follow each other on the same window (closed / other tab → a new one)
   const segs = []; let cur = null;
-  R.frames.forEach(f => { if (!f.panel || !f.prof) { cur = null; return; } if (!cur) { cur = { frames: [] }; segs.push(cur); } cur.frames.push(f); });
+  // (a frame or two where the window isn't recognised — blur, a finger — doesn't cut it: the scroll check below decides;
+  //  more than ~1.5 s away from the window = closed / somewhere else → a new segment)
+  R.frames.forEach(f => { if (!f.prof) { if (cur && f.t - cur.last > 1.5) cur = null; return; }
+    if (!cur || f.t - cur.last > 1.5) { cur = { frames: [] }; segs.push(cur); } cur.frames.push(f); cur.last = f.t; });
   const out = [];
   segs.forEach(sg => {
     const fr = sg.frames, all = fr.flatMap(f => f.N.map(n => ({ x1: n.x1 }))), cols = vidColumns(all, h);
@@ -8978,26 +9034,52 @@ async function scanVideo(file, pool, say, shot) {
     rows.push({ seg: s.seg, wt: s.weight, view: cr.view, learn: cr.learn, q: s.q, qSure: s.qSure, m, ref: m[0] ? m[0].ref : null,
       sure: !!m[0] && m[0].c < .22 && (!m[1] || m[1].c - m[0].c > .04) && agree >= Math.min(2, lists.length) && s.qSure, on: true, shot, vid: true, hole: !!s.hole });
   }
-  // each item is once in the barn: the same item in two segments (closed and opened again, scrolled back…) → the best view
-  const best = new Map(); rows.forEach(r => { if (!r.ref) return; const b = best.get(r.ref); if (!b || (r.sure && !b.sure) || (r.sure === b.sure && r.wt > b.wt)) best.set(r.ref, r); });
-  // a different quantity = a different square read as the same item → kept, to be checked (never lost silently)
-  // and the same square only if a neighbour is the same too: two different squares side by side with the same quantity
-  // (a cheese fondue read as the lemon cake next to it, both 9) must both stay — one of them is to check, not lost
-  const segOf = new Map(); rows.forEach(r => { if (!segOf.has(r.seg)) segOf.set(r.seg, []); segOf.get(r.seg).push(r); });
-  const nb = r => { const L = segOf.get(r.seg), i = L.indexOf(r); return [L[i - 1], L[i + 1]].filter(Boolean).map(x => x.ref).filter(Boolean); };
-  const same = (r, b) => { const a = nb(r), c = nb(b); return !a.length || !c.length || a.some(x => c.includes(x)); };
-  const kept = rows.filter(r => { if (!r.ref) return true; const b = best.get(r.ref); return b === r || b.seg === r.seg || (!isNaN(r.q) && !isNaN(b.q) && r.q !== b.q) || !same(r, b); });
-  // in the barn's order: the most complete pass gives it, the others' items go next to their neighbours
-  const bySeg = new Map(); rows.forEach((r, i) => { if (!bySeg.has(r.seg)) bySeg.set(r.seg, []); bySeg.get(r.seg).push(r); });
-  const ref = [...bySeg.values()].sort((a, b) => b.length - a.length)[0] || [], pos = new Map();
-  ref.forEach((r, i) => { if (r.ref) pos.set(r.ref, i); });
-  bySeg.forEach(list => { let last = -1, k = 0; list.forEach(r => { if (r.ref && pos.has(r.ref) && list !== ref) { last = pos.get(r.ref); k = 0; } r.pos = list === ref ? ref.indexOf(r) : r.ref && pos.has(r.ref) ? pos.get(r.ref) : last + (++k) / 1000; }); });
-  kept.sort((a, b) => a.pos - b.pos);
+  // the passes (a break in the scroll, the window closed and opened again, scrolled back up…) put together by WHERE their
+  // squares are, not by what was read in them: a pass whose first squares repeat the end of the list so far (the same
+  // quantities, mostly the same items) overlaps it there → those squares are the same ones, seen twice, kept once.
+  const passes = []; rows.forEach(r => { let P = passes.find(x => x.seg === r.seg); if (!P) passes.push(P = { seg: r.seg, rows: [] }); P.rows.push(r); });
+  passes.sort((a, b) => a.seg - b.seg);
+  const same1 = (a, b) => (!isNaN(a.q) && !isNaN(b.q) && a.q === b.q ? 1 : 0) + (a.ref && a.ref === b.ref ? 1 : 0);
+  const better = (a, b) => (a.sure !== b.sure ? (a.sure ? a : b) : (a.wt || 0) >= (b.wt || 0) ? a : b);
+  let kept = passes.length ? passes[0].rows.slice() : [];
+  for (const P of passes.slice(1)) {
+    const S = P.rows; let bestD = null, bestSc = 0;
+    // S[i] ↔ kept[d + i]: the shift where most of their common squares agree (at least 3, or 2 that agree on both)
+    for (let d = -S.length + 1; d < kept.length; d++) {
+      let n = 0, sc = 0, both = 0;
+      for (let i = Math.max(0, -d); i < S.length && d + i < kept.length; i++) { n++; const v = same1(kept[d + i], S[i]); sc += v; if (v === 2) both++; }
+      if (!n) continue;
+      const ok = (n >= 3 && sc >= n * 1.15) || (n >= 2 && both === n);
+      if (ok && sc / n + n * .01 > bestSc) { bestSc = sc / n + n * .01; bestD = d; }
+    }
+    if (bestD === null) {
+      // no overlap found: by quantity (the list goes from the most to the fewest) — where its first square fits
+      const q0 = S.find(r => !isNaN(r.q)); let at = kept.length;
+      if (q0) { const k = kept.findIndex(r => !isNaN(r.q) && r.q < q0.q); if (k >= 0) at = k; }
+      S.forEach(r => { r.sure = false; }); kept.splice(at, 0, ...S); continue;
+    }
+    const out = kept.slice(0, Math.max(0, bestD));
+    if (bestD < 0) out.push(...S.slice(0, -bestD));
+    for (let i = Math.max(0, -bestD), j = Math.max(0, bestD); i < S.length || j < kept.length; i++, j++) {
+      const a = j < kept.length ? kept[j] : null, b = i < S.length ? S[i] : null;
+      if (a && b) {
+        const w = better(a, b), o = w === a ? b : a;
+        // the two views of one square: the number both agree on, else the surer one (and then it's to check)
+        if (!isNaN(o.q) && !isNaN(w.q) && o.q !== w.q) w.sure = false;
+        if (isNaN(w.q) && !isNaN(o.q)) { w.q = o.q; w.qSure = o.qSure; }
+        out.push(w);
+      } else out.push(a || b);
+    }
+    kept = out;
+  }
   // two squares given the same item: one is wrong → the one it fits less takes its next guess if it's close, and both stay orange
   oneEach(kept); qRepair(kept);
   const cnt = new Map(); kept.forEach(r => { if (r.ref) cnt.set(r.ref, (cnt.get(r.ref) || 0) + 1); });
   kept.forEach(r => { if (r.ref && cnt.get(r.ref) > 1) r.sure = false; });
-  return { rows: kept, frames: R.frames.length, played: R.played };
+  // the window's own count ("2944/4600"): the most read on its first frames
+  const tv = new Map(); R.frames.forEach(f => { if (f.tot) { const k = f.tot.used + "/" + f.tot.cap; tv.set(k, (tv.get(k) || 0) + 1); } });
+  const tb = [...tv.entries()].sort((a, b) => b[1] - a[1])[0], tot = tb && tb[1] >= 2 ? { used: +tb[0].split("/")[0], cap: +tb[0].split("/")[1] } : null;
+  return { rows: kept, frames: R.frames.length, played: R.played, tot };
 }
 
 /* =====================================================================
