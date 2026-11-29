@@ -1133,7 +1133,7 @@ details summary{-webkit-tap-highlight-color:transparent}
 .dgrp>h5{margin:0 2px;font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .dem{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:17px;line-height:1}
 .ddots{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
-.ddot{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--c,var(--surface2));display:grid;place-items:center;font:700 14px var(--sans);color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);position:relative;overflow:hidden}
+.ddot{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--c,var(--surface2));display:grid;place-items:center;font:700 14px var(--sans);color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35);position:relative;overflow:hidden}
 .ddot.on{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink)}
 .ddot.pick{background:conic-gradient(#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c);font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .ddot.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
@@ -3785,6 +3785,10 @@ function betaBar() {
   const box = $("#pvDesign"); if (!box) return;
   fontReady();
   if (PVTAB !== "design") return;
+  // (a choice rebuilds the list: where you were in it is kept — only a new topic starts at the top)
+  const o0 = box.querySelector(".dopts"), keepY = o0 && box.dataset.cat === DCAT ? o0.scrollTop : 0;
+  const keepX = o0 && box.dataset.cat === DCAT ? [...o0.querySelectorAll(".drow")].map(r => r.scrollLeft) : [];
+  const keepC = box.querySelector(".dcats") ? box.querySelector(".dcats").scrollLeft : null;
   D_KEEP.forEach(n => D_HOLD.append(n));
   box.textContent = "";
   const pick = (k, v) => { st[k] = v; fontReady(); betaBar(); changed(); scheduleDraw(); renderStyle(); };
@@ -3872,8 +3876,10 @@ function betaBar() {
   }
   const C = h("div", { class: "dcats", role: "tablist" }, cats.map(([k, n]) => h("button", { type: "button", class: DCAT === k ? "on" : "", role: "tab", onclick: () => { DCAT = k; betaBar(); pvCvFit(); } }, n)));
   box.append(O, C);
-  // the chosen topic stays in sight in the strip
-  const on = C.querySelector(".on"); if (on) requestAnimationFrame(() => { C.scrollLeft = Math.max(0, on.offsetLeft - C.clientWidth / 2 + on.offsetWidth / 2); });
+  const same = box.dataset.cat === DCAT; box.dataset.cat = DCAT;
+  if (same) { O.scrollTop = keepY; O.querySelectorAll(".drow").forEach((r, i) => { if (keepX[i]) r.scrollLeft = keepX[i]; }); if (keepC != null) C.scrollLeft = keepC; }
+  // the chosen topic stays in sight in the strip (when you change topic)
+  const on = C.querySelector(".on"); if (on && !same) requestAnimationFrame(() => { C.scrollLeft = Math.max(0, on.offsetLeft - C.clientWidth / 2 + on.offsetWidth / 2); });
   requestAnimationFrame(pvCvFit);
 }
 
@@ -8055,7 +8061,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 17:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 17:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
