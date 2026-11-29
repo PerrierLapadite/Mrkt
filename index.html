@@ -5206,7 +5206,9 @@ $("#bkPaste").onclick = () => pasteAll();
 /* =====================================================================
    7. START
    ===================================================================== */
+var BARNREF = null;   // the barn's own pictures (images/barn-ref.*): how the game draws each item in the barn
 async function loadLocalManifest() {
+  try { const r = await fetch("images/barn-ref.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); if (j && Array.isArray(j.ids) && j.size > 0 && j.sheet) BARNREF = j; } } catch (e) {}
   try { const r = await fetch("images/manifest.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); LOCAL = new Set(j.ids || []); } } catch (e) {}
   try { const r = await fetch("images/atlas.json", { cache: "no-cache" }); if (r.ok) { const j = await r.json(); if (j && j.ids && Array.isArray(j.sheets) && j.size > 0) ATLAS = j; } } catch (e) {}
 }
@@ -5227,27 +5229,33 @@ function zipStore(files) {
   return new Blob([...out, ...cen, new Uint8Array(E.buffer)], { type: "application/zip" });
 }
 async function makePicturePack(say) {
-  const S = 192, per = 10, ids = CAT.list.filter(p => !p.custom && !p.parts && !p.mix && p.file).map(p => p.id);
-  const sheets = [], index = {}, miss = [];
-  ids.forEach(id => prodState(id));                                     // all at once: much faster than one by one
-  const wait = st => new Promise(res => { if (st.ok || st.fail) return res(); st.subs.add(() => res()); setTimeout(res, 20000); });
-  for (let i = 0; i < ids.length; i++) {
-    const id = ids[i], st = prodState(id); say("Loading the pictures… " + (i + 1) + " / " + ids.length); await wait(st);
-    if (!st.ok || !st.el) { miss.push(id); continue; }
-    // one picture at a time on its own canvas: a picture the browser won't let us copy can't spoil a whole sheet
-    const one = document.createElement("canvas"); one.width = one.height = S; const g = one.getContext("2d"), im = st.el, w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, k = Math.min(S * .94 / w, S * .94 / hh);
-    g.imageSmoothingQuality = "high"; g.drawImage(im, (S - w * k) / 2, (S - hh * k) / 2, w * k, hh * k);
-    try { g.getImageData(0, 0, 1, 1); } catch (e) { miss.push(id); continue; }
-    const n = Object.keys(index).length, si = Math.floor(n / (per * per)), cell = n % (per * per), col = cell % per, row = Math.floor(cell / per);
-    if (!sheets[si]) { const c = document.createElement("canvas"); c.width = c.height = S * per; sheets[si] = c; }
-    sheets[si].getContext("2d").drawImage(one, col * S, row * S); index[id] = [si, col, row];
+  // light on the phone's memory (an iPhone closes the page past a few hundred MB): pictures fetched already small
+  // (192 px), 6 at a time, drawn and let go at once; each sheet becomes a file as soon as it is full, then freed
+  const S = 192, per = 8, ids = CAT.list.filter(p => !p.custom && !p.parts && !p.mix && p.file).map(p => p.id);
+  const index = {}, miss = [], files = []; let sheet = null, sn = 0, n = 0, done = 0;
+  const one = document.createElement("canvas"); one.width = one.height = S; const og = one.getContext("2d", { willReadFrequently: true }); og.imageSmoothingQuality = "high";
+  const flush = async () => { if (!sheet) return; const b = await new Promise(r => sheet.toBlob(r, "image/png")); files.push({ name: "images/atlas-" + sn + ".png", data: new Uint8Array(await b.arrayBuffer()) }); sheet.width = sheet.height = 0; sheet = null; sn++; };
+  for (let i = 0; i < ids.length; i += 6) {
+    const batch = ids.slice(i, i + 6), pics = await Promise.all(batch.map(id => smallPic(id, 12000, S)));
+    for (let j = 0; j < batch.length; j++) {
+      const id = batch[j], im = pics[j]; done++;
+      if (!im) { miss.push(id); continue; }
+      // one picture at a time on its own canvas: a picture the browser won't let us copy can't spoil a whole sheet
+      og.clearRect(0, 0, S, S); const w = im.naturalWidth || im.width, hh = im.naturalHeight || im.height, k = Math.min(S * .94 / w, S * .94 / hh);
+      og.drawImage(im, (S - w * k) / 2, (S - hh * k) / 2, w * k, hh * k); im.src = "";
+      try { og.getImageData(0, 0, 1, 1); } catch (e) { miss.push(id); continue; }
+      const cell = n % (per * per), col = cell % per, row = Math.floor(cell / per);
+      if (!sheet) { sheet = document.createElement("canvas"); sheet.width = sheet.height = S * per; }
+      sheet.getContext("2d").drawImage(one, col * S, row * S); index[id] = [sn, col, row]; n++;
+      if (n % (per * per) === 0) { say("Saving sheet " + (sn + 1) + "…"); await flush(); }
+    }
+    say("Loading the pictures… " + done + " / " + ids.length);
   }
-  if (!Object.keys(index).length) throw new Error("no picture could be loaded on this device");
-  say("Making the files…");
-  const files = [];
-  for (let i = 0; i < sheets.length; i++) { const b = await new Promise(r => sheets[i].toBlob(r, "image/png")); files.push({ name: "images/atlas-" + i + ".png", data: new Uint8Array(await b.arrayBuffer()) }); sheets[i].width = sheets[i].height = 0; }
-  files.push({ name: "images/atlas.json", data: new TextEncoder().encode(JSON.stringify({ v: Date.now(), size: S, sheets: sheets.map((x, i) => "atlas-" + i + ".png"), ids: index })) });
-  return { zip: zipStore(files), n: Object.keys(index).length, miss, files: files.length };
+  await flush(); one.width = one.height = 0;
+  if (!n) throw new Error("no picture could be loaded on this device");
+  say("Making the file…");
+  files.push({ name: "images/atlas.json", data: new TextEncoder().encode(JSON.stringify({ v: Date.now(), size: S, sheets: Array.from({ length: sn }, (x, i) => "atlas-" + i + ".png"), ids: index })) });
+  return { zip: zipStore(files), n, miss, files: files.length };
 }
 function openPicturePack() {
   const msg = h("p", { class: "hint" }), go = h("button", { class: "btn pri full" }, "Make the pictures pack");
@@ -7415,7 +7423,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "28 Nov 2026 · 18:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 02:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7612,8 +7620,8 @@ const DIGITS = {"0":[{r:0.479,v:[0.0,0.0,0.0,0.25,0.75,1.0,0.83,0.25,0.0,0.0,0.0
 const SCN = { feats: new Map() };
 
 /** Pixels of a picture, at most `maxW` wide. */
-function scanPixels(img, maxW) {
-  const k = Math.min(1, (maxW || 1600) / (img.naturalWidth || img.width)), W = Math.round((img.naturalWidth || img.width) * k), H = Math.round((img.naturalHeight || img.height) * k);
+function scanPixels(img, maxW, minW) {
+  const iw = img.naturalWidth || img.width, k = Math.max(Math.min(1, (maxW || 1600) / iw), minW ? Math.min(2.5, minW / iw) : 0), W = Math.round((img.naturalWidth || img.width) * k), H = Math.round((img.naturalHeight || img.height) * k);
   const c = document.createElement("canvas"); c.width = W; c.height = H;
   const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, W, H);
   return { W, H, d: g.getImageData(0, 0, W, H).data, c };
@@ -7688,14 +7696,14 @@ function scanGlyphs(P) {
   return out;
 }
 /** Which digit is this glyph (null = not a digit). */
-function scanDigit(g) {
+function scanDigit(g, loose) {
   let best = null, bd = 1e9, second = 1e9;
   for (const k in DIGITS) for (const t of DIGITS[k]) {
     let s = 0; for (let i = 0; i < 140; i++) { const e = g.v[i] - t.v[i]; s += e * e; }
     const dd = Math.sqrt(s / 140) + 1.2 * Math.abs(g.r - t.r);
     if (dd < bd) { if (best !== k) second = bd; bd = dd; best = k; } else if (k !== best && dd < second) second = dd;
   }
-  return bd < .34 ? { k: best, d: bd, gap: second - bd } : null;
+  return bd < (loose || .34) ? { k: best, d: bd, gap: second - bd } : null;
 }
 /** Digits side by side, same height and line → numbers. */
 function scanNumbers(P) {
@@ -7707,20 +7715,108 @@ function scanNumbers(P) {
   });
   const nums = [];
   groups.forEach(n => {
-    const ds = n.g.map(scanDigit);
-    if (ds.some(x => !x)) return;                         // a letter inside → a title, not a quantity
+    let ds = n.g.map(g => scanDigit(g)), fix = false;
+    // on a small or blurry picture (a video), a white speck of the picture behind, or the thin white seam between two
+    // digits, comes out as a little extra glyph: shorter than the digits and narrow → left out, it is not a digit
+    // (at most 2 specks, and fewer than the digits: a word with one round letter read as "0" stays a word)
+    // a thin "1" a bit off its template (blur): narrow, as tall as the digits, nearest to "1"
+    if (ds.some(x => x)) { const hd0 = Math.max(...n.g.filter((g, i) => ds[i]).map(g => g.h));
+      n.g.forEach((g, i) => { if (ds[i] || g.r >= .36 || g.h < .9 * hd0) return; const l = scanDigit(g, .46); if (l && l.k === "1") ds[i] = Object.assign(l, { gap: 0 }); }); }
+    const nNull = ds.filter(x => !x).length;
+    if (nNull && nNull <= 2 && nNull < ds.length - nNull) {
+      const hd = Math.max(...n.g.filter((g, i) => ds[i]).map(g => g.h)), wd = n.g.filter((g, i) => ds[i] && ds[i].k !== "1").map(g => g.w).sort((a, b) => a - b), wm = wd.length ? wd[wd.length >> 1] : hd * .5;
+      const keep = n.g.map((g, i) => {
+        if (ds[i]) return true;
+        if (g.h < .85 * hd) { if (g.w > .55 * wm) fix = true; return false; }
+        // squeezed between two digits with no room for one more, or mostly over the digit beside it
+        const A = n.g.filter((x, j) => ds[j]), L = A.filter(x => x.x0 < g.x0).pop(), Rr = A.find(x => x.x0 > g.x0);
+        if (L && Rr && Rr.x0 - L.x1 < .2 * hd) return false;
+        const ov = x => x ? Math.max(0, Math.min(x.x1, g.x1) - Math.max(x.x0, g.x0)) / g.w : 0;
+        if (Math.max(ov(L), ov(Rr)) > .4) return false;
+        return true;
+      });
+      n.g = n.g.filter((g, i) => keep[i]); ds = ds.filter((x, i) => keep[i]);
+    }
+    if (!ds.length || ds.some(x => !x)) return;           // a letter inside → a title, not a quantity
     const h = Math.max(...n.g.map(g => g.h)), pad = Math.round(h * .14);
     nums.push({ q: +ds.map(x => x.k).join(""), txt: ds.map(x => x.k).join(""), h,
       x0: Math.min(...n.g.map(g => g.x0)) - pad, y0: Math.min(...n.g.map(g => g.y0)) - pad, x1: Math.max(...n.g.map(g => g.x1)) + pad, y1: Math.max(...n.g.map(g => g.y1)) + pad,
-      sure: ds.every(x => x.gap > .05) });
+      sure: !fix && ds.every(x => x.gap > .05) });
   });
   return nums;
 }
 
+/** The numbers of a screenshot. A small one (an older phone, or sent through an app that shrinks it) is also read
+ *  2× bigger: a number found only there is added, and when the two readings disagree the number is marked to check. */
+function shotNumbers(img) {
+  const P = scanPixels(img, 2600), N = scanNumbers(P), iw = img.naturalWidth || img.width;
+  if (iw >= 2000) return { P, N };
+  const P2 = scanPixels(img, 2600, 2200), k = P.W / P2.W;
+  scanNumbers(P2).forEach(n2 => {
+    const cx = (n2.x0 + n2.x1) / 2 * k, cy = (n2.y0 + n2.y1) / 2 * k, n = N.find(n => cx >= n.x0 && cx <= n.x1 && cy >= n.y0 && cy <= n.y1);
+    if (n) { if (n.q !== n2.q) n.sure = false; return; }
+    N.push(Object.assign({}, n2, { x0: Math.round(n2.x0 * k), y0: Math.round(n2.y0 * k), x1: Math.round(n2.x1 * k), y1: Math.round(n2.y1 * k), h: n2.h * k, sure: false }));
+  });
+  P2.c.width = P2.c.height = 0;
+  return { P, N };
+}
+/** Each item is once in a barn: when two squares get the same item, the one it fits less takes its next guess —
+ *  if that guess is nearly as good and not taken (raspberry jam / cherry jam, two juices…). It stays orange, to check. */
+function oneEach(rows) {
+  const pics = rows.filter(r => r.on && r.m && r.m.length > 1);
+  for (let pass = 0; pass < 4; pass++) {
+    const used = new Set(rows.filter(r => r.on && r.ref).map(r => r.ref)), by = new Map(); let moved = false;
+    pics.forEach(r => { if (r.ref) { if (!by.has(r.ref)) by.set(r.ref, []); by.get(r.ref).push(r); } });
+    by.forEach((rs, ref) => {
+      if (rs.length < 2) return;
+      const cost = r => (r.m.find(x => x.ref === ref) || { c: 9 }).c;
+      rs.sort((a, b) => cost(a) - cost(b));
+      rs.slice(1).forEach(r => { const alt = r.m.find(x => x.ref !== ref && !used.has(x.ref)); if (alt && alt.c - cost(r) < .06) { r.ref = alt.ref; r.sure = false; r.twin = false; used.add(alt.ref); moved = true; } });
+    });
+    if (!moved) break;
+  }
+}
+/** The barn and the silo list items by quantity, biggest first. A number that breaks that order (or wasn't read) sits
+ *  between its two neighbours: "3" between 93 and 90 can only be 93 (a first digit lost on a small, blurry video), and a
+ *  number between 131 and 131 is 131. Mended only when one value fits; the line stays orange, to check. */
+function qRepair(rows) {
+  const L = rows.filter(r => r.on !== false), ok = r => typeof r.q === "number" && !isNaN(r.q);
+  const bad = new Set();
+  L.forEach((r, i) => { if (!ok(r)) { bad.add(r); return; }
+    const p = L.slice(0, i).reverse().find(ok), n = L.slice(i + 1).find(ok);
+    if ((p && r.q > p.q && (!n || p.q >= n.q)) || (n && r.q < n.q && (!p || p.q >= n.q))) bad.add(r); });
+  L.forEach((r, i) => {
+    if (!bad.has(r)) return;
+    const p = L.slice(0, i).reverse().find(x => ok(x) && !bad.has(x)), n = L.slice(i + 1).find(x => ok(x) && !bad.has(x));
+    if (!p || !n || p.q < n.q) return;
+    const hi = p.q, lo = n.q, c = new Set();
+    if (hi === lo) c.add(hi);
+    else if (ok(r)) { const t = String(r.q); for (let d = 1; d <= 9; d++) c.add(+(d + t)); for (let d = 0; d <= 9; d++) c.add(+(t + d)); }
+    const fit = [...c].filter(v => v >= lo && v <= hi);
+    if (fit.length === 1) { r.q = fit[0]; r.qSure = false; r.sure = false; r.qMended = true; }
+  });
+}
+/** The barn and the silo list items by quantity, biggest first: a number bigger than the one before it was misread. */
+function qOrderCheck(list) {
+  const L = list.slice().sort((a, b) => Math.abs(a.y - b.y) < a.h * .8 ? a.x - b.x : a.y - b.y);
+  for (let i = 1; i < L.length; i++) if (L[i].q > L[i - 1].q) { L[i].bad = true; L[i - 1].bad = true; }
+}
 /** The item picture left of each number: its visible pixels (the number itself is masked out). */
 function scanIcons(P, nums) {
   const { W, H, d } = P, bg = scanBg(P);
   const isBg = i => Math.abs(d[i] - bg[0]) + Math.abs(d[i + 1] - bg[1]) + Math.abs(d[i + 2] - bg[2]) < 26;
+  // the bottom of the window's title board: the first row of squares slides under it. Down each column, where the cream
+  // panel starts; a low percentile (where an item sits right under the board the cream starts lower). Above it: never the item
+  let boardY = -1;
+  if (nums.length >= 3) {
+    const hN = nums.reduce((a, n) => a + n.h, 0) / nums.length, xa = Math.max(0, Math.round(Math.min(...nums.map(n => n.x0)) - 3 * hN)), xb = Math.min(W - 1, Math.round(Math.max(...nums.map(n => n.x1)))),
+      ytop = Math.min(...nums.map(n => n.y0)), ys = [];
+    for (let x = xa; x <= xb; x += 3) {
+      let run = 0;
+      for (let y = Math.round(H * .04); y < ytop; y++) { if (isBg((y * W + x) * 4)) { if (++run >= 6) { ys.push(y - 5); break; } } else run = 0; }
+    }
+    if (ys.length > (xb - xa) / 3 * .3) { ys.sort((a, b) => a - b); const y20 = ys[Math.floor(ys.length * .2)]; if (y20 > H * .06 && y20 < ytop) boardY = y20; }
+  }
   return nums.map(n => {
     const h = n.h, x0 = Math.max(0, Math.round(n.x0 - 2.6 * h)), x1 = Math.min(W - 1, Math.round(n.x0 + .9 * h)), y0 = Math.max(0, Math.round(n.y0 - 1.25 * h)), y1 = Math.min(H - 1, Math.round(n.y1 + .45 * h));
     const w = x1 - x0 + 1, hh = y1 - y0 + 1, m = new Uint8Array(w * hh), occ = new Uint8Array(w * hh);
@@ -7733,6 +7829,19 @@ function scanIcons(P, nums) {
       m[p] = 1;
     }
     for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const X = x + x0, Y = y + y0; if (X >= n.x0 - 2 && Y >= n.y0 - 2 && Y <= n.y1 + 2) occ[y * w + x] = 1; }
+    let cut = false;
+    if (boardY > 0) for (let y = 0; y < hh && y + y0 < boardY + 3; y++) for (let x = 0; x < w; x++) { if (m[y * w + x]) cut = true; m[y * w + x] = 0; occ[y * w + x] = 1; }
+    // the first row slides under the window's title board: rows covered from edge to edge at the top of the window are
+    // the board (or the frame), not the item — hidden, like the number (else a chocolate bar under the board reads as a brick)
+    { let top = 0;
+      for (let y = 0; y < hh * .5; y++) { let k = 0; for (let x = 0; x < w; x++) if (m[y * w + x] || occ[y * w + x]) k++;
+        if (k >= w * .94) top = y + 1; else if (top || y > 3) break; }
+      if (top) { const t2 = Math.min(hh, top + Math.max(2, Math.round(h * .06))); for (let y = 0; y < t2; y++) for (let x = 0; x < w; x++) { m[y * w + x] = 0; occ[y * w + x] = 1; } } }
+    // …and the last row slides over the window's bottom banner ("Storage increased…", the orange edge): the same, from below
+    { let bot = hh;
+      for (let y = hh - 1; y > hh * .5; y--) { let k = 0; for (let x = 0; x < w; x++) if (m[y * w + x] || occ[y * w + x]) k++;
+        if (k >= w * .94) bot = y; else if (bot < hh || y < hh - 4) break; }
+      if (bot < hh) { cut = true; const b2 = Math.max(0, bot - Math.max(2, Math.round(h * .06))); for (let y = b2; y < hh; y++) for (let x = 0; x < w; x++) { m[y * w + x] = 0; occ[y * w + x] = 1; } } }
     // keep the big parts touching the middle of the window (drop crumbs and bits of the neighbours)
     const { lab, comps } = scanLabel(m, w, hh, 1);
     const big = comps.filter(c => c.n > w * hh * .012);
@@ -7740,12 +7849,14 @@ function scanIcons(P, nums) {
     const keep = new Set(big.filter(c => c.x1 > w * .12 && c.x0 < w * .75 && c.y1 > hh * .15 && c.y0 < hh * .9 && !(c.y0 === 0 && c.y1 < hh * .3)).map(c => c.id));
     let bx0 = w, by0 = hh, bx1 = -1, by1 = -1, n1 = 0;
     for (let p = 0; p < w * hh; p++) { if (!keep.has(lab[p])) { m[p] = 0; continue; } n1++; const x = p % w, y = (p - x) / w; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; }
-    return { n, x0, y0, w, h: hh, m, occ, bgc: bg, bg: bgN / (w * hh), box: n1 ? { x0: bx0, y0: by0, x1: bx1, y1: by1 } : null, P };
+    return { n, x0, y0, w, h: hh, m, occ, bgc: bg, bg: bgN / (w * hh), box: n1 ? { x0: bx0, y0: by0, x1: bx1, y1: by1 } : null, P, cut };
   });
 }
 
 /* ---------- compare with the game pictures ---------- */
 const HC = 24;                                         // the icon's height in the comparison grid
+const HC2 = 40;
+const SIL = .4;                                        // the least a picture pixel over the background costs                                        // …and in the fine one, for the closest few (a jar's fruit, a chain's links)
 const hueHist = (get, n) => {                          // 12 hues × 2 + 4 greys, normalised
   const hh = new Float32Array(28); let t = 0;
   for (let k = 0; k < n; k++) {
@@ -7775,15 +7886,22 @@ function iconFeat(id, el) {
       const qg = q.getContext("2d", { willReadFrequently: true }); qg.imageSmoothingQuality = "high"; qg.drawImage(c, x0, y0, tw, th, 0, 0, W2, H2);
       sc[s] = { w: W2, h: H2, d: qg.getImageData(0, 0, W2, H2).data }; q.width = q.height = 0;
     });
+    const hi = {};
+    [.95, 1, 1.05].forEach(s => {
+      const H2 = Math.round(HC2 * s), W2 = Math.max(1, Math.round(H2 * tw / th)), q = document.createElement("canvas"); q.width = W2; q.height = H2;
+      const qg = q.getContext("2d", { willReadFrequently: true }); qg.imageSmoothingQuality = "high"; qg.drawImage(c, x0, y0, tw, th, 0, 0, W2, H2);
+      hi[s] = { w: W2, h: H2, d: qg.getImageData(0, 0, W2, H2).data }; q.width = q.height = 0;
+    });
     c.width = c.height = 0;
     const b = sc[1];
-    f = { id, sc, asp: tw / th, hist: hueHist(i => b.d[i * 4 + 3] > 128 ? [b.d[i * 4], b.d[i * 4 + 1], b.d[i * 4 + 2]] : null, b.w * b.h) };
+    f = { id, sc, hi, asp: tw / th, hist: hueHist(i => b.d[i * 4 + 3] > 128 ? [b.d[i * 4], b.d[i * 4 + 1], b.d[i * 4 + 2]] : null, b.w * b.h) };
   } catch (e) { f = null; }                             // a picture we can't read (no CORS) → skipped
   SCN.feats.set(id, f); return f;
 }
 /** The screenshot's icon in the same grid: colours, "something here" and "hidden by the number". */
-function shotGrid(o) {
-  const { P, box } = o, cell = (box.y1 - box.y0 + 1) / HC, GW = Math.ceil((o.w - box.x0) / cell) + 6, GH = HC + 8, OX = 3, OY = 3;
+function shotGrid(o, hc) {
+  hc = hc || HC;
+  const { P, box } = o, cell = (box.y1 - box.y0 + 1) / hc, GW = Math.ceil((o.w - box.x0) / cell) + 6, GH = hc + 8, OX = 3, OY = 3;
   const rgb = new Float32Array(GW * GH * 3), fg = new Uint8Array(GW * GH), occ = new Uint8Array(GW * GH), vis = new Uint8Array(GW * GH);
   for (let j = 0; j < GH; j++) for (let i = 0; i < GW; i++) {
     const cx = box.x0 + (i - OX + .5) * cell, cy = box.y0 + (j - OY + .5) * cell, X = Math.floor(cx), Y = Math.floor(cy), g = j * GW + i;
@@ -7793,23 +7911,35 @@ function shotGrid(o) {
     vis[g] = 1; rgb[g * 3] = P.d[ii]; rgb[g * 3 + 1] = P.d[ii + 1]; rgb[g * 3 + 2] = P.d[ii + 2]; fg[g] = o.m[p];
   }
   const hist = hueHist(k => fg[k] ? [rgb[k * 3], rgb[k * 3 + 1], rgb[k * 3 + 2]] : null, GW * GH);
-  return { GW, GH, OX, OY, rgb, fg, occ, vis, hist, bw: Math.round((box.x1 - box.x0 + 1) / cell) };
+  // background spots enclosed by the item (an egg's white shine, the middle of a ring): not sure what they are → not counted
+  const hole = new Uint8Array(GW * GH), out = new Uint8Array(GW * GH), st = [];
+  for (let i = 0; i < GW; i++) st.push(i, (GH - 1) * GW + i); for (let j = 0; j < GH; j++) st.push(j * GW, j * GW + GW - 1);
+  while (st.length) { const g = st.pop(); if (out[g] || fg[g]) continue; out[g] = 1; const i = g % GW, j = (g - i) / GW;
+    if (i > 0) st.push(g - 1); if (i < GW - 1) st.push(g + 1); if (j > 0) st.push(g - GW); if (j < GH - 1) st.push(g + GW); }
+  for (let g = 0; g < GW * GH; g++) if (!fg[g] && !out[g]) hole[g] = 1;
+  return { GW, GH, OX, OY, rgb, fg, occ, vis, hist, hc, hole, bw: Math.round((box.x1 - box.x0 + 1) / cell) };
 }
 /** How far a game picture is from the screenshot's icon (0 = same), best over small shifts and sizes. */
-function iconCost(S, f) {
-  let best = 9;
-  for (const s of [.92, 1, 1.08]) {
-    const C = f.sc[s], dyBase = Math.round((HC - C.h) / 2);
-    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) {
+function iconCost(S, f, fine, quick) {
+  let best = 9; const set = fine ? f.hi : f.sc, hc = S.hc || HC, st = 1, sh = quick ? 0 : 2;
+  // the wiki's pictures are sometimes drawn the other way round in the barn (a lamb chop, a tool): both ways are tried
+  // (the game's own pictures and your corrections are already the right way)
+  for (const mir of f.game || f.learned ? [0] : [0, 1])
+  for (const s of quick ? [1] : fine ? [.95, 1, 1.05] : [.92, 1, 1.08]) {
+    const C = set[s], dyBase = Math.round((hc - C.h) / 2);
+    for (let dy = -sh; dy <= sh; dy += st) for (let dx = -sh; dx <= sh; dx += st) {
       let sum = 0, n = 0;
       const ox = S.OX + dx, oy = S.OY + dy + dyBase;
       // a) where the game picture is drawn
       for (let y = 0; y < C.h; y++) for (let x = 0; x < C.w; x++) {
-        const gi = (oy + y) * S.GW + ox + x, ci = (y * C.w + x) * 4;
-        if (ox + x < 0 || oy + y < 0 || ox + x >= S.GW || oy + y >= S.GH || !S.vis[gi]) continue;
+        const gi = (oy + y) * S.GW + ox + x, ci = (y * C.w + (mir ? C.w - 1 - x : x)) * 4;
+        if (ox + x < 0 || oy + y < 0 || ox + x >= S.GW || oy + y >= S.GH || !S.vis[gi] || S.hole[gi]) continue;
         if (C.d[ci + 3] < 128) { if (S.fg[gi]) { sum += .55; n++; } continue; }
         const er = C.d[ci] - S.rgb[gi * 3], eg = C.d[ci + 1] - S.rgb[gi * 3 + 1], eb = C.d[ci + 2] - S.rgb[gi * 3 + 2];
-        sum += Math.min(1, Math.sqrt(er * er + eg * eg + eb * eb) / 260); n++;
+        const e = Math.min(1, Math.sqrt(er * er + eg * eg + eb * eb) / 260);
+        // the game picture covers a spot where the screenshot shows the window's background: a shape that doesn't fit
+        // (a pale item — noodles, cheese — over the cream would else cost almost nothing against a thin axe or saw)
+        sum += S.fg[gi] ? e : Math.max(e, SIL); n++;
       }
       // b) icon pixels of the screenshot outside the game picture
       for (let y = 0; y < S.GH; y++) for (let x = 0; x < S.GW; x++) {
@@ -7826,17 +7956,35 @@ function iconCost(S, f) {
 function iconMatch(o, pool) {
   if (!o.box) return [];
   const S = shotGrid(o), inter = (a, b) => { let s = 0; for (let i = 0; i < 28; i++) s += Math.min(a[i], b[i]); return s; };
-  const near = pool.map(f => ({ f, h: inter(S.hist, f.hist) })).sort((a, b) => b.h - a.h).slice(0, 40);
+  // the candidates: the 40 closest in a quick comparison of the whole picture (shape and colours) and the 40 closest in
+  // colours alone (a colour check alone left real matches out — a feed bag, a lamb chop — whose colours many items share)
+  const all = pool.map(f => ({ f, h: inter(S.hist, f.hist), q: iconCost(S, f, false, true) }));
+  const byQ = all.slice().sort((a, b) => a.q - b.q).slice(0, 40), byH = all.slice().sort((a, b) => b.h - a.h).slice(0, 40);
+  const near = [...new Set(byQ.concat(byH))];
   // pictures learned from your own corrections always take part
   const cand = near.concat(pool.filter(f => f.learned && !near.some(x => x.f === f)).map(f => ({ f, h: inter(S.hist, f.hist) })));
   const seen = new Set();
-  return cand.map(x => ({ ref: x.f.ref || x.f.id, c: iconCost(S, x.f) - .08 * x.h - (x.f.learned ? .03 : 0) })).sort((a, b) => a.c - b.c)
-    .filter(x => !seen.has(x.ref) && seen.add(x.ref)).slice(0, 6);
+  const bonus = f => f.learned ? .03 : f.game ? .02 : 0;
+  const res = cand.map(x => ({ ref: x.f.ref || x.f.id, f: x.f, h: x.h, c: iconCost(S, x.f) - .08 * x.h - bonus(x.f) })).sort((a, b) => a.c - b.c);
+  // the closest 8 again, in the fine grid: details 24 px can't show (strawberry / raspberry on a jar, a necklace's links)
+  // only when the icon is big enough to show them (a video frame's small, soft icon: the first comparison stays), and only
+  // to reorder those 8 among themselves — the others stay behind (else a 9th could jump ahead with its rough score)
+  let out = res;
+  const top = res.slice(0, 8);
+  if (top.length > 1 && top.every(x => x.f.hi) && o.box.y1 - o.box.y0 + 1 >= HC2 * 1.2) {
+    const S2 = shotGrid(o, HC2);
+    top.forEach(x => { x.c = (x.c + iconCost(S2, x.f, true) - .08 * x.h - bonus(x.f)) / 2; }); top.sort((a, b) => a.c - b.c);
+    const lim = top[top.length - 1].c; out = top.concat(res.slice(8).map(x => Object.assign(x, { c: Math.max(x.c, lim + .001) })));
+  }
+  return out.filter(x => !seen.has(x.ref) && seen.add(x.ref)).slice(0, 6).map(x => ({ ref: x.ref, c: x.c }));
 }
 
 /* ---------- the reading, step by step (Inventory → 📷 Read screenshots) ---------- */
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let LEARN = store.get("hd5_scanlearn", []);
+// Until 29 Nov 2026 an orange line saved without being checked was learned as it was — so a wrong guess (an axe saved as
+// "rice noodles ?") was learned, then came back every time. Only what you pick yourself is learned now; the old ones go, once.
+if (!store.get("hd5_learn_v2", 0)) { LEARN = []; store.set("hd5_scanlearn", LEARN); store.set("hd5_learn_v2", 1); }
 function loadFileImg(f) { return new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("not a picture")); im.src = u; }); }
 /** Small pictures of what was read: the window (to show) and the icon alone (to learn from). */
 function scanCrops(o) {
@@ -7851,15 +7999,19 @@ function scanCrops(o) {
   return { view, learn };
 }
 /** One game picture, small (96 px) — enough to compare, light on the phone. */
-function smallPic(id, ms) {
+function smallPic(id, ms, size) {
+  size = size || 96;
   return new Promise(async res => {
     const p = CAT.byId[id]; let done = false; const fin = v => { if (!done) { done = true; res(v); } };
     setTimeout(() => fin(null), ms || 12000);
     try {
       if (!p || !p.file) return fin(null);
+      // your own site's pack first: no trip to the wiki, so the ~450 pictures are ready in seconds, not minutes
+      const own0 = await atlasPic(id);
+      if (own0) { const ok = await new Promise(r => { const im = new Image(); im.onload = () => r(im.naturalWidth ? im : null); im.onerror = () => r(null); im.src = own0; }); if (ok) return fin(ok); }
       const u = await resolveFile(p.file), d = wikiDirect(p.file), cands = [];
       // the wiki's address, else its address worked out here, then the relay, then the pack on your own site
-      [u, d].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).forEach(x => cands.push(x + "/revision/latest/scale-to-width-down/96", PROXY(x).replace("w=256&h=256", "w=96&h=96")));
+      [u, d].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).forEach(x => cands.push(x + "/revision/latest/scale-to-width-down/" + size, PROXY(x).replace("w=256&h=256", "w=" + size + "&h=" + size)));
       const own = await atlasPic(id); if (own) cands.push(own);
       const next = () => { const src = cands.shift(); if (!src) return fin(null); const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => im.naturalWidth ? fin(im) : next(); im.onerror = next; im.src = src; };
       next();
@@ -7868,7 +8020,7 @@ function smallPic(id, ms) {
 }
 let FEATS_IDB = null;   // features saved on the phone, loaded once
 /** All game pictures ready to compare (+ the ones learned from your corrections). */
-const FEAT_V = "v1:";
+const FEAT_V = "v3:";   // v2: + the fine grid; v3: computed again from your own pictures pack (as in the tests)
 async function scanPool(onProg) {
   const ids = CAT.list.filter(p => !isVirt(p) && !p.custom && p.cat !== "perso" && p.cat !== "packs").map(p => p.id);
   if (!FEATS_IDB) { FEATS_IDB = await IDB.featAll(); FEATS_IDB.forEach((f, k) => { if (k.startsWith(FEAT_V) && f && !SCN.feats.has(k.slice(FEAT_V.length))) SCN.feats.set(k.slice(FEAT_V.length), f); }); }
@@ -7876,7 +8028,7 @@ async function scanPool(onProg) {
   const todo = ids.filter(id => !SCN.feats.has(id)); let done = ids.length - todo.length;
   onProg(done, ids.length);
   // never stuck: a picture that doesn't come in 8 s is skipped, and after a minute we go on with what we have (the rest next time)
-  let k = 0; const until = Date.now() + 60000;
+  let k = 0; const until = Date.now() + 90000;
   const worker = async () => {
     while (k < todo.length && Date.now() < until) {
       const id = todo[k++], im = await smallPic(id, 8000);
@@ -7886,6 +8038,19 @@ async function scanPool(onProg) {
   };
   await Promise.all(Array.from({ length: 8 }, worker));
   const pool = ids.map(id => { const f = SCN.feats.get(id); if (f) f.ref = id; return f; }).filter(Boolean);
+  pool.left = Math.max(0, todo.length - k);   // pictures not ready in time (slow network): said in the result, read again later
+  // the barn's own pictures: drawn exactly as on your screenshots (same art, same pose — a shovel, a hammer, a bouquet
+  // the wiki shows another way), so they count as much as your own corrections; the wiki pictures stay for the rest
+  if (BARNREF) {
+    if (!SCN.barnRef) SCN.barnRef = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "images/" + BARNREF.sheet + "?v=" + (BARNREF.v || 1); });
+    const im = SCN.barnRef, S = BARNREF.size;
+    if (im) for (const [i, [ref, col, row]] of BARNREF.ids.entries()) {
+      if (!CAT.byId[ref]) continue;
+      const key = "B" + (BARNREF.v || 0) + ":" + ref + ":" + i;   // the sheet's version: a new sheet never reuses an old picture
+      if (!SCN.feats.has(key)) { const c = document.createElement("canvas"); c.width = c.height = S; c.getContext("2d").drawImage(im, col * S, row * S, S, S, 0, 0, S, S); const f = iconFeat(key, c); c.width = c.height = 0; if (f) Object.assign(f, { ref, game: true }); }
+      const f = SCN.feats.get(key); if (f) pool.push(f);
+    }
+  }
   for (const [k, L] of LEARN.entries()) {
     const key = "L:" + L.ref + ":" + L.url.length + ":" + k;
     if (!SCN.feats.has(key)) { const im = new Image(); im.src = L.url; try { await im.decode(); } catch (e) { continue; } const f = iconFeat(key, im); if (f) Object.assign(f, { ref: L.ref, learned: true }); }
@@ -7893,6 +8058,20 @@ async function scanPool(onProg) {
   }
   return pool;
 }
+/** A tile's own picture, small: to know when two screenshots show the same square. */
+function tileSig(o) {
+  const { P } = o, N = 14, v = new Float32Array(N * N * 3), wt = new Float32Array(N * N);
+  const x0 = 0, y0 = 0, w = o.w, h = o.h;   // the whole window (anchored on the number)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const p = y * w + x; if (o.occ[p]) continue;
+    const g = Math.min(N - 1, Math.floor(y * N / h)) * N + Math.min(N - 1, Math.floor(x * N / w)), i = ((y + o.y0) * P.W + x + o.x0) * 4;
+    const f = o.m[p] ? 1 : 0;
+    v[g * 3] += f ? P.d[i] : o.bgc[0]; v[g * 3 + 1] += f ? P.d[i + 1] : o.bgc[1]; v[g * 3 + 2] += f ? P.d[i + 2] : o.bgc[2]; wt[g]++;
+  }
+  for (let g = 0; g < N * N; g++) if (wt[g]) { v[g * 3] /= wt[g]; v[g * 3 + 1] /= wt[g]; v[g * 3 + 2] /= wt[g]; }
+  return { v, wt };
+}
+function sigDist(a, b) { let s = 0, n = 0; for (let g = 0; g < a.wt.length; g++) { if (!a.wt[g] || !b.wt[g]) continue; s += Math.abs(a.v[g * 3] - b.v[g * 3]) + Math.abs(a.v[g * 3 + 1] - b.v[g * 3 + 1]) + Math.abs(a.v[g * 3 + 2] - b.v[g * 3 + 2]); n++; } return n ? s / n / 3 : 999; }
 /* where the reading goes: "inv" = Inventory page · "post" = Items tab (adds to the post) */
 const PS = { scan: null };
 // where a scan goes: "inv" (your inventory), "post" (the post's list), "order" (their barn → the order)
@@ -7912,8 +8091,9 @@ async function scanFiles(files, where) {
     const found = [], warn = [];
     for (const [k, f] of imgs.entries()) {
       updScan("Reading screenshot " + (k + 1) + " / " + imgs.length + "…"); await sleep(30);
-      const P = scanPixels(await loadFileImg(f), 2600), N = scanNumbers(P);
-      scanIcons(P, N).filter(o => o.box && o.bg > .2).forEach(o => found.push({ o, shot: k }));
+      const { P, N } = shotNumbers(await loadFileImg(f)), O = scanIcons(P, N).filter(o => o.box && o.bg > .2);
+      const ord = O.map(o => ({ o, q: o.n.q, x: o.n.x0, y: o.n.y0, h: o.n.h })); qOrderCheck(ord); ord.forEach(t => { if (t.bad) t.o.n.sure = false; });
+      O.forEach(o => found.push({ o, shot: k }));
     }
     if (!found.length && !vids.length) { scanPut(where, { err: "No item found. Use full screenshots of the Barn or Silo window, as they come from your phone (not cropped or resized)." }); scanDraw(where); return; }
     updScan("Loading the game pictures…"); await sleep(30);
@@ -7924,7 +8104,8 @@ async function scanFiles(files, where) {
       if (i % 3 === 0) { updScan("Comparing the items… " + (i + 1) + " / " + found.length); await sleep(0); }
       if (SCN.stop) throw new Error("stopped");
       const m = pool.length ? iconMatch(o, pool) : [], cr = scanCrops(o);
-      rows.push({ view: cr.view, learn: cr.learn, q: o.n.q, qSure: o.n.sure, m, ref: m[0] ? m[0].ref : null, sure: !!m[0] && m[0].c < .22 && (!m[1] || m[1].c - m[0].c > .04), on: !!m[0], shot });
+      // (a number to check makes the line orange too)
+      rows.push({ view: cr.view, learn: cr.learn, q: o.n.q, qSure: o.n.sure, m, ref: m[0] ? m[0].ref : null, sure: !!m[0] && m[0].c < .22 && (!m[1] || m[1].c - m[0].c > .04) && o.n.sure !== false, on: !!m[0], shot, sig: tileSig(o), at: [Math.round(o.n.x0 / o.P.W * 100), Math.round(o.n.y0 / o.P.H * 100)] });
     }
     // screen recordings: the whole barn / silo scrolled
     for (const [k, f] of vids.entries()) {
@@ -7933,16 +8114,29 @@ async function scanFiles(files, where) {
     }
     if (!rows.length) { scanPut(where, { err: (warn.join(" ") || "No item found.") + " Record the Barn or Silo window while you scroll it slowly from the top to the bottom." }); scanDraw(where); return; }
     rows = rows.map(r => Object.assign(r, { unsure0: !r.sure }));
-    // the same item twice (screenshots overlap when you scroll, a video goes over it again) → once
+    // 1) the same square on two screenshots (taken twice, or overlapping when you scroll): the same quantity and the same
+    //    picture, pixel for pixel → once — whatever the item was recognised as (so a misreading can't make it count twice)
+    { const kept = [];
+      rows.forEach(r => {
+        const d = !r.vid && r.sig && kept.find(k => !k.vid && k.sig && k.shot !== r.shot && k.q === r.q && sigDist(k.sig, r.sig) < 6);
+        if (!d) { kept.push(r); return; }
+        if (!d.sure && r.sure) { d.ref = r.ref; d.m = r.m; d.sure = true; d.on = r.on; }                 // the clearer reading wins
+      });
+      rows = kept; }
+    // 2) the same item twice (a video goes over it again, or the square was read differently) → once
     const seen = new Map();
     rows = rows.filter(r => {
       if (!r.ref) return true;
       const o = seen.get(r.ref); if (!o) { seen.set(r.ref, r); return true; }
       if (r.vid && o.vid && r.shot === o.shot) return true;          // two squares of one video: both stay, checked below
+      // two squares that don't look alike (same screenshot, or another picture) given the same name: both stay, to check
+      if (!r.vid && !o.vid && (r.shot === o.shot || (r.sig && o.sig && sigDist(r.sig, o.sig) > 10))) { r.sure = o.sure = false; r.twin = o.twin = true; return true; }
       if (r.q === o.q) { o.sure = o.sure || r.sure; return false; }   // the same square seen again
       if (!(r.sure && o.sure)) return true;                           // unsure and different: both stay, checked below
       if (r.vid && !o.vid) { o.q = r.q; o.vid = true; } else if (r.q > o.q && !o.vid) o.q = r.q; return false;
     });
+    oneEach(rows);
+    if (pool.length && pool.left > 20) warn.push(pool.left + " game pictures weren't ready in time (slow connection), so some items may be read wrong. Read it again in a minute: they keep loading, and the result gets better.");
     scanPut(where, { rows, shots: imgs.length, vids: vids.length, warn: warn.join(" "), mode: "upd", noPics: !pool.length, alsoInv: true });
   } catch (e) { const m = (e && e.message) || String(e); scanPut(where, m === "stopped" ? null : { err: "Couldn't read it (" + m + "). Try again with the original screenshot or video." }); }
   SCN.stop = false; scanDraw(where);
@@ -8008,7 +8202,7 @@ function scanCard(where) {
 function scanPick(r, where) {
   const redraw = () => scanDraw(where || "inv");
   const res = h("div", { class: "menu pick" });
-  const btn = p => h("button", { onclick: () => { if (r.ref !== p.id) r.fixed = true; r.ref = p.id; r.sure = true; r.on = true; closeSheet(); redraw(); } }, thumb(prodState(p.id), p.e, "mini"), p.en);
+  const btn = p => h("button", { onclick: () => { if (r.ref !== p.id) r.fixed = true; r.confirmed = true; r.ref = p.id; r.sure = true; r.on = true; closeSheet(); redraw(); } }, thumb(prodState(p.id), p.e, "mini"), p.en);
   const fill = q => { res.textContent = ""; search(q, "all").filter(p => !isVirt(p)).slice(0, 12).forEach(p => res.append(btn(p))); };
   const sq = h("input", { class: "inp", type: "search", placeholder: "Search the item", autocapitalize: "off", oninput: e => fill(e.target.value) });
   const best = r.m.map(x => CAT.byId[x.ref]).filter(Boolean);
@@ -8027,7 +8221,7 @@ function scanSave(where) {
     const out = lines.map(l => { const r = R.find(x => !done.has(x.ref) && same(l, CAT.byId[x.ref])); if (!r) return l; done.add(r.ref); return r.q + " " + name(r); });
     R.filter(r => !done.has(r.ref)).forEach(r => out.push(r.q + " " + name(r)));
     ORDER.text = out.filter((l, i) => l.trim() || i < out.length - 1).join("\n").replace(/^\n+/, ""); $("#orderIn").value = ORDER.text; ORDER.prev = []; ORDER.done = null;
-    R.filter(r => (r.fixed || r.unsure0) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
+    R.filter(r => (r.fixed || (r.unsure0 && r.confirmed)) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
     if (LEARN.length > 150) LEARN = LEARN.slice(-150);
     store.set("hd5_scanlearn", LEARN);
     scanPut(where, null); scanDraw(where); renderOrder(true);
@@ -8046,7 +8240,7 @@ function scanSave(where) {
   if (S.mode === "rep" && !post) { const st2 = new Set(R.map(r => invStore(r.ref))), F = curFarm(); F.items = F.items.filter(i => !st2.has(i.s)); }
   if (!post || S.alsoInv !== false) R.forEach(r => invSet({ ref: r.ref }, r.q, true));
   // learn from what you fixed or confirmed when unsure → better next time
-  R.filter(r => (r.fixed || r.unsure0) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
+  R.filter(r => (r.fixed || (r.unsure0 && r.confirmed)) && r.learn).forEach(r => LEARN.push({ ref: r.ref, url: r.learn }));
   if (LEARN.length > 150) LEARN = LEARN.slice(-150);
   store.set("hd5_scanlearn", LEARN);
   saveInv(); scanPut(where, null); scanDraw(where);
@@ -8362,13 +8556,22 @@ async function scanVideo(file, pool, say, shot) {
   // each item is once in the barn: the same item in two segments (closed and opened again, scrolled back…) → the best view
   const best = new Map(); rows.forEach(r => { if (!r.ref) return; const b = best.get(r.ref); if (!b || (r.sure && !b.sure) || (r.sure === b.sure && r.wt > b.wt)) best.set(r.ref, r); });
   // a different quantity = a different square read as the same item → kept, to be checked (never lost silently)
-  const kept = rows.filter(r => { if (!r.ref) return true; const b = best.get(r.ref); return b === r || b.seg === r.seg || (!isNaN(r.q) && !isNaN(b.q) && r.q !== b.q); });
+  // and the same square only if a neighbour is the same too: two different squares side by side with the same quantity
+  // (a cheese fondue read as the lemon cake next to it, both 9) must both stay — one of them is to check, not lost
+  const segOf = new Map(); rows.forEach(r => { if (!segOf.has(r.seg)) segOf.set(r.seg, []); segOf.get(r.seg).push(r); });
+  const nb = r => { const L = segOf.get(r.seg), i = L.indexOf(r); return [L[i - 1], L[i + 1]].filter(Boolean).map(x => x.ref).filter(Boolean); };
+  const same = (r, b) => { const a = nb(r), c = nb(b); return !a.length || !c.length || a.some(x => c.includes(x)); };
+  const kept = rows.filter(r => { if (!r.ref) return true; const b = best.get(r.ref); return b === r || b.seg === r.seg || (!isNaN(r.q) && !isNaN(b.q) && r.q !== b.q) || !same(r, b); });
   // in the barn's order: the most complete pass gives it, the others' items go next to their neighbours
   const bySeg = new Map(); rows.forEach((r, i) => { if (!bySeg.has(r.seg)) bySeg.set(r.seg, []); bySeg.get(r.seg).push(r); });
   const ref = [...bySeg.values()].sort((a, b) => b.length - a.length)[0] || [], pos = new Map();
   ref.forEach((r, i) => { if (r.ref) pos.set(r.ref, i); });
   bySeg.forEach(list => { let last = -1, k = 0; list.forEach(r => { if (r.ref && pos.has(r.ref) && list !== ref) { last = pos.get(r.ref); k = 0; } r.pos = list === ref ? ref.indexOf(r) : r.ref && pos.has(r.ref) ? pos.get(r.ref) : last + (++k) / 1000; }); });
   kept.sort((a, b) => a.pos - b.pos);
+  // two squares given the same item: one is wrong → the one it fits less takes its next guess if it's close, and both stay orange
+  oneEach(kept); qRepair(kept);
+  const cnt = new Map(); kept.forEach(r => { if (r.ref) cnt.set(r.ref, (cnt.get(r.ref) || 0) + 1); });
+  kept.forEach(r => { if (r.ref && cnt.get(r.ref) > 1) r.sure = false; });
   return { rows: kept, frames: R.frames.length, played: R.played };
 }
 
