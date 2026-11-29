@@ -3459,7 +3459,7 @@ function btTile(w, x, y, S, T, kind) {
   // the picture, in the room left under the band
   const t0 = (top && !low ? bandH : 0) + capH, q = num(w.q), qS = S * .23;
   ctx.save(); rr(x, y, S, S, r); ctx.clip(); if (oos) ctx.globalAlpha = .25;
-  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? .96 : .9), room * (T.bigPic ? 1 : .96)) * (badge ? .9 : 1);
+  const room = S - t0 - foot, iz = Math.min(S * (T.bigPic ? 1.02 : .97), room * (T.bigPic ? 1.04 : 1)) * (badge ? .9 : 1);
   icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : low ? .5 : top ? .46 : .44), iz, 1);
   ctx.restore();
   // the price as a badge in the top-left corner
@@ -3530,7 +3530,7 @@ function drawBeta0() {
   // the last one; the same columns on all of them
   const PG = btPages(allW, trade), pi = Math.min(PV_PAGE, PG.n - 1), lastPg = pi === PG.n - 1;
   const wants = PG.n > 1 ? allW.slice(PG.cut[pi], PG.cut[pi + 1]) : allW;
-  let S = 300; const G = st.bSpace === "compact" ? 8 : st.bSpace === "airy" ? 24 : 14, M = st.bSpace === "airy" ? 56 : 40;
+  let S = 300; const G = st.bSpace === "compact" || (!st.bSpace && allW.length > 40) ? 8 : st.bSpace === "airy" ? 24 : 14, M = st.bSpace === "airy" ? 56 : 40;
   const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? (st.details || "").trim() : "", sub = lastPg ? (st.sub || "").trim() : "", title = (st.title || "").trim(), kick = (st.kicker || "").trim();
   const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
   const BT = trade || !lastPg ? [] : bulkTiers();
@@ -3564,6 +3564,9 @@ function drawBeta0() {
   // text unit: follows the squares; on a wide picture it grows with the width, so the text stays readable once Discord shrinks it
   // (wide: the text follows the squares, not the width — else the title and the total eat half the picture)
   const U = st.bWide && C > 4 ? S * 1.25 : Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
+  // the bottom (call to action, total, notes, the site's address): sized on the picture's width too — a picture with many
+  // columns is shrunk a lot by Discord, and these texts followed the squares down to unreadable
+  const UB = Math.max(U, W * (st.bWide ? .1 : .2));
   const fit = (t, f, s0, max, min) => { let z = s0; font(f, z); while (t && ctx.measureText(t).width > max && z > min) { z -= 1; font(f, z); } return z; };
 
   /* measure */
@@ -3588,21 +3591,21 @@ function drawBeta0() {
   GR.forEach(g => { if (grouped) H += g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
   H -= G;
   if (!wants.length) H += S * .5;
-  const ctaK = T.cta, ctaS = cta ? fit(cta, "800", ctaK === "button" ? U * .3 : ctaK === "stamp" ? U * .3 : U * .39, ctaK === "text" ? IW : IW * .78, U * .15) : 0;
-  if (cta) H += U * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12);
-  const showTot = !trade && lastPg && st.showTotal !== false && TT.sub > 0, totS = U * .16;
+  const ctaK = T.cta, ctaS = cta ? fit(cta, "800", ctaK === "button" ? UB * .3 : ctaK === "stamp" ? UB * .3 : UB * .39, ctaK === "text" ? IW : IW * .78, UB * .15) : 0;
+  if (cta) H += UB * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12);
+  const showTot = !trade && lastPg && st.showTotal !== false && TT.sub > 0, totS = UB * .16;
   const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
-  const tot1 = fit(fmt(TT.tot) + "00", "800", U * .23, IW * .9, U * .13), tot2 = U * .125, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
+  const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, IW * .9, UB * .13), tot2 = UB * .145, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
   // one panel: the total, what it is in rings and blankets, and the bulk bonus
-  const bS = U * .115, pp = U * .1;
-  const panH = (showTot ? totH + (TT.disc ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? U * .12 : 0) + BT.length * bS * 1.55 : 0);
-  if (panH) H += U * .16 + panH + 2 * pp;
+  const bS = UB * .115, pp = UB * .1;
+  const panH = (showTot ? totH + (TT.disc ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
+  if (panH) H += UB * .16 + panH + 2 * pp;
   // notes: one line each, the same bullet for all
-  const nS = U * .135, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
-  if (nl.length) H += U * .16 + nl.length * nS * 1.38;
-  if (sub) H += U * .05 + nS * 1.4;
-  const urlS = Math.max(34, U * .15);
-  H += U * .14 + urlS + M * .75;
+  const nS = UB * .135, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
+  if (nl.length) H += UB * .16 + nl.length * nS * 1.38;
+  if (sub) H += UB * .05 + nS * 1.4;
+  const urlS = Math.max(34, UB * .19);
+  H += UB * .14 + urlS + M * .75;
   H = Math.round(H); cvFit(W, H);
 
   /* paper */
@@ -3688,19 +3691,19 @@ function drawBeta0() {
   /* under the grid: the stamp, the total, bulk, notes */
   if (cta && ctaK === "button") {
     // a big button in the accent colour
-    y += U * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW, tw + ctaS * 2), bh = ctaS * 1.75, bx = W / 2 - bw / 2;
+    y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW, tw + ctaS * 2), bh = ctaS * 1.75, bx = W / 2 - bw / 2;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = ctaS * .4; ctx.shadowOffsetY = ctaS * .12; rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); ctx.restore();
     txt(cta, W / 2, y + bh / 2 + 1, { f: "800", s: ctaS, c: btFg(T.acc, T), al: "center", maxW: bw - ctaS }); y += ctaS * 2;
   } else if (cta && ctaK === "stamp") {
     // a rubber stamp, tilted, outlined in the accent colour
-    y += U * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW * .9, tw + ctaS * 1.4), bh = ctaS * 1.6, cx = W / 2, cy = y + ctaS;
+    y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW * .9, tw + ctaS * 1.4), bh = ctaS * 1.6, cx = W / 2, cy = y + ctaS;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.06); ctx.strokeStyle = T.acc; ctx.lineWidth = Math.max(5, ctaS * .1);
     rr(-bw / 2, -bh / 2, bw, bh, ctaS * .2); ctx.stroke(); ctx.lineWidth = Math.max(2, ctaS * .04); rr(-bw / 2 + ctaS * .14, -bh / 2 + ctaS * .14, bw - ctaS * .28, bh - ctaS * .28, ctaS * .14); ctx.stroke();
     txt(cta.toUpperCase(), 0, 1, { f: "800", s: ctaS * .92, c: T.acc, al: "center", maxW: bw - ctaS * .5, sp: 2 }); ctx.restore(); y += ctaS * 2.1;
-  } else if (cta) { y += U * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
+  } else if (cta) { y += UB * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
   if (panH) {
-    y += U * .16;
-    rr(M, y, IW, panH + 2 * pp, U * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
+    y += UB * .16;
+    rr(M, y, IW, panH + 2 * pp, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
     let py = y + pp;
     if (showTot) {
       const cy1 = py + tot1 * .55, cy2 = cy1 + tot1 * .55 + tot2 * .95;
@@ -3721,16 +3724,16 @@ function drawBeta0() {
       if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: T.acc, al: "center" }); py += totS * 1.2; }
     }
     if (BT.length) {
-      if (showTot) { py += U * .06; rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); py += U * .06; }
+      if (showTot) { py += UB * .06; rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); py += UB * .06; }
       BT.forEach(t => { txt("+" + fmtR(t.pct) + "%  ·  " + bulkTxt(t), W / 2, py + bS * .75, { f: "700", s: bS, c: T.acc, al: "center", maxW: IW - 2 * pp }); py += bS * 1.55; });
     }
     y += panH + 2 * pp;
   }
   if (nl.length) {
-    y += U * .16;
+    y += UB * .16;
     nl.forEach(l => { const cy = y + nS * .66; if (l.b) { ctx.beginPath(); ctx.arc(M + nS * .3, cy, nS * .14, 0, 7); ctx.fillStyle = T.mut; ctx.fill(); } txt(l.t, M + nS * 1.2, cy, { f: "600", s: nS, c: T.ink, maxW: IW - nS * 1.2 }); y += nS * 1.38; });
   }
-  if (sub) { y += U * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
+  if (sub) { y += UB * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
   txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.mut, al: "center", maxW: IW });
   btFrame(T, W, H, U, M);
   pvPager(PG.n, pi); pvShape();
@@ -8078,7 +8081,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 18:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 18:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
