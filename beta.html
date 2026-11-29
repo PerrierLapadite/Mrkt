@@ -1079,33 +1079,48 @@ details summary{-webkit-tap-highlight-color:transparent}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .betabar{display:grid;gap:8px;margin-bottom:10px}.betabar .seg{display:flex;flex-wrap:wrap;gap:6px}.betabar .seg button{flex:1;min-width:0;padding:9px 10px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font:700 14px var(--sans)}.betabar .seg button.on{background:var(--ink);color:var(--bg)}
-/* Preview → Design: the picture small on top (it follows the choices), the choices under it */
+/* Preview: the picture on a "stage"; Design = a full-screen editor — the picture on top, one row of choices, the topics */
 .pvtabs{margin-bottom:12px}
 .pvtabs button{font:700 14.5px var(--sans)}
-#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta,#pvTexts{display:none}
+#pvTexts{display:none}
+.cvbox{border-radius:16px;padding:12px;background:radial-gradient(var(--line) 1px,transparent 1.3px) 0 0/14px 14px,var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+#preview:not([data-pv=design]) #cv{width:auto!important;max-width:100%;max-height:68vh;margin:0 auto;border-radius:8px}
+.pv-meta{justify-content:center;gap:8px;font:600 12.5px var(--sans)!important}
+.pv-meta span:empty{display:none}
+.pv-meta span+span::before{content:"·";margin-right:8px}
 #preview:not([data-pv=design]) #pvDesign{display:none}
-#preview[data-pv=design] .cvbox{position:sticky;top:calc(var(--safe-t,0px) + 6px);z-index:3;background:var(--surface);padding:4px 0 10px;margin:-4px 0 0;border-bottom:1px solid var(--line)}
-#preview[data-pv=design] #cv{width:auto!important;max-width:100%;max-height:min(36vh,330px);margin:0 auto}
-.pvdesign{display:grid;gap:16px;padding-top:14px}
-.dsec{display:grid;gap:8px}
-.dsec>h4{margin:0;font:800 12.5px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.dchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.dchips.c3{grid-template-columns:repeat(3,1fr)}.dchips.c2{grid-template-columns:repeat(2,1fr)}
-.dchip{border:1.5px solid var(--line2);border-radius:14px;background:var(--surface2,var(--surface));padding:7px 6px 6px;display:grid;justify-items:center;gap:5px;font:700 12.5px var(--sans);color:var(--ink);min-width:0;cursor:pointer;transition:transform .12s,border-color .15s}
-.dchip:active{transform:scale(.96)}
-.dchip.on{border-color:var(--acc,#e0533a);box-shadow:0 0 0 2px var(--acc,#e0533a) inset}
+#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta{display:none}
+#preview[data-pv=design] .pv-wrap{height:var(--pvH,auto);display:flex;flex-direction:column;overflow:hidden;padding:10px}
+#preview[data-pv=design] .pvtabs{flex:none;margin-bottom:10px}
+#preview[data-pv=design] .cvbox{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+#preview[data-pv=design] #cv{max-width:none;border-radius:6px}
+.pvdesign{flex:none;display:flex;flex-direction:column;min-height:0;max-height:52%}
+.dopts{min-height:0;overflow:auto;padding:12px 2px 10px}
+.drow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+.drow::-webkit-scrollbar,.dcats::-webkit-scrollbar{display:none}
+.drow>:first-child{margin-left:auto}.drow>:last-child{margin-right:auto}
+.drow.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;overflow:visible}
+.drow.grid>*{margin:0!important;flex:none;width:auto}
+.dhint{font:600 12px var(--sans);color:var(--mut);margin:0 2px 8px}
+.dchip{flex:0 0 76px;border:0;border-radius:14px;background:none;padding:4px 2px;display:grid;justify-items:center;gap:6px;font:700 12px var(--sans);color:var(--mut);min-width:0;cursor:pointer;transition:transform .12s}
+.dchip:active{transform:scale(.95)}
+.dchip>i{display:block;width:64px;height:52px;border-radius:12px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line2);transition:box-shadow .15s}
+.dchip.on{color:var(--ink)}
+.dchip.on>i{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--acc,#e0533a)}
 .dchip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.dsw{width:100%;aspect-ratio:1.25;border-radius:9px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
-.dsw b{position:absolute;left:22%;right:22%;top:18%;bottom:14%;border-radius:6px;overflow:hidden;border:1px solid var(--l)}
+.dsw b{position:absolute;left:20%;right:20%;top:16%;bottom:12%;border-radius:6px;overflow:hidden;border:1px solid var(--l)}
 .dsw b::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:var(--bd)}
-.dsw b::after{content:"";position:absolute;right:10%;bottom:10%;width:34%;height:22%;border-radius:3px;background:var(--k);opacity:.75}
-.dfont{font-size:22px;line-height:1.1;font-weight:700;padding:6px 0 2px}
-.dmini{width:46px;height:38px;position:relative;border:2px solid var(--mut);overflow:hidden;background:var(--surface)}
-.dmini.band::before{content:"";position:absolute;left:0;right:0;top:0;height:32%;background:var(--bd);border-bottom:var(--bl,0) solid var(--line2)}
-.dpat{width:100%;aspect-ratio:1.25;border-radius:9px;box-shadow:inset 0 0 0 1px var(--line2);background-color:#fff6c9}
-.dfoot{display:flex;flex-wrap:wrap;gap:8px}
-.dfoot .btn{flex:1}
-.dnote{font-size:12.5px;color:var(--mut);margin:0}
+.dsw b::after{content:"";position:absolute;right:10%;bottom:10%;width:36%;height:20%;border-radius:3px;background:var(--k);opacity:.75}
+.dfont{display:grid!important;place-items:center;font-size:21px;line-height:1;font-weight:700;color:var(--ink);background:var(--surface2)}
+.dmini{background:var(--surface2)}
+.dmini::after{content:"";position:absolute;left:16px;right:16px;top:10px;bottom:10px;border:2px solid var(--mut);border-radius:var(--r);background:var(--surface)}
+.dmini.band::after{border-width:1.5px;border-color:var(--l);background:linear-gradient(var(--bd) 0 34%,var(--bl) 34% calc(34% + 1.5px),var(--c) 0)}
+.dtexts{display:grid;gap:10px}
+.dtexts .pvt{display:grid;gap:10px}
+.dfoot{display:grid;gap:8px;margin-top:12px}
+.dcats{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0;border-top:1px solid var(--line)}
+.dcats button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:none;color:var(--mut);font:700 13.5px var(--sans);white-space:nowrap}
+.dcats button.on{background:var(--ink);color:var(--bg)}
 .betatag{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;background:#e0533a;color:#fff;font:800 12px var(--sans);vertical-align:middle}
 .mever{margin:6px 4px 2px;color:var(--mut);font-size:12px;text-align:center}
 .impchk{grid-column:1/-1;font-size:13px;font-weight:700;color:#c0392b;padding:6px 0 0}.impchk.ok{color:#2f8f46}
@@ -3416,17 +3431,35 @@ function drawBeta0() {
 function draw() {
   const t = performance.now(); drawDirty = false;
   // the cost counted up to the next frame: the phone paints the canvas after the script, and that part is the heavy one
-  try { return st.betaOff ? drawClassic() : drawBeta(); } finally { drawEnd = performance.now(); drawCost = drawEnd - t; requestAnimationFrame(() => { const n = performance.now(); if (n - t < 2000) { drawCost = n - t; drawEnd = n; } }); }
+  try { return st.betaOff ? drawClassic() : drawBeta(); } finally { pvCvFit(); drawEnd = performance.now(); drawCost = drawEnd - t; requestAnimationFrame(() => { const n = performance.now(); if (n - t < 2000) { drawCost = n - t; drawEnd = n; } }); }
 }
-/* Preview → Design: the look of the picture, each choice seen at a glance (the picture, small on top, follows) */
-let PVTAB = "pic";
+/* Preview → Design: a full-screen editor — the picture on top (always whole), one row of choices, the topics at the
+   bottom (Colours, Texts, Font…). One topic at a time: nothing piled up, each choice seen at a glance. */
+let PVTAB = "pic", DCAT = "colours";
+function pvFit() {
+  const p = $("#preview"); if (!p) return;
+  if (p.dataset.pv !== "design") { p.style.removeProperty("--pvH"); pvCvFit(); return; }
+  const nav = $("#tabbar"), nh = innerWidth >= 1000 || !nav ? 0 : nav.offsetHeight;
+  p.style.setProperty("--pvH", Math.max(440, innerHeight - nh - (innerWidth >= 1000 ? 24 : 14)) + "px");
+  pvCvFit();
+}
+/** the picture fitted whole in the stage (Design), or back to its normal size (Picture) */
+function pvCvFit() {
+  const c = $("#cv"), box = c && c.parentElement, p = $("#preview"); if (!c || !box || !p) return;
+  if (p.dataset.pv !== "design") { c.style.width = c.style.height = ""; return; }
+  const b = box.getBoundingClientRect(), bw = b.width - 20, bh = b.height - 20; if (bw < 20 || bh < 20) return;
+  const k = Math.min(bw / c.width, bh / c.height);
+  c.style.width = Math.floor(c.width * k) + "px"; c.style.height = Math.floor(c.height * k) + "px";
+}
+addEventListener("resize", debounce(pvFit, 120));
 function pvTab(t) {
   PVTAB = t; $("#preview").dataset.pv = t;
   $$("#pvTabs button").forEach(b => b.classList.toggle("on", b.dataset.pv === t));
-  if (t === "design") betaBar();
-  scheduleDraw();
+  betaBar(); pvFit(); scheduleDraw();
+  // the editor fills the screen: brought to the top
+  const w = $(".pv-wrap"); if (w && innerWidth < 1000) scrollTo({ top: w.getBoundingClientRect().top + scrollY - 6 });
 }
-$$("#pvTabs button").forEach(b => b.onclick = () => { pvTab(b.dataset.pv); const p = $("#preview"); if (p.getBoundingClientRect().top < 0) p.scrollIntoView({ block: "start" }); });
+$$("#pvTabs button").forEach(b => b.onclick = () => pvTab(b.dataset.pv));
 function fontReady() { const F = BT_FONTS[st.bFont]; if (F && st.bFont !== "bold" && document.fonts && document.fonts.load) document.fonts.load("700 40px " + F.css.split(",")[0]).then(scheduleDraw).catch(() => {}); }
 // the texts and the Classic look's paper and layout live in Design; kept in a hidden holder while not shown (never lost)
 const D_HOLD = h("div", { hidden: true }), D_KEEP = [$("#pvTexts .pvt"), $("#themes") && $("#themes").closest(".card"), $("#layouts") && $("#layouts").closest(".card")].filter(Boolean);
@@ -3439,37 +3472,44 @@ function betaBar() {
   D_KEEP.forEach(n => D_HOLD.append(n));
   box.textContent = "";
   const pick = (k, v) => { st[k] = v; fontReady(); betaBar(); changed(); scheduleDraw(); renderStyle(); };
-  const sec = (t, ...c) => h("div", { class: "dsec" }, h("h4", null, t), ...c);
-  const chips = (cls, list) => h("div", { class: "dchips " + (cls || "") }, list);
   const chip = (on, onclick, vis, label) => h("button", { type: "button", class: "dchip" + (on ? " on" : ""), onclick, "aria-pressed": on ? "true" : "false" }, vis, h("span", null, label));
-  const pill = (opts, cur, set) => h("div", { class: "seg" }, opts.map(([v, l]) => h("button", { type: "button", class: cur === v ? "on" : "", onclick: () => set(v) }, l)));
-  box.append(sec("Look", pill([["new", "New look"], ["old", "Classic"]], st.betaOff ? "old" : "new", v => pick("betaOff", v === "old"))));
-  if (!st.betaOff) {
-    const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", L = btLook();
-    box.append(sec("Colours", chips("", Object.entries(BT_THEMES).map(([k, T]) => {
-      const bd = st.bBand === "color" ? T.acc : st.bBand === "light" ? T.chip : T.ink;
-      return chip(th === k, () => pick("bTheme", k), h("i", { class: "dsw", style: `background:${T.bg}` }, h("b", { style: `background:${T.cell};--bd:${bd};--k:${T.ink};--l:${T.line}` })), T.name);
-    }))));
-    box.append(sec("Price band", chips("c3", Object.entries(BT_BANDS).map(([k, n]) => {
-      const T = BT_THEMES[th], bd = k === "color" ? T.acc : k === "light" ? T.chip : T.ink;
-      return chip((st.bBand || "dark") === k, () => pick("bBand", k), h("i", { class: "dmini band", style: `border-radius:8px;background:${T.cell};border-color:${T.line};--bd:${bd};--bl:${k === "light" ? "2px" : "0"}` }), n);
-    }))));
-    box.append(sec("Font", chips("c3", Object.entries(BT_FONTS).map(([k, F]) => chip((st.bFont || "bold") === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "150k"), F.name)))));
-    box.append(sec("Squares", chips("c3", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `border-radius:${Math.round(S.r * 46)}px` }), S.name)))));
+  const row = list => h("div", { class: "drow" + (list.length > 5 ? " grid" : "") }, list);
+  const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", T = BT_THEMES[th], L = btLook();
+  const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "Look"]]
+    : [["colours", "Colours"], ["texts", "Texts"], ["font", "Font"], ["band", "Price band"], ["shape", "Squares"], ["bg", "Background"], ["sort", "Sort"], ["more", "Look"]];
+  if (!cats.some(c => c[0] === DCAT)) DCAT = cats[0][0];
+  const O = h("div", { class: "dopts" });
+  if (DCAT === "colours") O.append(row(Object.entries(BT_THEMES).map(([k, t]) => {
+    const bd = st.bBand === "color" ? t.acc : st.bBand === "light" ? t.chip : t.ink;
+    return chip(th === k, () => pick("bTheme", k), h("i", { class: "dsw", style: `background:${t.bg}` }, h("b", { style: `background:${t.cell};--bd:${bd};--k:${t.ink};--l:${t.line}` })), t.name);
+  })));
+  else if (DCAT === "band") O.append(row(Object.entries(BT_BANDS).map(([k, n]) => {
+    const bd = k === "color" ? T.acc : k === "light" ? T.chip : T.ink;
+    return chip((st.bBand || "dark") === k, () => pick("bBand", k), h("i", { class: "dmini band", style: `background:${T.bg};--r:6px;--bd:${bd};--bl:${k === "light" ? T.line : bd};--c:${T.cell};--l:${T.line}` }), n);
+  })));
+  else if (DCAT === "font") O.append(row(Object.entries(BT_FONTS).map(([k, F]) => chip((st.bFont || "bold") === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "150k"), F.name))));
+  else if (DCAT === "shape") O.append(row(Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `--r:${Math.round(S.r * 34)}px` }), S.name))));
+  else if (DCAT === "bg") {
     const pat = { plain: "none", dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)` };
-    box.append(sec("Background", chips("", Object.entries(BT_BGS).map(([k, n]) => chip((st.bBg || "plain") === k, () => pick("bBg", k), h("i", { class: "dpat", style: `background:${pat[k]};background-color:${L.bg}` }), n)))));
-    box.append(sec("Sort the items by", pill([["qty", "Quantity"], ["price", "Price"]], sortKey(), v => { st.sortV = 1; pick("sort", v); })));
-  } else {
-    // the Classic look keeps its own paper and layout
-    const host = h("div", { class: "stack" });
-    D_KEEP.slice(1).forEach(c => host.append(c));
-    box.append(host);
+    O.append(row(Object.entries(BT_BGS).map(([k, n]) => chip((st.bBg || "plain") === k, () => pick("bBg", k), h("i", { style: `background:${pat[k]};background-color:${L.bg}` }), n))));
   }
-  if (D_KEEP[0]) box.append(sec("Texts on the picture", D_KEEP[0]));
-  const others = STATE.list.filter(p => p !== st);
-  box.append(h("div", { class: "dfoot" },
-    others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
-    h("button", { type: "button", class: "btn dashed", onclick: () => { ["bTheme", "bBand", "bFont", "bShape", "bBg"].forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")));
+  else if (DCAT === "sort") O.append(row([["qty", "Quantity", "123"], ["price", "Price", "150k"]].map(([k, n, ic]) => chip(sortKey() === k, () => { st.sortV = 1; pick("sort", k); }, h("i", { class: "dfont" }, ic), n))));
+  else if (DCAT === "texts") { if (D_KEEP[0]) O.append(h("div", { class: "dtexts" }, D_KEEP[0])); }
+  else if (DCAT === "paper") { if (D_KEEP[1]) O.append(D_KEEP[1]); }
+  else if (DCAT === "layout") { if (D_KEEP[2]) O.append(D_KEEP[2]); }
+  else if (DCAT === "more") {
+    O.append(h("p", { class: "dhint" }, "New look: squares made for Discord. Classic: the first style of the site."),
+      row([["new", "New look", "✨"], ["old", "Classic", "📄"]].map(([k, n, ic]) => chip((st.betaOff ? "old" : "new") === k, () => pick("betaOff", k === "old"), h("i", { class: "dfont" }, ic), n))));
+    const others = STATE.list.filter(p => p !== st);
+    O.append(h("div", { class: "dfoot" },
+      others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
+      h("button", { type: "button", class: "btn dashed", onclick: () => { ["bTheme", "bBand", "bFont", "bShape", "bBg"].forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")));
+  }
+  const C = h("div", { class: "dcats", role: "tablist" }, cats.map(([k, n]) => h("button", { type: "button", class: DCAT === k ? "on" : "", role: "tab", onclick: () => { DCAT = k; betaBar(); pvCvFit(); } }, n)));
+  box.append(O, C);
+  // the chosen topic stays in sight in the strip
+  const on = C.querySelector(".on"); if (on) requestAnimationFrame(() => { C.scrollLeft = Math.max(0, on.offsetLeft - C.clientWidth / 2 + on.offsetWidth / 2); });
+  requestAnimationFrame(pvCvFit);
 }
 
 /* ---------- data helpers ---------- */
@@ -7589,7 +7629,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 06:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 07:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
