@@ -1604,7 +1604,10 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 }
 
 /* Prices / Quantities by group: the two buttons side by side */
-.spbtns{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center}
+.spbtns{display:flex;flex-wrap:nowrap;gap:12px;align-items:center;min-width:0}
+.spbtns .spbtn{white-space:nowrap;font-size:13.5px}
+.lbar>.spbtn+.spbtn{margin-left:12px}
+@media (max-width:420px){.lbar .cml{display:none}.spbtns{gap:10px}.spbtns .spbtn{font-size:13px}}
 </style>
 </head>
 <body data-tab="items">
@@ -5647,12 +5650,12 @@ function renderLists() {
   const wl = $("#wantList"); wl.textContent = ""; VAL_UPD = [];
   const spu = spUndoBar(); if (spu) wl.append(spu);
   if (trade) {
-    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, samePriceBar(), sameQtyBar()));
+    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar())));
     ratioGroups(st.wants).forEach(g => wl.append(groupCard(g)));
     wl.append(h("button", { class: "btn dashed newgrp", onclick: () => newRatioSheet() }, "+ New ratio group"));
     markTargetGroup();
   } else {
-    const mode = h("button", { type: "button", class: "cmode", title: "Small cards / detailed cards", onclick: () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); } }, cardsSmall() ? "▤ Detailed" : "☰ Small");
+    const mode = h("button", { type: "button", class: "cmode", title: "Small cards / detailed cards", onclick: () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); } }, cardsSmall() ? h("span", null, "▤", h("span", { class: "cml" }, " Detailed")) : h("span", null, "☰", h("span", { class: "cml" }, " Small")));
     if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar()), mode));
     else if (st.wants.length) wl.append(h("div", { class: "lbar" }, h("span"), mode));
     st.wants.forEach(it => wl.append(itemCard(it)));
@@ -5818,7 +5821,7 @@ function spSuggest(items) {
 }
 function samePriceBar() {
   const trade = st.type === "trade";
-  if (!spOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { spOpen = true; sqOpen = false; renderLists(); setTimeout(() => { const i = $("#spIn"); i && i.focus(); }, 30); } }, trade ? "＝ Ratios by group…" : "＝ Prices by group…");
+  if (!spOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { spOpen = true; sqOpen = false; renderLists(); setTimeout(() => { const i = $("#spIn"); i && i.focus(); }, 30); } }, trade ? "＝ Ratios by group" : "＝ Prices by group");
   const items = st.wants.filter(w => (w.name || "").trim() || w.ref);
   const ta = h("textarea", { class: "ta", id: "spIn", rows: 4, maxLength: SP_MAX_LEN, autocapitalize: "off", spellcheck: false, value: st.spText || "", "aria-label": trade ? "Ratios by group" : "Prices by group",
     placeholder: trade ? "One rule a line, e.g.\nall jams 45:89\nmussel products 60:89\nall bars 120:89" : "One rule a line, e.g.\nall jams 5x\nmussel products 6k\nall bars 800\neverything 4x" });
@@ -5893,7 +5896,7 @@ function samePriceBar() {
 }
 /** Quantities by group: the same box as for prices — "all jams 20", "mussel products 50", "everything 100". */
 function sameQtyBar() {
-  if (!sqOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { sqOpen = true; spOpen = false; renderLists(); setTimeout(() => { const i = $("#sqIn"); i && i.focus(); }, 30); } }, "＝ Quantities by group…");
+  if (!sqOpen) return h("button", { type: "button", class: "spbtn", onclick: () => { sqOpen = true; spOpen = false; renderLists(); setTimeout(() => { const i = $("#sqIn"); i && i.focus(); }, 30); } }, "＝ Qty by group");
   const items = st.wants.filter(w => (w.name || "").trim() || w.ref);
   const ta = h("textarea", { class: "ta", id: "sqIn", rows: 4, maxLength: SP_MAX_LEN, autocapitalize: "off", spellcheck: false, value: st.sqText || "", "aria-label": "Quantities by group",
     placeholder: "One rule a line, e.g.\neverything 100\nall jams 20\nmussel products 50" });
@@ -6571,7 +6574,29 @@ function orderPay(text) {
   }
   return null;
 }
+/** A quantity on its own line, above the names it's for: "10 of" / "10 of each:" / "40+" then the names, one a line,
+    until an empty line or another quantity. ("Honey Peanuts" then "10" under it stays the quantity of the line above.) */
+function orderHeads(text) {
+  const L = String(text || "").replace(/\r/g, "").split("\n"), HD = /^[\s*_>•·-]*(?:x|×)?\s*(\d[\d.,]*\s*k?)\s*(?:x|×|pcs?|pieces?)?\s*\+?\s*(?:(of|of\s+each|each|of\s+these|of\s+the\s+following|of\s+all|de\s+chaque|de|chacun|for\s+each)\b)?\s*[:\-–]?[\s*_]*$/i;
+  let q = null, prev = "";
+  return L.map(l => {
+    const t = l.trim();
+    if (!t) { q = null; prev = ""; return l; }
+    const m = t.match(HD);
+    if (m && /\d/.test(t)) {
+      // a header: words "of / each / :", "40+", or nothing named just above it waiting for a quantity
+      const pvName = prev && /[a-z]/i.test(prev) && !/\d/.test(prev) && !q;   // under a header, the names already have their quantity
+      if (m[2] || /[+:]\s*[*_]*$/.test(t) || !pvName) { q = m[1].replace(/\s/g, ""); prev = t; return ""; }
+      q = null; prev = t; return l;
+    }
+    prev = t;
+    if (q && /[a-z]/i.test(t) && !/\d/.test(t)) return t.split(/\s*,\s*/).filter(Boolean).map(x => q + " " + x).join(", ");   // "olive oil, honey, milk" under "10 of each"
+    if (/\d/.test(t)) q = null;
+    return l;
+  }).join("\n");
+}
 function parseOrder(text) {
+  text = orderHeads(text).replace(/(\d)\+(?=[\s,;)]|$)/g, "$1");   // "40+ blankets" → 40
   const out = [], post = (typeof st !== "undefined" && st ? st.wants : []).filter(w => (w.name || "").trim() || w.ref).map(w => pName(w));
   const whole = (c, n) => { const qt = toks(c); return qt.length >= toks(n).length && matchInfo(qt, n, 1).sc > 0; };
   let T = emoNames(discordClean(text).replace(/^[ \t*_>]*(?:buying|selling|wtb|wts|lf|looking for)[ \t*_]*[:\-–][ \t]*/gim, "").replace(/^[ \t]*#[ \t]*\d+[.):]?[ \t]+/gm, "").replace(/[(\[][ \t]*[x×]?[ \t]*(\d{1,6})[ \t]*(?:[x×]|pcs?)?[ \t]*[)\]]/gi, " x$1 ")).replace(/[*_`~>#]/g, " ").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ")
@@ -8696,7 +8721,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 00:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 00:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
