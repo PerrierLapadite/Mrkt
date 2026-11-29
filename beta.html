@@ -1094,15 +1094,21 @@ details summary{-webkit-tap-highlight-color:transparent}
 .pvshape .dshape.w b{width:19px;height:12px}
 .pvshape small{font:600 12px var(--sans);color:var(--mut)}
 #preview[data-pv=design] .pvshape,#preview[data-pv=design] .pvlinks{display:none}
-.pvlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 14px;margin:2px 0 10px}
-.pvlinks .pvlook{margin:0}
-.pvlinks .pvlook[hidden]{display:none}
+.pvlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin:4px 0 12px}
+.pvsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 2px;font:600 12.5px var(--sans);color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pvsw[hidden]{display:none}
+.pvsw i{position:relative;width:30px;height:18px;border-radius:999px;background:var(--line2);transition:background .18s;flex:none}
+.pvsw i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--surface);box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .18s}
+.pvsw[aria-checked=true]{color:var(--ink)}
+.pvsw[aria-checked=true] i{background:var(--acc)}
+.pvsw[aria-checked=true] i::after{transform:translateX(12px);background:#fff}
 .pvlook{display:block;margin:2px auto 10px;border:0;background:none;padding:4px 8px;font:600 12px var(--sans);color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);cursor:pointer}
 .pvpager{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;font:700 14px var(--sans);color:var(--ink)}
 .pvpager button{width:44px;height:38px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer}
 .pvpager button:disabled{opacity:.3}
 #preview[data-pv=design] .pvpager{margin:6px 0 0;flex:none}
-.pv-meta span:empty{display:none}
+.pv-meta span:empty,#pvSize{display:none}
+#pvCount::before{content:none!important}
 .pv-meta span+span::before{content:"·";margin-right:8px}
 #preview:not([data-pv=design]) #pvDesign{display:none}
 #preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta{display:none}
@@ -1624,7 +1630,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
-      <div class="pvlinks"><button type="button" class="pvlook" id="pvGroup"></button><button type="button" class="pvlook" id="pvLook"></button></div>
+      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
@@ -3604,7 +3610,7 @@ function drawBeta0() {
   const nS = UB * .135, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
   if (nl.length) H += UB * .16 + nl.length * nS * 1.38;
   if (sub) H += UB * .05 + nS * 1.4;
-  const urlS = Math.max(34, UB * .19);
+  const urlS = Math.max(40, UB * .23);
   H += UB * .14 + urlS + M * .75;
   H = Math.round(H); cvFit(W, H);
 
@@ -3734,7 +3740,8 @@ function drawBeta0() {
     nl.forEach(l => { const cy = y + nS * .66; if (l.b) { ctx.beginPath(); ctx.arc(M + nS * .3, cy, nS * .14, 0, 7); ctx.fillStyle = T.mut; ctx.fill(); } txt(l.t, M + nS * 1.2, cy, { f: "600", s: nS, c: T.ink, maxW: IW - nS * 1.2 }); y += nS * 1.38; });
   }
   if (sub) { y += UB * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
-  txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.mut, al: "center", maxW: IW });
+  // the site's address: in ink (a muted grey on a coloured paper was lost), a little lighter than the texts
+  { ctx.save(); ctx.globalAlpha = .78; txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.ink, al: "center", maxW: IW }); ctx.restore(); }
   btFrame(T, W, H, U, M);
   pvPager(PG.n, pi); pvShape();
 
@@ -5680,11 +5687,11 @@ async function download() {
 }
 $("#dl").onclick = download;
 function pvShape() {
-  const lk = $("#pvLook"); if (lk) lk.textContent = st.betaOff ? "Use the new look" : "Use the classic look";
+  const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
   // price groups: offered when the post has them (≥ 10 items at ≤ 4 prices)
   const gb = $("#pvGroup");
   if (gb) { let can = false; if (!st.betaOff && st.type !== "trade") { const k = st.bGroup; delete st.bGroup; try { can = btPriceGroups(sortedWants()).length > 0; } catch (e) {} if (k !== undefined) st.bGroup = k; }
-    gb.hidden = !can; gb.textContent = (st.bGroup === "off" ? "☐" : "☑") + " Group by price"; gb.setAttribute("aria-pressed", st.bGroup === "off" ? "false" : "true"); }
+    gb.hidden = !can; gb.setAttribute("aria-checked", st.bGroup === "off" ? "false" : "true"); }
   const box = $("#pvShape"); if (!box) return;
   box.hidden = !!st.betaOff;
   $$("#pvShape button").forEach(b => b.classList.toggle("on", (+b.dataset.w === 1) === !!st.bWide));
@@ -8081,7 +8088,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 18:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 18:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
