@@ -1093,7 +1093,8 @@ details summary{-webkit-tap-highlight-color:transparent}
 .pvshape .dshape b{width:11px;height:17px;border-width:2px;border-radius:3px;border-color:currentColor}
 .pvshape .dshape.w b{width:19px;height:12px}
 .pvshape small{font:600 12px var(--sans);color:var(--mut)}
-#preview[data-pv=design] .pvshape{display:none}
+#preview[data-pv=design] .pvshape,#preview[data-pv=design] .pvlook{display:none}
+.pvlook{display:block;margin:2px auto 10px;border:0;background:none;padding:4px 8px;font:600 12px var(--sans);color:var(--mut);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line2);cursor:pointer}
 .pvpager{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 2px;font:700 14px var(--sans);color:var(--ink)}
 .pvpager button{width:44px;height:38px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surface2);color:var(--ink);font:700 22px/1 var(--sans);cursor:pointer}
 .pvpager button:disabled{opacity:.3}
@@ -1620,6 +1621,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
+      <button type="button" class="pvlook" id="pvLook"></button>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
@@ -5657,11 +5659,13 @@ async function download() {
 }
 $("#dl").onclick = download;
 function pvShape() {
+  const lk = $("#pvLook"); if (lk) lk.textContent = st.betaOff ? "Use the new look" : "Use the classic look";
   const box = $("#pvShape"); if (!box) return;
   box.hidden = !!st.betaOff;
   $$("#pvShape button").forEach(b => b.classList.toggle("on", (+b.dataset.w === 1) === !!st.bWide));
   $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
 }
+$("#pvLook").onclick = () => { if (st.betaOff) delete st.betaOff; else st.betaOff = true; pvShape(); changed(); scheduleDraw(); renderStyle(); };
 $$("#pvShape button").forEach(b => b.onclick = () => { if (+b.dataset.w) st.bWide = 1; else delete st.bWide; pvShape(); changed(); scheduleDraw(); });
 $("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
 $("#pvNext").onclick = () => { PV_PAGE = Math.min(PV_PAGES - 1, PV_PAGE + 1); draw(); };
@@ -8051,7 +8055,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 17:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 17:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
