@@ -5437,7 +5437,8 @@ function addFromCatalog(p) {
   renderLists(); renderResults(); changed();
   // the new item, shown under the add panel: its price is right there to change
   // an item picked from a typed search → the panel closes and the search clears (it covered the new item): you're on its price
-  if ($("#q").value.trim()) { $("#q").value = ""; closeDrop(); resLimit = 16; renderResults(); requestAnimationFrame(() => { flashItem(nw.uid); const pi = document.querySelector(`[data-uid="${nw.uid}"] input[aria-label="Price each"]`); if (pi && st.type !== "trade") pi.focus({ preventScroll: true }); }); }
+  if ($("#q").value.trim()) { $("#q").value = ""; closeDrop(); resLimit = 16; renderResults(); const phone = matchMedia("(max-width:999px)").matches; if (phone && document.activeElement) document.activeElement.blur();   // phone: the keyboard closes, you just see the item
+    requestAnimationFrame(() => { flashItem(nw.uid); const pi = !phone && document.querySelector(`[data-uid="${nw.uid}"] input[aria-label="Price each"]`); if (pi && st.type !== "trade") pi.focus({ preventScroll: true }); }); }
   else if (dropSmall()) requestAnimationFrame(() => flashItem(nw.uid));
   toast("✓ " + p.en + " added" + (st.type === "trade" && list === st.wants ? (st.addR ? " at " + ratioLabel(st.addR.ra, st.addR.rb) : " (no ratio)") : like ? " at " + fmtR(num(like.p)) + "×MP, like the last one" : ""));
 }
@@ -8470,7 +8471,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 02:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 02:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
