@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3ecdf;--surface:#fffcf5;--surface2:#f7f1e4;--ink:#241a12;--mut:#7a6a58;--line:#e3d8c4;--line2:#cdbfa6;
@@ -48,7 +48,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 .top{padding:calc(var(--safe-t) + 14px) 16px 0;background:var(--bg);border-bottom:3px solid var(--ink);box-shadow:0 4px 0 -2px var(--bg),0 5px 0 -2px var(--ink)}
 .brand{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:10px}
 .brand h1{margin:0;font:400 26px/1 var(--disp);letter-spacing:.005em}
-.brand small{font:italic 600 14px var(--slab);color:var(--mut)}
+.brand small{font:500 14px var(--sans);color:var(--mut)}
 .profiles{max-width:1280px;margin:10px auto 0;display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
 .profiles::-webkit-scrollbar{display:none}
 .pchip{flex:none;border:0;background:none;padding:6px 0 10px;font:700 16px var(--slab);color:var(--mut);white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-3px}
@@ -90,7 +90,7 @@ body[data-tab=prev] #editor{display:none}
 .ta{min-height:84px;resize:vertical;line-height:1.45}
 .inp:focus,.sel:focus,.ta:focus{border-color:var(--ink)}
 .inp::placeholder,.ta::placeholder{color:color-mix(in srgb,var(--mut) 75%,transparent)}
-.lbl{display:block;font:700 13px var(--slab);color:var(--mut);margin:0 0 5px 1px;letter-spacing:.04em;text-transform:uppercase}
+.lbl{display:block;font:700 12.0px var(--sans);color:var(--mut);margin:0 0 5px 1px;letter-spacing:.07em;text-transform:uppercase}
 .btn{min-height:44px;border-radius:10px;border:1px solid var(--line2);background:var(--surface);padding:0 16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .btn:active{transform:translateY(1px)}
 .btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -139,18 +139,18 @@ body[data-tab=prev] #editor{display:none}
 
 /* ---------- summary ---------- */
 .summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:14px 16px;border-top:3px solid var(--ink)}
-.summary .k{font:700 12px var(--slab);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.summary .k{font:700 11.0px var(--sans);color:var(--mut);letter-spacing:.07em;text-transform:uppercase}
 .summary .v{font:700 26px/1.1 var(--slab);display:flex;align-items:center;gap:7px}
 .summary .rings{text-align:right}
 .summary .rings .v{justify-content:flex-end}
-.summary .coins{font:italic 600 14px var(--slab);color:var(--mut);display:flex;gap:5px;align-items:center;justify-content:flex-end}
+.summary .coins{font:500 14px var(--sans);color:var(--mut);display:flex;gap:5px;align-items:center;justify-content:flex-end}
 
 /* ---------- items ---------- */
 .list{gap:8px}
 .sec-h{display:flex;align-items:baseline;gap:10px;margin:10px 2px 0;border-bottom:1px solid var(--line2);padding-bottom:6px}
 .sec-h .ic{display:none}
 .sec-h h3{font:700 20px var(--slab);margin:0;flex:1}
-.sec-h span{font:italic 600 14px var(--slab);color:var(--mut)}
+.sec-h span{font:500 14px var(--sans);color:var(--mut)}
 .item{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
 .item.hot{border-left:4px solid var(--acc);background:linear-gradient(var(--acc-soft),var(--acc-soft)),var(--surface)}
 .item.flash{outline:2px solid var(--ink)}
@@ -163,7 +163,7 @@ body[data-tab=prev] #editor{display:none}
 .ib.star.on{color:var(--acc);border-color:var(--acc)}
 .i2{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:end}
 .fld{display:grid;gap:4px;min-width:0}
-.fld>span{font:700 12px var(--slab);color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding-left:1px}
+.fld>span{font:700 11.0px var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.07em;padding-left:1px}
 .box{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:var(--surface);height:44px;overflow:hidden;min-width:0}
 .box:focus-within{border-color:var(--ink)}
 .box input{border:0;background:transparent;font-weight:700;font-size:16px;width:100%;min-width:0;outline:none;padding:0 10px}
@@ -173,7 +173,7 @@ body[data-tab=prev] #editor{display:none}
 .ratio input{text-align:center}
 .ratio i{font-style:normal;font-weight:700;color:var(--mut)}
 .val{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px;font-weight:700;font-size:15px}
-.val .l{font:700 12px var(--slab);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.val .l{font:700 11.0px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .val .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .val .r small{color:var(--mut);font-weight:500;font-style:italic}
 .val.zero{color:var(--mut);font-weight:500}
@@ -200,7 +200,7 @@ body[data-tab=prev] #editor{display:none}
 .spundo span{flex:1}
 .rbox{display:grid;grid-template-columns:1fr 22px 1fr;align-items:end;gap:4px}
 .rbox .side{display:grid;gap:4px;min-width:0}
-.rbox .side>span{font:700 12px var(--slab);color:var(--mut);text-transform:uppercase;letter-spacing:.05em;padding-left:1px}
+.rbox .side>span{font:700 11.0px var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.07em;padding-left:1px}
 .rbox .side.get>span{color:var(--acc)}
 .rin{display:flex;align-items:center;gap:6px;height:54px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);padding:0 6px;min-width:0}
 .rin:focus-within{border-color:var(--ink)}
@@ -209,7 +209,7 @@ body[data-tab=prev] #editor{display:none}
 .rin .ti .th{width:100%;height:100%}
 .rin button.ti small{position:absolute;right:-6px;bottom:-6px;width:17px;height:17px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:9px;display:grid;place-items:center}
 .rbox .colon{text-align:center;font:700 26px var(--slab);color:var(--mut);height:54px;line-height:54px}
-.rhint{font:italic 600 13px var(--slab);color:var(--mut);text-align:center;margin-top:-2px}
+.rhint{font:500 13px var(--sans);color:var(--mut);text-align:center;margin-top:-2px}
 
 /* ---------- style panel ---------- */
 .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -220,7 +220,7 @@ body[data-tab=prev] #editor{display:none}
 .theme i::after{content:"";position:absolute;left:8px;width:44%;bottom:9px;height:12px;border-radius:2px;background:var(--a)}
 .layouts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .lay{padding:8px 2px 6px!important;font-size:12.5px!important}
-.addnote{justify-self:start;border:0;background:none;padding:2px 2px;color:var(--mut);font:italic 600 14px var(--slab)}
+.addnote{justify-self:start;border:0;background:none;padding:2px 2px;color:var(--mut);font:500 14px var(--sans)}
 .notebox{display:grid}
 /* sticky search bar + drop-down results */
 .sbar{position:sticky;top:0;z-index:25;margin:-18px -14px 0;padding:10px 14px 10px;background:var(--bg);border-bottom:1px solid var(--line2)}
@@ -246,7 +246,7 @@ body[data-tab=prev] #editor{display:none}
 .upd label span{font:700 14px var(--slab);white-space:nowrap;color:var(--mut)}
 .upd label span em{font-style:normal;color:var(--acc)}
 .upd .two{margin-top:4px}
-.done-note{font:italic 600 14px var(--slab);color:var(--ok)}
+.done-note{font:500 14px var(--sans);color:var(--ok)}
 .tabbar button{font-size:14px!important;letter-spacing:.01em!important}
 @media (max-width:999px){.tabbar{gap:2px!important;padding-left:4px!important;padding-right:4px!important}.tabbar button{font-size:12.5px!important;letter-spacing:0!important;padding:0 1px!important;min-width:0}}
 /* paste a list */
@@ -263,14 +263,14 @@ body[data-tab=prev] #editor{display:none}
 .pline.bad{background:var(--acc-soft)}
 .pline.ign{opacity:.5}
 .pline .pv{font:700 15px var(--slab);text-align:right;white-space:nowrap}
-.pline .pv small{display:block;font:italic 600 12.5px var(--slab);color:var(--mut)}
-.psec{font:700 12px var(--slab);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:10px 12px 2px}
+.pline .pv small{display:block;font:500 12.5px var(--sans);color:var(--mut)}
+.psec{font:700 11.0px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding:10px 12px 2px}
 /* history */
 .hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .hstat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.hstat .k{font:700 11.5px var(--slab);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.hstat .k{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .hstat .v{font:400 20px/1.15 var(--disp);display:flex;align-items:center;gap:5px;margin-top:2px;white-space:nowrap;overflow:hidden}
-.hstat small{font:italic 600 12.5px var(--slab);color:var(--mut)}
+.hstat small{font:500 12.5px var(--sans);color:var(--mut)}
 .hday{font:700 14px var(--slab);color:var(--mut);margin:6px 2px -2px}
 .hent{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .hent>button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;width:100%;border:0;background:none;text-align:left;padding:11px 13px;color:var(--ink)}
@@ -294,7 +294,7 @@ body[data-tab=prev] #editor{display:none}
 .odel{width:22px;height:32px;border:0;background:none;color:var(--mut);font-size:19px;font-weight:700;padding:0;line-height:1}
 .odel:active{color:var(--acc)}
 .obar{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center;padding:8px 12px;background:var(--surface2);border-bottom:1px solid var(--line)}
-.obar .ol{font:700 12px var(--slab);color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.obar .ol{font:700 11.0px var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
 .obar .box{height:38px}
 .obar .box input{padding:0 8px}
 .oundo{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;background:var(--acc-soft);font-weight:600;font-size:14px;border-bottom:1px solid var(--line)}
@@ -307,7 +307,7 @@ body[data-tab=prev] #editor{display:none}
 .omid{min-width:0;display:grid}
 .oname{border:0;background:none;padding:0;text-align:left;font:700 16px var(--slab);color:var(--ink);display:flex;align-items:center;gap:6px;min-width:0}
 .oname .flag{flex:none;width:18px;height:18px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/18px var(--slab);text-align:center}
-.omid small{font:italic 600 12.5px var(--slab);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.omid small{font:500 12.5px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .oq{display:flex;align-items:center;gap:2px;min-width:0;overflow:hidden;border:1px solid var(--line2);border-radius:8px;padding:0 6px;height:36px;background:var(--surface)}
 .oq span{color:var(--mut);font-weight:700}
 .oq input{width:100%;min-width:0;border:0;background:none;outline:none;font-weight:700;text-align:right}
@@ -315,18 +315,18 @@ body[data-tab=prev] #editor{display:none}
 .miss{color:var(--mut)}
 .th.mini{width:22px;height:22px;font-size:15px;display:inline-grid;vertical-align:middle}
 .ototal{display:grid;gap:6px;border-color:var(--ink)!important;border-width:1.5px!important}
-.ototal .k{font:700 12px var(--slab);color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.ototal .k{font:700 11.0px var(--sans);color:var(--mut);letter-spacing:.07em;text-transform:uppercase}
 .ototal .v{font:700 20px var(--slab);display:flex;align-items:center;gap:7px}
 .ototal .v.big{font:400 34px var(--disp)}
-.ototal .rings{font:italic 600 15px var(--slab);color:var(--mut);display:flex;align-items:center;gap:5px}
-.ototal .owarn{margin:4px 0 0;font:italic 600 13px var(--slab);color:var(--acc)}
+.ototal .rings{font:500 15px var(--sans);color:var(--mut);display:flex;align-items:center;gap:5px}
+.ototal .owarn{margin:4px 0 0;font:500 13px var(--sans);color:var(--acc)}
 .switch.sm{font-size:14px;min-height:36px}
 .menu.pick button{min-height:44px}
 .xmp{font:400 15px var(--disp);letter-spacing:.02em}
 .mprow{display:grid;grid-template-columns:auto auto 1fr;gap:4px 10px;align-items:center}
 .mpv{display:inline-flex;align-items:center;gap:5px;font:700 16px var(--slab)}
-.mprow .l{font:700 12px var(--slab);color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.mprow small{font:italic 600 13px var(--slab);color:var(--mut)}
+.mprow .l{font:700 11.0px var(--sans);color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+.mprow small{font:500 13px var(--sans);color:var(--mut)}
 .mprow .eq{grid-column:1/-1;font:700 14px var(--slab);color:var(--acc)}
 .mpbox{height:38px}
 .mpbox input{font-size:16px}
@@ -348,7 +348,7 @@ body[data-tab=prev] #editor{display:none}
 .grp-h .rin input{font:400 24px var(--disp)}
 .grp-h .rin input.b{color:var(--acc)}
 .grp-h .rin .colon{font:400 24px var(--disp);color:var(--mut);padding:0 2px}
-.grp-h .none{font:italic 600 15px var(--slab);color:var(--mut)}
+.grp-h .none{font:500 15px var(--sans);color:var(--mut)}
 .gi{display:grid;gap:4px;padding:8px 12px;border-top:1px solid var(--line)}
 .gi:first-child{border-top:0}
 .gi.hot{background:var(--acc-soft);box-shadow:inset 4px 0 0 var(--acc)}
@@ -371,10 +371,10 @@ body[data-tab=prev] #editor{display:none}
 /* ---------- v14: calmer items tab ---------- */
 .sec-h{flex-wrap:wrap;align-items:baseline;row-gap:2px}
 .sec-h h3{flex:none}
-.sec-h>span{font:italic 600 14px var(--slab);color:var(--mut)}
+.sec-h>span{font:500 14px var(--sans);color:var(--mut)}
 .sec-h .sum{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 18px var(--slab);white-space:nowrap}
 .sec-h .sum:empty{display:none}
-.sec-h .sum small{font:italic 600 13.5px var(--slab);color:var(--mut)}
+.sec-h .sum small{font:500 13.5px var(--sans);color:var(--mut)}
 .sec-h .sum .tag{font:700 12px var(--slab);color:var(--acc);border:1px solid currentColor;border-radius:5px;padding:0 4px;align-self:center}
 .list{gap:8px}
 .item{padding:10px 12px;gap:8px}
@@ -394,8 +394,8 @@ body[data-tab=prev] #editor{display:none}
 .i3 .notebox.open{flex:1 0 100%;order:3}
 .i3 .val{margin-left:auto;padding:0;font:700 17px var(--slab);gap:6px}
 .i3 .val .eqs{color:var(--mut);font-weight:600}
-.i3 .val small{font:italic 600 13.5px var(--slab);color:var(--mut)}
-.i3 .val.zero{font:italic 600 13px var(--slab);color:var(--mut)}
+.i3 .val small{font:500 13.5px var(--sans);color:var(--mut)}
+.i3 .val.zero{font:500 13px var(--sans);color:var(--mut)}
 .mpline{font:600 13px var(--slab);color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:-2px}
 .mpline b{color:var(--acc)}
 .addnote{font-size:13.5px;padding:2px 0;opacity:.85}
@@ -417,7 +417,7 @@ body[data-tab=prev] #editor{display:none}
 .ratiobar .rb-t button{border:0;background:none;color:var(--mut);width:30px;height:30px;font-size:15px;padding:0}
 .lfilter .inp{min-height:40px}
 .more{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;border:0;border-top:1px solid var(--line);background:none;padding:10px 0 0;font:700 15px var(--slab);color:var(--ink);text-align:left}
-.more small{margin-left:auto;font:italic 600 13.5px var(--slab);color:var(--mut)}
+.more small{margin-left:auto;font:500 13.5px var(--sans);color:var(--mut)}
 .more i{font-style:normal;color:var(--mut);font-size:20px;line-height:1;transition:transform .2s}
 .more.open i{transform:rotate(90deg)}
 #dealsBody{margin-top:10px}
@@ -432,7 +432,7 @@ body[data-tab=prev] #editor{display:none}
 .tier{display:grid;grid-template-columns:minmax(0,1.5fr) 18px minmax(0,1fr) 32px;gap:6px;align-items:center}
 .tier .box .u.mode{border:0;border-left:1px solid var(--line2);font:600 12.5px var(--sans);white-space:nowrap;cursor:pointer;color:var(--ink)}
 .tier .box .u.mode::after{content:" ▾";color:var(--mut);font-size:10px}
-.tier.th{font:700 12px var(--slab);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);margin-bottom:-4px}
+.tier.th{font:700 11.0px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin-bottom:-4px}
 .tier .tt{font:700 18px var(--sans);color:var(--mut);text-align:center}
 .tier .box input{text-align:center;padding:0 4px}
 .tier .box .u{padding:0 8px}
@@ -522,12 +522,12 @@ body[data-tab=prev] #editor{display:none}
 .tbdg{position:absolute;top:4px;right:calc(50% - 30px);min-width:17px;height:17px;border-radius:9px;background:var(--acc);color:#fff;font:700 11px/17px var(--sans);padding:0 4px;letter-spacing:0}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .dh h2{margin:0}
-.dsec{font:700 13px var(--slab);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:6px 2px -4px}
+.dsec{font:700 12.0px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:6px 2px -4px}
 .dcard{display:grid;gap:10px}
 .dcard.daily{border-left:4px solid var(--cin)}
 .dcard.short{border-left:4px solid #c8361f}
 .dtop{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center}
-.dtype{font:700 11.5px var(--slab);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
+.dtype{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);background:var(--surface2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;white-space:nowrap}
 .dwho{font:700 17px var(--slab);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dtop small{color:var(--mut);font-size:12px;white-space:nowrap}
 .dprog{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;font-weight:600;font-size:13.5px}
@@ -538,7 +538,7 @@ body[data-tab=prev] #editor{display:none}
 .dleft{margin:-4px 0 0}
 .dleft.red{color:#c8361f;font-weight:600}
 .drow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:start}
-.drow .dl{font:700 11.5px var(--slab);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);padding-top:7px}
+.drow .dl{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);padding-top:7px}
 .dchips{display:flex;flex-wrap:wrap;gap:6px}
 .dchip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:8px;padding:3px 9px 3px 4px;font-size:13.5px;background:var(--surface);flex-wrap:wrap}
 .dchip.coins{padding-left:8px}
@@ -571,7 +571,7 @@ body[data-tab=prev] #editor{display:none}
 .chrow input{width:20px;height:20px;accent-color:var(--ink);flex:none}
 /* trade lines (Deals): quantity + ratio → what you give */
 .tlines{display:grid;gap:6px}
-.tlines>.dl,.ttot>.dl{font:700 11.5px var(--slab);letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.tlines>.dl,.ttot>.dl{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .trow{border:1px solid var(--line);border-radius:10px;padding:7px 8px;background:var(--surface);display:grid;gap:6px}
 .tr1{display:grid;grid-template-columns:24px minmax(0,1fr) 84px 22px;gap:8px;align-items:center}
 .tnm{font:700 15px var(--slab);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -756,7 +756,7 @@ body[data-tab=prev] #editor{display:none}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .kpis.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
-.kpi .k{font:700 11px var(--slab);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .k{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi .v{font:400 23px/1.15 var(--disp);display:flex;align-items:center;gap:5px;margin-top:3px;white-space:nowrap;overflow:hidden}
 .kpis.three .kpi .v{font-size:19px}
 .kpi small{display:block;color:var(--mut);font-size:12px;margin-top:2px;line-height:1.3}
@@ -780,7 +780,7 @@ body[data-tab=prev] #editor{display:none}
 .ftab summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:13.5px}
 .ftab .stab{margin-top:8px}
 .stab{width:100%;border-collapse:collapse;font-size:13.5px}
-.stab th{font:700 10.5px var(--slab);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);text-align:right;padding:0 0 6px 6px;white-space:nowrap}
+.stab th{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);text-align:right;padding:0 0 6px 6px;white-space:nowrap}
 .stab th:first-child{text-align:left;padding-left:0}
 .stab td{border-top:1px solid var(--line);padding:7px 0 7px 6px;vertical-align:middle}
 .stab td.n{text-align:right;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -794,7 +794,7 @@ body[data-tab=prev] #editor{display:none}
 .rec{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
 .rec:first-child{border-top:0;padding-top:0}
 .rec .ri{font-size:20px;line-height:1.2;text-align:center}
-.rec .k{font:700 11px var(--slab);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.rec .k{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
 .rec .v{font:700 17px var(--slab);display:flex;align-items:center;gap:6px;margin-top:1px;flex-wrap:wrap}
 .rec small{color:var(--mut);font-size:12.5px}
 .sh3{font:700 15px var(--slab);margin:6px 0 -2px}
@@ -829,7 +829,7 @@ body[data-tab=prev] #editor{display:none}
 .achip.in{opacity:.4}
 .achip.amore{padding:3px 8px;color:var(--mut)}
 .oedit{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding-top:6px}
-.oedit .ol{font:italic 600 13px var(--slab);color:var(--acc)}
+.oedit .ol{font:500 13px var(--sans);color:var(--acc)}
 .oedit .box{height:40px}
 .oline .shortt{display:block;color:#b26b00;font-style:normal;font-weight:700;white-space:normal}
 .oline.short .omid small{white-space:normal}
@@ -839,7 +839,7 @@ body[data-tab=prev] #editor{display:none}
 .oshort .sl b{font:700 15px var(--slab)}
 .oshort .sl span{color:var(--mut);text-align:right}
 .oshort .sl em{font-style:normal;font-weight:700;color:#b26b00}
-.ototal .bnext{margin:0;font:italic 600 14px var(--slab);color:var(--acc)}
+.ototal .bnext{margin:0;font:500 14px var(--sans);color:var(--acc)}
 .sbar .tchips{padding-right:28px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 30px),transparent);scroll-snap-type:x proximity}
 .sbar .tchips>*{scroll-snap-align:start;flex:none}
 
@@ -847,7 +847,7 @@ body[data-tab=prev] #editor{display:none}
 .pv-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 #cv{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .pv-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px}
-.pv-meta{display:flex;justify-content:space-between;color:var(--mut);font:italic 600 13px var(--slab);margin:10px 2px 0}
+.pv-meta{display:flex;justify-content:space-between;color:var(--mut);font:500 13px var(--sans);margin:10px 2px 0}
 
 /* ---------- tab bar ---------- */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;gap:4px;padding:6px 8px calc(6px + var(--safe-b));background:var(--bg);border-top:3px solid var(--ink)}
@@ -1079,6 +1079,90 @@ details summary{-webkit-tap-highlight-color:transparent}
 
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .betabar{display:grid;gap:8px;margin-bottom:10px}.betabar .seg{display:flex;flex-wrap:wrap;gap:6px}.betabar .seg button{flex:1;min-width:0;padding:9px 10px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--ink);font:700 14px var(--sans)}.betabar .seg button.on{background:var(--ink);color:var(--bg)}
+/* Preview: the picture on a "stage"; Design = a full-screen editor — the picture on top, one row of choices, the topics */
+.pvtabs{margin-bottom:12px}
+.pvtabs button{font:700 14.5px var(--sans)}
+#pvTexts{display:none}
+.cvbox{border-radius:16px;padding:12px;background:radial-gradient(var(--line) 1px,transparent 1.3px) 0 0/14px 14px,var(--surface2);box-shadow:inset 0 0 0 1px var(--line)}
+#preview:not([data-pv=design]) #cv{width:auto!important;max-width:100%;max-height:68vh;margin:0 auto;border-radius:8px}
+.pv-meta{justify-content:center;gap:8px;font:600 12.5px var(--sans)!important}
+.pv-meta span:empty{display:none}
+.pv-meta span+span::before{content:"·";margin-right:8px}
+#preview:not([data-pv=design]) #pvDesign{display:none}
+#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta{display:none}
+#preview[data-pv=design] .pv-wrap{height:var(--pvH,auto);display:flex;flex-direction:column;overflow:hidden;padding:10px}
+#preview[data-pv=design] .pvtabs{flex:none;margin-bottom:10px}
+#preview[data-pv=design] .cvbox{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
+#preview[data-pv=design] #cv{max-width:none;border-radius:6px}
+.pvdesign{flex:none;display:flex;flex-direction:column;min-height:0;max-height:52%}
+.dopts{min-height:0;overflow:auto;padding:12px 2px 10px}
+.drow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}
+.drow::-webkit-scrollbar,.dcats::-webkit-scrollbar{display:none}
+.drow>:first-child{margin-left:auto}.drow>:last-child{margin-right:auto}
+.drow.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px;overflow:visible}
+.drow.grid>*{margin:0!important;flex:none;width:auto}
+.dhint{font:600 12px var(--sans);color:var(--mut);margin:0 2px 8px}
+.dchip{flex:0 0 76px;border:0;border-radius:14px;background:none;padding:4px 2px;display:grid;justify-items:center;gap:6px;font:700 12px var(--sans);color:var(--mut);min-width:0;cursor:pointer;transition:transform .12s}
+.dchip:active{transform:scale(.95)}
+.dchip>i{display:block;width:64px;height:52px;border-radius:12px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--line2);transition:box-shadow .15s}
+.dchip.on{color:var(--ink)}
+.dchip.on>i{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--acc,#e0533a)}
+.dchip>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dsw b{position:absolute;left:20%;right:20%;top:16%;bottom:12%;border-radius:6px;overflow:hidden;border:1px solid var(--l)}
+.dsw b::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:var(--bd)}
+.dsw b::after{content:"";position:absolute;right:10%;bottom:10%;width:36%;height:20%;border-radius:3px;background:var(--k);opacity:.75}
+.dfont{display:grid!important;place-items:center;font-size:21px;line-height:1;font-weight:700;color:var(--ink);background:var(--surface2)}
+.dmini{background:var(--surface2)}
+.dmini::after{content:"";position:absolute;left:16px;right:16px;top:10px;bottom:10px;border:2px solid var(--mut);border-radius:var(--r);background:var(--surface)}
+.dmini.band::after{border-width:1.5px;border-color:var(--l);background:linear-gradient(var(--bd) 0 34%,var(--bl) 34% calc(34% + 1.5px),var(--c) 0)}
+.dtexts{display:grid;gap:10px}
+.dgrp{display:grid;gap:6px}.dgrp+.dgrp{margin-top:12px}
+.dgrp>h5{margin:0 2px;font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.dem{position:absolute;right:3px;bottom:1px;font-style:normal;font-size:17px;line-height:1}
+.ddots{display:flex;flex-wrap:wrap;gap:8px;padding:2px}
+.ddot{width:34px;height:34px;border-radius:50%;border:0;padding:0;background:var(--c,var(--surface2));display:grid;place-items:center;font:700 14px var(--sans);color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);position:relative;overflow:hidden}
+.ddot.on{box-shadow:0 0 0 2.5px var(--surface),0 0 0 4.5px var(--ink)}
+.ddot.pick{background:conic-gradient(#e74c3c,#f1c40f,#2ecc71,#3498db,#9b59b6,#e74c3c);font-size:18px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.ddot.pick input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.ddots.emo .ddot{background:var(--surface2);font-size:18px;color:var(--mut)}
+.dmini.lift::after{box-shadow:0 6px 10px -3px rgba(0,0,0,.45)}
+.dpv{background:var(--surface2)}
+.dpv>span{position:absolute;left:16px;right:16px;top:10px;bottom:10px;border:2px solid var(--mut);border-radius:6px;background:var(--surface);overflow:hidden}
+.dpv s{position:absolute;background:var(--acc,#e0533a)}
+.dpv s.band{left:0;right:0;top:0;height:32%}
+.dpv s.badge{left:3px;top:3px;width:45%;height:7px;border-radius:4px}
+.qpill{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--acc,#e0533a);color:#fff;font:800 14px var(--sans)}
+.dname{position:relative;font-size:20px!important}
+.dname.on::after{content:"Pie";position:absolute;left:8px;bottom:3px;font:700 9px var(--sans);color:var(--mut)}
+.dframe{background:var(--surface2)}
+.dframe::after{content:"";position:absolute;inset:7px;border-radius:7px}
+.dframe.f-thin::after{border:2px solid var(--mut)}
+.dframe.f-double::after{border:4px double var(--mut)}
+.dframe.f-stitch::after{border:2px dashed var(--a)}
+.dhead{background:var(--surface2);display:grid!important;align-content:center;gap:5px;padding:0 9px}
+.dhead b{display:block;height:7px;border-radius:3px;background:var(--ink);width:70%}
+.dhead u{display:block;height:4px;border-radius:2px;background:var(--mut);width:40%;text-decoration:none}
+.dhead.h-center b,.dhead.h-center u{margin:0 auto}
+.dhead.h-banner b{width:100%;height:14px;background:var(--bd);border-radius:4px}
+.dhead.h-banner u{display:none}
+.dtexts .pvt{display:grid;gap:10px}
+.dfoot{display:grid;gap:8px;margin-top:12px}
+.dcats{flex:none;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 0 0;border-top:1px solid var(--line)}
+.dcats button{flex:none;min-height:38px;padding:0 13px;border-radius:999px;border:0;background:none;color:var(--mut);font:700 13.5px var(--sans);white-space:nowrap}
+.dcats button.on{background:var(--ink);color:var(--bg)}
+/* phone: the editor is fixed over the page (from the top to the tab bar) — the page under it can't move, the browser bars
+   coming and going don't shake it; only the rows of choices slide, each in its own direction */
+@media (max-width:999px){
+  #preview[data-pv=design]{position:fixed;left:0;right:0;top:0;bottom:var(--navH,72px);z-index:38;background:var(--bg);padding:calc(var(--safe-t) + 8px) 8px 6px;overscroll-behavior:none;touch-action:none;animation:none}
+  #preview[data-pv=design] .pv-wrap{height:100%}
+  #preview[data-pv=design] .dopts{touch-action:pan-y;overscroll-behavior:contain}
+  #preview[data-pv=design] .drow,#preview[data-pv=design] .dcats{touch-action:pan-x;overscroll-behavior:contain}
+  #preview[data-pv=design] input,#preview[data-pv=design] textarea,#preview[data-pv=design] button{touch-action:manipulation}
+  html.pvlock,html.pvlock body{overflow:hidden;overscroll-behavior:none}
+  html.pvlock #jump{display:none}
+  /* Picture: the whole picture and its buttons on one screen, nothing to scroll */
+  #preview:not([data-pv=design]) #cv{max-height:max(220px,calc(100svh - 430px - var(--safe-t) - var(--safe-b)))}
+}
 .mever{margin:6px 4px 2px;color:var(--mut);font-size:12px;text-align:center}
 .impchk{grid-column:1/-1;font-size:13px;font-weight:700;color:#c0392b;padding:6px 0 0}.impchk.ok{color:#2f8f46}
 .omsg{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 0;padding:7px 10px;border-radius:10px;background:#fff3dc;color:#8a5a00;font-size:13px;line-height:1.3}.omsg b{color:#6b4300}.omsg.ok{background:#e8f5ea;color:#2f6b3a}.omsg.ok b{color:#1f5a2b}.omsg.xtra{background:#eef3ff;color:#34508a}.omsg.xtra b{color:#22396b}.omsg.off{background:var(--soft,#f3efe7);color:var(--mut)}.omsg .btn{flex:none}
@@ -1115,19 +1199,30 @@ details summary{-webkit-tap-highlight-color:transparent}
 /* Order · tap my items */
 .omodes{margin:2px 0 10px}
 .omodes button{flex:1;padding:9px 6px;font-weight:700}
-.pkbar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:center;margin-bottom:10px}
-.pkq{display:flex;align-items:center;gap:6px;font:700 12.5px var(--sans);color:var(--mut);white-space:nowrap}
-.pkq .inp{width:64px;padding:8px 8px;text-align:center}
-.pkq small{display:none}
-.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px}
-.tile.pk{min-height:104px;padding:7px 3px 6px;gap:2px}
-.tile.pk .th{width:48px;height:48px;font-size:30px}
-.tile.pk small{font:600 10.5px var(--sans);color:var(--mut)}
-.tile.pk .pkst{position:absolute;left:5px;top:5px;font:700 10px var(--sans);color:var(--mut);font-style:normal}
-.tile.pk.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surface))}
-.tile.pk .pkn{position:absolute;right:4px;top:4px;background:var(--acc);color:#fff;border-radius:8px;font:800 11px/18px var(--sans);padding:0 6px}
+.pkbar{display:grid;gap:10px;margin-bottom:12px}
+.pkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:8px}
+.tile.pk{position:relative;display:grid;padding:0;gap:0;min-height:0;overflow:hidden;border-radius:14px}
+.pkmain{position:relative;display:grid;justify-items:center;align-content:start;gap:2px;width:100%;border:0;background:none;color:inherit;padding:10px 4px 8px;min-height:112px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pkmain:active{transform:scale(.96)}
+.pkmain .th{width:52px;height:52px;font-size:32px}
+.pkmain b{font:650 12.5px/1.2 var(--sans);text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.pkmain small{font:600 11px var(--sans);color:var(--mut)}
+.tile.pk .pkst{position:absolute;left:7px;top:6px;font:700 10.5px var(--sans);color:var(--mut);font-style:normal}
+.tile.pk.on{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surface))}
+.tile.pk .pkn{position:absolute;right:6px;top:6px;min-width:22px;background:var(--acc);color:#fff;border-radius:999px;font:800 12px/22px var(--sans);padding:0 7px;text-align:center}
 .tile.pk.oos{opacity:.5}
-.pksum{margin-top:10px;font:600 13px var(--sans);color:var(--mut);text-align:center}
+.pkctl{display:block;padding:0 8px 8px}
+.pkqi{display:block;width:100%;min-width:0;height:38px;border:1.5px solid color-mix(in srgb,var(--acc) 45%,var(--line2));border-radius:10px;background:var(--surface);text-align:center;font:800 16px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;outline:none;padding:0 4px}
+.pkqi::placeholder{font:600 13px var(--sans);color:var(--mut)}
+.pkqi:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 20%,transparent)}
+.pkx{position:absolute;right:0;top:0;z-index:2;width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;font:800 15px/1 var(--sans);color:var(--ink);touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.pkx::before{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line2);z-index:-1}
+.pkx:active::before{background:var(--acc)}
+.tile.pk.on .pkst{display:none}
+.pksum{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font:600 13px var(--sans);color:var(--mut);text-align:center}
+.pksum span{flex-basis:100%}.pksum b{color:var(--ink)}
+.pksum .btn{flex:none;width:auto;min-height:38px}
+.tile.pk.on .pkn{display:none}
 .opicb{margin-top:8px}
 .opicimg{display:block;width:100%;height:auto;border-radius:12px;border:1px solid var(--line)}
 /* small item cards: [picture] name / max price · value · ⋯ · ×, then price × quantity */
@@ -1264,6 +1359,30 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 #newVer{position:fixed;left:50%;top:calc(var(--safe-t) + 10px);z-index:90;transform:translate(-50%,-10px);opacity:0;transition:opacity .2s,transform .2s;border:0;border-radius:999px;padding:8px 14px;background:var(--ink);color:var(--bg);font:700 13px var(--sans);box-shadow:var(--sh2);white-space:nowrap;cursor:pointer}
 #newVer.show{opacity:1;transform:translate(-50%,0)}
 .isteps{margin:0;padding-left:2px;list-style:none;display:grid;gap:8px;font:500 14.5px/1.4 var(--sans)}
+
+/* ===== finish: one clean system everywhere =====
+   slab (Zilla) for titles, names and big amounts — the site's character; the phone's own font for everything small
+   (labels, notes, hints, meta); hairlines instead of heavy double rules; numbers that line up. */
+.top{border-bottom:1px solid var(--line)!important;box-shadow:none!important;padding-bottom:2px}
+.pchip{font:650 14.5px var(--sans)!important;letter-spacing:0}
+.tabbar{border-top:1px solid var(--line)!important;box-shadow:0 -10px 24px -18px rgba(0,0,0,.45)}
+.tabbar button{font:650 11px/1 var(--sans)!important;letter-spacing:.01em!important}
+.summary{border-top:1px solid var(--line)!important}
+.empty,.dnote,.srnotes,.note,.bigprev small,.val .r small{font-style:normal!important}
+.empty{font:500 13.5px/1.45 var(--sans);color:var(--mut)}
+.hint{font-family:var(--sans);line-height:1.45}
+.btn{font-family:var(--sans);font-weight:650;letter-spacing:.005em}
+.inp,.sel,.ta{font-family:var(--sans)}
+.inp:focus,.sel:focus,.ta:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+.summary .v,.ov,.mpv,.ototal .v,.sec-h .sum,.i3 .val,.rec .v,.hstat b,.kpi b,.qct b,.pline .pv{font-variant-numeric:tabular-nums}
+.ch h2,.sheet-h h3,.sec-h h3{letter-spacing:-.01em}
+.sheet-h h3{font-size:20px}
+.mever{font-family:var(--sans)}
+/* numbers and small UI in the phone's font (amounts line up, read at a glance); slab kept for the names of things */
+.summary .v,.sec-h .sum,.i3 .val,.ov,.mpv,.ototal .v,.rec .v,.pline .pv,.chip.r,.irow .iq,.hent .dl2,.ototal .brk,.ototal .bulkl,.item.cmp .val,.rin input,.rbox .colon,.mprow .eq,.upd label span,.dbt b{font-family:var(--sans)!important;font-variant-numeric:tabular-nums;letter-spacing:-.005em}
+.mpline,.back,.addnote,.more,.grp-h .none,.oname .flag{font-family:var(--sans)!important}
+.mpline{font-size:12.5px;font-weight:600}
+.btn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 </head>
 <body data-tab="items">
@@ -1454,14 +1573,16 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 
   <aside id="preview">
     <div class="pv-wrap">
-      <div id="betaBar" class="betabar"></div>
-      <canvas id="cv" width="1080" height="1600"></canvas>
+      <div class="seg pvtabs" id="pvTabs"><button data-pv="pic" class="on">🖼️ Picture</button><button data-pv="design">🎨 Design</button></div>
+      <div id="betaBar" class="betabar" hidden></div>
+      <div class="cvbox"><canvas id="cv" width="1080" height="1600"></canvas></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
         <button class="btn" id="copy">Copy</button>
       </div>
+      <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
         <summary>✎ Texts on the picture <small>title, your name, stamp, notes</small></summary>
         <div class="pvt">
@@ -3040,7 +3161,8 @@ addEventListener("resize", debounce(() => { if (drawDirty && cvShown()) schedule
 /* ---------- text ---------- */
 /** f: "D" = display (heaviest weight), otherwise a weight, add "i" for italic (e.g. "600i"). */
 const SITE_URL = "perrierlapadite.github.io/Mrkt"; // printed small at the bottom of every picture
-function font(f, s) { ctx.font = f === "D" ? `800 ${s}px ${SANS}` : `${f.endsWith("i") ? "italic " : ""}${parseInt(f) || 600} ${s}px ${SANS}`; }
+let PF = null;   // the font of the New look's picture while it is drawn (Design → Font), else the app's
+function font(f, s) { const F = PF || SANS; ctx.font = f === "D" ? `800 ${s}px ${F}` : `${f.endsWith("i") ? "italic " : ""}${parseInt(f) || 600} ${s}px ${F}`; }
 function ls(v) { if ("letterSpacing" in ctx) ctx.letterSpacing = (v || 0) + "px"; }
 function ellipsis(t, maxW) { if (ctx.measureText(t).width <= maxW) return t; while (t.length > 1 && ctx.measureText(t + "…").width > maxW) t = t.slice(0, -1); return t.trimEnd() + "…"; }
 function measure(t, f, s, sp) { font(f, s); ls(sp); const m = ctx.measureText(t).width; ls(0); return m; }
@@ -3102,9 +3224,68 @@ function starShape(cx, cy, r, c) { ctx.beginPath(); for (let i = 0; i < 10; i++)
 const BT_THEMES = {
   cream: { name: "Cream", bg: "#fff6c9", chip: "#ffffff", cell: "rgba(255,255,255,.42)", line: "rgba(120,96,40,.28)", ink: "#141414", mut: "#5c5232", acc: "#b5321e", dark: 0 },
   white: { name: "White", bg: "#ffffff", chip: "#ffffff", cell: "#f4f4f2", line: "rgba(0,0,0,.12)", ink: "#111111", mut: "#5d5d5d", acc: "#c0392b", dark: 0 },
+  barn:  { name: "Barn",  bg: "#f4ead7", chip: "#ffffff", cell: "#fbf5e8", line: "rgba(42,29,20,.18)", ink: "#2a1d14", mut: "#7c6854", acc: "#b5321e", dark: 0 },
+  meadow:{ name: "Meadow", bg: "#e6f2d3", chip: "#ffffff", cell: "#f5faec", line: "rgba(50,90,30,.22)", ink: "#1d3116", mut: "#56704a", acc: "#3c8a2c", dark: 0 },
+  sky:   { name: "Sky",   bg: "#dbeaf8", chip: "#ffffff", cell: "#f2f8fe", line: "rgba(30,70,120,.2)", ink: "#13253a", mut: "#4d6884", acc: "#2a6bb0", dark: 0 },
+  rose:  { name: "Rose",  bg: "#fbe2e5", chip: "#ffffff", cell: "#fff4f5", line: "rgba(140,40,60,.2)", ink: "#3a1720", mut: "#8a5560", acc: "#cf3f5c", dark: 0 },
   night: { name: "Night", bg: "#1b1c22", chip: "#353847", cell: "#262833", line: "rgba(255,255,255,.10)", ink: "#f4f1e8", mut: "#a9a6b8", acc: "#f0b43c", dark: 1 },
-  barn:  { name: "Barn",  bg: "#f4ead7", chip: "#ffffff", cell: "#fbf5e8", line: "rgba(42,29,20,.18)", ink: "#2a1d14", mut: "#7c6854", acc: "#b5321e", dark: 0 }
+  cocoa: { name: "Cocoa", bg: "#2a1f18", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", dark: 1 }
 };
+/* the New look's other choices (Preview → Design): few, each one seen at a glance */
+const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" } };
+const BT_BANDS = { dark: "Dark", color: "Colour", light: "Light" };
+const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", r: .16 }, square: { name: "Square", r: .015 } };
+const BT_BGS = { plain: "Plain", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood" };
+const BT_ACCENTS = ["#d0453a", "#e8812f", "#d9a21b", "#3c8a2c", "#1f9a8f", "#2a6bb0", "#7b4fc9", "#d6458a", "#8a5a32", "#1c1c1c"];
+const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols"];
+/* ready-made looks: one tap sets everything (then each choice can still be changed) */
+const BT_PRESETS = [
+  { name: "Simple", e: "", v: {} },
+  { name: "Market", e: "🌻", v: { bTheme: "barn", bBand: "color", bFont: "slab", bBg: "planks", bFrame: "stitch", bHead: "banner", bEmoji: "🌻", bShadow: "lift" } },
+  { name: "Midnight", e: "⭐", v: { bTheme: "night", bBand: "color", bBg: "stars", bFrame: "double", bEmoji: "⭐", bShape: "bubble", bShadow: "lift" } },
+  { name: "Candy", e: "🍓", v: { bTheme: "rose", bBand: "color", bFont: "round", bShape: "bubble", bBg: "dots", bHead: "center", bEmoji: "🍓", bQty: "badge" } },
+  { name: "Meadow", e: "🐔", v: { bTheme: "meadow", bBand: "light", bFont: "round", bBg: "check", bEmoji: "🐔", bShadow: "lift" } },
+  { name: "Ocean", e: "💎", v: { bTheme: "sky", bBand: "color", bBg: "gradient", bHead: "banner", bEmoji: "💎", bShadow: "lift" } },
+  { name: "Cocoa", e: "🔥", v: { bTheme: "cocoa", bBand: "light", bFont: "slab", bBg: "planks", bFrame: "thin", bEmoji: "🔥" } },
+  { name: "Minimal", e: "", v: { bTheme: "white", bShape: "square", bQty: "small", bNames: 1 } }
+];
+const btMix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
+const btLook = () => {
+  const T0 = Object.assign({}, BT_THEMES[st.bTheme] || BT_THEMES.cream), band = BT_BANDS[st.bBand] ? st.bBand : "dark";
+  if (/^#[0-9a-f]{6}$/i.test(st.bAccent || "")) T0.acc = st.bAccent;
+  const T = Object.assign({}, T0);
+  // the price band (and the ratio pills): dark ink, the theme's colour, or light with a thin line under it
+  T.band = band === "color" ? T0.acc : band === "light" ? T0.chip : T0.ink;
+  T.bandFg = band === "color" ? "#ffffff" : band === "light" ? T0.ink : T0.dark ? T0.bg : "#ffffff";
+  T.bandLine = band === "light"; T.r = (BT_SHAPES[st.bShape] || BT_SHAPES.round).r; T.bgp = BT_BGS[st.bBg] ? st.bBg : "plain";
+  T.qty = st.bQty || "big"; T.price = st.bPrice || "band"; T.names = !!st.bNames; T.lift = st.bShadow === "lift";
+  T.frame = st.bFrame || "none"; T.head = st.bHead || "plain"; T.emoji = st.bEmoji || ""; T.cols = Math.max(0, Math.min(6, +st.bCols || 0));
+  return T;
+};
+/** a frame around the whole picture: thin, double, or stitched like a fabric label */
+function btFrame(T, W, H, U, M) {
+  if (!T.frame || T.frame === "none") return;
+  ctx.save(); ctx.strokeStyle = T.frame === "stitch" ? T.acc : T.dark ? "rgba(255,255,255,.35)" : T.ink;
+  const box = (o, lw, rad) => { ctx.lineWidth = lw; rr(o, o, W - 2 * o, H - 2 * o, rad); ctx.stroke(); };
+  if (T.frame === "thin") { ctx.globalAlpha = .55; box(M * .38, Math.max(3, U * .012), U * .05); }
+  else if (T.frame === "double") { ctx.globalAlpha = .6; box(M * .25, Math.max(4, U * .016), U * .06); box(M * .55, Math.max(2, U * .007), U * .04); }
+  else if (T.frame === "stitch") { ctx.setLineDash([U * .055, U * .04]); ctx.lineCap = "round"; box(M * .4, Math.max(4, U * .016), U * .06); }
+  ctx.restore();
+}
+/** the paper's pattern, faint, under everything */
+function btPattern(T, W, H, U) {
+  if (T.bgp === "plain") return;
+  ctx.save(); ctx.fillStyle = T.line; ctx.strokeStyle = T.line;
+  if (T.bgp === "dots") { const g = U * .16, r = Math.max(2, g * .09); ctx.globalAlpha = .9; for (let y = g / 2; y < H; y += g) for (let x = (Math.round(y / g) % 2 ? g / 2 : 0) + g / 4; x < W; x += g) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
+  else if (T.bgp === "check") { const g = U * .22; ctx.globalAlpha = .32; for (let x = 0; x < W; x += g * 2) ctx.fillRect(x, 0, g, H); for (let y = 0; y < H; y += g * 2) ctx.fillRect(0, y, W, g); }
+  else if (T.bgp === "stripes") { const g = U * .14; ctx.globalAlpha = .55; ctx.lineWidth = g * .38; for (let x = -H; x < W; x += g) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); } }
+  else if (T.bgp === "stars") { const g = U * .3; let k = 0; for (let y = g / 2; y < H; y += g, k++) for (let x = (k % 2 ? g / 2 : 0) + g / 4; x < W; x += g) { ctx.globalAlpha = (x * 7 + y * 3) % 5 < 2 ? .5 : .9; starShape(x, y, g * (((x + y) % 3) ? .09 : .13), T.line); } }
+  else if (T.bgp === "planks") { const g = U * .3, lw = Math.max(2, U * .012); ctx.globalAlpha = .9; ctx.lineWidth = lw; let k = 0;
+    for (let y = g; y < H + g; y += g, k++) { ctx.fillRect(0, y - lw / 2, W, lw); for (let x = (k % 3) * g * 1.3 + g * .8; x < W; x += g * 3.9) ctx.fillRect(x, y - g, lw, g); } }
+  else if (T.bgp === "gradient") { const gr = ctx.createLinearGradient(0, 0, W * .3, H); gr.addColorStop(0, T.bg); gr.addColorStop(1, btMix(T.bg, T.acc, T.dark ? .3 : .26)); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H); }
+  ctx.restore();
+}
 /** "3500", "12.5k", "150k", "1.2m" — short, like on Discord */
 function btShort(v) {
   if (!(v > 0)) return "";
@@ -3134,15 +3315,19 @@ function btPrice(w) {
 /** a rounded label: { x, y (top), h, w } → background + edge */
 function btChip(x, y, w, hh, bg, edge) { rr(x, y, w, hh, hh / 2); ctx.fillStyle = bg; ctx.fill(); if (edge) { ctx.lineWidth = Math.max(1.5, hh * .045); ctx.strokeStyle = edge; ctx.stroke(); } }
 function btTile(w, x, y, S, T, kind) {
-  const oos = !!w.oos, r = S * .07, bandH = S * .22;
-  const top = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;
+  const oos = !!w.oos, r = S * (T.r || .07), bandH = S * .22;
+  const top0 = kind === "sale" ? btPrice(w) : kind === "trade" && hasRatio(w) ? { ratio: 1 } : null;
+  // Design → Price: on a band across the top (default), as a small badge over the picture, or not shown (sale only)
+  const pmode = kind === "sale" ? T.price || "band" : "band", top = pmode === "band" ? top0 : null, badge = pmode === "badge" ? top0 : null;
+  if (T.lift && !oos) { ctx.save(); ctx.shadowColor = T.dark ? "rgba(0,0,0,.55)" : "rgba(70,45,15,.22)"; ctx.shadowBlur = S * .07; ctx.shadowOffsetY = S * .025; rr(x, y, S, S, r); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore(); }
   // the square
-  rr(x, y, S, S, r); ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = Math.max(2, S * .007); ctx.strokeStyle = T.line; ctx.stroke();
+  rr(x, y, S, S, r); if (T.bgp && T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = Math.max(2, S * .007); ctx.strokeStyle = T.line; ctx.stroke();
   // top band: the price (or the ratio), white on dark, across the whole square
   if (top) {
     ctx.save(); rr(x, y, S, S, r); ctx.clip();
-    ctx.fillStyle = oos ? T.mut : T.ink; ctx.fillRect(x, y, S, bandH);
-    const fg = T.dark ? T.bg : "#ffffff", cy = y + bandH / 2 + 1, ps = S * .155;
+    ctx.fillStyle = oos ? T.mut : T.band || T.ink; ctx.fillRect(x, y, S, bandH);
+    if (T.bandLine) { ctx.fillStyle = T.line; ctx.fillRect(x, y + bandH - Math.max(2, S * .007), S, Math.max(2, S * .007)); }
+    const fg = oos ? "#ffffff" : T.bandFg || (T.dark ? T.bg : "#ffffff"), cy = y + bandH / 2 + 1, ps = S * .155;
     if (top.ratio) {
       const t = fmtRt(num(w.rb)) + " : " + fmtRt(num(w.ra)), g = giveItem(w), parts = giveParts(g).slice(0, 3), iz = bandH * .78;
       const iw = parts.length ? iz * (1 + (parts.length - 1) * .62) + S * .03 : 0, tw = Math.min(measure(t, "800", ps), S * .92 - iw), x0 = x + (S - tw - iw) / 2;
@@ -3163,11 +3348,29 @@ function btTile(w, x, y, S, T, kind) {
   // the picture, in the room left under the band
   const t0 = (top ? bandH : 0) + capH, q = num(w.q), qS = S * .2;
   ctx.save(); rr(x, y, S, S, r); ctx.clip(); if (oos) ctx.globalAlpha = .25;
-  const room = S - t0, iz = Math.min(S * .74, room * .86);
-  icon(picState(w), w.e, x + S * .5, y + t0 + room * .46, iz, 1);
+  const room = S - t0, iz = Math.min(S * .74, room * .86) * (badge ? .9 : 1);
+  icon(picState(w), w.e, x + S * .5, y + t0 + room * (badge ? .52 : .46), iz, 1);
   ctx.restore();
-  // quantity: bottom-right, big, dark — a soft light halo keeps it readable over the picture
-  if (q > 0 && !oos) {
+  // the price as a badge in the top-left corner
+  if (badge && !badge.ratio) {
+    const t = badge.unit === "mp" ? badge.t + "MP" : badge.t, ps = S * .11, iw = badge.unit === "mp" ? 0 : ps * 1.1, tw = Math.min(measure(t, "800", ps), S * .7), bh = ps * 1.75, bw = tw + iw + ps * 1.1, bx = x + S * .05, by = y + S * .05;
+    rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = oos ? T.mut : T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+    txt(t, bx + ps * .55, by + bh / 2 + 1, { f: "800", s: ps, c: oos ? "#fff" : T.bandFg, maxW: S * .7 });
+    const cx = bx + ps * .55 + tw + iw * .55, cy = by + bh / 2;
+    if (badge.unit === "coin") coin(cx, cy, ps * .42); else if (badge.unit === "ring") ringIcon(cx, cy, ps * .48); else if (badge.unit === "blanket") blanketIcon(cx, cy, ps * .45);
+  }
+  // the item's name, small, bottom-left (Design → Quantity → Names)
+  const showName = T.names && !named && !oos;
+  if (showName) txt(pName(w), x + S * .06, y + S - S * .075, { f: "700", s: S * .075, c: T.mut, maxW: q > 0 && T.qty !== "none" ? S * .5 : S * .88 });
+  // quantity: big in the corner (default), a badge, small "×50", or not shown
+  if (q > 0 && !oos && T.qty === "badge") {
+    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .12, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = y + S - S * .05 - bh;
+    rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+    txt(t, bx + bw / 2, by + bh / 2 + 1, { f: "800", s: qs, c: T.bandFg, al: "center", maxW: S * .6 });
+  } else if (q > 0 && !oos && T.qty === "small") {
+    const t = "×" + (q < 1e4 ? String(Math.round(q)) : fmt(q));
+    txt(t, x + S - S * .06, y + S - S * .075, { f: "800", s: S * .1, c: T.ink, al: "right" });
+  } else if (q > 0 && !oos && T.qty !== "none") {
     const t = q < 1e4 ? String(Math.round(q)) : fmt(q), bx = x + S - S * .06, by = y + S - S * .055;
     ctx.save(); font("800", qS); let z = qS; while (ctx.measureText(t).width > S * .8 && z > qS * .6) { z--; font("800", z); }
     ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
@@ -3176,7 +3379,7 @@ function btTile(w, x, y, S, T, kind) {
   }
   // a short note: bottom-left, small
   const note = (w.note || "").trim();
-  if (note && !oos) txt(note, x + S * .06, y + S - S * .09, { f: "700", s: S * .085, c: T.mut, maxW: S * .42 });
+  if (note && !oos) txt(note, x + S * .06, y + S - S * (showName ? .17 : .09), { f: "700", s: S * .085, c: T.mut, maxW: S * .42 });
   // sold out / no longer needed: a full-width band across the middle, strong colour, big letters
   if (oos) {
     const lab = st.type === "achat" || kind === "trade" || kind === "tq" ? "NOT NEEDED" : kind === "have" ? "GONE" : "SOLD OUT";
@@ -3200,7 +3403,11 @@ function cvFit(W, H) {
   return k;
 }
 function drawBeta() {
-  const T = BT_THEMES[st.bTheme] || BT_THEMES.cream;
+  PF = (BT_FONTS[st.bFont] || BT_FONTS.bold).css;
+  try { return drawBeta0(); } finally { PF = null; }
+}
+function drawBeta0() {
+  const T = btLook();
   const type = st.type || "trade", trade = type === "trade";
   const wants = sortedWants(), have = trade ? haveList() : [];
   const TT = totals();
@@ -3226,6 +3433,7 @@ function drawBeta() {
   for (; C < 10; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.55 || C >= most) break; }
   // no lonely square on the last row: one more column if the picture doesn't get too flat
   if (!grouped && C >= 2 && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
+  if (T.cols) C = Math.max(1, Math.min(T.cols, most));   // Design → Squares → Size: the columns you chose
   // few items: bigger squares, so the picture is never small (Discord doesn't enlarge it)
   S = Math.max(300, Math.floor((1040 - 2 * M - (C - 1) * G) / C));
   const W = C * S + (C - 1) * G + 2 * M, IW = W - 2 * M;
@@ -3238,10 +3446,12 @@ function drawBeta() {
   const pS = U * .11, tS = title ? fit(title, "800", U * .27, IW, U * .15) : 0, kS = U * .12;
   // title on the left, your name on the right of it; the type label under the title
   const uS = pS * 1.1, uW = user ? measure(user, "700", uS) : 0;
-  const tS2 = title ? fit(title, "800", tS, IW - (user ? uW + U * .2 : 0), U * .14) : 0, ph = pS * 1.8;
+  const head = T.head, hp = head === "banner" ? U * .075 : 0, titleE = title && T.emoji ? T.emoji + " " + title : title;
+  const tS2 = title ? fit(titleE, "800", tS, (head === "center" ? IW : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
   // a title says it already ("Shop open"): no SELLING label under it
   const showType = !title;
-  let H = M + (title ? tS * 1.12 : 0) + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
+  const headH = !title ? 0 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06 : tS * 1.12;
+  let H = M + headH + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
   const secS = U * .11, secH = secS * 2.3;
   if (have.length) H += secH + Math.ceil(have.length / C) * (S + G) + U * .06;
   if (trade && (!grouped || !have.length)) H += secH;
@@ -3269,10 +3479,20 @@ function drawBeta() {
   /* paper */
   ctx.globalAlpha = 1; ctx.shadowColor = "transparent";
   ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
+  btPattern(T, W, H, U);
 
   /* head: title, then the type and your name */
   let y = M;
-  if (title) { const cy = y + tS * .55; txt(title, M, cy, { f: "800", s: tS2, c: T.ink }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" }); y += tS * 1.12; }
+  if (title && head === "banner") {
+    // the title on a band of the price colour, your name at its right end
+    rr(M, y, IW, tS * 1.12 + 2 * hp, U * .06); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+    const cy = y + hp + tS * .58; txt(titleE, M + hp * 1.3, cy, { f: "800", s: tS2, c: T.bandFg });
+    if (user) { ctx.save(); ctx.globalAlpha = .82; txt(user, W - M - hp * 1.3, cy, { f: "700", s: uS, c: T.bandFg, al: "right" }); ctx.restore(); }
+    y += headH;
+  } else if (title && head === "center") {
+    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.ink, al: "center" }); y += tS * 1.12;
+    if (user) { txt(user, W / 2, y + uS * .7, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.7; }
+  } else if (title) { const cy = y + tS * .55; txt(titleE, M, cy, { f: "800", s: tS2, c: T.ink }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" }); y += tS * 1.12; }
   if (kick) { txt(kick, M, y + kS * .6, { f: "600", s: kS, c: T.mut, maxW: IW }); y += kS * 1.5; }
   if (!showType) y += U * .15;
   else {
@@ -3297,8 +3517,8 @@ function drawBeta() {
       font("800", gH); const a = fmtRt(num(g.rb)), b = fmtRt(num(g.ra));
       let x = M; ctx.save();
       const bw = measure(a + " : " + b, "800", gH) + iz * (1 + (parts.length - 1) * .62) + gH * 1.6;
-      rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = T.ink; ctx.fill(); ctx.restore();
-      x += gH * .6; x += txt(a + " : " + b, x, cy + 1, { f: "800", s: gH, c: T.dark ? T.bg : "#ffffff" });
+      rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); } ctx.restore();
+      x += gH * .6; x += txt(a + " : " + b, x, cy + 1, { f: "800", s: gH, c: T.bandFg });
       parts.forEach((it, i) => icon(picState(it), it.e, x + gH * .3 + iz / 2 + i * iz * .62, cy, iz, 1));
       let x2 = M + bw + gH * .5;
       if (g.bulk) txt(fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + " → " + fmtR(num(g.bulk.rb)) + " : " + fmtR(num(g.bulk.ra)), x2, cy + 1, { f: "700", s: gH * .72, c: T.acc, maxW: W - M - x2 });
@@ -3312,7 +3532,7 @@ function drawBeta() {
   if (cta) { y += U * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.ink, al: "center" }); y += ctaS * 1.12; }
   if (panH) {
     y += U * .16;
-    rr(M, y, IW, panH + 2 * pp, U * .07); ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
+    rr(M, y, IW, panH + 2 * pp, U * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
     let py = y + pp;
     if (showTot) {
       const cy1 = py + tot1 * .55, cy2 = cy1 + tot1 * .55 + tot2 * .95;
@@ -3344,6 +3564,7 @@ function drawBeta() {
   }
   if (sub) { y += U * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
   txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.mut, al: "center", maxW: IW });
+  btFrame(T, W, H, U, M);
 
   const mc = $("#miniCv"); if (mc) { const k = mc.width / W; if (mc.height !== Math.round(H * k)) mc.height = Math.round(H * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
   $("#pvSize").textContent = cv.width + " × " + cv.height + " px · " + C + (C > 1 ? " columns" : " column") + (mpMissing().length ? " · ⏳ max prices loading" : "");
@@ -3352,15 +3573,121 @@ function drawBeta() {
 function draw() {
   const t = performance.now(); drawDirty = false;
   // the cost counted up to the next frame: the phone paints the canvas after the script, and that part is the heavy one
-  try { return st.betaOff ? drawClassic() : drawBeta(); } finally { drawEnd = performance.now(); drawCost = drawEnd - t; requestAnimationFrame(() => { const n = performance.now(); if (n - t < 2000) { drawCost = n - t; drawEnd = n; } }); }
+  try { return st.betaOff ? drawClassic() : drawBeta(); } finally { pvCvFit(); drawEnd = performance.now(); drawCost = drawEnd - t; requestAnimationFrame(() => { const n = performance.now(); if (n - t < 2000) { drawCost = n - t; drawEnd = n; } }); }
 }
-/* the beta switch and the colours, above the picture */
+/* Preview → Design: a full-screen editor — the picture on top (always whole), one row of choices, the topics at the
+   bottom (Colours, Texts, Font…). One topic at a time: nothing piled up, each choice seen at a glance. */
+let PVTAB = "pic", DCAT = "colours";
+function pvFit() {
+  const p = $("#preview"); if (!p) return;
+  const des = p.dataset.pv === "design", phone = innerWidth < 1000, nav = $("#tabbar");
+  // phone: fixed editor over the page, the page itself held still while it's open
+  document.documentElement.classList.toggle("pvlock", des && phone && document.body.dataset.tab === "prev");
+  if (nav) p.style.setProperty("--navH", nav.offsetHeight + "px");
+  if (des && !phone) p.style.setProperty("--pvH", Math.max(440, innerHeight - 24) + "px"); else p.style.removeProperty("--pvH");
+  pvCvFit();
+}
+/** the picture fitted whole in the stage (Design), or back to its normal size (Picture) */
+function pvCvFit() {
+  const c = $("#cv"), box = c && c.parentElement, p = $("#preview"); if (!c || !box || !p) return;
+  if (p.dataset.pv !== "design") { c.style.width = c.style.height = ""; return; }
+  const b = box.getBoundingClientRect(), bw = b.width - 20, bh = b.height - 20; if (bw < 20 || bh < 20) return;
+  const k = Math.min(bw / c.width, bh / c.height);
+  c.style.width = Math.floor(c.width * k) + "px"; c.style.height = Math.floor(c.height * k) + "px";
+}
+addEventListener("resize", debounce(pvFit, 80));
+function pvTab(t) {
+  PVTAB = t; $("#preview").dataset.pv = t;
+  $$("#pvTabs button").forEach(b => b.classList.toggle("on", b.dataset.pv === t));
+  betaBar(); pvFit(); scheduleDraw(); requestAnimationFrame(pvCvFit);
+}
+$$("#pvTabs button").forEach(b => b.onclick = () => pvTab(b.dataset.pv));
+function fontReady() { const F = BT_FONTS[st.bFont]; if (F && st.bFont !== "bold" && document.fonts && document.fonts.load) document.fonts.load("700 40px " + F.css.split(",")[0]).then(scheduleDraw).catch(() => {}); }
+// the texts and the Classic look's paper and layout live in Design; kept in a hidden holder while not shown (never lost)
+const D_HOLD = h("div", { hidden: true }), D_KEEP = [$("#pvTexts .pvt"), $("#themes") && $("#themes").closest(".card"), $("#layouts") && $("#layouts").closest(".card")].filter(Boolean);
+D_KEEP.forEach(n => D_HOLD.append(n)); document.body.append(D_HOLD);
+const DESIGN_KEYS = ["betaOff", "theme", "layout"].concat(BT_KEYS);
 function betaBar() {
-  const bar = $("#betaBar"); if (!bar) return; bar.textContent = "";
-  const seg = (opts, cur, set) => h("div", { class: "seg" }, opts.map(([v, l]) => h("button", { class: cur === v ? "on" : "", onclick: () => { set(v); betaBar(); changed(); scheduleDraw(); renderStyle(); } }, l)));
-  bar.append(seg([["new", "New look"], ["old", "Classic"]], st.betaOff ? "old" : "new", v => { st.betaOff = v === "old"; }));
-  if (!st.betaOff) bar.append(h("div", { class: "lbl" }, "Sort the items by"), seg([["qty", "Quantity"], ["price", "Price"]], sortKey(), v => { st.sort = v; st.sortV = 1; }));
-  if (!st.betaOff) bar.append(seg(Object.entries(BT_THEMES).map(([k, t]) => [k, t.name]), st.bTheme && BT_THEMES[st.bTheme] ? st.bTheme : "cream", v => { st.bTheme = v; }));
+  const box = $("#pvDesign"); if (!box) return;
+  fontReady();
+  if (PVTAB !== "design") return;
+  D_KEEP.forEach(n => D_HOLD.append(n));
+  box.textContent = "";
+  const pick = (k, v) => { st[k] = v; fontReady(); betaBar(); changed(); scheduleDraw(); renderStyle(); };
+  const chip = (on, onclick, vis, label) => h("button", { type: "button", class: "dchip" + (on ? " on" : ""), onclick, "aria-pressed": on ? "true" : "false" }, vis, h("span", null, label));
+  const row = list => h("div", { class: "drow" + (list.length > 5 ? " grid" : "") }, list);
+  const lrow = (label, list) => h("div", { class: "dgrp" }, h("h5", null, label), row(list));
+  const opts = (k, def, list, vis) => list.map(([v, n, ...x]) => chip((st[k] === undefined || st[k] === "" ? def : st[k]) === v, () => pick(k, v), vis(v, ...x), n));
+  const glyph = (t, css) => h("i", { class: "dfont", style: css || "" }, t);
+  const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", T = BT_THEMES[th], L = btLook();
+  const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "Look"]]
+    : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["sort", "Sort"], ["more", "Look"]];
+  if (!cats.some(c => c[0] === DCAT)) DCAT = cats[0][0];
+  const O = h("div", { class: "dopts" });
+  const pat = { plain: "none", gradient: `linear-gradient(160deg,transparent 30%,${L.acc}55)`, dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)`, stars: `radial-gradient(circle at 30% 30%,${L.line} 1.6px,transparent 2.4px) 0 0/12px 12px`, planks: `linear-gradient(${L.line} 1.5px,transparent 1.5px) 0 0/100% 12px` };
+  if (DCAT === "presets") {
+    O.append(h("p", { class: "dhint" }, "One tap sets a whole look — then change anything you like in the other topics."));
+    O.append(row(BT_PRESETS.map(P => {
+      const v = P.v, t = BT_THEMES[v.bTheme || "cream"], acc = v.bAccent || t.acc, bd = v.bBand === "color" ? acc : v.bBand === "light" ? t.chip : t.ink;
+      const nz = x => x === undefined || x === "" || x === 0 ? undefined : x, on = BT_KEYS.every(k => nz(st[k]) === nz(v[k]));
+      return chip(on, () => { BT_KEYS.forEach(k => delete st[k]); Object.assign(st, v); fontReady(); betaBar(); changed(); scheduleDraw(); },
+        h("i", { class: "dsw", style: `background:${(pat[v.bBg || "plain"] || "none").replace(L.line, t.line).replace(L.acc, acc)};background-color:${t.bg}` }, h("b", { style: `background:${t.cell};--bd:${bd};--k:${t.ink};--l:${t.line};border-radius:${v.bShape === "bubble" ? 9 : v.bShape === "square" ? 1 : 5}px` }), P.e ? h("em", { class: "dem" }, P.e) : null), P.name);
+    })));
+  }
+  else if (DCAT === "colours") {
+    O.append(lrow("Theme", Object.entries(BT_THEMES).map(([k, t]) => {
+      const bd = st.bBand === "color" ? (st.bAccent || t.acc) : st.bBand === "light" ? t.chip : t.ink;
+      return chip(th === k, () => pick("bTheme", k), h("i", { class: "dsw", style: `background:${t.bg}` }, h("b", { style: `background:${t.cell};--bd:${bd};--k:${t.ink};--l:${t.line}` })), t.name);
+    })));
+    // the accent: the price band (in "Colour"), badges, stitches, the glow — choosing one puts the band in colour
+    const cur = st.bAccent || "";
+    O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent colour"), h("div", { class: "ddots" },
+      h("button", { type: "button", class: "ddot def" + (!cur ? " on" : ""), style: `--c:${BT_THEMES[th].acc}`, title: "The theme's own", onclick: () => pick("bAccent", "") }, "A"),
+      BT_ACCENTS.map(c => h("button", { type: "button", class: "ddot" + (cur === c ? " on" : ""), style: `--c:${c}`, "aria-label": c, onclick: () => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; pick("bAccent", c); } })),
+      h("label", { class: "ddot pick", title: "Any colour" }, "+", h("input", { type: "color", value: cur || BT_THEMES[th].acc, oninput: e => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; st.bAccent = e.target.value; changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
+  }
+  else if (DCAT === "band") {
+    O.append(lrow("Where", opts("bPrice", "band", [["band", "Band"], ["badge", "Badge"], ["none", "Hidden"]], v => h("i", { class: "dpv" }, h("span", null, v !== "none" ? h("s", { class: v }) : null)))));
+    O.append(lrow("Colour", Object.entries(BT_BANDS).map(([k, n]) => {
+      const bd = k === "color" ? T.acc : k === "light" ? T.chip : T.ink;
+      return chip((st.bBand || "dark") === k, () => pick("bBand", k), h("i", { class: "dmini band", style: `background:${T.bg};--r:6px;--bd:${bd};--bl:${k === "light" ? T.line : bd};--c:${T.cell};--l:${T.line}` }), n);
+    })));
+  }
+  else if (DCAT === "qty") {
+    O.append(lrow("Quantity", opts("bQty", "big", [["big", "Big", "50"], ["badge", "Badge", "50"], ["small", "Small", "×50"], ["none", "Hidden", "–"]], (v, g) => v === "badge" ? h("i", { class: "dfont" }, h("span", { class: "qpill" }, g)) : glyph(g, v === "small" ? "font-size:15px" : v === "big" ? "font-size:26px;font-weight:800" : ""))));
+    O.append(lrow("Item names", opts("bNames", 0, [[0, "Off", "🍰"], [1, "On", "🍰"]], (v, g) => h("i", { class: "dfont dname" + (v ? " on" : "") }, g))));
+  }
+  else if (DCAT === "frame") O.append(row(opts("bFrame", "none", [["none", "None"], ["thin", "Thin"], ["double", "Double"], ["stitch", "Stitched"]], v => h("i", { class: "dframe f-" + v, style: `--a:${L.acc}` }))));
+  else if (DCAT === "font") O.append(row(Object.entries(BT_FONTS).map(([k, F]) => chip((st.bFont || "bold") === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "150k"), F.name))));
+  else if (DCAT === "shape") {
+    O.append(lrow("Corners", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `--r:${Math.round(S.r * 34)}px` }), S.name))));
+    O.append(lrow("Size", opts("bCols", 0, [[0, "Auto", "A"], [2, "Big", "2"], [3, "Medium", "3"], [4, "Small", "4"]], (v, g) => glyph(v ? g + " ▦" : "Auto", "font-size:" + (v ? 16 : 15) + "px"))));
+    O.append(lrow("Shadow", opts("bShadow", "", [["", "Flat"], ["lift", "Lifted"]], v => h("i", { class: "dmini" + (v ? " lift" : ""), style: "--r:6px" }))));
+  }
+  else if (DCAT === "bg") O.append(row(Object.entries(BT_BGS).map(([k, n]) => chip((st.bBg || "plain") === k, () => pick("bBg", k), h("i", { style: `background:${pat[k]};background-color:${L.bg}` }), n))));
+  else if (DCAT === "sort") O.append(row([["qty", "Quantity", "123"], ["price", "Price", "150k"]].map(([k, n, ic]) => chip(sortKey() === k, () => { st.sortV = 1; pick("sort", k); }, h("i", { class: "dfont" }, ic), n))));
+  else if (DCAT === "texts") {
+    if (!st.betaOff) {
+      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["banner", "Banner"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band}` }, h("b"), h("u")))));
+      O.append(h("div", { class: "dgrp" }, h("h5", null, "Next to the title"), h("div", { class: "ddots emo" }, BT_EMOJIS.map(e => h("button", { type: "button", class: "ddot" + ((st.bEmoji || "") === e ? " on" : ""), onclick: () => pick("bEmoji", e) }, e || "∅")))));
+    }
+    if (D_KEEP[0]) O.append(h("div", { class: "dgrp dtexts" }, h("h5", null, "Texts"), D_KEEP[0]));
+  }
+  else if (DCAT === "paper") { if (D_KEEP[1]) O.append(D_KEEP[1]); }
+  else if (DCAT === "layout") { if (D_KEEP[2]) O.append(D_KEEP[2]); }
+  else if (DCAT === "more") {
+    O.append(h("p", { class: "dhint" }, "New look: squares made for Discord. Classic: the first style of the site."),
+      row([["new", "New look", "✨"], ["old", "Classic", "📄"]].map(([k, n, ic]) => chip((st.betaOff ? "old" : "new") === k, () => pick("betaOff", k === "old"), h("i", { class: "dfont" }, ic), n))));
+    const others = STATE.list.filter(p => p !== st);
+    O.append(h("div", { class: "dfoot" },
+      others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
+      h("button", { type: "button", class: "btn dashed", onclick: () => { BT_KEYS.forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")));
+  }
+  const C = h("div", { class: "dcats", role: "tablist" }, cats.map(([k, n]) => h("button", { type: "button", class: DCAT === k ? "on" : "", role: "tab", onclick: () => { DCAT = k; betaBar(); pvCvFit(); } }, n)));
+  box.append(O, C);
+  // the chosen topic stays in sight in the strip
+  const on = C.querySelector(".on"); if (on) requestAnimationFrame(() => { C.scrollLeft = Math.max(0, on.offsetLeft - C.clientWidth / 2 + on.offsetWidth / 2); });
+  requestAnimationFrame(pvCvFit);
 }
 
 /* ---------- data helpers ---------- */
@@ -4042,6 +4369,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (typeof pvFit === "function") pvFit();
   if (t === "prev") draw();
   if (t === "order") renderOrder();
   if (t === "hist") renderHist();
@@ -6457,39 +6785,69 @@ function pickSet(w, q) {
   else lines = Ls.concat([all ? { raw: cleanLine(pName(w)), name: pName(w), q: 1, qGuess: true, pick: w.uid } : { raw: cleanLine(pName(w)) + " x" + q, name: pName(w), q, qEdit: 1, pick: w.uid }]);
   orderSet(lines); orderDraftSoon();
 }
+/* Tap my items: a tap picks an item (all of it, until you write a number); its box opens under it to write how many.
+   ✕ takes it out. The order lines below follow. */
 function renderPick() {
   const box = $("#oPick"); if (!box || box.hidden) return;
-  // typing in the picker: don't rebuild it under your finger
+  // typing a number in the picker: don't rebuild it under your finger
   if (box.contains(document.activeElement) && /^(?:INPUT)$/.test(document.activeElement.tagName)) { pickSum(); return; }
+  const keepY = scrollY;
   box.textContent = "";
   const items = postItems();
   if (!items.length) { box.append(h("p", { class: "hint" }, "Your post has no items yet — add some in Items.")); return; }
-  const dq = h("input", { class: "inp", value: SETTINGS.pickQ || "", inputMode: "numeric", placeholder: "all", "aria-label": "Quantity of each tap", oninput: () => { SETTINGS.pickQ = dq.value.replace(/[^\d]/g, ""); saveSettings(); } });
   const fi = h("input", { class: "inp", type: "search", value: PK.f, placeholder: "Find in my post…", "aria-label": "Find in my post", oninput: () => { PK.f = fi.value; pickFilter(); } });
-  box.append(h("div", { class: "pkbar" },
-    h("label", { class: "pkq" }, h("span", null, "Each tap"), dq, h("small", null, "empty = all")),
-    fi));
+  if (items.length > 6) box.append(h("div", { class: "pkbar" }, fi));
   const grid = h("div", { class: "pkgrid" });
+  let focusEl = null;
   items.forEach(w => {
-    const q = pickQ(w), on = pickLines(w).length > 0, trade = st.type === "trade";
+    const q = pickQ(w), mine = pickLines(w), on = mine.length > 0, trade = st.type === "trade", stock = Math.round(num(w.q)) || 0;
+    const auto = on && mine[0]._auto > 0;   // no number written: all of it (or not known yet)
     const sub = trade ? (num(w.rb) ? ratioLabel(w.ra, w.rb) : "") : num(w.p) ? (w.pu === "xmp" ? fmtR(num(w.p)) + "×MP" : fmtP(unitPrice(w)) + " ea") : "";
-    const t = h("button", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)), title: pName(w), onclick: () => {
-      if (on) pickSet(w, 0);
-      else { const d = Math.round(num(SETTINGS.pickQ)); pickSet(w, d > 0 ? d : "all"); }
+    const t = h("div", { class: "tile pk" + (on ? " on" : "") + (w.oos ? " oos" : ""), "data-k": norm(pName(w)) });
+    let qi = null;
+    const main = h("button", { type: "button", class: "pkmain", title: pName(w), onclick: () => {
+      if (Date.now() < (PK.quiet || 0)) return;
+      if (on) { if (qi) qi.focus(); return; }
+      PK.focus = w.uid; pickSet(w, "all");
     } }, thumb(itemState(w), w.e), h("b", null, pName(w)), sub ? h("small", null, sub) : null,
-      num(w.q) ? h("i", { class: "pkst" }, fmt(num(w.q))) : null,
-      on ? h("span", { class: "pkn" }, "×" + fmt(q)) : null);
+      stock ? h("i", { class: "pkst" }, fmt(stock)) : null);
+    t.append(main);
+    if (on) {
+      // (only while it is still picked: the box losing focus after ✕ must not put the item back)
+      const set = v => { if (!pickLines(w).length) return; let n = Math.round(num(v)) || 0; if (stock > 0) n = Math.min(n, stock); pickSet(w, n > 0 ? n : "all"); };
+      const go = debounce(() => set(qi.value), 350);
+      qi = h("input", { class: "pkqi", inputMode: "numeric", enterKeyHint: "done", value: auto ? "" : String(q), placeholder: stock ? "All · " + fmt(stock) : "How many?", "aria-label": "How many " + pName(w),
+        oninput: () => { qi.value = qi.value.replace(/[^\d]/g, ""); go(); },
+        onchange: () => { set(qi.value); },
+        onblur: () => { if (stock > 0 && num(qi.value) > stock) { qi.value = String(stock); set(stock); } },
+        onkeydown: e => { if (e.key === "Enter") qi.blur(); } });
+      // ✕ acts on touch-down: a tap while the number box is open would first close the keyboard and rebuild the list,
+      // and the tap got lost — now the box keeps its focus until the item is out
+      // (the tap's own "click" that follows lands on the item under it once the list is redrawn: ignored for a moment)
+      const out = e => { e.preventDefault(); e.stopPropagation(); if (!pickLines(w).length) return; PK.quiet = Date.now() + 600; pickSet(w, 0);
+        const a = document.activeElement; if (a && box.contains(a)) a.blur(); renderPick(); };
+      t.append(h("label", { class: "pkctl" }, qi), h("button", { type: "button", class: "pkx", "aria-label": "Take out " + pName(w), onpointerdown: out, onclick: out }, "✕"));
+      if (PK.focus === w.uid) focusEl = qi;
+    }
     grid.append(t);
   });
   box.append(grid, h("div", { class: "pksum", id: "pkSum" }));
   pickFilter(); pickSum();
+  if (Math.abs(scrollY - keepY) > 2) scrollTo(0, keepY);
+  // a fresh pick: its number box ready to type in
+  if (focusEl) { PK.focus = null; requestAnimationFrame(() => { try { focusEl.focus({ preventScroll: true }); } catch (e) { focusEl.focus(); } }); }
 }
 setTimeout(() => setOMode(OM()), 0);
 function pickFilter() { const f = norm(PK.f || ""); $$("#oPick .tile.pk").forEach(t => { t.hidden = !!f && !t.dataset.k.includes(f); }); }
 function pickSum() {
   const el = $("#pkSum"); if (!el) return;
   const n = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).length;
-  el.textContent = n ? plural(n, "item") + " picked — set the quantities in the lines below" + (st.type !== "trade" && ORDER.total ? " · total " + fmt(Math.round(ORDER.total)) : "") : "Tap the items they want. Tap again to take one out.";
+  el.textContent = "";
+  if (!n) { el.append("Tap the items they want, then write how many under each (empty = all of it)."); return; }
+  const pcs = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).reduce((a, L) => a + pickQ(L.r.w), 0);
+  el.append(h("span", null, h("b", null, plural(n, "item")), " · " + fmt(pcs) + " pieces" + (st.type !== "trade" && ORDER.total ? " · " + fmt(Math.round(ORDER.total)) + " coins" : "")),
+    h("button", { type: "button", class: "btn sm", onclick: () => { const o = $("#orderOut"); if (o) o.scrollIntoView({ behavior: "smooth", block: "start" }); } }, "See the order ↓"),
+    h("button", { type: "button", class: "btn sm dashed", onclick: () => { orderSet((ORDER.lines || []).filter(L => !(L.r && L.r.w))); orderDraftSoon(); } }, "Clear"));
 }
 $("#orderClear").onclick = () => { $("#orderIn").value = ""; ORDER.text = ""; ORDER.prev = []; ORDER.tmpOff = false; renderOrder(); };
 
@@ -7480,7 +7838,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 03:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 10:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7499,7 +7857,7 @@ function renderMeMenu() {
       // the inventory: a round button next to the profile
       h("button", { class: "meinv", type: "button", role: "menuitem", "aria-label": "Inventory", title: invAny() ? "Inventory · " + fmt(invCount()) + " items" : "Inventory — your barn & silo", onclick: () => { closeMe(); tab("inv"); } }, h("span", null, "📦"), h("small", null, "Inventory"))),
     go("🕘", "History & stats", HIST.length ? fmt(HIST.length) + " deals" + (S ? " · " + short(Math.round(S.in)) + " coins in" : "") : "Your deals, and what they add up to", () => tab("hist")),
-    go("🎨", "Style & backup", "Paper, layout, texts · backup of everything", () => tab("style")),
+    go("🎨", "Style & backup", "Texts · backup of everything", () => tab("style")),
     appInstalled() ? null : go("📲", "Install as an app", "On your home screen: opens at once, works without network", installApp),
     h("a", { class: "meit", role: "menuitem", href: "guide.html", target: "_blank", rel: "noopener", onclick: closeMe }, h("span", { class: "mi" }, "📖"), h("span", { class: "mt" }, h("b", null, "Guide"), h("small", null, "How everything works")), h("span", { class: "mg" }, "↗")),
     h("p", { class: "mever" }, "Version " + APP_VER + " · if this isn't the latest, reload the page"));
