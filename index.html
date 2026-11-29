@@ -709,6 +709,8 @@ body[data-tab=prev] #editor{display:none}
 .qct .qci *{max-width:30px;max-height:30px}
 .qcl small,.qctot small{color:var(--mut);font-size:12.5px;line-height:1.35}
 .qcl.err small{color:#c0583f}
+.qcl.err .qct{display:grid;gap:2px}
+.qct .qcnp{font:600 13px/1.2 var(--sans);color:var(--mut);white-space:nowrap}
 .qcparts{display:grid;gap:2px;margin-top:4px;padding-top:6px;border-top:1px dashed var(--line)}
 .qcparts span{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--ink)}
 .qcparts b{font-weight:700;white-space:nowrap}
@@ -6999,7 +7001,7 @@ function matchProduct(name, pick) {
   const r1 = findMatches(name, CAT.list.filter(p => !p.custom), p => p.en, 1);
   if (r1.length) return { p: r1[0].x, sure: false, typo: true };
   const s = search(name, "all")[0];
-  return s ? { p: s, sure: false } : {};
+  return s ? { p: s, sure: false, weak: true } : {};
 }
 // words of a message that are one letter away from an item ("each" / Peach, "price" / Rice, "coins" / Corn): never items
 const TYPO_NOT = new Set("each price prices coin coins cost costs sell sells sold buys need needs want wants have open shop deal deals rate rates fast cheap more less plus also with from only item items total stock offer offers thanks thank please bulk lots sets mixed page pages ratio ratios bonus trade trades sale sales left none free gift each apiece".split(" "));
@@ -7014,7 +7016,7 @@ function typoMatch(name) {
     if (p.custom) continue;
     const cp = p._cmp || (p._cmp = norm(p.en).replace(/&/g, " and ").replace(/[^a-z0-9]/g, ""));
     if (Math.abs(cp.length - cq.length) > lim + 2) continue;
-    let d = 9; for (const f of F) d = Math.min(d, editDist(f, cp, lim));
+    let d = 9; for (const f of F) for (const g of forms(cp)) d = Math.min(d, editDist(f, g, lim));   // "chilli popper" / Chili Poppers
     if (d <= lim) res.push({ p, d });
   }
   if (!res.length) return null;
@@ -7478,7 +7480,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 03:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 03:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -7530,7 +7532,7 @@ function qcLine(raw) {
   // "2x200 feathers": 2 times 200 → 400
   if ((m = t.match(/^(\d+)\s*[x×]\s*(\d[\d.,]*)\s+(?=[a-z])/))) t = String(num(m[1]) * num(m[2])) + " " + t.slice(m[0].length);
   // quantity: "10 bem set", "x10 bem set", "10x bem set", "bem set x10"
-  if ((m = t.match(/^(?:[x×]\s*)?(\d[\d.,]*[km]?)\s*(?:[x×]|pcs|pieces?)?\s+(?=\D)/))) { q = num(m[1]); t = t.slice(m[0].length); }
+  if ((m = t.match(/^(?:[x×]\s*)?(\d[\d.,]*(?:[km](?![a-z]))?)\s*(?:[x×](?![a-z])|pcs|pieces?)?\s*(?=[a-z])/))) { q = num(m[1]); t = t.slice(m[0].length); }
   else if ((m = t.match(/\s(?:[x×]\s*)(\d[\d.,]*[km]?)\b/))) { q = num(m[1]); t = (t.slice(0, m.index) + " " + t.slice(m.index + m[0].length)).trim(); }
   // price at the end: "150k ea", "@ 2.5k", "for 1.5m" (a total), "3xmp", "1 ring", "2 blankets each"
   let price = null, unit = "coin", total = false;
@@ -7543,14 +7545,16 @@ function qcLine(raw) {
   }
   if (q == null) q = 1;
   const name = t.replace(/^(?:of|the)\s+/, "").replace(/\s+(?:at|for|@|each|ea)$/, "").trim();
-  const R = name ? matchProduct(name) : {}, P = R && R.p && !R.ignored ? R.p : null;
+  const R = name ? matchProduct(name) : {}, P = R && R.p && !R.ignored && !(R.weak && price == null) ? R.p : null;
   const L = { q, name, p: P, unit, price, total, txt: raw.trim() };
   if (R && R.alts && !R.sure) L.alts = R.alts;
+  if (P && R && !R.sure && !R.alts) L.guess = true;
   L.forAll = total;
   if (!(q > 0)) return Object.assign(L, { err: "no quantity" });
   // a word many items share ("pie", "smoothie"): which one isn't guessed
   if (L.alts && L.alts.length > 8) return Object.assign(L, { p: null, err: "which " + name + "? " + L.alts.length + " items — write its full name" });
-  if (price == null) return Object.assign(L, { err: "no price — e.g. “" + (q > 1 ? fmt(q) + " " : "") + (P ? P.en.toLowerCase() : name || "item") + " 150k ea”" });
+  // no price written: the item is still read (quantity and name), just without a price
+  if (price == null) return P ? Object.assign(L, { noPrice: true, mp: maxPrice(P.id) || 0 }) : Object.assign(L, { err: name ? "“" + name + "” — no item of the game has this name" : "no item" });
   let one;   // coins for one unit of the price
   if (unit === "ring") one = price * RING_RATE;
   else if (unit === "blanket") one = price * BLANKET_RATE;
@@ -7592,7 +7596,9 @@ function qcExpand(text) {
     parts.forEach(e => { const E = qcLine(e); emit(E && (E.math || E.price != null) ? e : e + " " + pt); });
     if (nm) emit((LL.q !== 1 ? LL.q + " " : "") + nm + " " + pt);
   });
-  return out.concat(pend);
+  // names left with no price after them: each one on its own line, read without a price ("50 chilli popper, 10 mussel meat")
+  pend.forEach(l => l.split(/\s*(?:,(?!\d{3}\b)|\+)\s*/).map(x => x.trim()).filter(Boolean).forEach(x => out.push(x)));
+  return out;
 }
 /** A set: its materials (89 a set: 30 Bolt + 30 Plank + 29 Duct Tape) and what each part is worth, in whole coins adding up to the total. */
 function qcPack(L, P) {
@@ -7630,6 +7636,9 @@ function openCalc() {
     Ls.forEach(L => {
       if (L.math) { sum += L.total; n++; out.append(h("div", { class: "qcl" }, h("div", { class: "qct" }, h("span", null, L.txt), h("b", null, qcExact(L.total))))); return; }
       if (L.err) { out.append(h("div", { class: "qcl err" }, h("div", { class: "qct" }, h("span", null, L.txt), h("small", null, L.err)))); return; }
+      if (L.noPrice) { out.append(h("div", { class: "qcl" },
+        h("div", { class: "qct" }, h("span", { class: "qci" }, thumb(itemState({ ref: L.p.id }), L.p.e)), h("span", null, fmt(L.q) + " × " + L.p.en), h("span", { class: "qcnp" }, "no price")),
+        h("small", null, (L.guess ? "from “" + L.name + "”? · " : "") + (L.mp ? "Max price " + fmt(L.mp) + " · " : "") + "add a price to count it: 150k ea, 3xmp, 1 ring"))); return; }
       sum += L.total; n++; items += L.q;
       const nm = L.p ? L.p.en : L.name || "item";
       out.append(h("div", { class: "qcl" },
@@ -7657,10 +7666,12 @@ function openCalc() {
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied ✔"); } catch (e) { openSheet("Copy", h("textarea", { class: "ta", rows: 8, value: t })); } }
 function qcText(Ls, sum, k) {
-  const lines = Ls.filter(L => !L.err).map(L => L.math ? L.txt + " = " + qcExact(L.total) : fmt(L.q) + "× " + (L.p ? L.p.en : L.name || "item") + " — " + (L.q > 1 && !L.mixed ? qcExact(L.each) + " ea = " : "") + qcExact(L.total) + (L.parts ? " (" + L.parts.map(x => fmt(x.n) + " " + x.name).join(" + ") + ")" : ""));
+  const lines = Ls.filter(L => !L.err).map(L => L.noPrice ? fmt(L.q) + "× " + L.p.en + " — no price" : L.math ? L.txt + " = " + qcExact(L.total) : fmt(L.q) + "× " + (L.p ? L.p.en : L.name || "item") + " — " + (L.q > 1 && !L.mixed ? qcExact(L.each) + " ea = " : "") + qcExact(L.total) + (L.parts ? " (" + L.parts.map(x => fmt(x.n) + " " + x.name).join(" + ") + ")" : ""));
   const fin = Math.round(sum * (1 + k / 100) * 100) / 100;
   // the total in rings and blankets too (rounded to the nearest, an exact half kept)
   const conv = fin > 0 ? " ≈ " + btHalf(fin / RING_RATE) + " 💍 · ≈ " + btHalf(fin / BLANKET_RATE) + " blankets" : "";
+  const priced = Ls.filter(L => !L.err && !L.noPrice).length;
+  if (!priced) return lines.join("\n");
   if (lines.length > 1 || k) lines.push("**" + (k ? "With " + (k > 0 ? "+" : "−") + fmtR(Math.abs(k)) + "%: " : "Total: ") + qcExact(fin) + " coins" + conv + "**");
   else if (lines.length && conv) lines[0] += conv;
   return lines.join("\n");
