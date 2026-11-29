@@ -3798,8 +3798,8 @@ function betaBar() {
   const opts = (k, def, list, vis) => list.map(([v, n, ...x]) => chip((st[k] === undefined || st[k] === "" ? def : st[k]) === v, () => pick(k, v), vis(v, ...x), n));
   const glyph = (t, css) => h("i", { class: "dfont", style: css || "" }, t);
   const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", T = BT_THEMES[th], L = btLook();
-  const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "Look"]]
-    : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["bottom", "Bottom"], ["sort", "Sort"], ["more", "Look"]];
+  const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "All posts"]]
+    : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["bottom", "Bottom"], ["sort", "Sort"], ["more", "All posts"]];
   if (!cats.some(c => c[0] === DCAT)) DCAT = cats[0][0];
   const O = h("div", { class: "dopts" });
   const pat = { plain: "none", gradient: `linear-gradient(160deg,transparent 30%,${L.acc}55)`, dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)`, stars: `radial-gradient(circle at 30% 30%,${L.line} 1.6px,transparent 2.4px) 0 0/12px 12px`, planks: `linear-gradient(${L.line} 1.5px,transparent 1.5px) 0 0/100% 12px`,
@@ -3867,8 +3867,7 @@ function betaBar() {
   else if (DCAT === "paper") { if (D_KEEP[1]) O.append(D_KEEP[1]); }
   else if (DCAT === "layout") { if (D_KEEP[2]) O.append(D_KEEP[2]); }
   else if (DCAT === "more") {
-    O.append(h("p", { class: "dhint" }, "New look: squares made for Discord. Classic: the first style of the site."),
-      row([["new", "New look", "✨"], ["old", "Classic", "📄"]].map(([k, n, ic]) => chip((st.betaOff ? "old" : "new") === k, () => pick("betaOff", k === "old"), h("i", { class: "dfont" }, ic), n))));
+    // (New look / Classic: the link under the picture, in Picture — not here a second time)
     const others = STATE.list.filter(p => p !== st);
     O.append(h("div", { class: "dfoot" },
       others.length ? h("button", { type: "button", class: "btn", onclick: () => { others.forEach(p => DESIGN_KEYS.forEach(k => { if (st[k] === undefined) delete p[k]; else p[k] = st[k]; })); saveSoon(); toast("This look is on all your posts ✔"); } }, "Use this look on all my posts") : null,
@@ -8061,7 +8060,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 17:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 17:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
