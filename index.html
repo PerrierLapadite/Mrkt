@@ -7297,24 +7297,42 @@ function newVersion() {
 if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
   addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
   navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "mm-new-version") newVersion(); });
-  // the app can stay open for days (home screen): coming back to it, a quick look whether the site changed
-  let verTag = null, verAt = 0, hidAt = 0;
+  // the app can stay open for days, and a browser reopened later (Opera, Chrome on iPhone…) shows the page it kept in
+  // memory without asking the site: coming back to it, a quick look whether the site changed. A HEAD request (no download):
+  // its tag says which file the site has; the first time a tag is seen, the file is read once to learn its version.
+  // Just reopened and nothing being typed → it reloads by itself; else a small line to tap.
+  let verAt = 0, hidAt = 0, shownAt = Date.now(), verBusy = false;
+  const busy = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.value) || $("#sheet").classList.contains("open"); };
   const verCheck = async () => {
-    verAt = Date.now();
+    if (verBusy || !navigator.onLine) return; verBusy = true; verAt = Date.now();
     try {
       const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }); if (!r.ok) return;
-      const t = r.headers.get("etag") || r.headers.get("last-modified"); if (!t) return;
-      if (verTag === null) { verTag = t; return; }
-      if (t === verTag) return; verTag = t;
-      const txt = await (await fetch(location.pathname, { cache: "no-store" })).text();
-      const m = txt.match(new RegExp("const APP" + "_VER = \"(\\d[^\"]*)\""));   // split so this line never matches itself
-      if (m && m[1] !== APP_VER) newVersion();
-    } catch (e) {}
+      const t = r.headers.get("etag") || r.headers.get("last-modified");
+      const K = "mm_vertags", map = store.get(K, {}), key = location.pathname + "|" + t;
+      let v = t ? map[key] : null;
+      if (!v) {
+        const txt = await (await fetch(location.pathname, { cache: "no-store" })).text();
+        const m = txt.match(new RegExp("const APP" + "_VER = \"(\\d[^\"]*)\""));   // split so this line never matches itself
+        if (!m) return; v = m[1];
+        if (t) { const ks = Object.keys(map); if (ks.length > 20) ks.slice(0, ks.length - 20).forEach(k => delete map[k]); map[key] = v; store.set(K, map); }
+      }
+      if (v === APP_VER) return;
+      // (once: if the reload still gave the old page — a slow network, the kept copy opened — the line to tap instead)
+      let last = null; try { last = JSON.parse(sessionStorage.getItem("mm_reload") || "null"); } catch (e) {}
+      if (Date.now() - shownAt < 20e3 && !busy() && !(last && last.v === v && Date.now() - last.t < 120e3)) {
+        try { sessionStorage.setItem("mm_reload", JSON.stringify({ v, t: Date.now() })); store.set("hd5_state", STATE); } catch (e) {}
+        location.reload(); return;
+      }
+      newVersion();
+    } catch (e) {} finally { verBusy = false; }
   };
-  addEventListener("load", () => setTimeout(verCheck, 6000));
+  addEventListener("load", () => setTimeout(verCheck, 1500));
+  // the browser shows a page it kept (back / reopened): look again
+  addEventListener("pageshow", e => { if (e.persisted) { shownAt = Date.now(); verCheck(); } });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) { hidAt = Date.now(); return; }
-    if (Date.now() - hidAt > 10 * 60e3 && Date.now() - verAt > 10 * 60e3) verCheck();
+    shownAt = Date.now();
+    if (Date.now() - hidAt > 30e3 && Date.now() - verAt > 30e3) verCheck();
   });
 }
 /** Totals of the whole History (for the profile menu). */
@@ -7460,7 +7478,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 02:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 03:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
