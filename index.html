@@ -8088,7 +8088,7 @@ function stockNeed(it, p) {
 function stockBadge(it) { const s = stockNeed(it); if (!s) return null; const u = n => s.pk ? fmtR(n / SET_N) + " sets (" + fmt(n) + " materials)" : fmt(n);
   return h("b", { class: "sbad", title: "Your inventory: " + u(s.have) + (num(it.q) ? " — this post says " + u(s.need) : "") }, s.have ? short(s.pk ? Math.floor(s.have / SET_N) : s.have) : "0"); }
 const postShort = p => p.type === "vente" ? p.wants.some(it => stockNeed(it, p)) : p.type === "trade" ? p.have.some(it => stockNeed(it, p)) : false;
-function renderItemsScan() { const box = $("#itemsScan"); if (!box) return; box.textContent = ""; if (PS.scan) { box.append(scanCard("post")); if (!PS.scan.busy) box.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+function renderItemsScan() { const box = $("#itemsScan"); if (!box) return; const y = window.scrollY, h0 = box.offsetHeight; box.style.minHeight = h0 ? h0 + "px" : ""; box.textContent = ""; if (PS.scan) { box.append(scanCard("post")); if (!PS.scan.busy && !PS.scan.shown) { PS.scan.shown = true; box.style.minHeight = ""; box.scrollIntoView({ behavior: "smooth", block: "start" }); return; } } box.style.minHeight = ""; window.scrollTo(0, y); }
 /** Silo = crops of the fields; everything else goes to the barn. */
 const invStore = ref => { const p = ref && CAT.byId[ref]; return p && p.cat === "crops" ? "silo" : "barn"; };
 const invKey = x => x.ref || "n:" + norm(x.name || "");
@@ -8428,7 +8428,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 01:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 01:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -9122,8 +9122,8 @@ const PS = { scan: null };
 // where a scan goes: "inv" (your inventory), "post" (the post's list), "order" (their barn → the order)
 const scanGet = w => w === "post" ? PS.scan : w === "order" ? ORDER.scan : IV.scan;
 const scanPut = (w, v) => { if (w === "post") { PS.scan = v; if (!v) PS.upd = false; } else if (w === "order") ORDER.scan = v; else IV.scan = v; };
-const scanDraw = w => w === "post" ? renderItemsScan() : w === "order" ? renderOrderScan() : renderInv();
-function renderOrderScan() { const box = $("#orderScan"); if (!box) return; box.textContent = ""; if (ORDER.scan) { box.append(scanCard("order")); if (!ORDER.scan.busy) box.scrollIntoView({ behavior: "smooth", block: "start" }); } }
+const scanDraw = w => { if (w === "post") return renderItemsScan(); if (w === "order") return renderOrderScan(); const y = window.scrollY; renderInv(); window.scrollTo(0, y); };
+function renderOrderScan() { const box = $("#orderScan"); if (!box) return; const y = window.scrollY, h0 = box.offsetHeight; box.style.minHeight = h0 ? h0 + "px" : ""; box.textContent = ""; if (ORDER.scan) { box.append(scanCard("order")); if (!ORDER.scan.busy && !ORDER.scan.shown) { ORDER.scan.shown = true; box.style.minHeight = ""; box.scrollIntoView({ behavior: "smooth", block: "start" }); return; } } box.style.minHeight = ""; window.scrollTo(0, y); }
 let scanWhere = "inv";
 function updScan(msg) { const S = scanGet(scanWhere); if (S) S.msg = msg; const e = $("#scanMsg"); if (e) e.textContent = msg; }
 const isVideo = f => /^video\//.test(f.type || "") || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || "");
@@ -9174,8 +9174,16 @@ async function scanFiles(files, where) {
       if (!r.ref) return true;
       const o = seen.get(r.ref); if (!o) { seen.set(r.ref, r); return true; }
       if (r.vid && o.vid && r.shot === o.shot) return true;          // two squares of one video: both stay, checked below
+      // the same square on two screenshots, half hidden on one (under the window's title): the same number and a very
+      // close picture match on both → once, not "two items to check"
+      if (!r.vid && !o.vid && r.shot !== o.shot && r.q === o.q && r.m && o.m && r.m[0] && o.m[0] && r.m[0].ref === r.ref && o.m[0].ref === o.ref && r.m[0].c < .1 && o.m[0].c < .1) { o.sure = true; return false; }
       // two squares that don't look alike (same screenshot, or another picture) given the same name: both stay, to check
-      if (!r.vid && !o.vid && (r.shot === o.shot || (r.sig && o.sig && sigDist(r.sig, o.sig) > 10))) { r.sure = o.sure = false; r.twin = o.twin = true; return true; }
+      if (!r.vid && !o.vid && (r.shot === o.shot || (r.sig && o.sig && sigDist(r.sig, o.sig) > 10))) {
+        // one of them is a clear match, the other a far one: only the far one is to check (it's another item)
+        const c = x => x.m && x.m[0] && x.m[0].ref === x.ref ? x.m[0].c : (x.m || []).find(y => y.ref === x.ref)?.c ?? 1, cr = c(r), co = c(o);
+        if (Math.abs(cr - co) > .12) { const weak = cr > co ? r : o; weak.sure = false; weak.twin = true; return true; }
+        r.sure = o.sure = false; r.twin = o.twin = true; return true;
+      }
       if (r.q === o.q) { o.sure = o.sure || r.sure; return false; }   // the same square seen again
       if (!(r.sure && o.sure)) return true;                           // unsure and different: both stay, checked below
       if (r.vid && !o.vid) { o.q = r.q; o.vid = true; } else if (r.q > o.q && !o.vid) o.q = r.q; return false;
@@ -9192,7 +9200,15 @@ const qtyN = n => fmt(n) + (n === 1 ? " quantity" : " quantities");
    post's items: a barn has many items your post doesn't sell, and the closest picture in the post is just another item. */
 function updRows(rows) {
   const inPost = new Set((st.wants || []).concat(st.type === "trade" ? st.have || [] : []).map(it => it.ref).filter(Boolean));
-  rows.forEach(r => { if (!(r.ref && inPost.has(r.ref))) { r.on = false; r.out = true; } });
+  rows.forEach(r => {
+    if (!(r.ref && inPost.has(r.ref))) { r.on = false; r.out = true; return; }
+    // read as an item of the post, but "?" only because a look-alike was close (two pizzas, two pies): when that
+    // look-alike isn't in the post either, the post's item is the answer — no need to check it
+    if (!r.sure && r.qSure !== false && !r.twin) {
+      const m = r.m || [], pm = m.filter(x => inPost.has(x.ref));
+      if (m[0] && m[0].ref === r.ref && m[0].c < .26 && (!pm[1] || pm[1].c - pm[0].c > .04)) r.sure = true;
+    }
+  });
 }
 function scanCard(where) {
   where = where || "inv";
