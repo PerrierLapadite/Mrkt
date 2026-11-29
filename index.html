@@ -4066,11 +4066,11 @@ function drawBeta0() {
   const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
   const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, IW * .9, UB * .13), tot2 = UB * .145, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
   // one panel: the total, what it is in rings and blankets, and the bulk bonus
-  const bS = UB * .115, pp = UB * .1;
+  const bS = UB * .155, pp = UB * .1;   // the deal lines (bulk bonus, discount from N items): read at a glance
   const panH = (showTot ? totH + (TT.disc ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
   if (panH) H += UB * .16 + panH + 2 * pp;
   // notes: one line each, the same bullet for all
-  const nS = UB * .135, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
+  const nS = UB * .16, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
   if (nl.length) H += UB * .16 + nl.length * nS * 1.38;
   if (sub) H += UB * .05 + nS * 1.4;
   const urlS = Math.max(40, UB * .23);
@@ -8631,7 +8631,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "30 Nov 2026 · 23:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "30 Nov 2026 · 23:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
