@@ -1470,6 +1470,44 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .mpline,.back,.addnote,.more,.grp-h .none,.oname .flag{font-family:var(--sans)!important}
 .mpline{font-size:12.5px;font-weight:600}
 .btn small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+/* ---------- deal cards (own class names: .drow/.dchip belong to the Design editor) ---------- */
+.dk{gap:12px}
+.dktop{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.dkic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--surface2);border:1px solid var(--line)}
+.dk-trade{background:color-mix(in srgb,var(--cin) 14%,var(--surface2))}
+.dk-vente{background:color-mix(in srgb,#3f9a52 16%,var(--surface2))}
+.dk-achat{background:color-mix(in srgb,#3b7fd6 16%,var(--surface2))}
+.dkwho{display:grid;min-width:0}
+.dkwho b{font:700 17px/1.2 var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dkwho small{color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkmore{width:36px;height:36px}
+.dkday{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;font:600 13px var(--sans);color:var(--mut)}
+.dkday .red{color:#d2452d}
+.dkst{font-weight:700;padding:3px 9px;border-radius:999px;font-size:12.5px}
+.dkst.todo{background:color-mix(in srgb,#e0a030 18%,transparent);color:#d89a20}
+.dkst.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+.dkbar{flex:1 0 100%;height:5px;border-radius:3px;background:var(--surface2);overflow:hidden}
+.dkbar i{display:block;height:100%;background:var(--cin);border-radius:3px}
+.dkx{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:stretch}
+.dkside{display:grid;align-content:start;gap:8px;padding:10px;border-radius:12px;background:var(--surface2);border:1px solid var(--line);min-width:0}
+.dkl{font:700 10.5px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+.dkarr{align-self:center;color:var(--mut);font-weight:700}
+.dkit{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;align-items:center;font-size:14px;min-width:0}
+.dkit>div{display:grid;min-width:0}
+.dkit>div>span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.25;overflow-wrap:anywhere}
+.dkit b{font-variant-numeric:tabular-nums}
+.dkit.short>div>span{color:#d2452d}
+.dkcoin .coin{justify-self:center}
+.dkw{font:700 11.5px var(--sans)}
+.dkw.red{color:#d2452d}
+.dkw.amber{color:#d89a20}
+.dksplit{margin:-4px 2px 0;font-size:12.5px;color:var(--mut)}
+.dkact{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
+.dkact .btn{min-height:44px;padding:0 8px;white-space:nowrap}
+.dkchips{display:flex;flex-wrap:wrap;gap:6px}
+.dkchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:10px;padding:4px 10px 4px 5px;font-size:14px;background:var(--surface)}
+.dkchip.short{border-color:#c8361f;background:rgba(200,54,31,.08)}
 </style>
 </head>
 <body data-tab="items">
@@ -8288,7 +8326,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "29 Nov 2026 · 22:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "29 Nov 2026 · 22:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10187,7 +10225,7 @@ function dealChip(x, res, out) {
     if (have < x.n) warn = h("em", { class: "dw red", title: "Your inventory has " + fmt(have) }, have ? "only " + fmt(have) : "none left");
     else if (all > have) warn = h("em", { class: "dw amber", title: "Your open deals need " + fmt(all) + " in all" }, fmt(have) + " for " + fmt(all) + " in deals");
   }
-  return h("span", { class: "dchip" + (warn && warn.classList.contains("red") ? " short" : "") }, p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"), h("b", null, fmt(x.n)), " " + (p && p.parts ? giveName({ ref: p.id }) : x.name), warn);
+  return h("span", { class: "dkchip" + (warn && warn.classList.contains("red") ? " short" : "") }, p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"), h("b", null, fmt(x.n)), " " + (p && p.parts ? giveName({ ref: p.id }) : x.name), warn);
 }
 /* ---------- trades: lines with ratios, recomputed every time something changes ---------- */
 const tradePosts = () => STATE.list.filter(p => p.type === "trade");
@@ -10249,46 +10287,60 @@ function trRow(tr, l, onChange) {
 function trTotal(tr, res, d) {
   const e = trCalc(tr), box = h("div", { class: "ttot" });
   if (!e.gives.length) { box.append(h("span", { class: "hint" }, "Set the ratios to see what you give.")); return box; }
-  box.append(h("span", { class: "dl" }, d && d.daily ? "You give / day" : "You give"), h("div", { class: "dchips" }, e.gives.map(g => dealChip(g, res || reserved(), true))));
+  box.append(h("span", { class: "dl" }, d && d.daily ? "You give / day" : "You give"), h("div", { class: "dkchips" }, e.gives.map(g => dealChip(g, res || reserved(), true))));
   e.gives.filter(g => g.split).forEach(g => box.append(h("small", { class: "tsp" }, gLabel(g) + " = " + g.split)));
   return box;
 }
 function dealCard(d, res) {
-  const e = d.e, T = DTYPE[e.type], today = doneToday(d);
+  /* One deal at a glance: who · what you give → what you get, the stock check under each item, then the actions.
+     Read-only: “✎ Edit” opens the form (quantities, prices, ratios). */
+  const e = d.e, T = DTYPE[e.type], today = doneToday(d), inv = invAny();
   const outL = dealOut(e), inL = dealIn(e);
-  const short = outL.some(x => x.ref && invAny() && invQty(x) < x.n);
-  const coins = e.type !== "trade" ? h("span", { class: "dchip coins" }, h("i", { class: "coin" }), h("b", null, fmt(e.total || 0)), " coins") : null;
-  const card = h("div", { class: "card dcard" + (d.daily ? " daily" : "") + (short ? " short" : "") });
-  card.append(h("div", { class: "dtop" }, h("span", { class: "dtype" }, T.i + " " + T.t), h("b", { class: "dwho" }, d.who || "No name"),
-    h("small", null, /^(Today|Yesterday)$/.test(dayLabel(d.created)) ? dayLabel(d.created).toLowerCase() : "since " + dayLabel(d.created)), h("button", { class: "ib", "aria-label": "More", onclick: () => dealMenu(d) }, "⋯")));
+  const short = outL.some(x => x.ref && inv && invQty(x) < x.n);
+  const card = h("div", { class: "card dcard dk" + (d.daily ? " daily" : "") + (short ? " short" : "") });
+  const when = /^(Today|Yesterday)$/.test(dayLabel(d.created)) ? dayLabel(d.created).toLowerCase() : "since " + dayLabel(d.created);
+  card.append(h("div", { class: "dktop" },
+    h("span", { class: "dkic dk-" + e.type, "aria-hidden": "true" }, T.i),
+    h("div", { class: "dkwho" }, h("b", null, d.who || T.t), h("small", null, (d.who ? T.t + " · " : "") + (d.daily ? "every day · " : "") + when)),
+    h("button", { class: "ib dkmore", "aria-label": "More", onclick: () => dealMenu(d) }, "⋯")));
   if (d.daily) {
     const n = d.daily.log.length, N = d.daily.days;
-    card.append(h("div", { class: "dprog" }, h("div", { class: "dbar" }, h("i", { style: "width:" + (N ? Math.min(100, n / N * 100) : Math.min(100, n * 10)) + "%" })),
-      h("span", null, N ? "Day " + fmt(n) + " / " + fmt(N) : fmt(n) + " " + (n === 1 ? "day" : "days") + " done"), h("b", { class: today ? "ok" : "todo" }, today ? "Today ✓" : "Today: to do")));
-    if (outL.length && invAny()) { const left = Math.min(...outL.filter(x => x.ref && x.n).map(x => Math.floor(invQty(x) / x.n))); if (isFinite(left)) card.append(h("p", { class: "hint dleft" + (N && left < N - n ? " red" : "") }, "Your inventory covers " + plural(left, "more day") + (N ? " (" + fmt(Math.max(0, N - n)) + " to go)" : "") + ".")); }
+    let left = null;
+    if (outL.length && inv) { const v = Math.min(...outL.filter(x => x.ref && x.n).map(x => Math.floor(invQty(x) / x.n))); if (isFinite(v)) left = v; }
+    card.append(h("div", { class: "dkday" },
+      h("span", { class: "dkst " + (today ? "ok" : "todo") }, today ? "✓ Today done" : "● Today to do"),
+      h("span", null, N ? "Day " + fmt(n) + " / " + fmt(N) : plural(n, "day") + " done"),
+      left != null ? h("span", { class: left < 1 || (N && left < N - n) ? "red" : "" }, "stock: " + plural(left, "day")) : null,
+      N ? h("i", { class: "dkbar" }, h("i", { style: "width:" + Math.min(100, n / N * 100) + "%" })) : null));
   }
-  if (e.type === "trade" && !trOf(d).manual) {
-    // the lines stay editable right here: quantities and ratios → the total follows
-    const tr = trOf(d), lines = h("div", { class: "tlines" }), tot = h("div");
-    const sync = full => { d.e = Object.assign(trCalc(tr), { reply: "" }); saveDeals(); if (full) renderOngoing(); else { tot.textContent = ""; tot.append(trTotal(tr, null, d)); } };
-    lines.append(h("span", { class: "dl" }, d.daily ? "You get / day" : "You get"));
-    tr.lines.forEach(l => lines.append(trRow(tr, l, sync)));
-    lines.append(h("button", { class: "btn sm tadd", onclick: () => trAddSheet(tr, () => sync(true)) }, "＋ Add an item they give you"));
-    tot.append(trTotal(tr, res, d));
-    card.append(lines, tot);
-  } else {
-    const row = (label, kids) => h("div", { class: "drow" }, h("span", { class: "dl" }, label), h("div", { class: "dchips" }, kids));
-    card.append(row(d.daily ? "You give / day" : "You give", e.type === "achat" ? [coins] : outL.map(x => dealChip(x, res, true))),
-      row(d.daily ? "You get / day" : "You get", e.type === "vente" ? [coins] : inL.map(x => dealChip(x, res, false))));
-  }
+  // one item: picture · amount · name, and under it what your inventory says
+  const item = (x, out) => {
+    const p = x.ref && CAT.byId[x.ref];
+    let warn = null;
+    if (out && inv && x.ref) {
+      const have = invQty(x), all = res.get(x.ref) || 0;
+      if (have < x.n) warn = h("small", { class: "dkw red" }, have ? "only " + fmt(have) + " in stock" : "none in stock");
+      else if (all > have) warn = h("small", { class: "dkw amber" }, fmt(have) + " for " + fmt(all) + " in deals");
+    }
+    return h("div", { class: "dkit" + (warn && warn.classList.contains("red") ? " short" : "") },
+      p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"),
+      h("div", null, h("span", null, h("b", null, fmt(x.n)), " " + (p && p.parts ? giveName({ ref: p.id }) : x.name)), warn));
+  };
+  const coins = n => h("div", { class: "dkit dkcoin" }, h("i", { class: "coin" }), h("div", null, h("span", null, h("b", null, fmt(n || 0)), " coins")));
+  const side = (label, kids) => h("div", { class: "dkside" }, h("span", { class: "dkl" }, label), kids.length ? kids : h("span", { class: "hint" }, "—"));
+  const gives = e.type === "achat" ? [coins(e.total)] : outL.map(x => item(x, true));
+  const gets = e.type === "vente" ? [coins(e.total)] : inL.map(x => item(x, false));
+  card.append(h("div", { class: "dkx" }, side(d.daily ? "You give / day" : "You give", gives), h("span", { class: "dkarr", "aria-hidden": "true" }, "→"), side(d.daily ? "You get / day" : "You get", gets)));
+  const splits = e.type === "trade" ? (e.gives || []).filter(g => packOf(g)).map(g => giveName(g) + " = " + splitTxt(g, g.n)).filter(Boolean) : [];
+  if (splits.length) card.append(h("p", { class: "dksplit" }, splits.join(" · ")));
   if (d.note) card.append(h("p", { class: "dnote" }, d.note));
   const active = ORDER.deal && ORDER.deal.id === d.id;
   if (active) card.classList.add("active");
-  card.append(h("div", { class: d.daily ? "two" : "three" },
+  card.append(h("div", { class: "dkact" },
     d.daily ? h("button", { class: "btn pri", onclick: () => { if (today && !confirm("Today is already done. Count one more day?")) return; confirmDeal(d); } }, today ? "＋ One more day" : "✓ Today done")
       : h("button", { class: "btn pri", disabled: active, onclick: () => confirmDeal(d) }, "✓ Done"),
-    d.daily ? null : h("button", { class: "btn" + (active ? " on" : ""), onclick: () => openInOrder(d) }, active ? "● In Order" : "✎ In Order"),
-    h("button", { class: "btn", onclick: () => dealCopy(d) }, "Copy")));
+    h("button", { class: "btn", "aria-label": "Edit", onclick: () => dealForm(d) }, "✎ Edit"),
+    h("button", { class: "btn", "aria-label": "Copy", onclick: () => dealCopy(d) }, "⧉ Copy")));
   return card;
 }
 /** Add an item to a trade (search), with the ratio of your trade post. */
@@ -10305,6 +10357,7 @@ async function dealCopy(d) { const t = d.e.reply || dealText(d); try { await nav
 function dealMenu(d) {
   openSheet((d.who || DTYPE[d.e.type].t) + " — " + DTYPE[d.e.type].t, h("div", { class: "menu" },
     h("button", { onclick: () => { closeSheet(); dealForm(d); } }, h("i", null, "✎"), "Edit"),
+    d.daily ? null : h("button", { onclick: () => { closeSheet(); openInOrder(d); } }, h("i", null, "🧾"), ORDER.deal && ORDER.deal.id === d.id ? "Open in Order (in progress)" : "Open in Order"),
     h("button", { onclick: () => { closeSheet(); dealCopy(d); } }, h("i", null, "⧉"), "Copy the details"),
     h("button", { class: "danger", onclick: () => { closeSheet(); cancelDeal(d); } }, h("i", null, "✕"), "Cancel this deal")));
 }
@@ -10385,7 +10438,7 @@ function dealForm(d) {
       return [...m.values()].map(o => Object.assign(o, { n: giveWhole(o.n) }));
     };
     const paintSum = () => { sumBox.textContent = ""; const T = totals();
-      sumBox.append(T.length ? h("div", { class: "dchips" }, T.map(g => dealChip(g, reserved(), true))) : h("p", { class: "hint" }, "Write what you give for each line above (or one ratio for all)."));
+      sumBox.append(T.length ? h("div", { class: "dkchips" }, T.map(g => dealChip(g, reserved(), true))) : h("p", { class: "hint" }, "Write what you give for each line above (or one ratio for all)."));
       T.filter(g => packOf(g)).forEach(g => sumBox.append(h("small", { class: "tsp" }, nm(g) + " = " + splitTxt(g, g.n)))); };
     // one ratio for all the lines: "89 : 50 BEM" → each line gets its share (lines you wrote yourself keep theirs)
     const R = F.rat || (F.rat = { a: "", b: "", give: G[0] });
