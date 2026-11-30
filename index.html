@@ -3914,12 +3914,12 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
   /* Every style keeps the two things people read on Discord as big as on the plain card: the price (≥ 18% of the square,
      on a solid band or plaque) and the quantity (big outlined number). Only the dressing around them changes. */
   const oos = !!w.oos, L = btLabel(w, kind), q = btQ(w), P0 = w.ref && CAT.byId[w.ref], named = P0 && (P0.parts || P0.mix || P0.id === "help");
-  const nm = pName(w), showName = (T.names || named) && !oos, pic = T.pic || 1, PS = S * .185, BH = S * .26;
+  const nm = pName(w), showName = (T.names || named) && !oos, pic = T.pic || 1, PS = S * .155, BH = S * .2;   // the price readable, the picture still the main thing
   const on = bg => btFg(/^#/.test(bg) ? bg : "#888888", T);
   const shadow = (b, o) => { ctx.shadowColor = T.dark ? "rgba(0,0,0,.6)" : "rgba(60,40,20,.25)"; ctx.shadowBlur = S * (b || .06); ctx.shadowOffsetY = S * (o || .025); };
   const dim = () => { if (oos) ctx.globalAlpha = .3; };
   // the quantity: big, outlined, right-aligned on (bx, by) — the same as the plain card
-  const bigQ = (bx, by, fill, edge, glow) => { if (!q || oos) return; const qS = S * .23, pf = PF; PF = SANS; ctx.save(); font("800", qS); let z = qS; while (ctx.measureText(q).width > S * .7 && z > qS * .6) { z--; font("800", z); }
+  const bigQ = (bx, by, fill, edge, glow) => { if (!q || oos) return; const qS = S * .2, pf = PF; PF = SANS; ctx.save(); font("800", qS); let z = qS; while (ctx.measureText(q).width > S * .7 && z > qS * .6) { z--; font("800", z); }
     ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round"; ctx.lineWidth = z * .28; ctx.strokeStyle = edge || (T.dark ? "rgba(20,18,24,.92)" : "rgba(255,255,255,.95)"); ctx.strokeText(q, bx, by);
     if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = S * .05; } ctx.fillStyle = fill || T.ink; ctx.fillText(q, bx, by); ctx.restore(); PF = pf; };
   // a price written straight on light paper: the accent, darkened if it's too pale to read
@@ -3935,7 +3935,7 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.save(); shadow(); ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fillStyle = T.cell; ctx.fill(); ctx.restore();
     ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.lineWidth = S * .04; ctx.strokeStyle = T.dark ? "rgba(255,255,255,.9)" : "#ffffff"; ctx.stroke();
     if (T.edge) { ctx.beginPath(); ctx.arc(cx, cy, R0 + S * .02, 0, 7); ctx.lineWidth = S * .012; ctx.strokeStyle = T.edge; ctx.stroke(); }
-    ctx.save(); dim(); icon(picState(w), w.e, cx, cy, S * .52 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, cx, cy, S * .58 * pic, 1); ctx.restore();
     band(x + S * .02, y + S * .74, S * .96, BH, col, on(col), BH / 2); nameUnder(y + S * .88);
     bigQ(x + S * .99, y + S * .72);
   } else if (T.tile === "polaroid") {
@@ -3957,14 +3957,14 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.save(); path(); ctx.clip(); if (L && !oos) { ctx.fillStyle = col; ctx.fillRect(x, y + S * .98 - BH, S, BH); } ctx.restore();
     path(); ctx.lineWidth = Math.max(3, S * .014); ctx.strokeStyle = col; ctx.stroke();
     ctx.beginPath(); ctx.arc(x + S / 2, y + S * .1, S * .035, 0, 7); ctx.fillStyle = T.bg; ctx.fill(); ctx.lineWidth = Math.max(2, S * .01); ctx.strokeStyle = col; ctx.stroke();
-    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .44, S * .46 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .47, S * .56 * pic, 1); ctx.restore();
     if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S * .98 - BH / 2 + 1, PS, on(col), S * .88); else nameUnder(y + S * .85);
     bigQ(x + S * .95, y + S * .98 - BH - S * .02);
   } else if (T.tile === "shelf") {
     // the item standing on a wooden shelf; the price on a white card hanging under the shelf
     const G = T.gap || 14, py = y + S * .62, wood = T.dark ? "#6b4a2c" : "#c48a52", edge = T.dark ? "#4a3220" : "#9a6a3c";
     ctx.fillStyle = edge; ctx.fillRect(x - G / 2, py + S * .05, S + G, S * .03); ctx.fillStyle = wood; ctx.fillRect(x - G / 2, py, S + G, S * .055);
-    const iz = S * .58 * pic; ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, py - iz * .48, iz, 1); ctx.restore();
+    const iz = S * .64 * pic; ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, py - iz * .48, iz, 1); ctx.restore();
     if (L && !oos) { const ly = py + S * .1, lh = BH;
       ctx.strokeStyle = edge; ctx.lineWidth = Math.max(2, S * .01); ctx.beginPath(); ctx.moveTo(x + S * .25, py + S * .08); ctx.lineTo(x + S * .25, ly); ctx.moveTo(x + S * .75, py + S * .08); ctx.lineTo(x + S * .75, ly); ctx.stroke();
       ctx.save(); shadow(.03, .01); band(x + S * .02, ly, S * .96, lh, T.edge || "#ffffff", T.edge ? on(T.edge) : "#2b2622", S * .03); ctx.restore(); }
@@ -3976,7 +3976,7 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.save(); shadow(.05, .02); rr(x, y, S, S, r); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
     ctx.save(); rr(x, y, S, S, r); ctx.clip(); ctx.globalAlpha = .14; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x + S * .5, y + S * .38, S * .36, 0, 7); ctx.fill();
       ctx.globalAlpha = .16; ctx.fillStyle = "#000000"; ctx.fillRect(x, y + S - BH, S, BH); ctx.restore();
-    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .38, S * .56 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .4, S * .64 * pic, 1); ctx.restore();
     if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S - BH / 2 + 1, PS * 1.05, fg, S * .9); else nameUnder(y + S * .87, fg);
     bigQ(x + S * .95, y + S - BH - S * .02, "#ffffff", "rgba(20,18,16,.85)");
   } else if (T.tile === "gallery") {
@@ -3997,7 +3997,7 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.save(); rr(x, y, S, S, r); ctx.clip();
     for (let k = 0; k < 4; k++) { const sy = y + k * S / 4; ctx.fillStyle = k % 2 ? btMix(wood, "#000000", .05) : lite; ctx.globalAlpha = .5; ctx.fillRect(x, sy, S, S / 4); ctx.globalAlpha = 1; ctx.fillStyle = dark; ctx.fillRect(x, sy + S / 4 - S * .008, S, S * .01); }
     ctx.fillStyle = dark; ctx.fillRect(x, y, S * .06, S); ctx.fillRect(x + S * .94, y, S * .06, S); ctx.restore();
-    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .38, S * .56 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .4, S * .62 * pic, 1); ctx.restore();
     if (L && !oos) { ctx.save(); shadow(.02, .01); band(x + S * .08, y + S - BH - S * .04, S * .84, BH, "#fff8ea", T.edge || "#2b2116", S * .02); ctx.restore(); }
     else nameUnder(y + S * .86, "#fff6e6");
     bigQ(x + S * .93, y + S - BH - S * .06, "#ffffff", "rgba(40,24,10,.9)");
@@ -4006,7 +4006,7 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     const c = T.edge || T.acc, r = S * (T.r || .08);
     rr(x + S * .02, y + S * .02, S * .96, S * .96, r); ctx.fillStyle = T.cell; ctx.fill();
     ctx.save(); ctx.shadowColor = c; ctx.shadowBlur = S * .08; ctx.lineWidth = Math.max(2, S * .02); ctx.strokeStyle = c; rr(x + S * .02, y + S * .02, S * .96, S * .96, r); ctx.stroke(); ctx.restore();
-    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .38, S * .52 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .4, S * .62 * pic, 1); ctx.restore();
     ctx.save(); rr(x + S * .02, y + S * .02, S * .96, S * .96, r); ctx.clip(); band(x, y + S * .98 - BH, S, BH, c, on(c), 0); ctx.restore();
     if (!L) nameUnder(y + S * .86);
     bigQ(x + S * .94, y + S * .98 - BH - S * .02, "#ffffff", "rgba(10,6,24,.92)", c);
@@ -4014,13 +4014,13 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     // drawn in chalk: a dashed outline; the price written on a chalk-filled band
     const c = T.dark ? "rgba(255,255,255,.8)" : "rgba(40,40,40,.6)", r = S * .08;
     ctx.save(); ctx.setLineDash([S * .05, S * .028]); ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, S * .014); ctx.strokeStyle = c; rr(x + S * .03, y + S * .03, S * .94, S * .94, r); ctx.stroke(); ctx.restore();
-    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .38, S * .52 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .41, S * .62 * pic, 1); ctx.restore();
     band(x + S * .07, y + S - BH - S * .06, S * .86, BH, T.edge || T.acc, on(T.edge || T.acc), S * .04);
     if (!L) nameUnder(y + S * .84);
     bigQ(x + S * .93, y + S - BH - S * .08);
   } else {
     // minimal: no box — the picture, the price big under it
-    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .36, S * .6 * pic, 1); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .4, S * .68 * pic, 1); ctx.restore();
     if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S * .86, PS * 1.05, T.dark ? T.edge || T.acc : ink(T.edge || T.acc), S * .96);
     else nameUnder(y + S * .84);
     bigQ(x + S * .96, y + S * .7);
@@ -8918,7 +8918,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 16:59";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 23:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
