@@ -1640,6 +1640,15 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dfrat .dratio{flex-wrap:wrap}
 .dfrat .btn.sm{min-height:38px}
 .df2 .dres{display:flex;flex-wrap:wrap;gap:6px}
+
+.dhead.h-poster{padding:0;align-content:start}
+.dhead.h-poster b{width:100%;height:22px;border-radius:0;background:var(--bd)}
+.dhead.h-poster u{margin-left:8px}
+.dtot{display:grid!important;place-items:center;background:var(--surface2)}
+.dtot b{display:block;width:70%;height:20px;border-radius:5px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
+.dtot.t-receipt b{background:#fffdf6;border-radius:0;clip-path:polygon(0 3px,5% 0,10% 3px,15% 0,20% 3px,25% 0,30% 3px,35% 0,40% 3px,45% 0,50% 3px,55% 0,60% 3px,65% 0,70% 3px,75% 0,80% 3px,85% 0,90% 3px,95% 0,100% 3px,100% calc(100% - 3px),95% 100%,90% calc(100% - 3px),85% 100%,80% calc(100% - 3px),75% 100%,70% calc(100% - 3px),65% 100%,60% calc(100% - 3px),55% 100%,50% calc(100% - 3px),45% 100%,40% calc(100% - 3px),35% 100%,30% calc(100% - 3px),25% 100%,20% calc(100% - 3px),15% 100%,10% calc(100% - 3px),5% 100%,0 calc(100% - 3px))}
+.dtot.t-ticket b{background:var(--a);-webkit-mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;box-shadow:none}
+.dtot.t-bar b{width:100%;border-radius:0;background:var(--k);box-shadow:inset 0 3px 0 var(--a)}
 </style>
 </head>
 <body data-tab="items">
@@ -3643,7 +3652,7 @@ const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen",
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot"];
 /* groups (same price, same ratio) each in its own colour: the 1st in the price colour, then these */
 const BT_GCOLS = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a", "#c2416f", "#8a5a32"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
@@ -3702,22 +3711,23 @@ const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: 
 /* ready-made looks: one tap sets everything (then each choice can still be changed) */
 const BT_PRESETS = [
   { name: "Simple", e: "", v: {} },
-  // each one its own idea: a paper, a way of showing the items, a font, a title, an ending — not just other colours
-  { name: "Farmers' market", e: "", v: { bTheme: "kraft", bBg: "kraft", bTile: "crate", bFont: "slab", bHead: "banner", bCta: "stamp", bBand: "color", bShadow: "lift" } },
-  { name: "Chalkboard", e: "", v: { bTheme: "chalk", bBg: "chalk", bTile: "chalk", bFont: "round", bHead: "underline", bCta: "text", bFrame: "thin", bBand: "color", bTitleC: "accent" } },
-  { name: "Neon", e: "", v: { bTheme: "neon", bBg: "grid", bTile: "neon", bFont: "bold", bHead: "center", bCta: "button", bBand: "color", bShape: "round" } },
-  { name: "Gallery", e: "", v: { bTheme: "cream", bAccent: "#b8923e", bBg: "grain", bTile: "gallery", bFont: "slab", bHead: "underline", bCta: "text", bFrame: "double", bBand: "color", bTitleC: "accent" } },
-  { name: "Noir & gold", e: "", v: { bTheme: "noir", bBg: "linen", bTile: "gallery", bFont: "slab", bHead: "center", bCta: "text", bFrame: "double", bBand: "color", bTitleC: "accent" } },
-  { name: "Blueprint", e: "", v: { bTheme: "blueprint", bBg: "grid", bTile: "chalk", bFont: "bold", bHead: "plain", bCta: "stamp", bFrame: "corners", bBand: "color" } },
-  { name: "Picnic", e: "", v: { bTheme: "white", bAccent: "#d93f2e", bBg: "check", bTile: "sticker", bFont: "round", bHead: "ribbon", bCta: "button", bBand: "color", bShadow: "lift" } },
-  { name: "Pop", e: "", v: { bTheme: "peach", bAccent: "#ef4f7a", bBg: "halftone", bTile: "solid", bFont: "round", bShape: "bubble", bHead: "banner", bCta: "button", bBand: "color", bShadow: "lift" } },
-  { name: "Sunny", e: "", v: { bTheme: "cream", bAccent: "#e7a62a", bBg: "sunburst", bTile: "polaroid", bFont: "round", bHead: "center", bCta: "button", bBand: "color" } },
-  { name: "Seaside", e: "", v: { bTheme: "sky", bBg: "waves", bTile: "card", bFont: "round", bShape: "bubble", bHead: "ribbon", bCta: "button", bBand: "color", bShadow: "lift", bQty: "badge" } },
-  { name: "Cabin", e: "", v: { bTheme: "cocoa", bBg: "planks", bTile: "shelf", bFont: "slab", bHead: "banner", bCta: "stamp", bBand: "color", bFrame: "stitch" } },
-  { name: "Clean", e: "", v: { bTile: "minimal", bTheme: "white", bBg: "grain", bFont: "bold", bShape: "square", bHead: "underline", bNames: 1, bBand: "dark" } },
-  { name: "Halloween", e: "🎃", v: { bTile: "neon", bTheme: "night", bAccent: "#f08c2e", bFont: "slab", bBg: "stars", bHead: "banner", bEmoji: "🎃", bFrame: "corners", bCta: "stamp", bBand: "color" } },
-  { name: "Christmas", e: "🎄", v: { bTile: "sticker", bTheme: "forest", bAccent: "#d0453a", bFont: "round", bBg: "snow", bHead: "ribbon", bEmoji: "🎄", bFrame: "stitch", bCta: "button", bBand: "color" } },
-  { name: "Valentine", e: "❤️", v: { bTile: "polaroid", bTheme: "rose", bBand: "color", bFont: "round", bBg: "hearts", bHead: "center", bEmoji: "❤️", bTitleC: "accent", bCta: "button" } }
+  { name: "Poster", e: "", v: { bTheme: "white", bAccent: "#1f2937", bBg: "grain", bHead: "poster", bTile: "card", bBand: "dark", bTot: "bar", bCta: "text", bShape: "square", bSpace: "airy" } },
+  { name: "Corner shop", e: "", v: { bTheme: "cream", bBg: "grain", bHead: "underline", bTile: "tag", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bAccent: "#b5321e" } },
+  { name: "Farmers' market", e: "", v: { bTheme: "kraft", bBg: "kraft", bHead: "poster", bTile: "crate", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bShadow: "lift" } },
+  { name: "Chalkboard", e: "", v: { bTheme: "chalk", bBg: "chalk", bHead: "underline", bTile: "chalk", bBand: "color", bTot: "ticket", bCta: "text", bFont: "round", bTitleC: "accent", bFrame: "thin" } },
+  { name: "Neon", e: "", v: { bTheme: "neon", bBg: "grid", bHead: "center", bTile: "neon", bBand: "color", bTot: "ticket", bCta: "button", bFont: "bold" } },
+  { name: "Gallery", e: "", v: { bTheme: "cream", bAccent: "#b8923e", bBg: "grain", bHead: "center", bTile: "gallery", bBand: "color", bTot: "card", bCta: "text", bFont: "slab", bFrame: "double", bTitleC: "accent", bSpace: "airy" } },
+  { name: "Noir & gold", e: "", v: { bTheme: "noir", bBg: "linen", bHead: "poster", bTile: "gallery", bBand: "color", bTot: "bar", bCta: "text", bFont: "slab" } },
+  { name: "Blueprint", e: "", v: { bTheme: "blueprint", bBg: "grid", bHead: "plain", bTile: "chalk", bBand: "color", bTot: "receipt", bCta: "stamp", bFrame: "corners" } },
+  { name: "Picnic", e: "", v: { bTheme: "white", bAccent: "#d93f2e", bBg: "check", bHead: "ribbon", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round" } },
+  { name: "Pop", e: "", v: { bTheme: "peach", bAccent: "#ef4f7a", bBg: "halftone", bHead: "poster", bTile: "solid", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bShape: "bubble" } },
+  { name: "Sunny", e: "", v: { bTheme: "cream", bAccent: "#e09a1a", bBg: "sunburst", bHead: "center", bTile: "polaroid", bBand: "color", bTot: "receipt", bCta: "button", bFont: "round" } },
+  { name: "Seaside", e: "", v: { bTheme: "sky", bBg: "waves", bHead: "ribbon", bTile: "card", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bShape: "bubble", bShadow: "lift", bQty: "badge" } },
+  { name: "Cabin", e: "", v: { bTheme: "cocoa", bBg: "planks", bHead: "banner", bTile: "shelf", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bFrame: "stitch" } },
+  { name: "Clean", e: "", v: { bTheme: "white", bBg: "plain", bHead: "underline", bTile: "minimal", bBand: "dark", bTot: "bar", bCta: "text", bNames: 1, bShape: "square" } },
+  { name: "Halloween", e: "🎃", v: { bTheme: "night", bAccent: "#f08c2e", bBg: "stars", bHead: "poster", bTile: "neon", bBand: "color", bTot: "ticket", bCta: "stamp", bFont: "slab", bEmoji: "🎃" } },
+  { name: "Christmas", e: "🎄", v: { bTheme: "forest", bAccent: "#d0453a", bBg: "snow", bHead: "ribbon", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bEmoji: "🎄", bFrame: "stitch" } },
+  { name: "Valentine", e: "❤️", v: { bTheme: "rose", bBg: "hearts", bHead: "center", bTile: "polaroid", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bEmoji: "❤️", bTitleC: "accent" } }
 ];
 const btMix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const btLook = () => {
@@ -4195,7 +4205,9 @@ function drawBeta0() {
   const tS2 = title ? fit(titleE, "800", tS, (head === "center" || head === "ribbon" ? IW - (head === "ribbon" ? U * .5 : 0) : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
   // a title says it already ("Shop open"): no SELLING label under it
   const showType = !title;
-  const headH = !title ? 0 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06
+  // poster: a full-width block across the top of the picture, the title big on it
+  const tSP = title ? fit(titleE, "800", U * .36, IW, U * .16) : 0, posterH = head === "poster" && title ? M * .85 + tSP * 1.12 + (user ? uS * 1.9 : U * .14) + U * .06 : 0;
+  const headH = !title ? 0 : head === "poster" ? posterH - M + U * .16 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06
     : head === "ribbon" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "underline" ? tS * 1.12 + U * .1 : tS * 1.12;
   let H = M + headH + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
   const secS = U * .11, secH = secS * 2.3;
@@ -4215,8 +4227,10 @@ function drawBeta0() {
   const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, IW * .9, UB * .13), tot2 = UB * .145, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
   // one panel: the total, what it is in rings and blankets, and the bulk bonus
   const bS = UB * .155, pp = UB * .1;   // the deal lines (bulk bonus, discount from N items): read at a glance
-  const panH = (showTot ? totH + (TT.disc || TT.allD ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
-  if (panH) H += UB * .16 + panH + 2 * pp;
+  // Design → Total: a card (default), a till receipt, a ticket, or a full-width bar
+  const TK = ["receipt", "ticket", "bar"].includes(st.bTot) ? st.bTot : "card", labS = UB * .1, lab = TK !== "card" && showTot ? labS * 1.9 : 0;
+  const panH = lab + (showTot ? totH + (TT.disc || TT.allD ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
+  if (panH) H += UB * .16 + panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0);
   // notes: one line each, the same bullet for all
   const nS = UB * .16, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
   if (nl.length) H += UB * .16 + nl.length * nS * 1.38;
@@ -4233,7 +4247,15 @@ function drawBeta0() {
 
   /* head: title, then the type and your name */
   let y = M;
-  if (title && head === "banner") {
+  if (title && head === "poster") {
+    const bg = /^#/.test(T.band) ? T.band : T.acc, fg = btFg(bg, T), g = ctx.createLinearGradient(0, 0, W, posterH);
+    g.addColorStop(0, btMix(bg, "#ffffff", .06)); g.addColorStop(1, btMix(bg, "#000000", .14)); ctx.fillStyle = g; ctx.fillRect(0, 0, W, posterH);
+    ctx.save(); ctx.globalAlpha = .1; ctx.fillStyle = fg; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(W * (.82 + i * .05), posterH * .2, posterH * (.45 + i * .18), 0, 7); ctx.lineWidth = Math.max(2, U * .012); ctx.strokeStyle = fg; ctx.stroke(); } ctx.restore();
+    ctx.fillStyle = btMix(bg, "#000000", .35); ctx.fillRect(0, posterH - Math.max(4, U * .02), W, Math.max(4, U * .02));
+    const ty = M * .85 + tSP * .56; txt(titleE, M, ty, { f: "800", s: tSP, c: fg, maxW: IW });
+    if (user) { ctx.save(); ctx.globalAlpha = .8; txt(user, M, ty + tSP * .56 + uS * 1.05, { f: "700", s: uS, c: fg, maxW: IW }); ctx.restore(); }
+    y = posterH + U * .16;
+  } else if (title && head === "banner") {
     // the title on a band of the price colour, your name at its right end
     rr(M, y, IW, tS * 1.12 + 2 * hp, U * .06); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
     const cy = y + hp + tS * .58; txt(titleE, M + hp * 1.3, cy, { f: "800", s: tS2, c: T.bandFg });
@@ -4323,33 +4345,59 @@ function drawBeta0() {
   } else if (cta) { y += UB * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
   if (panH) {
     y += UB * .16;
-    rr(M, y, IW, panH + 2 * pp, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke();
-    let py = y + pp;
+    const PH = panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0);
+    // the panel's colours: its own paper, so the texts are always readable on it
+    let P = { ink: T.ink, mut: T.mut, acc: T.acc };
+    if (TK === "receipt") {
+      const paper = "#fffdf6", tooth = UB * .045, x0 = M + IW * .04, x1 = W - M - IW * .04, n = Math.max(8, Math.round((x1 - x0) / (tooth * 2)));
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = UB * .06; ctx.shadowOffsetY = UB * .02;
+      ctx.beginPath(); ctx.moveTo(x0, y + tooth);
+      for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + .5) / n, c = x0 + (x1 - x0) * (i + 1) / n; ctx.lineTo(b, y); ctx.lineTo(c, y + tooth); }
+      ctx.lineTo(x1, y + PH - tooth);
+      for (let i = n; i > 0; i--) { const b = x0 + (x1 - x0) * (i - .5) / n, c = x0 + (x1 - x0) * (i - 1) / n; ctx.lineTo(b, y + PH); ctx.lineTo(c, y + PH - tooth); }
+      ctx.closePath(); ctx.fillStyle = paper; ctx.fill(); ctx.restore();
+      P = { ink: "#1d1a16", mut: "#6b6459", acc: btHex(T.acc) && btLum(T.acc) > .4 ? btMix(T.acc, "#000000", .45) : T.acc };
+    } else if (TK === "ticket") {
+      const bg = /^#/.test(T.band) && T.band !== T.ink ? T.band : T.acc, nr = UB * .09, cy0 = y + PH / 2, rad = UB * .05;
+      ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = UB * .06; ctx.shadowOffsetY = UB * .02;
+      ctx.beginPath(); ctx.moveTo(M + rad, y); ctx.lineTo(W - M - rad, y); ctx.quadraticCurveTo(W - M, y, W - M, y + rad); ctx.lineTo(W - M, cy0 - nr); ctx.arc(W - M, cy0, nr, -Math.PI / 2, Math.PI / 2, true);
+      ctx.lineTo(W - M, y + PH - rad); ctx.quadraticCurveTo(W - M, y + PH, W - M - rad, y + PH); ctx.lineTo(M + rad, y + PH); ctx.quadraticCurveTo(M, y + PH, M, y + PH - rad); ctx.lineTo(M, cy0 + nr); ctx.arc(M, cy0, nr, Math.PI / 2, -Math.PI / 2, true);
+      ctx.lineTo(M, y + rad); ctx.quadraticCurveTo(M, y, M + rad, y); ctx.closePath(); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.setLineDash([UB * .03, UB * .025]); ctx.strokeStyle = btFg(bg, T); ctx.globalAlpha = .35; ctx.lineWidth = Math.max(2, UB * .008); rr(M + UB * .05, y + UB * .05, IW - UB * .1, PH - UB * .1, rad * .6); ctx.stroke(); ctx.restore();
+      const fg = btFg(bg, T); P = { ink: fg, mut: fg, acc: fg };
+    } else if (TK === "bar") {
+      const bg = T.ink, fg = T.dark ? T.bg : "#ffffff"; ctx.fillStyle = bg; ctx.fillRect(0, y, W, PH);
+      ctx.fillStyle = T.acc; ctx.fillRect(0, y, W, Math.max(4, UB * .018));
+      P = { ink: fg, mut: btMix(fg, bg, .3), acc: T.dark ? T.acc : btLum(T.acc) > .3 ? T.acc : btMix(T.acc, "#ffffff", .62) };
+    } else { rr(M, y, IW, PH, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+    let py = y + pp + (TK === "receipt" ? UB * .03 : 0);
+    const pf0 = PF; PF = SANS;   // the numbers in the heavy sans, whatever the title font
+    if (lab) { txt(TK === "receipt" ? "TOTAL" : "TOTAL", W / 2, py + labS * .7, { f: "800", s: labS, c: P.mut, al: "center", sp: 4 }); py += lab; }
     if (showTot) {
       const cy1 = py + tot1 * .55, cy2 = cy1 + tot1 * .55 + tot2 * .95;
       { const t = fmt(TT.tot), tw = measure(t, "800", tot1), cw = tot1 * .9, x = W / 2 - (tw + cw) / 2;
-        txt(t, x, cy1, { f: "800", s: tot1, c: T.ink }); coin(x + tw + cw * .58, cy1, tot1 * .36); }
+        txt(t, x, cy1, { f: "800", s: tot1, c: P.ink }); coin(x + tw + cw * .58, cy1, tot1 * .36); }
       if (sec2.length) {
         let ts = tot2, gap, iw, widths;
         for (;;) { gap = ts * 1.2; iw = ts * 1.2; widths = sec2.map(p => measure(p.t, "600", ts) + (p.k ? iw : 0)); if (widths.reduce((a, b) => a + b, 0) + gap * (sec2.length - 1) <= IW - 2 * pp || ts < tot2 * .6) break; ts -= 1; }
         let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (sec2.length - 1)) / 2;
         sec2.forEach((p, i) => {
-          const tw = txt(p.t, x, cy2, { f: "600", s: ts, c: T.mut }), ix = x + tw + iw * .55;
+          const tw = txt(p.t, x, cy2, { f: "600", s: ts, c: P.mut }), ix = x + tw + iw * .55;
           if (p.k === "ring") ringIcon(ix, cy2, ts * .46); else if (p.k === "blanket") blanketIcon(ix, cy2, ts * .44);
-          if (i < sec2.length - 1) txt("·", x + widths[i] + gap / 2, cy2, { f: "800", s: ts, c: T.mut, al: "center" });
+          if (i < sec2.length - 1) txt("·", x + widths[i] + gap / 2, cy2, { f: "800", s: ts, c: P.mut, al: "center" });
           x += widths[i] + gap;
         });
       }
       py += totH;
-      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: T.acc, al: "center" }); py += totS * 1.2; }
+      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: P.acc, al: "center" }); py += totS * 1.2; }
       else if (TT.allD) { const s0 = totS * .82, t = "−" + fmtR(TT.allD) + "% if you take everything → " + fmt(TT.dtot), tw = measure(t, "700", s0), x = W / 2 - (tw + s0) / 2;
-        txt(t, x, py + totS * .6, { f: "700", s: s0, c: T.acc }); coin(x + tw + s0 * .6, py + totS * .6, s0 * .4); py += totS * 1.2; }
+        txt(t, x, py + totS * .6, { f: "700", s: s0, c: P.acc }); coin(x + tw + s0 * .6, py + totS * .6, s0 * .4); py += totS * 1.2; }
     }
     if (BT.length) {
-      if (showTot) { py += UB * .06; rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); py += UB * .06; }
-      BT.forEach(t => { txt(t, W / 2, py + bS * .75, { f: "700", s: bS, c: T.acc, al: "center", maxW: IW - 2 * pp }); py += bS * 1.55; });
+      if (showTot) { py += UB * .06; if (TK === "card") rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); else { ctx.save(); ctx.setLineDash([UB * .025, UB * .02]); ctx.strokeStyle = P.mut; ctx.globalAlpha = .5; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M + pp * 2, py); ctx.lineTo(W - M - pp * 2, py); ctx.stroke(); ctx.restore(); } py += UB * .06; }
+      BT.forEach(t => { txt(t, W / 2, py + bS * .75, { f: "700", s: bS, c: P.acc, al: "center", maxW: IW - 2 * pp }); py += bS * 1.55; });
     }
-    y += panH + 2 * pp;
+    PF = pf0; y += PH;
   }
   if (nl.length) {
     y += UB * .16;
@@ -4419,10 +4467,13 @@ function btPresetThumbs() {
     for (const P of BT_PRESETS) {
       BT_KEYS.forEach(k => delete st[k]); Object.assign(st, P.v);
       PF = (BT_FONTS[st.bFont] || BT_FONTS.bold).css; try { drawBeta0(); } finally { PF = null; }
-      const tw = 160, th = 180, k = tw / cv.width, c = document.createElement("canvas"); c.width = tw; c.height = th;
-      const g = c.getContext("2d"); g.fillStyle = (BT_THEMES[st.bTheme] || BT_THEMES.cream).bg; g.fillRect(0, 0, tw, th);
-      g.drawImage(cv, 0, 0, cv.width, Math.min(cv.height, th / k), 0, 0, tw, Math.min(th, cv.height * k));
-      list.push(c.toDataURL("image/jpeg", .85));
+      // sharp on a phone's screen (3× pixels): 480 px wide, shrunk in two steps with the best smoothing
+      const tw = 480, th = 540, k = tw / cv.width, c = document.createElement("canvas"); c.width = tw; c.height = th;
+      const g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.fillStyle = (BT_THEMES[st.bTheme] || BT_THEMES.cream).bg; g.fillRect(0, 0, tw, th);
+      const sh = Math.min(cv.height, th / k), m = document.createElement("canvas"); m.width = Math.round(cv.width / 1.5); m.height = Math.round(sh / 1.5);
+      const mg = m.getContext("2d"); mg.imageSmoothingEnabled = true; mg.imageSmoothingQuality = "high"; mg.drawImage(cv, 0, 0, cv.width, sh, 0, 0, m.width, m.height);
+      g.drawImage(m, 0, 0, m.width, m.height, 0, 0, tw, Math.min(th, sh * k));
+      list.push(c.toDataURL("image/jpeg", .9));
     }
   } catch (e) {} finally { BT_KEYS.forEach(k => { if (save[k] === undefined) delete st[k]; else st[k] = save[k]; }); draw(); }
   BTPT = { key, list }; return list;
@@ -4437,8 +4488,8 @@ function btStyleThumbs() {
     for (const k of Object.keys(BT_TILES)) {
       st.bTile = k; PF = (BT_FONTS[st.bFont] || BT_FONTS.bold).css; try { drawBeta0(); } finally { PF = null; }
       const F = BT_FIRST; if (!F) { list.push(""); continue; }
-      const w2 = Math.min(cv.width - F.x, 2 * F.S + F.G + F.S * .06), h2 = F.S * 1.08, c = document.createElement("canvas"); c.width = 200; c.height = Math.round(200 * h2 / w2);
-      c.getContext("2d").drawImage(cv, F.x - F.S * .03, F.y - F.S * .04, w2, h2, 0, 0, c.width, c.height); list.push(c.toDataURL("image/jpeg", .85));
+      const w2 = Math.min(cv.width - F.x, 2 * F.S + F.G + F.S * .06), h2 = F.S * 1.08, c = document.createElement("canvas"); c.width = 440; c.height = Math.round(440 * h2 / w2);
+      const g2 = c.getContext("2d"); g2.imageSmoothingEnabled = true; g2.imageSmoothingQuality = "high"; g2.drawImage(cv, F.x - F.S * .03, F.y - F.S * .04, w2, h2, 0, 0, c.width, c.height); list.push(c.toDataURL("image/jpeg", .9));
     }
   } catch (e) {} finally { if (keep === undefined) delete st.bTile; else st.bTile = keep; draw(); }
   BTST = { key, list }; return list;
@@ -4517,6 +4568,7 @@ function betaBar() {
   }
   else if (DCAT === "frame") O.append(row(opts("bFrame", "none", [["none", "None"], ["thin", "Thin"], ["double", "Double"], ["stitch", "Stitched"], ["corners", "Corners"]], v => h("i", { class: "dframe f-" + v, style: `--a:${L.acc}` }))));
   else if (DCAT === "bottom") {
+    O.append(lrow("Total", opts("bTot", "card", [["card", "Card"], ["receipt", "Receipt"], ["ticket", "Ticket"], ["bar", "Bar"]], v => h("i", { class: "dtot t-" + v, style: `--a:${L.acc};--k:${L.ink}` }, h("b")))));
     O.append(lrow("Call to action", opts("bCta", "text", [["text", "Big text"], ["button", "Button"], ["stamp", "Stamp"]], v => h("i", { class: "dcta c-" + v, style: `--a:${L.acc}` }, h("b", null, "DM")))));
     O.append(lrow("Total", opts("showTotal", true, [[true, "Shown"], [false, "Hidden"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800" + (v ? "" : ";opacity:.35;text-decoration:line-through") }, "54k"))));
     O.append(lrow("Spacing", opts("bSpace", "", [["compact", "Compact"], ["", "Normal"], ["airy", "Airy"]], v => h("i", { class: "dsp s-" + (v || "normal") }, h("b"), h("b"), h("b"), h("b")))));
@@ -4540,7 +4592,7 @@ function betaBar() {
   else if (DCAT === "sort") O.append(row([["qty", "Quantity", "123"], ["price", "Price", "150k"]].map(([k, n, ic]) => chip(sortKey() === k, () => { st.sortV = 1; pick("sort", k); }, h("i", { class: "dfont" }, ic), n))));
   else if (DCAT === "texts") {
     if (!st.betaOff) {
-      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["banner", "Banner"], ["ribbon", "Ribbon"], ["underline", "Underline"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band === L.ink ? L.acc : L.band};--a:${L.acc}` }, h("b"), h("u")))));
+      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["poster", "Poster"], ["banner", "Banner"], ["ribbon", "Ribbon"], ["underline", "Underline"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band === L.ink ? L.acc : L.band};--a:${L.acc}` }, h("b"), h("u")))));
       O.append(lrow("Title colour", opts("bTitleC", "", [["", "Ink"], ["accent", "Accent"]], v => h("i", { class: "dfont", style: `color:${v ? L.acc : "var(--ink)"};font-size:19px;font-weight:800` }, "Aa"))));
       O.append(h("div", { class: "dgrp" }, h("h5", null, "Next to the title"), h("div", { class: "ddots emo" }, BT_EMOJIS.map(e => h("button", { type: "button", class: "ddot" + ((st.bEmoji || "") === e ? " on" : ""), onclick: () => pick("bEmoji", e) }, e || "∅")))));
     }
@@ -8860,7 +8912,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 05:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 06:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
