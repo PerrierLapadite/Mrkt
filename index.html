@@ -3633,7 +3633,22 @@ let BT_GLIST = [];   // those groups: { key, label, c } — Design → Colours l
 const btHex = c => /^#[0-9a-f]{6}$/i.test(c || "");
 const btDist = (a, b) => { if (!btHex(a) || !btHex(b)) return 999; const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
 /** the theme's group colours, minus any too close to the title band (a group never looks like the title) */
-function btGroupPal(T) { const pal = (T.gc || BT_GCOLS).filter(c => btDist(c, T.band) > 70 && btDist(c, T.acc) > 70); return pal.length ? pal : BT_GCOLS; }
+/* harmony: the groups' colours come from the title's colour (or the accent, when the band is dark / grey) — its neighbours on
+   the colour wheel, all at the same strength and brightness, so they belong together on the paper (light or dark) */
+const btHsl = c => { const v = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255), mx = Math.max(...v), mn = Math.min(...v), l = (mx + mn) / 2, d = mx - mn;
+  if (!d) return [0, 0, l]; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === v[0] ? ((v[1] - v[2]) / d) % 6 : mx === v[1] ? (v[2] - v[0]) / d + 2 : (v[0] - v[1]) / d + 4; return [(h * 60 + 360) % 360, s, l]; };
+const btHex2 = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return "#" + [0, 8, 4].map(n => Math.round(f(n) * 255).toString(16).padStart(2, "0")).join(""); };
+const btLum = c => { const [r, g, b] = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255); return .2126 * r + .7152 * g + .0722 * b; };
+function btHarmony(base, dark) {
+  const [h, s] = btHsl(btHex(base) ? base : "#c0392b"), S = Math.min(.5, Math.max(.34, s * .75));
+  // neighbours on the wheel (analogous), one step at a time, a touch lighter / darker in turn: one family, still told apart
+  return [20, -20, 40, -40, 60, -60].map((o, i) => btHex2((h + o + 360) % 360, S, (dark ? .66 : .45) + [0, -.07, .06, -.03, .09, -.1][i]));
+}
+function btGroupPal(T) {
+  const band = btHex(T.band) && btHsl(T.band)[1] > .25 && Math.abs(btLum(T.band) - .5) < .42 ? T.band : T.acc;
+  return btHarmony(band, btHex(T.bg) ? btLum(T.bg) < .4 : !!T.dark);
+}
 /** a group's key: the same price / the same ratio keeps its colour when items move */
 const btGroupKey = (g, trade) => trade ? "r:" + num(g.rb) + ":" + num(g.ra) + ":" + ((g.items[0] && giveItem(g.items[0]) || {}).ref || "") : g.price ? "p:" + g.price.unit + ":" + g.price.t : "";
 function btGroupColor(T, gi, key, n) {
@@ -4367,7 +4382,7 @@ function betaBar() {
     // themes: each card in its OWN colours (paper, band, squares, its group colours) — picking one brings its accent back
     const card = (k, t) => chip(th === k, () => { delete st.bAccent; pick("bTheme", k); },
       h("i", { class: "dth", style: `--bg:${t.bg};--bg2:${t.bg2 || t.bg};--c:${t.cell};--l:${t.line};--a:${t.acc};--k:${t.ink}` }, h("u"), h("b"), h("b"), h("b"),
-        h("s", null, (t.gc || []).slice(0, 3).map(c => h("em", { style: `--g:${c}` })))), t.name);
+        h("s", null, btHarmony(t.acc, t.dark).slice(0, 3).map(c => h("em", { style: `--g:${c}` })))), t.name);
     const ents = Object.entries(BT_THEMES);
     O.append(lrow("Light", ents.filter(([, t]) => !t.dark).map(([k, t]) => card(k, t))));
     O.append(lrow("Dark", ents.filter(([, t]) => t.dark).map(([k, t]) => card(k, t))));
@@ -4375,7 +4390,7 @@ function betaBar() {
     const cur = st.bAccent || "", setAcc = c => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; pick("bAccent", c); };
     const sw = (c, nm, on, onclick, x) => h("button", { type: "button", class: "dsq" + (on ? " on" : ""), style: `--c:${c}`, title: nm, "aria-label": nm, "aria-pressed": on ? "true" : "false", onclick }, x || null);
     O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent · goes with " + T.name),
-      h("div", { class: "dsqs" }, sw(T.acc, T.name + " accent", !cur, () => pick("bAccent", ""), h("small", null, "A")), (T.gc || []).map(c => sw(c, c, cur === c, () => setAcc(c))))));
+      h("div", { class: "dsqs" }, sw(T.acc, T.name + " accent", !cur, () => pick("bAccent", ""), h("small", null, "A")), btHarmony(T.acc, btLum(T.bg) < .4).map(c => sw(c, c, cur === c, () => setAcc(c))))));
     O.append(h("div", { class: "dgrp" }, h("h5", null, "All colours"), h("div", { class: "dsqs" },
       BT_ACCENTS.map(([c, nm]) => sw(c, nm, cur === c, () => setAcc(c))),
       h("label", { class: "dsq pick", title: "Any colour" }, "+", h("input", { type: "color", value: cur || T.acc, oninput: e => { if ((st.bBand || "dark") === "dark") st.bBand = "color"; st.bAccent = e.target.value; changed(); scheduleDraw(); }, onchange: () => betaBar() })))));
@@ -8760,7 +8775,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 01:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 02:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
