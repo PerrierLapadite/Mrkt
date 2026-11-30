@@ -3628,13 +3628,18 @@ const BT_THEMES = {
   ocean: { name: "Ocean", bg: "#0f2433", bg2: "#14404f", chip: "#1f4a5e", cell: "#173446", line: "rgba(200,240,255,.12)", ink: "#eaf6fb", mut: "#93b6c6", acc: "#3fc1c9", gc: ["#f2a65a", "#e86a7a", "#9b8cf0", "#7cc96b", "#e8c547", "#5fa8f0"], dark: 1 },
   forest:{ name: "Forest", bg: "#16261d", bg2: "#1f3a2a", chip: "#2d4636", cell: "#203428", line: "rgba(220,255,230,.12)", ink: "#eef6ef", mut: "#9db7a5", acc: "#e3b341", gc: ["#e2725b", "#7fb2e8", "#c89be0", "#f08a5d", "#5fc4a8", "#e07a9a"], dark: 1 },
   berry: { name: "Berry", bg: "#2a1424", bg2: "#401b36", chip: "#4a2540", cell: "#351c2f", line: "rgba(255,210,235,.12)", ink: "#fbeef6", mut: "#c49ab3", acc: "#ff6f91", gc: ["#ffc75f", "#6fd3c0", "#a98bff", "#ff9671", "#7ab8ff", "#c3e86b"], dark: 1 },
+  kraft: { name: "Kraft", bg: "#d9b98c", bg2: "#caa574", chip: "#f6ead6", cell: "#f3e4c8", line: "rgba(90,58,24,.28)", ink: "#2d1d0e", mut: "#6b4f31", acc: "#3f7a3a", gc: [], dark: 0 },
+  noir: { name: "Noir", bg: "#121110", bg2: "#1d1a16", chip: "#25211c", cell: "#1c1915", line: "rgba(214,178,94,.18)", ink: "#f5ecd8", mut: "#b3a27c", acc: "#d6b25e", gc: [], dark: 1 },
+  chalk: { name: "Chalkboard", bg: "#24312b", bg2: "#1c2722", chip: "#30403a", cell: "#2a3832", line: "rgba(255,255,255,.16)", ink: "#f4f1e8", mut: "#b9c4bc", acc: "#f2d36b", gc: [], dark: 1 },
+  neon: { name: "Neon", bg: "#0e0b1d", bg2: "#1b0f30", chip: "#1d1638", cell: "#171230", line: "rgba(140,120,255,.18)", ink: "#f6f2ff", mut: "#a99fd6", acc: "#ff4fb3", gc: [], dark: 1 },
+  blueprint: { name: "Blueprint", bg: "#1f4f8f", bg2: "#173f75", chip: "#2a5d9f", cell: "#245594", line: "rgba(255,255,255,.2)", ink: "#ffffff", mut: "#c6d8f2", acc: "#ffd34d", gc: [], dark: 1 },
   cocoa: { name: "Cocoa", bg: "#2a1f18", bg2: "#3b2a1f", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", gc: ["#e2725b", "#6fb0a0", "#b98ad6", "#7aa0e0", "#d6b04a", "#e07a9a"], dark: 1 }
 };
 /* the New look's other choices (Preview → Design): few, each one seen at a glance */
 const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" } };
 const BT_BANDS = { dark: "Dark", color: "Colour", light: "Light" };
 const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", r: .16 }, square: { name: "Square", r: .015 } };
-const BT_BGS = { plain: "Plain", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood", hearts: "Hearts", snow: "Snow", confetti: "Confetti" };
+const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen", chalk: "Chalk", grid: "Grid", halftone: "Halftone", waves: "Waves", sunburst: "Sunburst", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood", hearts: "Hearts", snow: "Snow", confetti: "Confetti" };
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
@@ -3693,23 +3698,26 @@ function btGroupColorsUI(L) {
   return box;
 }
 /* the squares' styles: each one a different object, not a variation of the same card */
-const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: "Price tag", shelf: "Shelf", solid: "Solid", minimal: "Minimal" };
+const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: "Price tag", shelf: "Shelf", solid: "Solid", minimal: "Minimal", gallery: "Gallery", crate: "Crate", neon: "Neon", chalk: "Chalk" };
 /* ready-made looks: one tap sets everything (then each choice can still be changed) */
 const BT_PRESETS = [
   { name: "Simple", e: "", v: {} },
-  { name: "Market", e: "🌻", v: { bTile: "shelf", bTheme: "barn", bBand: "color", bFont: "slab", bBg: "planks", bFrame: "stitch", bHead: "banner", bEmoji: "🌻", bShadow: "lift" } },
-  { name: "Midnight", e: "⭐", v: { bTheme: "night", bBand: "color", bBg: "stars", bFrame: "double", bEmoji: "⭐", bShape: "bubble", bShadow: "lift" } },
-  { name: "Candy", e: "🍓", v: { bTile: "sticker", bTheme: "rose", bBand: "color", bFont: "round", bShape: "bubble", bBg: "dots", bHead: "center", bEmoji: "🍓", bQty: "badge" } },
-  { name: "Meadow", e: "🐔", v: { bTheme: "meadow", bBand: "light", bFont: "round", bBg: "check", bEmoji: "🐔", bShadow: "lift" } },
-  { name: "Ocean", e: "💎", v: { bTheme: "sky", bBand: "color", bBg: "gradient", bHead: "banner", bEmoji: "💎", bShadow: "lift" } },
-  { name: "Cocoa", e: "🔥", v: { bTheme: "cocoa", bBand: "light", bFont: "slab", bBg: "planks", bFrame: "thin", bEmoji: "🔥" } },
-  { name: "Minimal", e: "", v: { bTile: "minimal", bTheme: "white", bShape: "square", bQty: "small", bNames: 1 } },
-  { name: "Pastel", e: "✨", v: { bTheme: "lilac", bBand: "color", bFont: "round", bShape: "bubble", bBg: "dots", bHead: "ribbon", bEmoji: "✨", bQty: "badge", bCta: "button" } },
-  { name: "Retro", e: "", v: { bTile: "tag", bTheme: "peach", bBand: "dark", bFont: "slab", bBg: "stripes", bFrame: "double", bHead: "underline", bCta: "stamp", bBorder: "bold" } },
-  { name: "Halloween", e: "🎃", v: { bTile: "solid", bTheme: "night", bBand: "color", bAccent: "#e8812f", bFont: "slab", bBg: "stars", bHead: "banner", bEmoji: "🎃", bFrame: "corners", bCta: "stamp", bShadow: "lift" } },
-  { name: "Christmas", e: "🎄", v: { bTheme: "forest", bBand: "color", bAccent: "#d0453a", bFont: "round", bBg: "snow", bHead: "ribbon", bEmoji: "🎄", bFrame: "stitch", bCta: "button" } },
-  { name: "Valentine", e: "❤️", v: { bTheme: "rose", bBand: "color", bFont: "round", bShape: "bubble", bBg: "hearts", bHead: "center", bEmoji: "❤️", bQty: "badge", bTitleC: "accent" } },
-  { name: "Party", e: "🎁", v: { bTile: "polaroid", bTheme: "white", bBand: "color", bAccent: "#7b4fc9", bFont: "round", bBg: "confetti", bHead: "ribbon", bEmoji: "🎁", bCta: "button", bShadow: "lift", bPic: "big" } }
+  // each one its own idea: a paper, a way of showing the items, a font, a title, an ending — not just other colours
+  { name: "Farmers' market", e: "🧺", v: { bTheme: "kraft", bBg: "kraft", bTile: "crate", bFont: "slab", bHead: "banner", bEmoji: "🧺", bCta: "stamp", bBand: "color", bShadow: "lift" } },
+  { name: "Chalkboard", e: "", v: { bTheme: "chalk", bBg: "chalk", bTile: "chalk", bFont: "round", bHead: "underline", bCta: "text", bFrame: "thin", bBand: "color", bTitleC: "accent" } },
+  { name: "Neon", e: "", v: { bTheme: "neon", bBg: "grid", bTile: "neon", bFont: "bold", bHead: "center", bCta: "button", bBand: "color", bShape: "round" } },
+  { name: "Gallery", e: "", v: { bTheme: "cream", bAccent: "#b8923e", bBg: "grain", bTile: "gallery", bFont: "slab", bHead: "underline", bCta: "text", bFrame: "double", bBand: "color", bTitleC: "accent" } },
+  { name: "Noir & gold", e: "", v: { bTheme: "noir", bBg: "linen", bTile: "gallery", bFont: "slab", bHead: "center", bCta: "text", bFrame: "double", bBand: "color", bTitleC: "accent" } },
+  { name: "Blueprint", e: "", v: { bTheme: "blueprint", bBg: "grid", bTile: "chalk", bFont: "bold", bHead: "plain", bCta: "stamp", bFrame: "corners", bBand: "color" } },
+  { name: "Picnic", e: "🧺", v: { bTheme: "white", bAccent: "#d93f2e", bBg: "check", bTile: "sticker", bFont: "round", bHead: "ribbon", bEmoji: "🍓", bCta: "button", bBand: "color", bShadow: "lift" } },
+  { name: "Pop", e: "", v: { bTheme: "peach", bAccent: "#ef4f7a", bBg: "halftone", bTile: "solid", bFont: "round", bShape: "bubble", bHead: "banner", bCta: "button", bBand: "color", bShadow: "lift" } },
+  { name: "Sunny", e: "🌻", v: { bTheme: "cream", bAccent: "#e7a62a", bBg: "sunburst", bTile: "polaroid", bFont: "round", bHead: "center", bEmoji: "🌻", bCta: "button", bBand: "color" } },
+  { name: "Seaside", e: "🐚", v: { bTheme: "sky", bBg: "waves", bTile: "card", bFont: "round", bShape: "bubble", bHead: "ribbon", bEmoji: "🐚", bCta: "button", bBand: "color", bShadow: "lift", bQty: "badge" } },
+  { name: "Cabin", e: "🪵", v: { bTheme: "cocoa", bBg: "planks", bTile: "shelf", bFont: "slab", bHead: "banner", bEmoji: "🪵", bCta: "stamp", bBand: "color", bFrame: "stitch" } },
+  { name: "Clean", e: "", v: { bTile: "minimal", bTheme: "white", bBg: "grain", bFont: "bold", bShape: "square", bHead: "underline", bNames: 1, bBand: "dark" } },
+  { name: "Halloween", e: "🎃", v: { bTile: "neon", bTheme: "night", bAccent: "#f08c2e", bFont: "slab", bBg: "stars", bHead: "banner", bEmoji: "🎃", bFrame: "corners", bCta: "stamp", bBand: "color" } },
+  { name: "Christmas", e: "🎄", v: { bTile: "sticker", bTheme: "forest", bAccent: "#d0453a", bFont: "round", bBg: "snow", bHead: "ribbon", bEmoji: "🎄", bFrame: "stitch", bCta: "button", bBand: "color" } },
+  { name: "Valentine", e: "❤️", v: { bTile: "polaroid", bTheme: "rose", bBand: "color", bFont: "round", bBg: "hearts", bHead: "center", bEmoji: "❤️", bTitleC: "accent", bCta: "button" } }
 ];
 const btMix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const btLook = () => {
@@ -3752,9 +3760,37 @@ function btFrame(T, W, H, U, M) {
   ctx.restore();
 }
 /** the paper's pattern, faint, under everything */
+/* the same "random" every time (the picture doesn't change between two drawings) */
+const btRand = seed => { let v = seed % 2147483647 || 1; return () => (v = v * 16807 % 2147483647) / 2147483647; };
+function btGrain(W, H, U, dark, k) {   // paper grain: fine specks, light and dark
+  const r = btRand(7), n = Math.round(W * H / 260 * (k || 1)); ctx.save();
+  for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H, z = 1 + r() * 1.6; ctx.globalAlpha = .035 + r() * .07; ctx.fillStyle = r() < .5 ? (dark ? "#ffffff" : "#5a4630") : (dark ? "#000000" : "#ffffff"); ctx.fillRect(x, y, z, z); }
+  ctx.restore();
+}
 function btPattern(T, W, H, U) {
   if (T.bgp === "plain") return;
   ctx.save(); ctx.fillStyle = T.line; ctx.strokeStyle = T.line;
+  if (T.bgp === "grain") { btGrain(W, H, U, T.dark, 1.2);
+    const v = ctx.createRadialGradient(W / 2, H * .45, Math.min(W, H) * .3, W / 2, H / 2, Math.max(W, H) * .75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, T.dark ? "rgba(0,0,0,.35)" : "rgba(90,60,20,.14)"); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H); }
+  else if (T.bgp === "kraft") { const r = btRand(11); ctx.lineCap = "round";
+    for (let i = 0, n = Math.round(W * H / 900); i < n; i++) { const x = r() * W, y = r() * H, a = r() * Math.PI, l = U * (.02 + r() * .05); ctx.globalAlpha = .08 + r() * .12; ctx.strokeStyle = r() < .6 ? "#6b4a24" : "#fff6e0"; ctx.lineWidth = 1 + r(); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); ctx.stroke(); }
+    btGrain(W, H, U, false, .8); }
+  else if (T.bgp === "linen") { const g = Math.max(3, U * .018); ctx.lineWidth = 1; ctx.globalAlpha = .45;
+    for (let y = 0; y < H; y += g) { ctx.globalAlpha = .25 + ((y / g | 0) % 3) * .1; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    for (let x = 0; x < W; x += g) { ctx.globalAlpha = .2 + ((x / g | 0) % 4) * .07; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); } }
+  else if (T.bgp === "chalk") { const r = btRand(5);
+    for (let i = 0; i < 26; i++) { const x = r() * W, y = r() * H, z = U * (.6 + r() * 1.2), g = ctx.createRadialGradient(x, y, 0, x, y, z); g.addColorStop(0, "rgba(255,255,255,.07)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(x - z, y - z, z * 2, z * 2); }
+    ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = U * .05; ctx.lineCap = "round"; for (let i = 0; i < 9; i++) { const y = r() * H; ctx.beginPath(); ctx.moveTo(-U, y); ctx.bezierCurveTo(W * .3, y - U * .3, W * .7, y + U * .3, W + U, y + (r() - .5) * U); ctx.stroke(); }
+    btGrain(W, H, U, true, 1.4); }
+  else if (T.bgp === "grid") { const g = U * .14; ctx.lineWidth = 1;
+    for (let x = 0, k = 0; x < W; x += g, k++) { ctx.globalAlpha = k % 5 ? .35 : .8; ctx.lineWidth = k % 5 ? 1 : 2; ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0, k = 0; y < H; y += g, k++) { ctx.globalAlpha = k % 5 ? .35 : .8; ctx.lineWidth = k % 5 ? 1 : 2; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); } }
+  else if (T.bgp === "halftone") { const g = U * .12; ctx.fillStyle = T.acc;
+    for (let y = g / 2, k = 0; y < H; y += g, k++) for (let x = (k % 2 ? g / 2 : 0); x < W + g; x += g) { const t = Math.max(0, (x / W + y / H) / 2 - .35) / .65, r0 = g * .42 * t; if (r0 < .8) continue; ctx.globalAlpha = .16; ctx.beginPath(); ctx.arc(x, y, r0, 0, 7); ctx.fill(); } }
+  else if (T.bgp === "waves") { const g = U * .2, a = U * .045; ctx.lineWidth = Math.max(2, U * .012); ctx.globalAlpha = .7;
+    for (let y = g / 2, k = 0; y < H + g; y += g, k++) { ctx.beginPath(); for (let x = -g; x <= W + g; x += 6) { const yy = y + Math.sin((x / g) * Math.PI + k) * a; x < -g + 6 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); } ctx.stroke(); } }
+  else if (T.bgp === "sunburst") { const cx = W / 2, cy = -H * .05, n = 28, R0 = Math.hypot(W, H) * 1.2; ctx.fillStyle = T.dark ? "rgba(255,255,255,.035)" : btMix(T.bg, T.acc, .16); ctx.globalAlpha = T.dark ? 1 : .55;
+    for (let i = 0; i < n; i += 2) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a0) * R0, cy + Math.sin(a0) * R0); ctx.lineTo(cx + Math.cos(a1) * R0, cy + Math.sin(a1) * R0); ctx.closePath(); ctx.fill(); } }
   if (T.bgp === "dots") { const g = U * .16, r = Math.max(2, g * .09); ctx.globalAlpha = .9; for (let y = g / 2; y < H; y += g) for (let x = (Math.round(y / g) % 2 ? g / 2 : 0) + g / 4; x < W; x += g) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
   else if (T.bgp === "check") { const g = U * .22; ctx.globalAlpha = .32; for (let x = 0; x < W; x += g * 2) ctx.fillRect(x, 0, g, H); for (let y = 0; y < H; y += g * 2) ctx.fillRect(0, y, W, g); }
   else if (T.bgp === "stripes") { const g = U * .14; ctx.globalAlpha = .55; ctx.lineWidth = g * .38; for (let x = -H; x < W; x += g) { ctx.beginPath(); ctx.moveTo(x, H); ctx.lineTo(x + H, 0); ctx.stroke(); } }
@@ -3859,10 +3895,10 @@ const btQ = w => { const q = num(w.q); return q > 0 ? (q < 1e4 ? String(Math.rou
 /** Design → Squares → Style: sticker, polaroid, price tag, shelf, solid, minimal — each drawn its own way */
 function btTileAlt(w, x, y, S, T, kind, idx) {
   const oos = !!w.oos, L = btLabel(w, kind), q = btQ(w), P0 = w.ref && CAT.byId[w.ref], named = P0 && (P0.parts || P0.mix || P0.id === "help");
-  const nm = pName(w), showName = (T.names || named) && !oos, pic = T.pic || 1, ps = S * .15;
+  const nm = pName(w), showName = (T.names || named) && !oos, pic = T.pic || 1, ps = S * .17;
   const on = (bg) => btFg(/^#/.test(bg) ? bg : "#888888", T);
   const shadow = (b, o) => { ctx.shadowColor = T.dark ? "rgba(0,0,0,.6)" : "rgba(60,40,20,.25)"; ctx.shadowBlur = S * (b || .06); ctx.shadowOffsetY = S * (o || .025); };
-  const qBadge = (cx, cy, bg) => { if (!q || oos) return; btPill(q, cx, cy, S * .12, bg || T.ink, on(bg || T.ink), S * .5); };
+  const qBadge = (cx, cy, bg) => { if (!q || oos) return; btPill(q, cx, cy, S * .14, bg || T.ink, on(bg || T.ink), S * .5); };
   const dim = () => { if (oos) ctx.globalAlpha = .3; };
   ctx.save();
   if (T.tile === "sticker") {
@@ -3871,7 +3907,7 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.save(); shadow(); ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.fillStyle = T.cell; ctx.fill(); ctx.restore();
     ctx.beginPath(); ctx.arc(cx, cy, R0, 0, 7); ctx.lineWidth = S * (T.edge ? .045 : .035); ctx.strokeStyle = T.edge || (T.dark ? "rgba(255,255,255,.85)" : "#ffffff"); ctx.stroke();
     ctx.save(); dim(); icon(picState(w), w.e, cx, cy - S * .01, S * .58 * pic, 1); ctx.restore();
-    if (L && !oos) { ctx.save(); const tw = S * .78; rr(cx - tw / 2, y + S * .8, tw, S * .19, S * .095); ctx.fillStyle = T.band; ctx.fill(); ctx.restore(); btLabelDraw(L, w, cx, y + S * .895, ps * .92, T.bandFg, tw * .92); }
+    if (L && !oos) { ctx.save(); const tw = S * .86; rr(cx - tw / 2, y + S * .78, tw, S * .21, S * .105); ctx.fillStyle = T.band; ctx.fill(); ctx.restore(); btLabelDraw(L, w, cx, y + S * .885, ps, T.bandFg, tw * .9); }
     else if (showName) txt(nm, cx, y + S * .92, { f: "800", s: S * .1, c: T.ink, al: "center", maxW: S * .95 });
     qBadge(x + S * .83, y + S * .13, T.edge || T.acc);
   } else if (T.tile === "polaroid") {
@@ -3883,10 +3919,9 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.fillStyle = T.cell; ctx.fillRect(px, py, pw, ph); ctx.fillStyle = btMix(/^#/.test(T.bg) ? T.bg : "#eeeeee", "#000000", .04); ctx.globalAlpha = .5; ctx.fillRect(px, py, pw, ph); ctx.globalAlpha = 1;
     ctx.save(); ctx.beginPath(); ctx.rect(px, py, pw, ph); ctx.clip(); dim(); icon(picState(w), w.e, px + pw / 2, py + ph / 2, Math.min(ph * .92, pw) * pic, 1); ctx.restore();
     if (T.edge) { ctx.fillStyle = T.edge; ctx.fillRect(px, py + ph - S * .03, pw, S * .03); }
-    if (q && !oos) btPill(q, px + pw - S * .1, py + S * .09, S * .1, T.edge || "rgba(20,18,16,.82)", T.edge ? on(T.edge) : "#ffffff", S * .4);
+    if (q && !oos) btPill(q, px + pw - S * .12, py + S * .1, S * .12, T.edge || "rgba(20,18,16,.82)", T.edge ? on(T.edge) : "#ffffff", S * .4);
     const by = S * .855;
-    if (L && !oos) { const lw = Math.min(btLabelW(L, w, ps * .95), S * .56); btLabelDraw(L, w, S * .91 - lw / 2, by, ps * .95, T.acc, S * .56);
-      txt(nm, S * .09, by, { f: "700", s: S * .08, c: "#6d655c", maxW: Math.max(S * .1, S * .78 - lw) }); }
+    if (L && !oos) { btLabelDraw(L, w, S / 2, by, ps, T.edge || T.acc, S * .82); }
     else txt(nm, S / 2, by, { f: "700", s: S * .1, c: ink, al: "center", maxW: S * .86 });
   } else if (T.tile === "tag") {
     // a shop's price tag: cut corners, a hole and its string, the price on the coloured foot
@@ -3908,10 +3943,10 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.fillStyle = edge; ctx.fillRect(x - G / 2, py + S * .055, S + G, S * .035); ctx.fillStyle = wood; ctx.fillRect(x - G / 2, py, S + G, S * .06);
     ctx.save(); ctx.globalAlpha = .18; ctx.fillStyle = "#000"; ctx.fillRect(x - G / 2, py + S * .09, S + G, S * .025); ctx.restore();
     const iz = Math.min(S * .68 * pic, S * .66); ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, py - iz * .47, iz, 1); ctx.restore();
-    if (L && !oos) { const lw = S * .74, lh = S * .17, ly = py + S * .12;
+    if (L && !oos) { const lw = S * .9, lh = S * .21, ly = py + S * .11;
       ctx.strokeStyle = edge; ctx.lineWidth = Math.max(2, S * .008); ctx.beginPath(); ctx.moveTo(x + S / 2 - lw * .3, py + S * .09); ctx.lineTo(x + S / 2 - lw * .3, ly); ctx.moveTo(x + S / 2 + lw * .3, py + S * .09); ctx.lineTo(x + S / 2 + lw * .3, ly); ctx.stroke();
       ctx.save(); shadow(.03, .01); rr(x + S / 2 - lw / 2, ly, lw, lh, S * .02); ctx.fillStyle = T.dark ? "#f3efe6" : "#ffffff"; ctx.fill(); ctx.restore();
-      btLabelDraw(L, w, x + S / 2, ly + lh / 2 + 1, ps * .82, "#2b2622", lw * .9); }
+      btLabelDraw(L, w, x + S / 2, ly + lh / 2 + 1, ps * .92, "#2b2622", lw * .9); }
     else if (showName) txt(nm, x + S / 2, py + S * .2, { f: "700", s: S * .085, c: T.mut, al: "center", maxW: S * .95 });
     qBadge(x + S * .82, y + S * .12, T.edge || T.ink);
   } else if (T.tile === "solid") {
@@ -3920,13 +3955,61 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     ctx.save(); shadow(.05, .02); rr(x, y, S, S, r); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
     ctx.save(); rr(x, y, S, S, r); ctx.clip(); ctx.globalAlpha = .12; ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(x + S * .5, y + S * .4, S * .38, 0, 7); ctx.fill(); ctx.restore();
     ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .4, S * .6 * pic, 1); ctx.restore();
-    if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S * .84, S * .17, fg, S * .9);
+    if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S * .84, S * .19, fg, S * .9);
     else if (showName) txt(nm, x + S / 2, y + S * .85, { f: "800", s: S * .1, c: fg, al: "center", maxW: S * .9 });
     if (q && !oos) btPill(q, x + S * .82, y + S * .12, S * .11, "#ffffff", "#1b1b1b", S * .45);
+  } else if (T.tile === "gallery") {
+    // a framed picture in a museum: a gilded frame, a pale mat, the price on a small brass plaque under it
+    const fw = S * .055, fh = S * .76, gold = T.edge || T.acc, g = ctx.createLinearGradient(x, y, x + S, y + fh);
+    g.addColorStop(0, btMix(gold, "#ffffff", .35)); g.addColorStop(.5, gold); g.addColorStop(1, btMix(gold, "#000000", .3));
+    ctx.save(); shadow(.06, .03); ctx.fillStyle = g; ctx.fillRect(x + S * .04, y, S * .92, fh); ctx.restore();
+    ctx.fillStyle = T.dark ? "#f1ead9" : "#fbf8f1"; ctx.fillRect(x + S * .04 + fw, y + fw, S * .92 - 2 * fw, fh - 2 * fw);
+    ctx.strokeStyle = "rgba(0,0,0,.12)"; ctx.lineWidth = Math.max(1, S * .006); ctx.strokeRect(x + S * .04 + fw * 1.9, y + fw * 1.9, S * .92 - 3.8 * fw, fh - 3.8 * fw);
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + fh / 2, (fh - 4.2 * fw) * pic, 1); ctx.restore();
+    if (q && !oos) btPill(q, x + S * .82, y + S * .1, S * .12, "rgba(20,18,16,.85)", "#ffffff", S * .4);
+    if (L && !oos) { const pw = Math.min(S * .94, btLabelW(L, w, S * .15) + S * .2), ph = S * .19, px = x + S / 2 - pw / 2, py = y + fh + S * .035;
+      const pg = ctx.createLinearGradient(px, py, px, py + ph); pg.addColorStop(0, btMix(gold, "#ffffff", .25)); pg.addColorStop(1, btMix(gold, "#000000", .15));
+      ctx.save(); shadow(.025, .01); rr(px, py, pw, ph, S * .02); ctx.fillStyle = pg; ctx.fill(); ctx.restore();
+      btLabelDraw(L, w, x + S / 2, py + ph / 2 + 1, S * .15, btFg(gold, T) === "#ffffff" ? "#ffffff" : "#2a2112", pw * .92); }
+    else if (showName) txt(nm, x + S / 2, y + fh + S * .13, { f: "700", s: S * .09, c: T.mut, al: "center", maxW: S * .95 });
+  } else if (T.tile === "crate") {
+    // a wooden crate: slats, nails, the price stamped in ink, the quantity chalked on its corner
+    const wood = T.dark ? "#7a5534" : "#c9935b", dark = btMix(wood, "#000000", .32), lite = btMix(wood, "#ffffff", .18), r = S * .03;
+    ctx.save(); shadow(.05, .025); rr(x, y, S, S, r); ctx.fillStyle = wood; ctx.fill(); ctx.restore();
+    ctx.save(); rr(x, y, S, S, r); ctx.clip();
+    for (let k = 0; k < 4; k++) { const sy = y + k * S / 4; ctx.fillStyle = k % 2 ? btMix(wood, "#000000", .06) : lite; ctx.globalAlpha = .55; ctx.fillRect(x, sy, S, S / 4); ctx.globalAlpha = 1; ctx.fillStyle = dark; ctx.fillRect(x, sy + S / 4 - S * .01, S, S * .012); }
+    ctx.fillStyle = dark; ctx.fillRect(x, y, S * .07, S); ctx.fillRect(x + S * .93, y, S * .07, S);
+    ctx.restore();
+    ctx.fillStyle = btMix(dark, "#000000", .3); [[.035, .06], [.965, .06], [.035, .94], [.965, .94]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(x + S * a, y + S * b, S * .014, 0, 7); ctx.fill(); });
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .41, S * .62 * pic, 1); ctx.restore();
+    if (L && !oos) { const ink = T.edge || T.acc, tw = Math.min(S * .84, btLabelW(L, w, S * .16) + S * .14), th = S * .2;
+      ctx.save(); ctx.translate(x + S / 2, y + S * .83); ctx.rotate(-.05); ctx.strokeStyle = ink; ctx.lineWidth = Math.max(2, S * .016); rr(-tw / 2, -th / 2, tw, th, S * .025);
+      ctx.fillStyle = "rgba(255,248,232,.88)"; ctx.fill(); ctx.stroke(); btLabelDraw(L, w, 0, 1, S * .16, ink, tw * .92); ctx.restore(); }
+    else if (showName) txt(nm, x + S / 2, y + S * .86, { f: "800", s: S * .1, c: "#fff6e6", al: "center", maxW: S * .84 });
+    if (q && !oos) txt("×" + q, x + S * .9, y + S * .14, { f: "800", s: S * .13, c: "#fff8ea", al: "right" });
+  } else if (T.tile === "neon") {
+    // a dark square lit by a neon line in the accent colour; the price glows under the picture
+    const col = T.edge || T.acc, r = S * (T.r || .08);
+    rr(x + S * .02, y + S * .02, S * .96, S * .96, r); ctx.fillStyle = T.cell; ctx.fill();
+    ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = S * .09; ctx.lineWidth = Math.max(2, S * .022); ctx.strokeStyle = col; rr(x + S * .02, y + S * .02, S * .96, S * .96, r); ctx.stroke();
+    ctx.shadowBlur = S * .03; ctx.lineWidth = Math.max(1, S * .008); ctx.strokeStyle = btMix(col, "#ffffff", .7); rr(x + S * .02, y + S * .02, S * .96, S * .96, r); ctx.stroke(); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .4, S * .56 * pic, 1); ctx.restore();
+    if (L && !oos) { ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = S * .06; btLabelDraw(L, w, x + S / 2, y + S * .83, S * .17, btMix(col, "#ffffff", .55), S * .88); ctx.restore(); }
+    else if (showName) txt(nm, x + S / 2, y + S * .84, { f: "800", s: S * .1, c: T.ink, al: "center", maxW: S * .88 });
+    if (q && !oos) { ctx.save(); ctx.shadowColor = col; ctx.shadowBlur = S * .04; txt(q, x + S * .88, y + S * .15, { f: "800", s: S * .13, c: "#ffffff", al: "right" }); ctx.restore(); }
+  } else if (T.tile === "chalk") {
+    // drawn in chalk: a dashed outline, the price written under the picture, the quantity in the corner
+    const c = T.dark ? "rgba(255,255,255,.78)" : "rgba(40,40,40,.55)", r = S * .1;
+    ctx.save(); ctx.setLineDash([S * .05, S * .028]); ctx.lineCap = "round"; ctx.lineWidth = Math.max(2, S * .014); ctx.strokeStyle = c; rr(x + S * .03, y + S * .03, S * .94, S * .94, r); ctx.stroke(); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .41, S * .58 * pic, 1); ctx.restore();
+    if (L && !oos) { btLabelDraw(L, w, x + S / 2, y + S * .82, S * .17, T.edge || T.acc, S * .86);
+      ctx.save(); ctx.strokeStyle = T.edge || T.acc; ctx.globalAlpha = .7; ctx.lineWidth = Math.max(2, S * .01); ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x + S * .22, y + S * .92); ctx.quadraticCurveTo(x + S / 2, y + S * .95, x + S * .78, y + S * .915); ctx.stroke(); ctx.restore(); }
+    else if (showName) txt(nm, x + S / 2, y + S * .84, { f: "700", s: S * .1, c: T.ink, al: "center", maxW: S * .88 });
+    if (q && !oos) txt("×" + q, x + S * .9, y + S * .15, { f: "800", s: S * .13, c: T.ink, al: "right" });
   } else {
     // minimal: no box at all — the picture, then a line of text under it
     ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .36, S * .64 * pic, 1); ctx.restore();
-    if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S * .78, S * .15, T.edge || T.acc, S * .95);
+    if (L && !oos) btLabelDraw(L, w, x + S / 2, y + S * .78, S * .17, T.edge || T.acc, S * .95);
     const sub = [q ? "×" + q : "", showName ? nm : ""].filter(Boolean).join("  ");
     if (sub && !oos) txt(sub, x + S / 2, y + (L ? S * .93 : S * .8), { f: "700", s: S * .09, c: T.mut, al: "center", maxW: S * .98 });
   }
@@ -4377,7 +4460,10 @@ function betaBar() {
     : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["bottom", "Bottom"], ["sort", "Sort"], ["more", "All posts"]];
   if (!cats.some(c => c[0] === DCAT)) DCAT = cats[0][0];
   const O = h("div", { class: "dopts" });
-  const pat = { plain: "none", gradient: `linear-gradient(160deg,transparent 30%,${L.acc}55)`, dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)`, stars: `radial-gradient(circle at 30% 30%,${L.line} 1.6px,transparent 2.4px) 0 0/12px 12px`, planks: `linear-gradient(${L.line} 1.5px,transparent 1.5px) 0 0/100% 12px`,
+  const pat = { grain: `radial-gradient(${L.line} 12%,transparent 14%) 0 0/5px 5px`, kraft: `repeating-linear-gradient(20deg,${L.line} 0 1px,transparent 1px 6px)`, linen: `linear-gradient(${L.line} 1px,transparent 1px) 0 0/4px 4px,linear-gradient(90deg,${L.line} 1px,transparent 1px) 0 0/4px 4px`,
+    chalk: `radial-gradient(circle at 30% 40%,rgba(255,255,255,.18),transparent 45%),radial-gradient(circle at 75% 70%,rgba(255,255,255,.12),transparent 40%)`, grid: `linear-gradient(${L.line} 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,${L.line} 1px,transparent 1px) 0 0/8px 8px`,
+    halftone: `radial-gradient(${L.acc}44 30%,transparent 34%) 0 0/7px 7px`, waves: `radial-gradient(circle at 50% 0,transparent 5px,${L.line} 6px,transparent 7px) 0 0/12px 8px`, sunburst: `repeating-conic-gradient(from 0deg at 50% -10%,${L.acc}33 0 6deg,transparent 6deg 12deg)`,
+    plain: "none", gradient: `linear-gradient(160deg,transparent 30%,${L.acc}55)`, dots: `radial-gradient(${L.line} 22%,transparent 26%) 0 0/9px 9px`, check: `linear-gradient(90deg,${L.line} 50%,transparent 50%) 0 0/14px 14px,linear-gradient(${L.line} 50%,transparent 50%) 0 0/14px 14px`, stripes: `repeating-linear-gradient(45deg,${L.line} 0 3px,transparent 3px 9px)`, stars: `radial-gradient(circle at 30% 30%,${L.line} 1.6px,transparent 2.4px) 0 0/12px 12px`, planks: `linear-gradient(${L.line} 1.5px,transparent 1.5px) 0 0/100% 12px`,
     hearts: `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16'><path d='M8 13 C2 9 2 4 5.5 4 C7 4 8 5.5 8 5.5 C8 5.5 9 4 10.5 4 C14 4 14 9 8 13Z' fill='${L.acc}' opacity='.45'/></svg>`)}") 0 0/16px 16px`,
     snow: `radial-gradient(circle,${T.dark ? "#ffffff" : "#9fb7d0"} 1.4px,transparent 1.8px) 0 0/10px 10px,radial-gradient(circle,${T.dark ? "#ffffff" : "#9fb7d0"} 2.2px,transparent 2.8px) 5px 5px/20px 20px`,
     confetti: `linear-gradient(30deg,#e8812f 0 3px,transparent 3px) 0 0/13px 11px,linear-gradient(120deg,#2a9d8f 0 3px,transparent 3px) 6px 4px/14px 12px,linear-gradient(60deg,${L.acc} 0 3px,transparent 3px) 3px 7px/12px 13px` };
@@ -8770,7 +8856,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 03:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 04:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
