@@ -856,7 +856,8 @@ body[data-tab=prev] #editor{display:none}
 .achip small{color:var(--mut);font-weight:700}
 .achip.in{opacity:.4}
 .achip.amore{padding:3px 8px;color:var(--mut)}
-.oedit{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding-top:6px}
+.oedit{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding-top:6px}
+.oedit .box input{min-width:0;width:100%;font-size:16px}
 .oedit .ol{font:500 13px var(--sans);color:var(--acc)}
 .oedit .box{height:40px}
 .oline .shortt{display:block;color:#b26b00;font-style:normal;font-weight:700;white-space:normal}
@@ -1239,7 +1240,8 @@ details summary{-webkit-tap-highlight-color:transparent}
 @media (max-width:999px){
   /* (the parts that don't scroll hold still under a finger; the list of choices scrolls up and down — an iPhone
      refused that scroll when the whole editor said "no touch moves") */
-  #preview[data-pv=design]{position:fixed;left:0;right:0;top:0;bottom:var(--navH,72px);z-index:38;background:var(--bg);padding:calc(var(--safe-t) + 8px) 8px 6px;overscroll-behavior:none;animation:none}
+  #preview[data-pv=design]{position:fixed;left:0;right:0;top:0;bottom:0;z-index:45;background:var(--bg);padding:calc(var(--safe-t) + 8px) 8px calc(6px + var(--safe-b));overscroll-behavior:none;animation:none}
+  html.pvlock .tabbar,html.pvlock .toast-up{visibility:hidden}
   #preview[data-pv=design] .pv-wrap{height:100%}
   #preview[data-pv=design] .pvtabs,#preview[data-pv=design] .cvbox{touch-action:none}
   #preview[data-pv=design] .dopts{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -6149,12 +6151,16 @@ function giveSheet(cur, done) {
 function groupCard(g) {
   const card = h("div", { class: "grp", "data-key": g.key });
   const hv = st.have.filter(x => (x.name || "").trim() || x.ref);
-  const a = h("input", { value: g.none ? "" : g.ra, inputMode: "decimal", placeholder: "89", class: "b", "aria-label": "You give (your item)" });
-  const b = h("input", { value: g.none ? "" : g.rb, inputMode: "decimal", placeholder: "60", "aria-label": "You get (these items)" });
+  // (a ratio half typed — "60 :" — stays in its box: the group only counts as "no ratio" until both are there)
+  const same = k => { const v = g.items.length ? g.items[0][k] || "" : ""; return g.items.every(w => (w[k] || "") === v) ? v : ""; };
+  const a = h("input", { value: g.none ? same("ra") : g.ra, inputMode: "decimal", placeholder: "89", class: "b", "aria-label": "You give (your item)" });
+  const b = h("input", { value: g.none ? same("rb") : g.rb, inputMode: "decimal", placeholder: "60", "aria-label": "You get (these items)" });
   const wasTarget = () => SETTINGS.to !== "have" && curAddKey() === g.key;
   const apply = () => { const t = wasTarget(); g.items.forEach(w => { w.ra = a.value.trim(); w.rb = b.value.trim(); w.give = g.give; }); if (t) st.addR = Object.assign({ ra: a.value.trim(), rb: b.value.trim(), give: g.give }, g.bulk ? { bat: g.bulk.at, bra: g.bulk.ra, brb: g.bulk.rb } : {}); g.key = ratioKeyOf(a.value, b.value, g.give, g.bulk); changed(); renderSummary(); };
   a.oninput = apply; b.oninput = apply;
-  a.onchange = b.onchange = () => { renderLists(); renderTarget(); };
+  // redraw once you've left the ratio — not when you go from one of its boxes to the other (that redraw lost your tap)
+  a.onchange = b.onchange = () => setTimeout(() => { if (card.isConnected && card.querySelector(".rin").contains(document.activeElement)) return; renderLists(); renderTarget(); }, 0);
+  card.addEventListener("focusout", () => setTimeout(() => { if (!card.isConnected || card.querySelector(".rin").contains(document.activeElement)) return; if (g.key !== card.dataset.key) { renderLists(); renderTarget(); } }, 0));
   const giveBtn = h("button", { type: "button", class: "ti" + (giveUids(g.give).length > 1 ? " multi" : ""), title: "Which of your items you give" });
   const gi = giveItem({ give: g.give });
   if (gi) giveParts(gi).slice(0, 4).forEach(x => giveBtn.append(thumb(itemState(x), x.e))); else giveBtn.append(h("span", { class: "th" }, "📦")); if (hv.length > 1) giveBtn.append(h("small", null, "⇄"));
@@ -7424,12 +7430,12 @@ function renderOrder(force) {
     if (w && !trade && L._edit) {
       const pp = L.pp || (L.pp = { p: "", pu: w.pu || "coin" });
       const ub = unitBtn(pp, "pu", ["coin", "xmp"], () => renderOrderSoon());
-      const pi = h("input", { value: pp.p, inputMode: "text", placeholder: "e.g. 5x", "data-edit": L.i, "aria-label": "Price for this order", oninput: () => {
+      const pi = h("input", { value: pp.p, inputMode: "text", placeholder: "Price · e.g. 5x", "data-edit": L.i, "aria-label": "Price for this order", oninput: () => {
         const m = pi.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i);
         if (m) { pp.pu = "xmp"; pp.p = m[1]; pi.value = m[1]; ub.repaint(); } else pp.p = pi.value;
         ORDER.editFocus = L.i; renderOrderSoon();
       } });
-      row.append(h("div", { class: "oedit" }, h("span", { class: "ol" }, "Price for this order"),
+      row.append(h("div", { class: "oedit" },
         h("div", { class: "box" }, pi, ub),
         h("button", { class: "btn sm", onclick: () => { L.pp = null; L.ppOff = true; L._edit = false; renderOrder(); } }, w.extra ? "Usual price" : "Post price")));
     }
@@ -8912,7 +8918,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 06:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 16:59";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
