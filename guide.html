@@ -4,896 +4,557 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Market Manager · Guide</title>
-<meta name="description" content="Hay Day trade post maker — guide">
+<meta name="description" content="How to make your Hay Day posts, price orders and follow your deals with Market Manager.">
 <meta property="og:title" content="Market Manager · Guide">
-<meta property="og:description" content="Hay Day trade post maker — guide">
+<meta property="og:description" content="How to make your Hay Day posts, price orders and follow your deals.">
 <meta property="og:type" content="article">
-<meta name="theme-color" content="#f3ecdf">
+<meta name="theme-color" content="#f3ecdf" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f3ecdf;--card:#fffcf5;--card2:#f7f1e4;--ink:#241a12;--mut:#76665a;--acc:#b5321e;--ok:#3b7531;--line:#e3d8c4;--line2:#cdbfa6;
-  --slab:'Zilla Slab',Georgia,serif;--disp:'Alfa Slab One','Zilla Slab',Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:light}
+:root{
+  --bg:#f3ecdf;--card:#fffcf5;--card2:#f7f1e4;--ink:#241a12;--mut:#76665a;--line:#e3d8c4;--line2:#cdbfa6;
+  --acc:#b5321e;--acc-ink:#fff;--acc-soft:rgba(181,50,30,.08);--ok:#3b7531;--ok-soft:rgba(59,117,49,.12);
+  --sell:#3f8f4e;--buy:#2f6fb0;--trade:#b5321e;
+  --slab:'Zilla Slab',Georgia,serif;--disp:'Alfa Slab One','Zilla Slab',Georgia,serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  color-scheme:light}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#171512;--card:#1f1c18;--card2:#27231e;--ink:#efe5d2;--mut:#a3967f;--line:#34302a;--line2:#4a443a;
+  --acc:#e0714f;--acc-ink:#1a0d08;--acc-soft:rgba(224,113,79,.12);--ok:#7fc06f;--ok-soft:rgba(127,192,111,.14);
+  --sell:#6fbf7c;--buy:#6ea6e6;--trade:#e0714f;color-scheme:dark}}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:128px}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:74px}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.55 var(--sans)}
-b{font-weight:650}
-p{margin:0 0 10px}
 a{color:inherit}
-.acc{color:var(--acc)}
-.mut{color:var(--mut)}
-.ok{color:var(--ok)}
+b,strong{font-weight:650}
+p{margin:0 0 12px}
+.wrap{max-width:760px;margin:0 auto;padding:0 18px}
 
-/* header + menu */
-.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:3px solid var(--ink)}
-.top .in{max-width:780px;margin:0 auto;padding:10px 18px 0;display:flex;align-items:center;gap:10px}
-.brand{font:400 21px/1 var(--disp);text-decoration:none;white-space:nowrap}
-.top .sp{flex:1}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 15px;border-radius:10px;background:var(--ink);color:var(--bg);font:600 15px var(--sans);text-decoration:none;white-space:nowrap}
-.btn.red{background:var(--acc);color:#fff}
-.toc{max-width:780px;margin:0 auto;display:flex;gap:16px;overflow-x:auto;scrollbar-width:none;padding:8px 18px 0}
-.toc::-webkit-scrollbar{display:none}
-.toc a{flex:none;text-decoration:none;font:700 15px var(--slab);color:var(--mut);padding:2px 0 8px;border-bottom:3px solid transparent;margin-bottom:-3px;white-space:nowrap}
-.toc a.on{color:var(--ink);border-bottom-color:var(--acc)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;height:58px}
+.logo{width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+.logo svg{width:20px;height:20px}
+.top b{font:400 19px/1 var(--disp);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.open{flex:none;text-decoration:none;background:var(--ink);color:var(--bg);font:700 14px var(--sans);padding:9px 14px;border-radius:999px}
 
-main{max-width:780px;margin:0 auto;padding:0 18px 40px}
+/* chapters menu */
+.toc{position:sticky;top:58px;z-index:19;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.toc .wrap{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:8px;padding-bottom:8px}
+.toc .wrap::-webkit-scrollbar{display:none}
+.toc a{flex:none;text-decoration:none;font:650 14px var(--sans);color:var(--mut);padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
+.toc a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media (max-width:560px){html{scroll-padding-top:112px}}
 
 /* hero */
-.hero{text-align:center;padding:28px 0 4px}
-.hero h1{font:400 clamp(34px,8.5vw,52px)/1 var(--disp);margin:0}
-.hero .sub{font:italic 600 20px var(--slab);color:var(--acc);margin:8px 0 20px}
-.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 22px}
-.flow div{background:var(--card);border:1px solid var(--line2);border-radius:14px;padding:12px 8px;font:700 15px/1.25 var(--slab)}
-.flow span{display:block;font:400 22px/1 var(--disp);color:var(--acc);margin-bottom:6px}
-.posts{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.posts .pic:first-child{transform:rotate(-1.6deg)}
-.posts .pic:last-child{transform:rotate(1.6deg);margin-top:18px}
+.hero{padding:34px 0 8px}
+.hero h1{font:400 clamp(30px,8vw,44px)/1.05 var(--disp);margin:0 0 12px;letter-spacing:.005em}
+.hero p{font-size:18px;color:var(--mut);max-width:560px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0 6px;counter-reset:s}
+.three div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 12px;counter-increment:s}
+.three div::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 15px var(--sans);margin-bottom:8px}
+.three b{display:block;font-size:16px;line-height:1.2}
+.three small{display:block;color:var(--mut);font-size:13.5px;line-height:1.3;margin-top:4px}
+@media (max-width:420px){.three{grid-template-columns:1fr}.three div{display:grid;grid-template-columns:28px 1fr;column-gap:12px;align-items:center}.three div::before{grid-row:1/3;margin:0}}
 
-/* sections */
-.step{background:var(--card);border:1px solid var(--line2);border-radius:18px;padding:20px 18px 16px;margin-top:22px}
-.step>h2{font:700 25px/1.15 var(--slab);margin:0 0 6px;display:flex;align-items:center;gap:12px}
-.step>h2 .n{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;font:400 18px/38px var(--disp);text-align:center}
-.say{font:500 18px/1.45 var(--slab);color:#4d3f33;margin:0 0 4px}
-h3{font:700 19px/1.25 var(--slab);margin:20px 0 4px;padding-top:14px;border-top:1px dashed var(--line2)}
-ul.tips{margin:10px 0 0;padding:0;list-style:none}
-ul.tips li{position:relative;padding-left:26px;margin-bottom:8px}
-ul.tips li::before{content:"✓";position:absolute;left:2px;top:0;color:var(--acc);font-weight:800}
-.note{background:var(--card2);border-left:4px solid var(--mut);border-radius:0 10px 10px 0;padding:9px 13px;margin:12px 0 2px;font-size:15.5px}
-.k{font:600 14.5px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#e9dcc6;border-radius:5px;padding:1px 6px;white-space:nowrap}
-table{border-collapse:collapse;width:100%;font-size:15.5px;margin-top:8px}
-td,th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);border-bottom:1.5px solid var(--ink)}
+/* contents cards */
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:26px 0 10px}
+@media (min-width:640px){.cards{grid-template-columns:repeat(3,1fr)}}
+.cards a{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.cards a i{grid-row:1/3;font-style:normal;font-size:24px;text-align:center}
+.cards a b{font-size:15px;line-height:1.2}
+.cards a small{color:var(--mut);font-size:12.5px;line-height:1.25}
 
-/* game pictures */
-.gi{display:inline-grid;place-items:center;width:30px;height:30px;font-size:22px;line-height:1;vertical-align:middle;flex:none}
-.gi img{width:100%;height:100%;object-fit:contain}
-.gi.sm{width:24px;height:24px;font-size:17px}
-.gi.xs{width:19px;height:19px;font-size:14px}
-.coin{display:inline-block;width:.95em;height:.95em;border-radius:50%;background:#f2c33a;box-shadow:inset 0 0 0 .1em #a36d08;vertical-align:-.12em;flex:none}
+/* chapters */
+section{padding:34px 0 6px;border-top:1px solid var(--line);margin-top:26px}
+.ch{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ch span{flex:none;width:38px;height:38px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:21px}
+h2{font:700 27px/1.15 var(--slab);margin:0}
+h3{font:700 20px/1.2 var(--slab);margin:26px 0 8px}
+.lead{font-size:18px;color:var(--mut)}
 
-/* mock-ups of the site */
-.mock{background:var(--bg);border:1px solid var(--line2);border-radius:16px;padding:14px;margin:14px 0 2px;display:grid;gap:10px}
-.m-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.m-tabs{display:flex;gap:20px;font:700 18px var(--slab);color:var(--mut);border-bottom:3px solid var(--ink);padding:0 4px}
-.m-tabs span{padding:4px 0 8px;margin-bottom:-3px;border-bottom:3px solid transparent}
-.m-tabs .on{color:var(--ink);border-bottom-color:var(--acc)}
-.m-bar{display:flex;gap:2px;background:var(--bg);border-top:3px solid var(--ink);padding:8px 2px 2px;font:700 13px var(--slab);color:var(--mut)}
-.m-bar span{flex:1;text-align:center;padding:9px 0;white-space:nowrap}
-.m-bar .on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
-.m-bar .ex{flex:1.25;background:var(--acc);color:#fff;border-radius:8px}
-.m-dtop{display:flex;align-items:center;gap:8px;font:700 16px var(--slab)}
-.m-dtop small{margin-left:auto;color:var(--mut);font:600 12px var(--sans)}
-.m-dtype{font:700 11px var(--slab);letter-spacing:.05em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:2px 6px}
-.m-dprog{height:8px;border-radius:4px;background:var(--bg);border:1px solid var(--line);margin:10px 0 4px;overflow:hidden}
-.m-dprog i{display:block;height:100%;background:#2f6fb0}
-.m-dline{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;font:600 14px var(--sans)}
-.m-dline small{font:700 11px var(--slab);letter-spacing:.05em;color:var(--mut)}
-.m-srow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font:700 15px var(--slab)}
-.m-srow:first-child{border-top:0}
-.m-srow .q{color:var(--mut)}
-.m-srow .v{display:flex;align-items:center;gap:5px;white-space:nowrap}
-.m-srow.tot{font-size:16px;border-top:2px solid var(--ink)}
-.fmtl{margin:10px 0}
-.fmtl>div{padding:8px 0;border-top:1px solid var(--line)}
-.fmtl>div:first-child{border-top:0}
-.fmtl .k{white-space:normal;display:inline-block}
-.fmtl small{display:block;color:var(--mut);font-size:14px;margin-top:3px}
-.steps3{display:grid;gap:8px;margin:10px 0}
-.steps3>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 44px;position:relative}
-.steps3 .no{position:absolute;left:12px;top:9px;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 14px var(--slab)}
-.m-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.m-kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:grid;gap:2px}
-.m-kpi small{font:700 10.5px var(--slab);letter-spacing:.07em;color:var(--mut)}
-.m-kpi b{font:400 21px var(--disp);display:flex;align-items:center;gap:5px}
-.m-kpi span{font-size:12.5px;color:var(--mut)}
-.m-kpi.in{box-shadow:inset 3px 0 0 #2f6fb0}
-.m-kpi.out{box-shadow:inset 3px 0 0 #c4562a}
-.m-search{display:flex;align-items:center;gap:10px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;height:48px;padding:0 14px;font-size:17px}
-.m-search .caret{width:2px;height:22px;background:var(--acc);margin-left:-8px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.m-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.m-tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px 8px;text-align:center;font:600 13.5px/1.2 var(--sans)}
-.m-tile .gi{width:52px;height:52px;font-size:36px;display:grid;margin:0 auto 6px}
-.m-tile.add{outline:2.5px solid var(--acc);outline-offset:-1px}
-.m-tile.dash{border-style:dashed;background:transparent;display:grid;place-items:center;color:var(--mut)}
-.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 11px;border-radius:8px;border:1px solid var(--line2);background:transparent;font:700 15px var(--slab);color:var(--ink);white-space:nowrap}
-.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.chip.plus{border-style:dashed;color:var(--mut)}
-.chip.s{font:600 14px var(--sans)}
-.m-grp{padding:0;overflow:hidden;outline:2px solid var(--acc);outline-offset:-1px}
-.m-ratio{display:flex;align-items:center;justify-content:center;gap:12px;background:var(--card2);border-bottom:1px solid var(--line);padding:10px;font:400 30px/1 var(--disp)}
-.m-ratio i{font-style:normal;color:var(--mut)}
-.m-row{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--line);font:700 17px var(--slab)}
-.m-row:first-of-type{border-top:0}
-.m-row .sp{flex:1}
-.m-row .ic{color:var(--line2);font-size:18px;font-family:var(--sans)}
-.m-row.hot{box-shadow:inset 4px 0 0 var(--acc);background:#f8ebe5}
-.m-row.hot .ic.st{color:var(--acc)}
-.m-add{padding:8px 14px 10px;color:var(--mut);font:600 15px var(--sans);border-top:1px solid var(--line)}
-.mean{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font:700 19px var(--slab);text-align:center}
-.mean .eq{color:var(--mut);font-weight:600}
-.m-head{display:flex;align-items:center;gap:10px}
-.m-head .gi{width:40px;height:40px;font-size:28px}
-.m-head .name{flex:1;font:700 19px var(--slab)}
-.m-head .ic{color:var(--line2);font-size:20px;width:30px;text-align:center}
-.m-line{display:grid;grid-template-columns:minmax(0,1fr) 14px 120px;gap:6px;align-items:center;margin-top:10px}
-.m-box{display:flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:var(--card);height:44px;overflow:hidden;font:700 17px var(--sans)}
-.m-box .v{flex:1;padding:0 12px;min-width:0}
-.m-box .u{height:100%;display:flex;align-items:center;gap:5px;padding:0 10px;border-left:1px solid var(--line2);background:var(--card2);font:600 13px var(--sans);white-space:nowrap}
-.m-box .u.pre{border-left:0;border-right:1px solid var(--line2);color:var(--acc);font-weight:700}
-.m-box.step{justify-content:space-between;padding:0 10px;color:var(--mut)}
-.m-box.step .v{flex:none;padding:0;color:var(--ink)}
-.m-line .x{text-align:center;color:var(--mut);font-weight:700}
-.m-lbl{display:grid;grid-template-columns:minmax(0,1fr) 14px 120px;gap:6px;margin-top:4px;font:italic 600 14px var(--slab);color:var(--acc);text-align:center}
-.m-total{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;font:700 19px var(--slab)}
-.m-total small{font:italic 600 15px var(--slab);color:var(--mut)}
-.m-note{font:italic 600 14px var(--slab);color:var(--mut)}
-.m-paste{background:var(--card);border:1px solid var(--ink);border-radius:10px;padding:10px 14px;font:500 16px/1.6 var(--sans)}
-.m-arrow{text-align:center;font:700 22px/1 var(--sans);color:var(--acc)}
-.m-tot{border-top:3px solid var(--ink)}
-.m-tot .lab{font:700 12px var(--sans);letter-spacing:.1em;color:var(--mut)}
-.m-tot .big{font:400 32px/1.15 var(--disp);display:flex;align-items:center;gap:8px}
-.m-tot .conv{font:italic 600 15.5px var(--slab);color:var(--mut);display:flex;flex-wrap:wrap;align-items:center;gap:5px;margin-bottom:8px}
-.brk{display:flex;justify-content:space-between;gap:10px;font:600 15.5px var(--slab);color:var(--mut)}
-.brk.g{color:var(--ok)}
-.nxt{font:italic 600 14.5px var(--slab);color:var(--acc);margin:2px 0 6px}
-.m-btn{display:flex;align-items:center;justify-content:center;height:44px;border-radius:10px;background:var(--acc);color:#fff;font:600 15px var(--sans)}
-.m-btn.dark{background:var(--ink);color:var(--bg)}
-.m-btn.light{background:var(--card);color:var(--ink);border:1px solid var(--line2)}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.m-ol{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.m-ol:first-child{border-top:0;padding-top:0}
-.m-ol b{font:700 16px var(--slab)}
-.m-ol small{display:block;font:italic 600 13px var(--slab);color:var(--mut)}
-.m-ol .r{font:700 15px var(--slab);white-space:nowrap;text-align:right}
-.m-ol .r small{text-align:right}
-.m-ol .gi{width:34px;height:34px;font-size:24px}
-.m-ol.bad{background:#f8ebe5;margin:0 -12px;padding-left:12px;padding-right:12px}
-.flag{display:inline-block;width:18px;height:18px;border-radius:50%;color:#fff;font:700 12px/18px var(--sans);text-align:center;vertical-align:1px;background:var(--acc)}
-.flag.y{background:#e6a93a}
-.m-chk{display:grid;grid-template-columns:22px 28px minmax(0,1fr) auto;gap:8px;align-items:center;font:700 15px var(--slab);padding:4px 0}
-.m-chk .bx{width:20px;height:20px;border-radius:4px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 13px var(--sans)}
-.m-chk .gi{width:26px;height:26px;font-size:18px}
-.m-chk .r{color:var(--mut);white-space:nowrap}
-.m-rule{display:grid;grid-template-columns:minmax(0,1.2fr) 40px minmax(0,1fr);gap:6px;margin-top:8px}
-.m-rule>*{border:1px solid var(--line2);border-radius:10px;background:var(--card);height:40px;display:flex;align-items:center;padding:0 10px;font:600 14px var(--sans)}
-.m-rule b{justify-content:center;font-size:17px}
-.m-rule small{color:var(--mut);margin-left:auto;font-weight:700;font-size:12px}
-.m-rule .coin{margin-left:auto}
-.m-chips{display:flex;flex-wrap:wrap;gap:6px}
-.m-chips>span{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line2);border-radius:8px;padding:3px 8px 3px 3px;font:600 13px var(--sans)}
-.m-chips small{color:var(--mut);font-weight:700}
-.m-sw{display:flex;align-items:center;justify-content:space-between;font:600 15px var(--sans);padding:4px 0}
-.m-sw i{width:44px;height:26px;border-radius:99px;background:var(--ink);position:relative;flex:none}
-.m-sw i::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
-.m-input{border:1px solid var(--line2);border-radius:10px;background:var(--card);height:42px;display:flex;align-items:center;padding:0 12px;color:var(--mut);font-size:15px}
-.m-tierh{display:grid;grid-template-columns:minmax(0,1.5fr) 18px minmax(0,1fr);gap:6px;font:700 11.5px var(--slab);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
-.m-tier{display:grid;grid-template-columns:minmax(0,1.5fr) 18px minmax(0,1fr);gap:6px;align-items:center}
-.m-tier .x{text-align:center;color:var(--mut);font-weight:700}
-.hstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.hstat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
-.hstat .l{font:700 11px var(--slab);letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
-.hstat .v{font:400 17px/1.2 var(--disp);display:flex;align-items:center;gap:5px;white-space:nowrap}
-.hstat small{font:italic 600 12px var(--slab);color:var(--mut)}
-.hent{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center}
-.tg{display:inline-block;font:700 11px var(--sans);letter-spacing:.06em;text-transform:uppercase;border-radius:5px;padding:2px 6px;margin-right:6px;vertical-align:1px;background:#e3efdc;color:var(--ok)}
-.hent .amt{grid-row:1/3;grid-column:2;font:400 18px var(--disp);display:flex;align-items:center;gap:5px}
-.hent .tm{font:600 13px var(--sans);color:var(--mut)}
-.hent .its{grid-column:1/-1;font:600 13.5px var(--sans);color:var(--mut);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.pic{display:block;width:100%;border-radius:4px;box-shadow:0 6px 18px rgba(40,25,10,.22);background:#ebe1cf;aspect-ratio:var(--ar,3/4);overflow:hidden}
-.pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
-.pic.one{max-width:340px;margin:14px auto 4px}
-.papers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
-.papers figure{margin:0;text-align:center;font:700 14px var(--slab)}
-.papers .pic{--ar:1;margin-bottom:6px}
-.rates{display:grid;gap:10px;margin-top:12px}
-.rate{display:flex;align-items:center;gap:12px;background:var(--card);border:1.5px solid var(--ink);border-radius:12px;padding:10px 14px;font:400 clamp(18px,5.2vw,22px)/1.1 var(--disp)}
-.rate .nw{white-space:nowrap}
-.rate small{display:block;font:600 14px var(--sans);color:var(--mut);margin-top:3px}
-.rate .gi{width:38px;height:38px;font-size:28px}
-
-/* questions */
-.faq{margin-top:30px}
-.faq>h2{font:700 25px var(--slab);margin:0 0 10px}
-details{background:var(--card);border:1px solid var(--line2);border-radius:12px;margin-bottom:8px}
-summary{cursor:pointer;list-style:none;padding:13px 44px 13px 16px;font:700 17px/1.3 var(--slab);position:relative}
+/* numbered steps, matching the numbers on the pictures */
+.steps{list-style:none;padding:0;margin:14px 0;counter-reset:st;display:grid;gap:12px}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;counter-increment:st}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 14px var(--sans);margin-top:1px}
+.steps.plain li::before{background:var(--card2);color:var(--ink);border:1px solid var(--line2)}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:12px;padding:12px 14px;margin:16px 0;font-size:16px}
+.note.ok{border-left-color:var(--ok)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:16px 0;padding:0 16px}
+summary{cursor:pointer;font:650 16px var(--sans);padding:14px 0;list-style:none;display:flex;align-items:center;gap:8px}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font:700 22px var(--sans);color:var(--acc)}
-details[open] summary::after{content:"–"}
-details>div{padding:0 16px 14px;color:#3f3328}
-pre.reply{font:500 13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#2b2d31;color:#dbdee1;border-radius:10px;padding:12px 14px;margin:8px 0 0;white-space:pre-wrap}
-footer{max-width:780px;margin:0 auto;padding:10px 18px 46px;text-align:center}
-footer p{color:var(--mut);font-size:15px;margin-top:14px}
-#engine{position:fixed;left:0;top:0;width:390px;height:600px;border:0;opacity:0;pointer-events:none;z-index:-1}
-@media (max-width:420px){body{font-size:16px}.step{padding:18px 14px 14px}.mock{padding:12px}.m-line,.m-lbl{grid-template-columns:minmax(0,1fr) 12px 108px}.m-bar{font-size:11.5px}}
+summary::after{content:"＋";margin-left:auto;color:var(--mut);font-weight:500}
+details[open] summary::after{content:"－"}
+details ul{margin:0 0 14px;padding-left:20px}
+details li{margin:6px 0;font-size:16px}
+kbd,.k{font:650 14px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--card2);border:1px solid var(--line2);border-radius:6px;padding:1px 6px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;margin:10px 0 6px;font-size:15.5px}
+td,th{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+td:first-child{white-space:nowrap}
+td kbd{white-space:normal;display:inline-block;margin:2px 0;line-height:1.35}
+table{table-layout:fixed}td:first-child{width:92px}
+#tips td:first-child{width:118px}
+.tag{display:inline-block;font:700 12px var(--sans);padding:2px 8px;border-radius:999px;color:#fff;vertical-align:2px}
+.tag.s{background:var(--sell)}.tag.b{background:var(--buy)}.tag.t{background:var(--trade)}
 
-/* v44 glow-up: same guide, softer look */
-:root{--sh1:0 1px 2px rgba(70,45,20,.05),0 4px 14px -8px rgba(70,45,20,.16);--sh2:0 2px 6px rgba(70,45,20,.06),0 14px 34px -12px rgba(70,45,20,.28)}
-body{-webkit-font-smoothing:antialiased}
-::selection{background:rgba(181,50,30,.2)}
-.top{border-bottom:2px solid var(--ink);box-shadow:0 3px 0 -1px var(--bg),0 4px 0 -1px var(--ink);background:rgba(243,236,223,.94);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
-.brand{display:inline-flex;align-items:center;gap:9px}
-.logo{flex:none;width:30px;height:30px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;box-shadow:0 3px 8px -3px rgba(181,50,30,.7)}
-.logo svg{width:21px;height:21px}
-.btn{border-radius:12px;box-shadow:0 4px 12px -6px rgba(0,0,0,.45);transition:transform .12s}
-.btn:active{transform:scale(.97)}
-.btn.red{background:linear-gradient(180deg,#c4452f,var(--acc))}
-.toc{gap:6px;padding:10px 18px 12px}
-.toc a{padding:6px 12px;border:1px solid var(--line2);border-radius:999px;margin:0;font-size:14.5px;background:var(--card)}
-.toc a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.step{border-radius:22px;border-color:var(--line);box-shadow:var(--sh1)}
-.flow div{border-radius:16px;border-color:var(--line);box-shadow:var(--sh1)}
-.mock{border-radius:18px;border-color:var(--line)}
-.m-card,.m-kpi,.hstat,.steps3>div,.m-tile{border-radius:14px}
-.m-card{box-shadow:var(--sh1)}
-.m-tabs{gap:6px;border-bottom:0;padding:0;font-size:14.5px;flex-wrap:nowrap}
-.m-tabs span{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 11px 0 10px;flex:none;margin:0;border:1px solid var(--line2);border-radius:999px;background:var(--card)}
-.m-tabs .on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.m-tabs .add{width:34px;padding:0;justify-content:center;border-style:dashed;background:transparent}
-.m-tabs .d{width:8px;height:8px;border-radius:50%;background:#c0412a}.m-tabs .d.se{background:#3b7d31}.m-tabs .d.bu{background:#2f6fb0}
-.m-bar{gap:2px;border-top:1px solid var(--line);padding:6px 4px 4px;border-radius:0 0 12px 12px;font-size:11.5px;box-shadow:0 -8px 20px -16px rgba(40,25,10,.4)}
-.m-bar span{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 6px;border-radius:12px}
-.m-bar svg{width:22px;height:22px;padding:3px 10px;border-radius:999px;box-sizing:content-box}
-.m-bar .on{box-shadow:none;color:var(--ink)}
-.m-bar .on svg{background:rgba(181,50,30,.15);color:var(--acc)}
-.m-bar .ex{flex:1.15;background:var(--ink);color:var(--bg)}
-.m-bar .ex svg{padding:3px 0}
-.chip{border-radius:999px}
-details{border-radius:14px;border-color:var(--line);box-shadow:var(--sh1)}
-.rate{border-radius:14px}
-.pic{border-radius:6px}
-@media (max-width:420px){.m-bar{font-size:10.5px}.m-bar svg{padding:3px 6px}}
+/* the app, drawn: a small screen in the page, with numbered pins */
+.shot{margin:18px 0;display:grid;justify-items:center}
+.screen{width:100%;max-width:380px;background:var(--bg);border:1px solid var(--line2);border-radius:22px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.08);position:relative;font:500 15px/1.35 var(--sans)}
+.shot figcaption{font-size:13.5px;color:var(--mut);margin-top:8px;text-align:center}
+.pin{position:absolute;z-index:2;width:24px;height:24px;border-radius:50%;background:var(--acc);color:var(--acc-ink);font:800 13px/24px var(--sans);text-align:center;box-shadow:0 0 0 3px var(--bg);font-style:normal}
+.rel{position:relative}
+.row{display:flex;gap:8px;align-items:center}
+.ptabs{display:flex;gap:6px;margin-bottom:12px}
+.ptab{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line2);font:700 14px var(--sans);color:var(--mut)}
+.ptab.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ptab.add{border-style:dashed;padding:0 12px}
+.ubtn{display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:14px;border:1.5px solid var(--line2);font:750 14.5px var(--sans);background:var(--card)}
+.ubtn.big{flex:1;border-color:var(--ink)}
+.ubtn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.ubtn.dark{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.icard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px;margin-top:10px}
+.icard .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.icard .h b{flex:1;font:700 15px var(--slab)}
+.icard .h small{color:var(--mut);font-size:13px;font-weight:600}
+.gi{width:34px;height:34px;border-radius:9px;background:var(--card2);border:1px solid var(--line);display:inline-grid;place-items:center;font-size:20px;flex:none;overflow:hidden}
+.gi img{width:100%;height:100%;object-fit:contain}
+.gi.s{width:26px;height:26px;font-size:16px;border-radius:7px}
+.fields{display:grid;grid-template-columns:1fr auto auto 104px;gap:6px;align-items:center}
+.fld{height:38px;border:1px solid var(--line2);border-radius:10px;display:flex;align-items:center;padding:0 10px;font:700 15px var(--sans);background:var(--bg)}
+.unit{height:38px;border:1px solid var(--line2);border-radius:10px;display:flex;align-items:center;gap:5px;padding:0 9px;font:650 13px var(--sans);background:var(--card2)}
+.coin{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe27a,#e2a713 70%);box-shadow:inset 0 0 0 1.5px #c8900c;vertical-align:-1px;flex:none}
+.x{color:var(--mut);font-weight:700}
+.qty{height:38px;border:1px solid var(--line2);border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;font:700 15px var(--sans)}
+.qty i{font-style:normal;color:var(--mut)}
+.ta{border:1px solid var(--line2);border-radius:12px;padding:10px 12px;background:var(--card);font:500 15px/1.5 var(--sans);white-space:pre-line;min-height:60px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:9px;font:700 13.5px var(--sans)}
+.chip.ok{background:var(--ok-soft)}
+.okh{color:var(--ok);font:800 13px var(--sans);display:block;margin:10px 0 6px}
+.lbl{font:700 11px var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:12px 0 6px;display:block}
+.rbox{border:2px solid var(--acc);border-radius:14px;padding:10px;margin-top:10px;background:var(--card)}
+.rbox .r{display:flex;align-items:center;gap:8px;font:800 20px var(--sans)}
+.rbox .r .gi{width:28px;height:28px;font-size:17px}
+.rline{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-weight:650;font-size:14.5px}
+.rline:first-of-type{border-top:0}
+.have{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:700}
+.msg{background:#313338;color:#dbdee1;border-radius:14px;padding:10px 12px;font:500 14.5px/1.45 "gg sans","Noto Sans",var(--sans);white-space:pre-line}
+.msg b{color:#f2f3f5;display:block;margin-bottom:2px}
+.arrow{text-align:center;color:var(--mut);font-size:20px;margin:6px 0}
+.oline{display:grid;grid-template-columns:30px 1fr auto auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14.5px}
+.oline:first-child{border-top:0}
+.oline .q{border:1.5px solid var(--ok);border-radius:8px;padding:2px 8px;font-weight:800;color:var(--ok)}
+.oline .v{font-weight:800;font-variant-numeric:tabular-nums}
+.otot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:2px solid var(--ink);font:800 18px var(--sans)}
+.dk{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.dk .t{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.dk .t i{width:36px;height:36px;border-radius:11px;background:var(--card2);display:grid;place-items:center;font-style:normal;font-size:19px}
+.dk .t b{display:block;font-size:16px}.dk .t small{color:var(--mut);font-size:12.5px}
+.dside{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-top:8px}
+.dside.c{display:flex;justify-content:space-between;align-items:center}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.dgrid span{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:5px 7px;font-size:13px;font-weight:650}
+.dact{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:6px;margin-top:10px}
+.dact span{height:38px;border-radius:11px;border:1.5px solid var(--line2);display:grid;place-items:center;font:750 13.5px var(--sans)}
+.dact span:first-child{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.pick{display:flex;gap:10px;align-items:center;border:1px solid var(--line2);border-radius:12px;padding:10px;background:var(--bg)}
+.pick i{font-style:normal;font-size:22px}
+.pick b{display:block;font-size:14.5px}.pick small{color:var(--mut);font-size:12.5px;line-height:1.25;display:block}
+.segm{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:3px}
+.segm span{flex:1;text-align:center;padding:7px 4px;border-radius:9px;font:700 13.5px var(--sans);color:var(--mut)}
+.segm span.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sw{display:inline-flex;align-items:center;gap:8px;font:650 14px var(--sans)}
+.sw i{width:38px;height:22px;border-radius:999px;background:var(--acc);position:relative}
+.sw i::after{content:"";position:absolute;right:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff}
+.sw.off i{background:var(--line2)}.sw.off i::after{right:auto;left:3px}
+
+/* the real pictures, made by the site */
+.pic{width:100%;max-width:380px;aspect-ratio:var(--ar,3/4);border-radius:14px;background:var(--card2);border:1px solid var(--line);overflow:hidden;display:grid;place-items:center;color:var(--mut);font-size:14px;margin:0 auto}
+.pic img{width:100%;height:100%;object-fit:contain;display:block}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.pics .pic{--ar:1/1;border-radius:12px}
+.pics figure{margin:0}.pics figcaption{text-align:center;font-size:12.5px;color:var(--mut);margin-top:4px}
+@media (max-width:520px){.pics{grid-template-columns:repeat(2,1fr)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+
+.faq h3{font:650 17px var(--sans);margin:20px 0 6px}
+footer{margin:40px 0 0;padding:26px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
+#engine{position:fixed;left:-9999px;top:0;width:420px;height:900px;border:0;visibility:hidden}
 </style>
 </head>
 <body>
 
-<header class="top">
-  <div class="in"><a class="brand" href="./"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.5 7.4 6h17.2l2.4 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 12.5a2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 16.5V26h17v-9.5M13 26v-5.5h6V26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span>Market Manager</a><span class="sp"></span><a class="btn" href="./">Open the site</a></div>
-  <nav class="toc" id="toc">
-    <a href="#basics">Basics</a><a href="#add">Add items</a><a href="#trade">Trade</a><a href="#sell">Selling &amp; Buying</a><a href="#total">Discount &amp; bulk</a><a href="#paste">Paste</a><a href="#order">Order</a><a href="#search">Check a post</a><a href="#deals">Deals</a><a href="#history">History</a><a href="#profile">Profile &amp; Inventory</a><a href="#import">Import</a><a href="#stats">Stats</a><a href="#style">Style</a><a href="#export">Post it</a><a href="#know">Good to know</a><a href="#faq">Questions</a>
-  </nav>
-</header>
+<header class="top"><div class="wrap">
+  <span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.5 7.4 6h17.2l2.4 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M5 12.5h22v2.2a3.7 3.7 0 0 1-7.3 0 3.7 3.7 0 0 1-7.4 0 3.7 3.7 0 0 1-7.3 0z" fill="currentColor"/><path d="M7.5 18v8h17v-8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M13 26v-5h6v5" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></span>
+  <b>Market Manager · Guide</b>
+  <a class="open" href="index.html">Open the site</a>
+</div></header>
 
-<main>
+<nav class="toc" id="toc"><div class="wrap">
+  <a href="#start">First post</a>
+  <a href="#prices">Prices</a>
+  <a href="#trade">Trades</a>
+  <a href="#deals-notes">Discounts</a>
+  <a href="#order">Orders</a>
+  <a href="#deals">Deals</a>
+  <a href="#inventory">Inventory</a>
+  <a href="#picture">The picture</a>
+  <a href="#tips">Tips</a>
+  <a href="#faq">Questions</a>
+</div></nav>
+
+<main class="wrap">
+
 <div class="hero">
-  <h1>How it works</h1>
-  <p class="sub">Hay Day trade post maker</p>
-  <div class="flow">
-    <div><span>1</span>Add your items</div>
-    <div><span>2</span>Set ratios or prices</div>
-    <div><span>3</span>Post the picture on Discord</div>
+  <h1>Your Hay Day posts,<br>made in a minute</h1>
+  <p>Market Manager turns your list of items into a clean picture for Discord. It also prices the orders people send you and keeps track of the deals you're in.</p>
+  <div class="three">
+    <div><b>Add your items</b><small>Search by name, or read your barn</small></div>
+    <div><b>Set prices or ratios</b><small>The totals are done for you</small></div>
+    <div><b>Post the picture</b><small>Download, share or copy it</small></div>
   </div>
-  <div class="posts">
-    <div class="pic" data-pic="trade" style="--ar:1080/2060"></div>
-    <div class="pic" data-pic="sale" style="--ar:1080/1600"></div>
+  <div class="pic" data-pic="sale" style="--ar:3/4;margin-top:18px">Loading an example…</div>
+  <p style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:8px">A selling post made with the site.</p>
+
+  <div class="cards">
+    <a href="#start"><i>🚀</i><b>Your first post</b><small>From empty to posted</small></a>
+    <a href="#prices"><i>🏷️</i><b>Prices</b><small>Selling & buying</small></a>
+    <a href="#trade"><i>🔁</i><b>Trades</b><small>Ratios like 50 : 89</small></a>
+    <a href="#deals-notes"><i>✂️</i><b>Discounts</b><small>Written in your notes</small></a>
+    <a href="#order"><i>🧾</i><b>Orders</b><small>Price a buyer's message</small></a>
+    <a href="#deals"><i>🤝</i><b>Deals</b><small>What's still to deliver</small></a>
+    <a href="#inventory"><i>📦</i><b>Inventory</b><small>Your barn from a video</small></a>
+    <a href="#picture"><i>🖼️</i><b>The picture</b><small>Layout & colours</small></a>
+    <a href="#tips"><i>💡</i><b>Tips</b><small>Shortcuts worth knowing</small></a>
   </div>
 </div>
 
-<!-- 1 BASICS -->
-<section class="step" id="basics">
-  <h2><span class="n">1</span>The basics</h2>
-  <p class="say">Pick a post at the top, then use the tabs at the bottom (at the top in Chrome on iPhone, where the browser’s bar would hide them).</p>
-  <div class="mock"><div class="m-tabs"><span class="on"><i class="d tr"></i>Trade</span><span><i class="d se"></i>Selling</span><span><i class="d bu"></i>Buying</span><span class="add">＋</span></div></div>
-  <ul class="tips">
-    <li><b>Trade</b> = swap with ratios. <b>Selling</b> / <b>Buying</b> = with prices.</li>
-    <li><b>＋</b> makes another post. Each post keeps its own items and style.</li>
-    <li>The <b>dot</b> tells the type: <b style="color:#c0412a">●</b> Trade · <b style="color:#3b7d31">●</b> Selling · <b style="color:#2f6fb0">●</b> Buying.</li>
-  </ul>
-  <div class="mock"><div class="m-bar"><span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5h17l-1.7 9.1a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="m8 9.5 3-5.5M16 9.5 13 4"/><path d="M9.5 13.5v3M14.5 13.5v3"/></svg>Items</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9.2 8.5h5.6M9.2 12h5.6M9.2 15.5h3"/></svg>Order</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5h13.5"/><path d="m14.5 5 3.5 3.5-3.5 3.5"/><path d="M19.5 15.5H6"/><path d="M9.5 12 6 15.5 9.5 19"/></svg>Deals</span><span class=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m20.5 15.5-4.6-4.6L6 20"/></svg>Preview</span></div></div>
-  <table>
-    <tr><td><b>Items</b></td><td>Your list: add items, ratios or prices.</td></tr>
-    <tr><td><b>Style</b></td><td>In the ☰ menu: title, your name, colours, layout (or your own with Custom), backup.</td></tr>
-    <tr><td><b>Order</b></td><td>Price a buyer’s or seller’s message.</td></tr>
-    <tr><td><b>Undo last action</b></td><td>The small red line at the top right (it shows when there is something to undo): takes back your last change, wherever it was (a post, your inventory, a deal, your History). Tap again to go further back; <b>Redo</b> under it puts it back. Scrolled down when you remove something, the same line shows for a few seconds in the corner.</td></tr>
-    <tr><td><b>Quick calc</b></td><td>Top right, the calculator: a calculation on its own (“10 bem set 150k ea”, “60 first page jams 5xmp”, “150k*10”).</td></tr>
-    <tr><td><b class="acc">☰ Menu</b></td><td>The button at the top right: your pseudo, <b>Inventory</b> (with Check a post), <b>History &amp; stats</b>, <b>Style &amp; backup</b> and this guide. To import an old post, tap <b>＋</b> next to your posts.</td></tr>
-    <tr><td><b>Deals</b></td><td>Several deals at once, every-day trades: confirm or cancel them.</td></tr>
-    <tr><td><b>New post</b> <span class="k">＋</span></td><td>Next to your posts: a new empty post, or one rebuilt from an old post (screenshot or text).</td></tr>
-    <tr><td><b class="acc">Preview</b></td><td>See the picture, then Download, Share or Copy it for Discord. Under it, <b>✎ Texts on the picture</b>: title, your name, stamp, notes, footer — change them and see the picture change right away. The Order tab shows how many items the order in progress has.</td></tr>
-  </table>
-  <ul class="tips">
-    <li><b>Each tab keeps your place</b>: leave Items in the middle of your list, come back, you're still there.</li>
-    <li><b>Tap the tab you're on</b> to go back to the top.</li>
-    <li>Panels that open from the bottom (⋯ menus, choices) close with <b>×</b>, a tap outside, or a <b>swipe down</b>.</li>
-  </ul>
-  <div class="note">Everything saves by itself. The <b>?</b> button at the top opens a short help. On a computer, the picture stays on the right.</div>
+<!-- 1 ------------------------------------------------------------ -->
+<section id="start">
+  <div class="ch"><span>🚀</span><h2>Your first post</h2></div>
+  <p class="lead">A post is one picture for Discord. Keep as many as you like: one for selling, one for buying, one for trades.</p>
+
+  <figure class="shot"><div class="screen">
+    <div class="ptabs rel"><span class="ptab">🔁 Trade</span><span class="ptab on">🏷️ Shop</span><span class="ptab">🛒 Buying</span><span class="ptab add">＋</span><i class="pin" style="left:-8px;top:-10px">1</i></div>
+    <div class="row rel"><span class="ubtn big">＋ Add items to my post</span><span class="ubtn" style="padding:0 12px">↻ Update</span><i class="pin" style="left:-8px;top:-10px">2</i></div>
+    <div class="icard rel"><div class="h"><span class="gi" data-id="lobster-tail" data-e="🦞"></span><b>Lobster Tail</b><small>⋯ ✕</small></div>
+      <div class="fields"><span class="fld">1500</span><span class="unit"><i class="coin"></i>coins</span><span class="x">×</span><span class="qty"><i>−</i>20<i>+</i></span></div><i class="pin" style="right:-8px;top:-8px">3</i></div>
+    <div class="icard"><div class="h"><span class="gi" data-id="olive-oil" data-e="🫒"></span><b>Olive Oil</b><small>⋯ ✕</small></div>
+      <div class="fields"><span class="fld">900</span><span class="unit"><i class="coin"></i>coins</span><span class="x">×</span><span class="qty"><i>−</i>30<i>+</i></span></div></div>
+  </div><figcaption>The Items tab</figcaption></figure>
+
+  <ol class="steps">
+    <li><div><b>Pick a post at the top</b>, or tap <b>＋</b> to make a new one. Choose its type (trade, selling or buying) and give it a name you'll recognise. To rename a post later, tap its tab again.</div></li>
+    <li><div><b>Tap “Add items to my post”</b> and type a few letters: <kbd>lob</kbd>, <kbd>rasp</kbd>, <kbd>bem</kbd>. Tap an item to add it. The panel closes and shows you the item in your list.</div></li>
+    <li><div><b>Set a price and a quantity</b> on each item. The next chapter explains the shortcuts.</div></li>
+    <li><div><b>Open Preview</b> (bottom right), then <b>Download</b>, <b>Share</b> or <b>Copy</b>. Paste the picture in your Discord channel.</div></li>
+  </ol>
+
+  <div class="note ok">Everything saves by itself, on your phone. Made a mistake? <b>Undo last action</b>, the small red line under the title, takes back your last change.</div>
+
+  <details><summary>More ways to add items</summary><ul>
+    <li><b>By level:</b> type <kbd>level 40-70</kbd>, <kbd>80+</kbd> or <kbd>pies 30-60</kbd>. You see everything unlocked in that range, and <b>Add all</b> puts it in your post. Crops and fruits are in their own 🌱 tab; fishing gear isn't listed because it can't be sold.</li>
+    <li><b>By group:</b> <kbd>bakery</kbd>, <kbd>jams</kbd> or <kbd>soups</kbd> lists all their goods.</li>
+    <li><b>From your inventory:</b> in the panel, 📦 <b>Your inventory</b> adds items with the quantity you have.</li>
+    <li><b>From a text:</b> 📝 <b>Text</b>, then paste a list like <kbd>lobster tail x20 1500</kbd>, one item per line.</li>
+    <li><b>From an old post:</b> ＋ next to your posts, then <b>From an old post</b>. Give it a screenshot of your Discord message or its text.</li>
+  </ul></details>
 </section>
 
-<!-- 2 ADD ITEMS -->
-<section class="step" id="add">
-  <h2><span class="n">2</span>Add items</h2>
-  <p class="say">Tap <b>＋ Add items to my post</b>: the panel opens (no keyboard). Everything is in this one menu: the search field at the top (tap it to type a few letters), then Picture / Text / Your inventory, then the item groups. Tap the item to add it.</p>
-  <div class="mock">
-    <div class="m-search">🔍 lob<span class="caret"></span></div>
-    <div class="m-tiles">
-      <div class="m-tile add"><span class="gi" data-id="lobster-tail" data-e="🦞"></span>Lobster Tail</div>
-      <div class="m-tile"><span class="gi" data-id="lobster-trap" data-e="🪤"></span>Lobster Trap</div>
-      <div class="m-tile dash">＋ Custom item</div>
-    </div>
-  </div>
-  <ul class="tips">
-    <li>Short names work: <span class="k">lob</span>, <span class="k">rasp</span>, <span class="k">bem</span>. French names too: <span class="k">blé</span>. A building or a group gives all its goods: <span class="k">bakery</span>, <span class="k">pie oven</span>, <span class="k">jus</span>, <span class="k">soups</span>.</li>
-    <li>Once you've added a few items, the search opens on your <b>Recent</b> ones.</li>
-    <li>The results stay open: add several, then tap <b>Done</b>. They're a <b>small panel</b> — one row of items you swipe sideways — so your list stays in view under it, and each item you add is shown there right away. The <b>⌄ arrow</b> at the bottom of the panel makes it a big grid (and back).</li>
-    <li>A new item starts at the <b>×MP of the last item</b> you added (buying: and its quantity), so often there's nothing to type. Tap a price or a quantity: it's selected, just type the new one.</li>
-    <li><b>By level</b>: type a level or a range — <span class="k">level 30 to 110</span>, <span class="k">30-110</span>, <span class="k">entre 30 et 60</span>, <span class="k">80+</span>, <span class="k">from level 80</span>, <span class="k">niveau 80 et plus</span>, <span class="k">69 and lower</span>, <span class="k">up to 50</span>, <span class="k">jusqu'à 50</span>. “Under 50” / “moins de 50” stops at 49, “above 80” starts at 81. Several ranges at once: <span class="k">1-20, 50+</span>. Add a group to narrow it: <span class="k">pies 30-60</span>, <span class="k">jus niveau 40 à 70</span>, <span class="k">crops lvl 50+</span>. The header shows the range it understood; you see every product unlocked in it (with its level), and <b>Add all</b> puts them in your post at once (150 items max per post).</li>
-    <li><b>Finished products only</b>: type <span class="k">finished products</span> or <span class="k">produits finis</span> / <span class="k">transformés</span> — alone, or with a level (<span class="k">produits finis lvl 30-110</span>, <span class="k">finished 69 and lower</span>) or a group (<span class="k">finished pies</span>). Or, after any level search, tap <b>🍽️ Finished products only</b> (it stays on until you tap <b>All products</b>). It keeps what's made and sold as it is (soups, salads, sushi, cakes, juices, ice creams, jams, clothes, hats, candles, jewelry…) and leaves out the raw goods (crops, fruits, animal goods), the feed, the ores, coal and bars, the fishing goods (fillets, lobster tails, lures, nets, traps) and the ingredients (sugar, syrup, cream, butter, cheese, olive oil, sauces, honey, beeswax, cotton fabric…).</li>
-    <li><b>Help</b> 🪧 is an item too: the help you sell to another player (usually a tree to bring back). Type <span class="k">help</span>. It has no price in the game, so give it a price in coins, rings or blankets (not ×MP).</li>
-    <li>Empty search? Tap the <b>From item groups ›</b> line to unfold the groups (a row you swipe sideways) and their items; tap it again to fold everything away. Browse by group, <b>as in the game</b>: Popular, Expansion sets, Materials &amp; tools, Crops, Trees &amp; bushes, Animal goods, then <b>each production building</b> in the order you unlock it — Feed Mill, Bakery, Dairy, Sugar Mill, Popcorn Pot, BBQ Grill, Pie Oven, Loom, Sewing Machine, Cake Oven, Mine, Smelter, Juice Press, Lure Workbench, Ice Cream Maker, Net Maker… up to the Milkshake Bar. Each good is in the building that makes it (Garlic Bread → BBQ Grill, Honey Toast → Sandwich Bar, Casserole → Pie Oven). <b>Animal goods</b> are those of the game: egg, milk, bacon, wool, lamb chop, goat milk, honeycomb, fish fillet, lobster tail, duck feather, peanuts and mussel meat. Swipe the row of groups; swipe to the end of the items for <b>Show more</b>.</li>
-    <li><b>Enter</b> adds the first result. An item already in your list isn’t added twice.</li>
-    <li>The search field is the main way (every game item). Under it, <b>or</b>: <b>📷 Picture</b> (screenshots or a video of a barn / silo, or a whole post from a Discord screenshot) · <b>📝 Text</b> (a pasted list) · <b>📦 Your inventory</b> (your farms — all of them or some; items come with the quantity you have, <b>Add all</b> adds them at once). Tap it again, or <b>← Back to the search</b>, to come back.</li>
-    <li>Not in the game list? <b>＋ Custom item</b> (it keeps the name you type).</li>
-    <li><b>📷 Picture → Screenshots or a video</b>: barn / silo screenshots or a screen recording — the items and their numbers go into your list (and your inventory if you want). See <a href="#profile">Inventory</a>. <b>A whole post</b> opens Import.</li>
-    <li><b>Out of stock</b>: ⋯ on an item → “Out of stock”. It stays in your post, <s>faded and struck through</s> on the picture, isn't in the totals, and Order says “out of stock”. Tap the red “out of stock” tag to put it back.</li>
-    <li>A small <b style="color:#c8361f">red number</b> on an item = your inventory has less than your post offers (e.g. 50 left for 132 in the post).</li>
-    <li>The search bar stays at the top while you scroll.</li>
-  </ul>
-  <div class="note">Game items always show their <b>real name and picture</b>. They can’t be renamed or changed.</div>
+<!-- 2 ------------------------------------------------------------ -->
+<section id="prices">
+  <div class="ch"><span>🏷️</span><h2>Prices <small style="font:600 15px var(--sans);color:var(--mut)">selling & buying</small></h2></div>
+  <p class="lead">Each item has a price for one and a quantity. The site works out the totals.</p>
+
+  <figure class="shot"><div class="screen">
+    <div class="icard" style="margin:0"><div class="h"><span class="gi" data-id="strawberry-jam" data-e="🍓"></span><b>Strawberry Jam</b><small>MP 410</small></div>
+      <div class="fields rel"><span class="fld rel">5<i class="pin" style="left:-10px;top:-12px">1</i></span><span class="unit rel">×MP<i class="pin" style="right:-10px;top:-12px">2</i></span><span class="x">×</span><span class="qty rel"><i>−</i>25<i>+</i><i class="pin" style="right:-10px;top:-12px">3</i></span></div></div>
+  </div></figure>
+
+  <ol class="steps">
+    <li><div><b>The price for one item.</b> <kbd>1500</kbd>, <kbd>1.5k</kbd> and <kbd>1,500</kbd> all mean 1,500 coins.</div></li>
+    <li><div><b>The unit.</b> Tap it to switch between <b>coins</b> and <b>×MP</b> (times the item's max price in the game). Typing <kbd>5x</kbd> in the price does the same.</div></li>
+    <li><div><b>The quantity</b> you sell or want. Use − / + or tap it to type.</div></li>
+  </ol>
+
+  <h3>Many items at once</h3>
+  <p>Above your list, <b>＝ Prices by group</b> and <b>＝ Qty by group</b> set many items in one go. Write one rule per line: a group of items, then the value.</p>
+  <figure class="shot"><div class="screen">
+    <span class="lbl" style="margin-top:0">Prices by group</span>
+    <div class="ta">everything 4x
+all jams 5x
+mussel products 6k</div>
+    <div style="margin-top:8px;font-size:13.5px;color:var(--mut)">→ <b style="color:var(--ink)">All jams → 5×MP</b> · 3 items<br>→ <b style="color:var(--ink)">Every item → 4×MP</b> · 9 items</div>
+    <span class="ubtn pri" style="margin-top:10px">Apply to 12 items</span>
+  </div></figure>
+  <p>You see which items each line catches before anything changes. Lower lines win, so put the general rule first. <b>Undo</b> appears under the list if you change your mind.</p>
+
+  <details><summary>More about items</summary><ul>
+    <li><b>⋯ on an item:</b> highlight it on the picture (★), add a small note under it, or mark it <b>out of stock</b> (it stays on the picture, struck through, and isn't sold).</li>
+    <li><b>A long list?</b> <b>Filter my items</b> above it finds one fast, and the ↑ ↓ buttons jump to the top or the bottom.</li>
+    <li><b>Small or detailed cards:</b> the ▤ button next to “Prices by group”.</li>
+    <li><b>A small red number</b> on an item means your inventory has less than the post offers.</li>
+  </ul></details>
 </section>
 
-<!-- 3 TRADE -->
-<section class="step" id="trade">
-  <h2><span class="n">3</span>Trade posts</h2>
-  <p class="say">No prices: what you offer, what you want, and a ratio.</p>
-  <div class="mock">
-    <div class="m-card m-grp">
-      <div class="m-ratio">50 <span class="gi sm" data-id="bem-set" data-e="🏠"></span><i>:</i><span class="acc">89</span></div>
-      <div class="m-row"><span class="gi" data-id="lemon-curd" data-e="🍋"></span>Lemon Curd<span class="sp"></span><span class="ic">★</span><span class="ic">⋯</span></div>
-      <div class="m-row hot"><span class="gi" data-id="mayonnaise" data-e="🥫"></span>Mayonnaise<span class="sp"></span><span class="ic st">★</span><span class="ic">⋯</span></div>
-      <div class="m-add">＋ Add items here</div>
-    </div>
-    <div class="mean">50 <span class="gi" data-id="bem-set" data-e="🏠"></span> BEM <span class="eq">for</span> 89 <span class="gi" data-id="lemon-curd" data-e="🍋"></span> Lemon Curd</div>
-  </div>
-  <ul class="tips">
-    <li><b>50 : 89</b> = you give 50 of your item for 89 of theirs. The first number is always yours.</li>
-    <li><b>1 set = 89 materials</b>: 30 Bolt · 30 Plank · 29 Duct Tape. 10 sets = 890 = 300 · 300 · 290; what's left over is split evenly (134 BEM = 45 · 45 · 44). Same for SEM, LEM, TEM and Tools.</li>
-    <li>Your “I have” stock of a set is in <b>sets</b> (“BEM Set ×120” = 120 sets = 10,680 materials). After a deal of 890 BEM it goes to 110.</li>
-    <li>Items with the same ratio share one box. Change the big numbers → the whole box changes.</li>
-    <li><b>Bulk ratio</b> (⋯ of a box): a better ratio for big deals — e.g. <span class="k">10+ sets → 89 : 40</span> instead of 89 : 45. It shows on the picture, and <b>Order</b> uses it as soon as the deal reaches 10 sets.</li>
-  </ul>
-  <h3>I have</h3>
-  <ul class="tips">
-    <li>What you offer, with your stock (− / +). You can offer several items.</li>
-    <li>With several, tap the small picture in a ratio box to choose which one you give (⇄).</li>
-  </ul>
-  <h3>Choose where new items go</h3>
-  <div class="chips"><span class="chip">I have</span><span class="chip on">50 : 89</span><span class="chip">60 : 89</span><span class="chip plus">+ Ratio</span></div>
-  <ul class="tips">
-    <li>Pick the box first, then add items. The chosen box has a red frame.</li>
-    <li><b>+ Ratio</b>: type <i>you give : you get</i>, then <b>Use this ratio</b>.</li>
-    <li><b>＋ Add items here</b> (inside a box) does the same in one tap.</li>
-    <li><b>⋯</b> of a box: add items, or remove the box with its items.</li>
+<!-- 3 ------------------------------------------------------------ -->
+<section id="trade">
+  <div class="ch"><span>🔁</span><h2>Trades</h2></div>
+  <p class="lead">Trade posts have no prices. They show what you offer, what you want, and a ratio.</p>
+
+  <figure class="shot"><div class="screen">
+    <span class="lbl" style="margin-top:0">I have</span>
+    <div class="have rel"><span class="gi s" data-id="bem-set" data-e="🧰"></span>BEM Set <span style="margin-left:auto;color:var(--mut)">× 10</span><i class="pin" style="right:-8px;top:-10px">1</i></div>
+    <div class="rbox rel"><div class="r">50 : 89 <span class="gi" data-id="bem-set" data-e="🧰"></span><i class="pin" style="right:-8px;top:-8px;position:absolute">3</i></div>
+      <div class="rline"><span class="gi s" data-id="lemon-curd" data-e="🍋"></span>Lemon Curd</div>
+      <div class="rline"><span class="gi s" data-id="mayonnaise" data-e="🥚"></span>Mayonnaise</div>
+      <div class="rline" style="color:var(--mut)">＋ Add items here</div><i class="pin" style="left:-8px;top:-10px">2</i></div>
+  </div></figure>
+
+  <ol class="steps">
+    <li><div><b>Under “I have”</b>, add what you offer, with your stock: a BEM set, an expansion set, tools…</div></li>
+    <li><div><b>Tap a ratio box</b> (or <b>+ Ratio</b> to make one), then add items: they go into that box. Items with the same ratio share a box.</div></li>
+    <li><div><b>Read the ratio as on Discord.</b> <b>50 : 89</b> means they give you 50 of the item and you give 89 of yours, here one BEM set. Offering several things? Tap the small picture in the box to choose what you give for it.</div></li>
+  </ol>
+
+  <div class="note">One set = 89 materials: <b>BEM</b> is 30 Bolt · 30 Plank · 29 Duct Tape. The site splits any amount for you (134 BEM = 45 · 45 · 44).</div>
+
+  <details><summary>More about trades</summary><ul>
+    <li><b>A better ratio for big deals:</b> ⋯ on a box → bulk ratio, or simply write it in your notes (next chapter).</li>
+    <li><b>Ratios by group</b> above the list sets the ratio of many items at once: <kbd>all jams 45:89</kbd>.</li>
     <li>Items without a ratio wait in a “No ratio” box.</li>
-  </ul>
+    <li>A ratio can have decimals: <kbd>1.25 : 1</kbd>.</li>
+  </ul></details>
 </section>
 
-<!-- 4 SELLING & BUYING -->
-<section class="step" id="sell">
-  <h2><span class="n">4</span>Selling &amp; Buying posts</h2>
-  <p class="say">Price for <b>one</b> item × how many. The total is done for you.</p>
-  <div class="mock">
-    <div class="m-card">
-      <div class="m-head"><span class="gi" data-id="lobster-tail" data-e="🦞"></span><span class="name">Lobster Tail</span><span class="ic">★</span><span class="ic">⋯</span></div>
-      <div class="m-line">
-        <div class="m-box"><span class="v">1500</span><span class="u"><i class="coin"></i>coins</span></div>
-        <span class="x">×</span>
-        <div class="m-box step"><span>−</span><span class="v">49</span><span>+</span></div>
-      </div>
-      <div class="m-lbl"><span>price for 1</span><span></span><span>how many</span></div>
-      <div class="m-total">= <i class="coin"></i> 73,500 <small>≈ 89.2</small><span class="gi xs" data-id="diamond-ring" data-e="💍"></span><small>· 66.9</small><span class="gi xs" data-id="blanket" data-e="🛏️"></span></div>
-    </div>
-    <div class="chips" style="color:var(--mut);font-weight:700">Tap the unit: <span class="chip s"><i class="coin"></i>coins</span>→<span class="chip s"><span class="gi xs" data-id="diamond-ring" data-e="💍"></span>rings</span>→<span class="chip s"><span class="gi xs" data-id="blanket" data-e="🛏️"></span>blankets</span>→<span class="chip s">×MP</span></div>
-  </div>
-  <h3>Typing shortcuts</h3>
+<!-- 4 ------------------------------------------------------------ -->
+<section id="deals-notes">
+  <div class="ch"><span>✂️</span><h2>Discounts & bonuses</h2></div>
+  <p class="lead">Write your offer in the notes, the way you would on Discord. The site understands it and sets it up.</p>
+
+  <figure class="shot"><div class="screen">
+    <span class="lbl" style="margin-top:0">Big line</span>
+    <div class="fld" style="height:42px">DM to buy</div>
+    <span class="lbl">Notes</span>
+    <div class="ta rel">-10% if you buy 300+ items
+Paid in coins only<i class="pin" style="right:-8px;top:-10px">1</i></div>
+    <span class="okh rel">✓ Set up from your notes</span>
+    <span class="chip ok rel">−10% from 300 items<i class="pin" style="right:-12px;top:-12px">2</i></span>
+  </div></figure>
+
+  <ol class="steps">
+    <li><div><b>Write the offer on its own line.</b> Any wording works, in English or French. Other lines stay normal notes.</div></li>
+    <li><div><b>Check the green line</b> under the notes: it shows what was understood. The offer is then shown on the picture, and Order applies it when an order reaches it. Delete the line to remove it.</div></li>
+  </ol>
+
   <table>
-    <tr><th>You type</th><th>It means</th></tr>
-    <tr><td><span class="k">1500</span> <span class="k">1,500</span> <span class="k">1.5k</span></td><td>1,500</td></tr>
-    <tr><td><span class="k">2,5</span></td><td>2.5</td></tr>
-    <tr><td><span class="k">5x</span> <span class="k">5xmp</span></td><td>5 × the item’s max price in the game (×MP)</td></tr>
+    <tr><th>Post</th><th>You can write</th></tr>
+    <tr><td><span class="tag s">Selling</span></td><td><kbd>-10% from 300 items</kbd> <kbd>buy 300+ get 10% off</kbd> <kbd>5% off orders over 100k</kbd> <kbd>-30% if you take everything</kbd></td></tr>
+    <tr><td><span class="tag b">Buying</span></td><td><kbd>+10% if you sell me 100+ items</kbd> <kbd>+15% for the full quantity</kbd> <kbd>je paie 10% en plus dès 200</kbd></td></tr>
+    <tr><td><span class="tag t">Trade</span></td><td><kbd>40:89 instead of 45:89 for 10+ sets</kbd></td></tr>
   </table>
-  <h3>On each item</h3>
-  <ul class="tips">
-    <li><b>Small cards</b> (the default): the picture, the name with its max price (<i>MP 100 · 300 ea</i>) and the item's total on one line, the price and the quantity under it — about twice as many items on the screen. <b>▤ Detailed</b> (above the list) shows the bigger cards; <b>☰ Small</b> goes back.</li>
-    <li><b>⋯</b>: <b>highlight it on the picture</b> (★), <b>add a note</b> (a small line under the item on the picture), <b>same price for every item</b> (this item's price for the whole post, then “Undo last action” up top), move up / down / to top, duplicate, out of stock, remove. In Trade also: change ratio, move to “I have”.</li>
-    <li>An empty post shows the quickest ways to fill it: Search, From my barn, By level, Import a post.</li>
-    <li>×MP items show the game’s max price of one item, taken from its price for 10: corn is 72 for 10 → <i>Max price 7.2 · 5×MP = 36 each</i>. A set's max price is the sum of its 89 materials.</li>
-  </ul>
-  <h3>Prices by group</h3>
-  <ul class="tips">
-    <li><b>＝ Prices by group…</b> (under the list title): one rule a line — a group of your items, then the price: <span class="k">all jams 5x</span>, <span class="k">mussel products 6k</span>, <span class="k">all bars 800</span>, <span class="k">everything 4x</span>. Later lines win.</li>
-    <li><b>A list with one price at the end</b>: <span class="k">chili popcorn, macaroon, coconut bars, fish and chips, fudge — all this 10xmp</span>. On one line or on several (a line without a price waits for the next price). “all this”, “everything”, “all” at the end are just words.</li>
-    <li><b>Spelling mistakes</b> are found (“chilli poppers” → Chili Popcorn?, “fudj” → Fudge) and shown with <b>Yes</b> / <b>Remove</b>. A name that isn't in your post is shown with <b>Remove</b> (or <b>Use</b> the closest item). Nothing changes before <b>Apply</b>; Undo after.</li>
-    <li>Then keep adding rules on the next lines (<span class="k">all bars 3x</span>…).</li>
-    <li>The 🧮 calculator reads the same lists: <span class="k">chili popcorn, 20 macaroon, fudge 10xmp</span> → one line per item.</li>
-  </ul>
-  <div class="note">The list title shows the total of the post in coins ≈ rings · blankets.</div>
+
+  <div class="note">“If you take everything” is special: the picture keeps your full total, then shows the discount and the price with it. In Order, it only applies when every item is taken in full.</div>
+  <p>The <b>Big line</b> above the notes is the large text on the picture, “DM to buy” by default. Change it to anything, or leave it empty.</p>
 </section>
 
-<!-- 5 DISCOUNT & BULK -->
-<section class="step" id="total">
-  <h2><span class="n">5</span>Notes, discount &amp; bulk bonus</h2>
-  <p class="say">At the bottom of the Items tab: your notes, then the total options.</p>
-  <h3 style="border:0;padding-top:0;margin-top:8px">Notes</h3>
-  <ul class="tips"><li>One line per point. Start a line with <span class="k">-</span> for a bullet. Shown on the picture.</li></ul>
-  <h3>Selling: discount &amp; total</h3>
-  <ul class="tips">
-    <li><b>Discount</b> in % with a name (“Bundle deal”). The picture shows the subtotal, the discount and the new total.</li>
-    <li><b>Show the total</b>: on or off.</li>
-    <li><b>Total in</b>: coins, rings or blankets.</li>
-    <li><b>Show ≈ rings</b> / <b>Show ≈ blankets</b>: the conversions on the picture, the list and the replies.</li>
-  </ul>
-  <h3>Buying: bulk bonus</h3>
-  <p>You pay more to someone who sells you a lot in one go. Add one or more tiers:</p>
-  <div class="mock">
-    <div class="m-tierh"><span>Sold in one go</span><span></span><span>You pay</span></div>
-    <div class="m-tier"><div class="m-box"><span class="v">100</span><span class="u">% of item ▾</span></div><span class="x">→</span><div class="m-box"><span class="u pre">+</span><span class="v">10</span><span class="u">%</span></div></div>
-    <div class="m-tier"><div class="m-box"><span class="v">100</span><span class="u">items ▾</span></div><span class="x">→</span><div class="m-box"><span class="u pre">+</span><span class="v">15</span><span class="u">%</span></div></div>
-    <div class="m-btn light" style="border-style:dashed">＋ Add a tier</div>
+<!-- 5 ------------------------------------------------------------ -->
+<section id="order">
+  <div class="ch"><span>🧾</span><h2>Pricing an order</h2></div>
+  <p class="lead">Someone messages you a list. Paste it in Order: each item is priced from your post and a reply is ready to send.</p>
+
+  <div class="two">
+    <figure class="shot" style="margin-bottom:0"><div class="screen rel">
+      <div class="msg"><b>peff</b>10 of
+Carrot Pie
+Lollipop
+Cheesecake
+
+40+
+Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
+    </div><figcaption>Their message on Discord</figcaption></figure>
+    <figure class="shot" style="margin-bottom:0"><div class="screen rel">
+      <div class="oline"><span class="gi s" data-id="carrot-pie" data-e="🥧"></span>Carrot Pie<span class="q">10</span><span class="v">16,380</span></div>
+      <div class="oline"><span class="gi s" data-id="lollipop" data-e="🍭"></span>Lollipop<span class="q">10</span><span class="v">12,600</span></div>
+      <div class="oline"><span class="gi s" data-id="cheesecake" data-e="🍰"></span>Cheesecake<span class="q">10</span><span class="v">9,900</span></div>
+      <div class="oline"><span class="gi s" data-id="blanket" data-e="🛏️"></span>Blanket<span class="q">40</span><span class="v">44,000</span></div>
+      <div class="otot"><span>Total</span><span>82,880 <i class="coin"></i></span></div><i class="pin" style="right:-8px;top:-8px">2</i>
+      <span class="ubtn dark rel" style="margin-top:10px">Copy the reply for Discord<i class="pin" style="right:-8px;top:-10px">3</i></span>
+    </div><figcaption>The same order in the Order tab</figcaption></figure>
   </div>
-  <ul class="tips">
-    <li>Tap the unit to choose: <b>% of item</b> (a share of that item’s quantity) or <b>items</b> (how many items in total, all together).</li>
-    <li>Up to 4 tiers. When several are reached, the best bonus wins.</li>
-    <li>The picture shows a <b>Bulk bonus</b> box: each tier and the total of the whole list with it.</li>
-    <li>In the <a href="#order">Order</a> tab the bonus is added to the price by itself.</li>
-  </ul>
-  <div class="pic one" data-pic="buy" style="--ar:1240/1650"></div>
+
+  <ol class="steps">
+    <li><div><b>Copy their message</b> on Discord, open <b>Order</b> and tap <b>Paste</b>. A screenshot of the message works too (📷 Picture).</div></li>
+    <li><div><b>Check the lines.</b> Each item is matched to your post, even with typos. Tap a quantity to change it.</div></li>
+    <li><div><b>Copy the reply</b> and send it. Once it's paid, <b>✓ Mark as done</b> updates your inventory and History. Not finished yet? <b>⏳ Save for later</b> keeps it in Deals.</div></li>
+  </ol>
+
+  <details><summary>Ways people write orders that are understood</summary><ul>
+    <li><kbd>x20 bread</kbd>, <kbd>bread 20</kbd>, <kbd>20 bread</kbd>, <kbd>bread (20)</kbd></li>
+    <li><kbd>10 of each</kbd>, or a quantity on its own line above a list: <kbd>10 of</kbd> then the names</li>
+    <li><kbd>40+</kbd> counts as 40</li>
+    <li>Their own prices: <kbd>bread x20 450 each</kbd>, <kbd>@ 5x</kbd></li>
+    <li>No message? <b>👆 Tap my items</b> builds the order by tapping your items.</li>
+  </ul></details>
 </section>
 
-<!-- 6 PASTE -->
-<section class="step" id="paste">
-  <h2><span class="n">6</span>Add from a text</h2>
-  <p class="say">Already have your list as text? <b>Items</b> → tap the search bar → <b>📝 Text</b>: the box opens right there, paste your list, check it, <b>Add</b>. You stay in Items.</p>
-  <div class="mock">
-    <div class="m-paste">lobster tail x20 1500<br>blanket x10 1r<br>corn 300 5xmp</div>
-    <div class="m-arrow">↓</div>
-    <div class="m-card">
-      <div class="m-ol"><span class="gi" data-id="lobster-tail" data-e="🦞"></span><b>Lobster Tail</b><span class="r">×20<small>1,500 ea</small></span></div>
-      <div class="m-ol"><span class="gi" data-id="blanket" data-e="🛏️"></span><b>Blanket</b><span class="r">×10<small>1 ring</small></span></div>
-      <div class="m-ol"><span class="gi" data-id="corn" data-e="🌽"></span><b>Corn</b><span class="r">×300<small>5×MP</small></span></div>
+<!-- 6 ------------------------------------------------------------ -->
+<section id="deals">
+  <div class="ch"><span>🤝</span><h2>Deals</h2></div>
+  <p class="lead">Deals are what's still in progress: an order to deliver later, a trade done over several days.</p>
+
+  <figure class="shot"><div class="screen">
+    <div class="dk">
+      <div class="t"><i>🛒</i><div><b>pkfaire</b><small>Purchase · today</small></div></div>
+      <div class="dside c"><span class="lbl" style="margin:0">You pay</span><b style="font-size:18px">137,844 <i class="coin"></i></b></div>
+      <div class="dside"><span class="lbl" style="margin:0">You get</span>
+        <div class="dgrid"><span><span class="gi s" data-id="pineapple-juice" data-e="🍍"></span>29 Pineapple Juice</span><span><span class="gi s" data-id="lollipop" data-e="🍭"></span>22 Lollipop</span><span><span class="gi s" data-id="green-smoothie" data-e="🥤"></span>20 Green Smoothie</span><span><span class="gi s" data-id="caramel-apple" data-e="🍎"></span>23 Caramel Apple</span></div></div>
+      <div class="dact"><span>✓ Done</span><span>✎ Edit</span><span>⧉ Copy</span></div>
     </div>
-    <div class="m-btn">Add 3 items</div>
+  </div></figure>
+
+  <ol class="steps plain">
+    <li><div><b>Add one</b> with <b>+ New deal</b> in the Deals tab, or from Order with <b>⏳ Save for later</b>.</div></li>
+    <li><div><b>Fill it in:</b> the type, who it's with, the items, and their prices or what you give for each. A ratio for all lines is one tap away.</div></li>
+    <li><div><b>Tap ✓ Done</b> when it's finished. Your inventory, History and stats follow.</div></li>
+  </ol>
+  <div class="note">An every-day trade (89 BEM a day, for example): choose <b>Every day</b>. Each day, tap <b>✓ Today done</b>. The card shows how many days your stock still covers.</div>
+</section>
+
+<!-- 7 ------------------------------------------------------------ -->
+<section id="inventory">
+  <div class="ch"><span>📦</span><h2>Your inventory</h2></div>
+  <p class="lead">Your barn and silo, read from a screen recording. The site uses it to warn you when a post or a deal asks for more than you have.</p>
+
+  <ol class="steps plain">
+    <li><div><b>Record your screen</b> in the game while you scroll your barn slowly from top to bottom. Do the same with the silo.</div></li>
+    <li><div>On the site: <b>☰</b> → <b>📦 Inventory</b> → <b>A video</b>, and pick the recording. Screenshots work too.</div></li>
+    <li><div><b>Check the lines marked ?</b> (the site wasn't sure), then save. The total at the top should match the one in the game.</div></li>
+  </ol>
+
+  <h3>Update a post from your barn</h3>
+  <figure class="shot"><div class="screen">
+    <div class="sheet">
+      <b style="font-size:16px">Update the quantities</b>
+      <div class="pick"><i>📦</i><div><b>Barn / silo — screenshots or a video</b><small>Each item's number is read</small></div></div>
+      <div class="pick"><i>🖼️</i><div><b>Screenshots of a post</b><small>Your Discord message or a post picture</small></div></div>
+      <div class="pick"><i>📝</i><div><b>Or a text</b><small>Bolt 45 · 30 plank</small></div></div>
+    </div>
+  </div><figcaption>Items → ↻ Update</figcaption></figure>
+  <p><b>↻ Update</b>, next to “Add items”, gives new quantities to the items already in your post. It never adds items and never changes prices. You see every change before it's applied.</p>
+</section>
+
+<!-- 8 ------------------------------------------------------------ -->
+<section id="picture">
+  <div class="ch"><span>🖼️</span><h2>The picture</h2></div>
+  <p class="lead">Preview has two parts: <b>Picture</b> to check and share it, <b>Design</b> to change how it looks.</p>
+
+  <div class="two">
+    <div>
+      <figure class="shot" style="margin-top:0"><div class="screen">
+        <div class="segm"><span class="on">▯ Tall</span><span>▭ Wide</span></div>
+        <div style="display:grid;gap:8px;margin:12px 0;justify-items:center"><span class="sw">Group by price <i></i></span><span class="sw">Colour per group <i></i></span><span class="sw off">Classic look <i></i></span></div>
+        <div class="row"><span class="ubtn pri" style="flex:1.3">Download</span><span class="ubtn" style="flex:1">Share</span><span class="ubtn" style="flex:1">Copy</span></div>
+      </div><figcaption>Preview → Picture</figcaption></figure>
+    </div>
+    <div>
+      <ul style="padding-left:20px;margin-top:0">
+        <li><b>Tall</b> fits a phone screen, <b>Wide</b> suits long lists.</li>
+        <li><b>Group by price</b> puts items with the same price (or ratio) together under one label.</li>
+        <li><b>Colour per group</b> gives each group its own colour, picked to go with your theme. Set one yourself in Design → Colours.</li>
+        <li><b>Copy</b> lets you paste the picture straight into Discord on a computer.</li>
+      </ul>
+    </div>
   </div>
-  <h3>How to write a line</h3>
+
+  <h3>Design</h3>
+  <p>Themes, the accent colour, the style of the item squares, text sizes. Every change shows on the picture right away. A few themes:</p>
+  <div class="pics">
+    <figure><div class="pic" data-pic="theme_cream">…</div><figcaption>Cream</figcaption></figure>
+    <figure><div class="pic" data-pic="theme_ocean">…</div><figcaption>Ocean</figcaption></figure>
+    <figure><div class="pic" data-pic="theme_night">…</div><figcaption>Night</figcaption></figure>
+    <figure><div class="pic" data-pic="theme_rose">…</div><figcaption>Rose</figcaption></figure>
+  </div>
+
+  <div class="two">
+    <figure style="margin:0"><div class="pic" data-pic="trade">…</div><figcaption style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:6px">A trade post</figcaption></figure>
+    <figure style="margin:0"><div class="pic" data-pic="buy">…</div><figcaption style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:6px">A buying post with a bulk bonus</figcaption></figure>
+  </div>
+</section>
+
+<!-- 9 ------------------------------------------------------------ -->
+<section id="tips">
+  <div class="ch"><span>💡</span><h2>Tips</h2></div>
   <table>
-    <tr><th>Write</th><th>For</th></tr>
-    <tr><td><span class="k">x20</span> <span class="k">20x</span> <span class="k">20</span></td><td>quantity</td></tr>
-    <tr><td><span class="k">1500</span> <span class="k">@1500</span> <span class="k">1.5k</span></td><td>price in coins</td></tr>
-    <tr><td><span class="k">1r</span> <span class="k">2b</span> <span class="k">5xmp</span></td><td>price in rings, blankets, ×MP</td></tr>
-    <tr><td><span class="k">50:89</span></td><td>trade ratio</td></tr>
-    <tr><td><span class="k">have: bem x10</span></td><td>what you offer (or a line “I have:” above)</td></tr>
+    <tr><td>🧮 <b>Calculator</b></td><td>Top right. Type <kbd>10 bem set 150k ea</kbd> or <kbd>60 jams 5xmp</kbd> for a quick total.</td></tr>
+    <tr><td>↩️ <b>Undo</b></td><td>The red line under the title. Tap again to go further back; Redo puts it back.</td></tr>
+    <tr><td>☰ <b>Menu</b></td><td>Your pseudo (shown on your pictures), Inventory, History & stats, Style & backup.</td></tr>
+    <tr><td>💾 <b>Backup</b></td><td>☰ → Style & backup. Copy your data to move everything to another phone or computer.</td></tr>
+    <tr><td>📲 <b>Install</b></td><td>☰ → Install as an app: it opens from your home screen and works without network.</td></tr>
+    <tr><td>⬆️ <b>Back to top</b></td><td>Tap the tab you're already on.</td></tr>
   </table>
-  <ul class="tips">
-    <li>The preview shows how each line was read. <span class="flag">!</span> = not found: tap the name to pick the item, make it custom, or ignore the line.</li>
-    <li>The items go into the post you're on. An item already there is updated, not doubled.</li>
-    <li>Trade post: lines with a ratio go to “I want”, <span class="k">have:</span> lines to “I have” (lines without ratio follow the <b>Add to</b> choice).</li>
-    <li>To turn a whole old post into a new post, tap <b>＋</b> next to your posts → <b>From an old post</b>.</li>
-  </ul>
 </section>
 
-<!-- 7 ORDER -->
-<section class="step" id="order">
-  <h2><span class="n">7</span>Order: price a message</h2>
-  <p class="say">Someone sends you a list? Paste it in the <b>Order</b> tab: it’s priced with your post.</p>
-  <div class="mock">
-    <div class="m-paste">carrot pies x26<br>pumpkin pie x42<br>lobster tail x30</div>
-    <div class="m-arrow">↓</div>
-    <div class="m-card m-tot">
-      <div class="lab">TOTAL TO RECEIVE</div>
-      <div class="big"><i class="coin"></i>94,500</div>
-      <div class="conv">≈ 115 rings <span class="gi xs" data-id="diamond-ring" data-e="💍"></span> · ≈ 86.1 blankets <span class="gi xs" data-id="blanket" data-e="🛏️"></span></div>
-      <div class="m-btn">Copy the reply for Discord</div>
-    </div>
-  </div>
-  <ul class="tips">
-    <li>Any format: <span class="k">x26</span>, <span class="k">26x</span>, <span class="k">26 carrot pie</span>, <span class="k">carrot pie: 26</span>, <span class="k">carrot pie (26)</span>, <span class="k">#1 carrot pie 26</span>, plurals and short names, with commas or <span class="k">+</span>. A message copied from Discord works as it is: mentions, links, emojis and **bold** are left out.</li>
-    <li>Their prices are read too: <span class="k">@ 4xmp</span>, <span class="k">40 each</span>, <span class="k">2 rings</span>, <span class="k">for 2 rings</span> (for the whole line), <span class="k">12 bem sets for 1.5m</span>, one price after a list (<span class="k">macaroon, fudge — all this 10xmp</span>). They’re shown with <b>Use mine</b>.</li>
-    <li><b>Each post keeps its own order.</b> Leave Order, switch to another post, close the page: when you come back, the message, your changes (quantities, picks, the name) and the “Deal done” card are still there. <b>Clear</b> or <b>New order</b> empties it.</li>
-    <li><b>No quantity?</b> Just <span class="k">carrot pie</span> = the whole quantity in your post. The box shows <span class="k">ALL</span>. Type a number to change it. No quantity in your post either → 1, with “how many?”.</li>
-    <li><span class="flag">!</span> = not in your post, not counted. <span class="flag y">?</span> = several possible items. Tap the name to fix it.</li>
-    <li><b>Not enough?</b> Asked 10 but only 5 left → the line says “only 5 left — 5 missing” and only 5 are counted. The reply shows only what you really have: “5× Fish Burger”. Buying: more than you want → “50 extra”, not counted. A switch counts everything instead.</li>
-    <li><b>Remove what’s missing</b> (one tap): 10 asked, 1 left → 1 · none left → the line goes. Buying: <b>Remove the extra</b>.</li>
-    <li><b>×</b> at the end of a line removes it. <b>Every line</b>: type <span class="k">10</span> → <b>Set</b> = 10 of each, <b>All</b> = everything in your post. <b>Undo</b> appears after each of these.</li>
-    <li>You can change any quantity. A switch applies your discount (Selling).</li>
-    <li><b>Other price?</b> Tap a price (<span class="k">✎</span>) to set a price for this order only: <span class="k">5x</span> = 5×MP, or <span class="k">4000</span>. The old price is crossed out, the total and the reply follow. Your post does not change. <b>Post price</b> goes back.</li>
-    <li><b>Copy the reply</b>: a ready message with each line and the total.</li>
-  </ul>
-  <h3>👆 Tap my items (no message needed)</h3>
-  <ul>
-    <li>At the top of Order, switch <b>✍️ Their message</b> → <b>👆 Tap my items</b>: your post's items as squares. Tap the ones they want; tap again to take one out.</li>
-    <li><b>Each tap</b>: the quantity each tap adds (empty = all you have in your post). Change a line's quantity in the lines below. <b>Find in my post</b> narrows a long post.</li>
-    <li>Everything else works as usual: stock, special prices, the reply, the picture, Deal done.</li>
-  </ul>
-  <h3>🖼️ Picture of this order</h3>
-  <ul>
-    <li>Under the total: <b>🖼️ Picture of this order</b> — the order drawn like your post (same look and colours) with the quantities ordered, the <b>total items</b> and the <b>total price</b> (≈ rings and blankets). Trade: what they get. <b>Copy</b>, <b>Share</b> or <b>Save</b> it for Discord.</li>
-  </ul>
-  <h3>📷 Picture: an order from any image</h3>
-  <ul>
-    <li>Tap <b>📷 Picture</b> and pick what they sent: a post picture (jjcuber, Market Manager… tiles with a quantity and “5x” or a price), a screenshot of their message or list — even inside a Discord screenshot — or their barn / silo (screenshot or screen recording).</li>
-    <li>Each item read becomes a line of the order (<span class="k">32 Caramel Apple @ 5xmp</span>), added below what's already typed. Remove the lines you don't want, then everything works as usual (stock, prices, reply).</li>
-    <li>A picture with no post or list in it is read as a barn / silo, as before.</li>
-  </ul>
-  <h3>Items not in your post (this order only)</h3>
-  <ul>
-    <li>Selling or buying: an item of the game written in the order that isn't in your post is <b>added anyway, for this order only</b> — your post doesn't change. A blue band says “Not in your post — added for this order only”.</li>
-    <li>Its price is your post's usual one: the ×MP most of your items use (or, with coin prices, the same ×MP in coins). Tap the price to change it for this order.</li>
-    <li><b>Take out</b> stops counting it. A name the game doesn't know gets a <b>＋ Add “…” to this order only</b> button: tap it and type its price.</li>
-    <li>It's in the total, the reply and the History, but never in “Remove what you sold / bought from your post”.</li>
-  </ul>
-  <h3>Paid in an item instead of coins</h3>
-  <ul class="tips">
-    <li>“Trading some food for lobs?”: the message is read, the order is priced as usual, and a box shows <b>Paid in Lobster Tail</b>. Not found in the message? Open <b>💱 Paid in an item instead of coins?</b> under the total and type the item.</li>
-    <li><b>1 Lobster Tail =</b> the same ×MP as your items (5×MP items → 5×MP lobster), or <b>1×MP</b>, or <b>Custom</b> (your own price). Rings and blankets use their fixed rate.</li>
-    <li>You see the exact maths (<span class="k">189,630 ÷ 4,050 = 46.82</span>) and you choose the rounding: <b>46 (−3,330)</b> or <b>47 (+720)</b>, the difference in coins.</li>
-    <li>The reply gets one more line with it. Deal done: the item goes into your inventory (out of it on a buying post). Your post does not change.</li>
-  </ul>
-  <h3>Buying: the bulk bonus is added</h3>
-  <div class="mock">
-    <div class="m-card m-tot">
-      <div class="brk"><span>Subtotal</span><span>33,000</span></div>
-      <div class="brk g"><span>Bulk bonus (+10% the full quantity)</span><span>+3,300</span></div>
-      <div class="nxt">70 more items → +15% on the whole order</div>
-      <div class="lab">TOTAL TO PAY</div>
-      <div class="big"><i class="coin"></i>36,300</div>
-    </div>
-  </div>
-  <ul class="tips"><li>Each line that reaches a tier shows “+10% bulk”. A switch turns the bonus off.</li></ul>
-  <h3>Advanced: add a group of items</h3>
-  <div class="mock">
-    <div class="m-card">
-      <div class="m-sw">Advanced<i></i></div>
-      <div class="m-rule"><span>Quantity ▾</span><b>≥</b><span>30 <small>units</small></span></div>
-      <div class="m-rule"><span>Price ea ▾</span><b>≤</b><span>5,000 <i class="coin"></i></span></div>
-      <div style="font:700 15px var(--sans);margin:8px 0 6px">2 items match</div>
-      <div class="m-chips"><span><span class="gi xs" data-id="carrot-pie" data-e="🥧"></span>Carrot Pie <small>60</small></span><span><span class="gi xs" data-id="lobster-tail" data-e="🦞"></span>Lobster Tail <small>49</small></span></div>
-      <div class="two" style="margin-top:8px"><div class="m-btn dark">Add 2 items</div><div class="m-btn light">Replace order</div></div>
-    </div>
-  </div>
-  <ul class="tips">
-    <li>Turn on <b>Advanced</b> under the order box to pick items <b>by rules</b> instead of typing them.</li>
-    <li>Rules: <b>Price ea</b>, <b>Price ×MP</b>, <b>Quantity</b> in your post, <b>Category</b>. <span class="k">≥</span> / <span class="k">≤</span>: tap to switch. Several rules = items must match all of them.</li>
-    <li><b>How many of each</b>: all in the post, or the same number for every item (e.g. 20 each).</li>
-    <li><b>Add</b> puts the items at the end of the order (not twice). <b>Replace order</b> starts again with only them. Your post does not change.</li>
-  </ul>
-  <h3>Deal done</h3>
-  <div class="mock">
-    <div class="m-card">
-      <div style="font:700 18px var(--slab);margin-bottom:6px">Deal done?</div>
-      <div class="m-chk"><span class="bx">✓</span><span class="gi" data-id="carrot-pie" data-e="🥧"></span>Carrot Pie −26<span class="r">60 → 34 left</span></div>
-      <div class="m-chk"><span class="bx">✓</span><span class="gi" data-id="lobster-tail" data-e="🦞"></span>Lobster Tail −30<span class="r">49 → 19 left</span></div>
-      <div class="m-sw">Save it in my History<i></i></div>
-      <div class="m-input">@buyer (optional)</div>
-      <div class="two" style="margin-top:8px"><div class="m-btn dark">✓ Mark as done</div><div class="m-btn light">Not now</div></div>
-    </div>
-  </div>
-  <ul class="tips">
-    <li>Ticked lines leave your post with the <b>exact</b> quantities: 30 sold of 49 → 19 left; all sold → removed.</li>
-    <li>The deal goes to your <a href="#history">History</a>, with the name if you type one.</li>
-    <li>Untick what you want to keep. <b>Undo</b> puts everything back.</li>
-    <li><b>Save it without touching your post</b>: turn off <b>Remove what I sold / bought from my post</b> (it stays off until you turn it back on), keep <b>Save it in my History</b> on, then <b>✓ Mark as done</b> — the deal is in your History, your post doesn't change.</li>
-    <li>Trade posts: the calculator uses your ratios (“You give 89 BEM”), shows the split (30 Bolt · 30 Plank · 29 Duct Tape) and lowers your “I have” stock.</li>
-    <li>Only sets in the message (<span class="k">2 bem sets</span>, no item)? One item in your post → it's counted with it (2 sets = 120 Duck Feather at 60:89). Several → each one is shown with its quantity for 2 sets; tap the one they give.</li>
-  </ul>
+<!-- 10 ----------------------------------------------------------- -->
+<section id="faq" class="faq">
+  <div class="ch"><span>❓</span><h2>Questions</h2></div>
+  <h3>Where are my posts saved?</h3>
+  <p>Only on your device, in your browser. Nobody else can see them. Use the backup to move them.</p>
+  <h3>The item pictures don't show, only emojis.</h3>
+  <p>The pictures come from the Hay Day wiki, which some networks block. Try another network (Wi-Fi or mobile data). Everything else works the same.</p>
+  <h3>The site looks like an old version.</h3>
+  <p>It updates itself in the background. Close the tab and open it again, or pull down to refresh.</p>
+  <h3>Why is an item marked “?” after reading my barn?</h3>
+  <p>The site wasn't sure about the picture or the number. Tap it to pick the right item or fix the number. The more slowly you scroll in the recording, the fewer “?” you get.</p>
+  <h3>Can I price items in diamond rings?</h3>
+  <p>Prices per item are in coins or ×MP. Rings and blankets are shown as a conversion of the total, which is how they're used in trades.</p>
 </section>
 
-<!-- SEARCH -->
-<section class="step" id="search">
-  <h2><span class="n">8</span>Check a post: a buyer’s or seller’s list</h2>
-  <p class="say">A buyer posts “buying nachos, bacon fries 3k…”? Open <b>☰ → Inventory</b>, tap <b>Check a post</b> at the top and paste it: you see right away what you have in your <a href="#profile">Inventory</a>, at their prices.</p>
-  <div class="mock">
-    <div class="m-card">
-      <div class="m-srow"><span><span class="gi xs" data-id="goat-cheese" data-e="🧀"></span> Goat Cheese</span><span class="q">×10</span><span class="v"><i class="coin"></i>20,000</span></div>
-      <div class="m-srow"><span><span class="gi xs" data-id="peach-jam" data-e="🍑"></span> Peach Jam <small style="color:#b26b00">only 8</small></span><span class="q">×8</span><span class="v"><i class="coin"></i>40,000</span></div>
-      <div class="m-srow"><span><span class="gi xs" data-id="marmalade" data-e="🍊"></span> Marmalade</span><span class="q">×15</span><span class="v"><i class="coin"></i>75,000</span></div>
-      <div class="m-srow tot"><span>Total to receive</span><span></span><span class="v"><i class="coin"></i>135,000</span></div>
-    </div>
-  </div>
-  <div class="fmtl">
-    <div><span class="k">(10) nachos, bacon fries 3k</span><small>10 of each, 3,000 each</small></div>
-    <div><span class="k">15 marmalade, 10 peach jam 5k each</span><small>15 and 10, both 5,000</small></div>
-    <div><span class="k">egg / lobster / big roll sushi 4k</span><small>Egg Sushi, Lobster Sushi, Big Roll Sushi</small></div>
-    <div><span class="k">4k each BLT, seafood, … 3k</span><small>a price at the start or after a group counts for the items before it</small></div>
-    <div><span class="k">quantities 5-10</span><small>no number given → 10 (you can change it)</small></div>
-    <div><span class="k">20+ cornbread</span><small>20</small></div>
-  </div>
-  <ul class="tips">
-    <li>Only what you have is listed. Not enough? It gives what you have (“only 8”). What you don't have is in <b>Not in your inventory</b>.</li>
-    <li>Tap a name to fix it, the price (✎) to change it, <b>×</b> to remove a line. “?” = not recognised: tap it to pick the item.</li>
-    <li><b>Copy the reply</b> (“I can sell you: …”), then <b>✓ Deal done</b>: it goes to your History and Stats, and your inventory goes down. <b>Undo</b> if needed.</li>
-  </ul>
-</section>
-
-<!-- DEALS -->
-<section class="step" id="deals">
-  <h2><span class="n">9</span>Deals: several at once</h2>
-  <p class="say">One buyer is paying, another sends a list, a friend does a daily BEM trade? Keep them all in <b>Deals</b> and finish each one when it's done.</p>
-  <div class="mock">
-    <div class="m-card">
-      <div class="m-dtop"><span class="m-dtype">🔁 Trade</span><b>HadeZ</b><small>every day</small></div>
-      <div class="m-dprog"><i style="width:43%"></i></div>
-      <div class="m-dline"><span>Day 3 / 7</span><b style="color:#b26b00">Today: to do</b></div>
-      <div class="m-dline"><small>YOU GIVE / DAY</small><span><span class="gi xs" data-id="bem-set" data-e="🏚️"></span> 89 BEM</span></div>
-      <div class="m-dline"><small>YOU GET / DAY</small><span><span class="gi xs" data-id="goat-cheese" data-e="🧀"></span> 50 Goat Cheese</span></div>
-      <div class="two" style="margin-top:8px"><div class="m-btn dark">✓ Today done</div><div class="m-btn light">Copy</div></div>
-    </div>
-  </div>
-  <h3>Add a deal</h3>
-  <ul class="tips">
-    <li>From <b>Order</b> or <b>Check a post</b> (Inventory): <b>⏳ Save for later</b>. The box empties so you can handle the next one right away — nothing changes yet.</li>
-    <li>By hand: <b>＋ New deal</b> → Trade, Sale or Purchase · the partner's name · what you give and what you get · <b>Once</b> or <b>Every day</b> for how many days (e.g. 89 BEM a day for 7 days).</li>
-  </ul>
-  <h3>Trades work with ratios</h3>
-  <ul class="tips">
-    <li>A trade = the items they give you, each with its <b>ratio</b>: <span class="k">50 BEM : 89</span> = you give 50 BEM for 89 of theirs. <b>You give</b> is calculated.</li>
-    <li>Ratios come from your <b>trade post</b> (pick it under “Ratios from”). An item not in your post takes the ratio of the line before — change it if needed.</li>
-    <li>Right on the card: change a <b>quantity</b> or a <b>ratio</b>, or <b>＋ Add an item they give you</b> — the total updates at once (whole items; sets in materials: 100 BEM = 34 Bolt · 33 Plank · 33 Duct Tape).</li>
-    <li>When it's done, your “I have” in the trade post goes down by what you really gave.</li>
-  </ul>
-  <h3>Follow them</h3>
-  <ul class="tips">
-    <li>Each card shows what you give and get. <b style="color:#c8361f">Red</b> = your inventory doesn't have it any more; <b style="color:#b26b00">orange</b> = you have it, but not for all your open deals together.</li>
-    <li>Every-day trades: <b>Day 3 / 7</b>, <b>Today ✓</b> or <b>Today: to do</b>, and how many more days your inventory covers.</li>
-    <li><b>✓ Done</b> (or <b>✓ Today done</b>): saved in History and Stats, your inventory follows, and the post it came from is lowered like in Order. <b>Undo</b> appears right after.</li>
-    <li><b>⋯</b> → Edit, Copy or Cancel. Finished and cancelled deals stay at the bottom (you can reopen them). The red number on the <b>Deals</b> tab = open deals.</li>
-    <li><b>✎ In Order</b>: the deal opens in Order — change quantities, prices, lines. A bar on top shows it (<b>Save</b>, <b>Back to Deals</b>, <b>Switch ⇄</b> to another deal). Leaving with changes asks which ones to keep: tick some, all, or drop them. <b>✓ Mark as done</b> there finishes the deal.</li>
-  </ul>
-</section>
-
-<!-- 8 HISTORY -->
-<section class="step" id="history">
-  <h2><span class="n">10</span>History</h2>
-  <p class="say">In the <b>☰</b> menu → <b>History &amp; stats</b>: every deal marked as done, with your totals.</p>
-  <div class="mock">
-    <div class="chips"><span class="chip">7 days</span><span class="chip on">30 days</span><span class="chip">All</span></div>
-    <div class="hstats">
-      <div class="hstat"><div class="l">Sold</div><div class="v"><i class="coin"></i>94,500</div><small>1 deal</small></div>
-      <div class="hstat"><div class="l">Bought</div><div class="v"><i class="coin"></i>36,300</div><small>1 deal</small></div>
-      <div class="hstat"><div class="l">Trades</div><div class="v">1</div><small>1 deal</small></div>
-    </div>
-    <div class="m-card hent">
-      <div><span class="tg">Sold</span><b style="font:700 16px var(--slab)">@buyer</b></div>
-      <div class="amt"><i class="coin"></i>94,500</div>
-      <div class="tm">14:32 · Selling</div>
-      <div class="its"><span class="gi xs" data-id="carrot-pie" data-e="🥧"></span>26× Carrot Pie <span class="gi xs" data-id="pumpkin-pie" data-e="🥧"></span>42× Pumpkin Pie +1 more</div>
-    </div>
-  </div>
-  <ul class="tips">
-    <li>Totals for 7 days, 30 days or all time. Filter: Sold, Bought, Trades.</li>
-    <li>Tap a deal: details, <b>Copy the reply</b> again, or <b>Delete</b>.</li>
-    <li><b>Export (CSV)</b> opens it in a spreadsheet. <b>Clear History</b> empties it.</li>
-  </ul>
-</section>
-
-<!-- 9 STYLE -->
-<!-- PROFILE & INVENTORY -->
-<section class="step" id="profile">
-  <h2><span class="n">11</span>Profile &amp; Inventory</h2>
-  <p class="say">Update your inventory from <b>🎬 a video</b>, <b>📷 screenshots</b>, <b>📝 a text</b> or <b>＋ by hand</b> — all four in ☰ → 📦 Inventory (the round button next to your pseudo). The ☰ button at the top right opens <b>your profile menu</b> right where you are: your pseudo, 📦 Inventory, History &amp; stats, Style &amp; backup, Install as an app and this guide. Tap outside, tap the button again or tap × to close it.</p>
-  <ul class="tips">
-    <li><b>Pseudo</b>: type it once — it becomes the username on all your pictures.</li>
-  </ul>
-  <h3>Your inventory from a screen recording (fastest)</h3>
-  <div class="steps3">
-    <div><span class="no">1</span>Open your <b>Barn</b> in the game. Start the iPhone's <b>Screen Recording</b> (Control Centre), scroll the barn <b>slowly</b> from the top to the bottom, stop. Same for the <b>Silo</b> (in the same video or another one).</div>
-    <div><span class="no">2</span>☰ → Inventory → <b>🎬 A video</b>: pick the video. It is read while it plays (about as long as the video), on your phone.</div>
-    <div><span class="no">3</span>Check the list: each item with its number, in the barn's order. Orange = to check. <b>Total</b> = the number at the top of your Barn (<span class="k">3501 / 4450</span>)? Then everything was read right. <b>Save</b>.</div>
-  </div>
-  <ul class="tips">
-    <li>Every square is seen many times while it scrolls: its number is taken by vote, its item from its best views. A tooltip that pops up when you touch an item doesn't matter.</li>
-    <li>Fast scroll, going back up, closing and opening again, the farm before or after: all fine — an item is never counted twice.</li>
-    <li>A number hidden or unreadable everywhere: the item is still listed, in orange, with “?” — type how many you have.</li>
-    <li>Items at <b>0</b> in the barn are set to 0 in your inventory.</li>
-    <li><b>Sets</b> at the top of the Inventory: how many BEM, SEM, LEM, TEM and Tool sets your materials make (89 materials = 1 set, any mix), what's left toward the next one, and how many with a fair mix (about 30 · 30 · 29) when one material is short.</li>
-    <li>Use <b>Replace my barn</b> when the video shows the whole barn: the items that aren't in it any more are removed.</li>
-  </ul>
-  <h3>Your inventory from screenshots</h3>
-  <div class="steps3">
-    <div><span class="no">1</span>In the game, open your <b>Barn</b> and take a screenshot. Scroll, take another, until you've seen everything. Same for the <b>Silo</b>.</div>
-    <div><span class="no">2</span>☰ → Inventory → <b>📷 Screenshots</b>: pick them all at once.</div>
-    <div><span class="no">3</span>Check the list: each picture, the item found and its number. Orange = to check. Then <b>Save</b>.</div>
-  </div>
-  <ul class="tips">
-    <li>Everything is read <b>on your phone</b> — your screenshots are never sent anywhere.</li>
-    <li>Use the original screenshots (not cropped or resized). The numbers are read exactly; the item is found from its picture.</li>
-    <li>Wrong item? Tap it and pick the right one: the site <b>learns</b> from your fixes and gets it right next time.</li>
-    <li><b>Update these items</b> changes only what was read. <b>Replace my barn</b> (or silo) when your screenshots show all of it.</li>
-  </ul>
-  <h3>Several farms</h3>
-  <ul class="tips">
-    <li><b>＋ Farm</b> adds a farm (each has its own barn and silo). Tap a farm to see it, tap it again to rename or delete it.</li>
-    <li><b>All farms</b> = everything added up (each line says how much is in which farm). To change a number, open that farm.</li>
-    <li>Screenshots and new items go to the farm you picked. Choose which farm your deals change (“Deals change …”). Search and Items can look in all farms or only some.</li>
-  </ul>
-  <h3>By hand, and live</h3>
-  <ul class="tips">
-    <li><b>📝 A text</b>: paste or type a list, one item per line (or commas): <span class="k">Bolt x196</span>, <span class="k">carrot pie 26</span>, <span class="k">30 plank</span>. You get the same check list as with a video: fix, untick, then <b>Update these items</b> or <b>Replace</b>. “Copy the list” on another phone gives this format.</li>
-    <li><b>＋ By hand</b>: search an item and tap it (with how many).</li>
-    <li>Filter <b>Barn / Silo</b>, search, sort, change a number with <b>− / +</b>, <b>×</b> to remove. <b>Copy the list</b> gives “Bolt x196…”.</li>
-    <li><b>Update it with my deals</b> (on by default): a deal marked as done in Order or Search changes your inventory — sold goes out, bought or received comes in. Sets (BEM…) change their materials.</li>
-  </ul>
-</section>
-
-<!-- IMPORT -->
-<section class="step" id="import">
-  <h2><span class="n">12</span>Import an old post</h2>
-  <p class="say">Your posts from before (on Discord, or made with another post maker) → a new post here, made and opened by itself. Tap <b>＋</b> next to your posts, then <b>From an old post</b>.</p>
-  <div class="steps3">
-    <div><span class="no">1</span><b>📷 Screenshots of the post</b> — your Discord message (text, emojis, ~~struck~~ lines) and/or the picture of another post maker (tiles with “5x” or a price in coins like “2.9k”, and the quantity; jjcuber, hd.jjtechdev). When that picture shows its total (“648,300 (555 items)”), the import checks what it read against it and tells you: ✓ same, or ⚠ to check. Or paste the text: Discord → long-press the message → <b>Copy Text</b>.</div>
-    <div><span class="no">2</span>A <b>new post</b> of the right kind opens by itself — Trade (ratios), Buying (“buying”, “need”, “wtb”) or Selling — named after the author (“Trade · Ladloq”). Its tab is shown at the top and a note tells you it's the import. A trade and a picture of items for sale → two posts.</div>
-    <div><span class="no">3</span>Tap the orange <b>? Pick the item</b> lines (pictures it didn't recognise) and choose the item. A wrong item: ⋯ → <b>Change the item</b>.</div>
-  </div>
-  <ul class="tips">
-    <li><b>A picture made with Market Manager</b> (the file, or a screenshot of it on Discord): it is read as a table — every item with its price, ×MP, quantity, rings or blankets, checked with the totals printed on it. Also its title, your name, the discount, the bulk bonus tiers, the notes and the line at the bottom. A number misread is put back from the others (price × quantity = total). Trade pictures: what you offer and each ratio box with its items. A name written too small to read → the item is found from its picture, or marked <b>?</b> with the name already in the search.</li>
-    <li>Trades: <span class="k">Need 💍 50:89</span> under <span class="k">Have BEM</span> = they give 50 rings for 89 BEM → here “you give 89 BEM : you get 50”.</li>
-    <li>Struck lines (<s>70:89</s>) come in as <b>out of stock</b> (⊘ to change it).</li>
-    <li><b>Emojis</b> become the items — a saw comes in as <b>Saw</b>. Your picks are <b>remembered</b>: the next import recognises those pictures by itself.</li>
-    <li>Words it doesn't know as one game item stay <b>as written</b>: <span class="k">Fp jams</span>, <span class="k">mussel foods</span>, <span class="k">olive dip</span> become items with that name.</li>
-    <li><b>Sets</b>: <span class="k">Have 120 bem set</span> with the 3 material emojis = BEM Set ×120, even when the reader misreads “bem”. A bulk ratio read far from the main one is not used — its text stays in the note so you can check it (⋯ → Bulk ratio).</li>
-    <li><b>Quantities and splits</b>: <span class="k">Have 120 bem set (29/30/30)</span> → BEM Set ×120, note “29/30/30”.</li>
-    <li><b>Bulk ratios</b>: <span class="k">45:89 // 40:89 for 10 sets +</span> → 89 : 45, and 89 : 40 from 10 sets. <span class="k">No bulk discount</span> → the note. Selling: <span class="k">10% off</span> → the discount. Buying: <span class="k">+10% for 100+ items</span> → a bulk bonus.</li>
-    <li>Faces and stickers after a ratio (<span class="k">50:89 😶</span>) are left out.</li>
-    <li>Other lines (“Dm &amp; ping”, “Partial 50+”) become the notes of the post.</li>
-    <li><b>List posts</b> — rules on top, then one item a line, e.g. <span class="k">Buying all the below Items 15 Each</span> / <span class="k">Juice 6xmp and the rest 8xmp</span> / <span class="k">Cherry Juice</span> / <span class="k">Feta Pie</span>…: each item gets the quantity for all (“15 each”, “x15 each”, “20 of each”) and the price of its group (“juice 6xmp” → the juices, “pies 6x” → the pies, “the rest / everything else 8xmp” → the others). A line's own quantity or price (“Cheesecake x10”, “Bread 2k”) wins. “5x each” alone is a price (×MP); “10x each @ 1k” is 10 of each at 1,000. A name the site doesn't know yet is kept, to pick.</li>
-    <li>Everything is read on your phone; the text reader loads the first time (internet needed). Use the original screenshots. If a word is misread, fix it in the list — or paste the text instead.</li>
-  </ul>
-</section>
-
-<!-- 9 STATS -->
-<section class="step" id="stats">
-  <h2><span class="n">13</span>Stats</h2>
-  <p class="say">In the <b>☰</b> menu → <b>History &amp; stats</b> → <b>Stats</b>: your numbers, from your History — what came in, what went out, and your best deals.</p>
-  <div class="mock">
-    <div class="chips"><span class="chip">7 days</span><span class="chip on">30 days</span><span class="chip">90 days</span><span class="chip">All</span></div>
-    <div class="m-kpis">
-      <div class="m-kpi in"><small>MONEY IN</small><b><i class="coin"></i>1.3M</b><span>18 sales</span></div>
-      <div class="m-kpi out"><small>MONEY OUT</small><b><i class="coin"></i>58,200</b><span>3 purchases</span></div>
-      <div class="m-kpi"><small>BALANCE</small><b><i class="coin"></i>+1.2M</b><span>earned more than spent</span></div>
-      <div class="m-kpi"><small>DEALS</small><b>26</b><span>18 sales · 3 buys · 5 trades</span></div>
-    </div>
-  </div>
-  <table>
-    <tr><td><b>Overview</b></td><td>Money in (sales), money out (purchases), balance, deals, items sold and bought, averages, discounts and bulk bonus paid.</td></tr>
-    <tr><td><b>Money in &amp; out</b></td><td>A chart by day, week or month: sales go up, purchases go down.</td></tr>
-    <tr><td><b>Records</b></td><td>Biggest sale and purchase, best day, best item, best price per item, biggest trade, top buyer, busiest time.</td></tr>
-    <tr><td><b>Items</b></td><td>Tables of what you sold and bought: quantity, coins, average price each.</td></tr>
-    <tr><td><b>Trades</b></td><td>Items received and given, and your <b>sets</b> (BEM, SEM, LEM…): traded away, traded in, bought, sold — with the split (Bolt · Plank · Duct Tape).</td></tr>
-    <tr><td><b>Partners</b></td><td>Who you deal with: deals, what they paid you, what you paid them.</td></tr>
-    <tr><td><b>When you deal</b></td><td>Deals per day of the week.</td></tr>
-  </table>
-  <ul class="tips">
-    <li>Tap a bar of the chart to see that day: in, out, net. <b>Show as table</b> gives the same numbers in a list.</li>
-    <li>Stats count <b>all your posts</b>. A deal appears once you tap <b>✓ Mark as done</b> in Order.</li>
-    <li>To see a partner, type their name in “Deal done?”. Deleting a deal from your History removes it from the stats.</li>
-  </ul>
-</section>
-
-<section class="step" id="style">
-  <h2><span class="n">14</span>Style</h2>
-  <p class="say">How the picture looks. It never changes your items. Open it from the <b>☰</b> menu. With the <b>Custom</b> layout you choose rows or cards, the number of columns, the text size, and whether the quantity and the “1,500 ea” are shown.</p>
-  <div class="papers">
-    <figure><div class="pic" data-pic="theme_grange"></div>Barn</figure>
-    <figure><div class="pic" data-pic="theme_verger"></div>Meadow</figure>
-    <figure><div class="pic" data-pic="theme_lagon"></div>Dairy</figure>
-    <figure><div class="pic" data-pic="theme_ble"></div>Butter</figure>
-    <figure><div class="pic" data-pic="theme_rose"></div>Berry</figure>
-    <figure><div class="pic" data-pic="theme_nuit"></div>Ink</figure>
-  </div>
-  <ul class="tips">
-    <li><b>Layout</b>: Auto (best choice), Compact, List, Grid ×2, Grid ×3 (price tags).</li>
-    <li><b>Order</b> of the items: Manual, Qty, Value or A–Z.</li>
-    <li><b>Texts</b>: title, your Discord name, subtitle, “I have” heading, list heading, stamp (“DM to buy”), footer.</li>
-    <li><b>Post</b>: change its type (Trade / Selling / Buying), its name, <b>Duplicate</b> or <b>Delete</b> it.</li>
-    <li><b>Backup</b>: <b>Export</b> saves all your posts and History in one file; <b>Import</b> brings them back. <b>Reset this post</b> starts again (your name is kept).</li>
-  </ul>
-</section>
-
-<!-- 10 EXPORT -->
-<section class="step" id="export">
-  <h2><span class="n">15</span>Post it on Discord</h2>
-  <p class="say">Open <b>Preview</b> (on a computer, the picture is always on the right), then:</p>
-  <div class="mock"><div class="two"><div class="m-btn">Download</div><div class="m-btn light">Share</div></div><div class="m-btn light" style="margin-top:8px">Copy</div></div>
-  <ul class="tips">
-    <li><b>Share</b> (phone): the share menu opens — send it straight to Discord or save it.</li>
-    <li><b>Download</b> saves the picture. <b>Copy</b>, then paste it in Discord (<span class="k">Ctrl V</span>).</li>
-    <li><b>New look</b> (default): one square per item, the game picture big, the price top-left, the quantity big bottom-right. The columns are chosen so the picture stays about as tall as wide: Discord shows it whole and it reads while scrolling, no need to open it.</li>
-    <li>Trade: items with the same ratio are grouped under it (<span class="k">60 : 89</span>), the bigger-deal ratio next to it. Out of stock: <b>SOLD OUT</b> (selling), <b>NO LONGER NEEDED</b> (buying, trade).</li>
-    <li>Colours above the picture: Cream, White, Night, Barn. <b>Classic</b> gives you the old picture back.</li>
-    <li>The site’s address is printed small at the bottom of every picture.</li>
-  </ul>
-</section>
-
-<!-- 11 GOOD TO KNOW -->
-<section class="step" id="know">
-  <h2><span class="n">16</span>Good to know</h2>
-  <div class="rates">
-    <div class="rate"><span class="gi" data-id="diamond-ring" data-e="💍"></span><div>10 rings = <span class="nw">8,244 <i class="coin"></i></span><small>Fixed rate, the same for everyone.</small></div></div>
-    <div class="rate"><span class="gi" data-id="blanket" data-e="🛏️"></span><div>10 blankets = <span class="nw">10,980 <i class="coin"></i></span><small>Fixed rate, the same for everyone.</small></div></div>
-  </div>
-  <ul class="tips">
-    <li><b>×MP</b> max prices come from the game and can’t be changed.</li>
-    <li>Up to <b>150 items</b> per post. Long list? <b>Filter my items</b> finds one, and the <b>↑ ↓</b> tab on the right edge (shown while you scroll) jumps to the top or bottom.</li>
-    <li>Your posts and History stay on <b>your device</b>. Nobody else can see or change them.</li>
-    <li>Clearing your browser or using a private window erases them: make a backup from time to time (Style → Backup → Export).</li>
-    <li><b>Storage full?</b> A message tells you the change isn’t saved (the picture caches are emptied first). Export a backup, then remove old deals or posts. A backup file that isn’t right changes nothing.</li>
-    <li><b>Emojis instead of the game pictures?</b> The pictures come from the Hay Day wiki, which some networks block. The site now tries several ways to reach them; if none works it says so. For everyone to always get them: <b>Style → Backup → 🖼️ Pictures for your site</b> on a device where they show, then upload the “images” folder of the zip to your GitHub repository, next to index.html.</li>
-    <li><b>Install it as an app</b> (☰ → 📲 Install as an app): same site, same data, nothing from a store. On iPhone: Share ⬆︎ → <b>Add to Home Screen</b> (Safari, or Chrome on iOS 16.4+). On Android: ⋮ → <b>Install app</b>. <b>On iPhone the app keeps its own memory, apart from Safari</b>: before installing, tap <b>📋 Copy my data</b> (in the install window, or Style &amp; backup → 📋 Copy all), then in the app tap <b>📋 Paste my data</b> — it asks the first time it opens (or Style &amp; backup → 📋 Paste). A backup file works too. On Android nothing to do: the app and Chrome share your data. Testing the beta? It installs as its own app, <b>“Market beta”</b> (icon marked BETA), next to the normal one. It then opens full screen, starts at once, <b>works without network</b> and keeps the game pictures once loaded (even visiting the site in the browser keeps them). When a new version is out, a small line <b>“New version — tap to reload”</b> shows at the top.</li>
-    <li><b>Max prices still loading</b> (slow connection): Download / Share / Copy warn you first, because the total on the picture would be too low. Wait a moment, or tap again to send it anyway.</li>
-  </ul>
-</section>
-
-<!-- QUESTIONS -->
-<section class="faq" id="faq">
-  <h2>Questions</h2>
-  <details><summary>It says “max price not available”</summary><div>The game price of this item wasn’t found. Price it in coins, rings or blankets instead.</div></details>
-  <details><summary>An emoji shows instead of a picture</summary><div>The game picture couldn’t load. Wait a moment or reload the page.</div></details>
-  <details><summary>Can I rename an item or change its picture?</summary><div>No for game items: they always keep their real name and picture. A custom item keeps the name you type.</div></details>
-  <details><summary>What does the reply for Discord look like?</summary><div><pre class="reply">26× Carrot Pie — 450 ea = 11,700
-42× Pumpkin Pie — 900 ea = 37,800
-30× Lobster Tail — 1,500 ea = 45,000
-**Total: 94,500 coins ≈ 115 💍 · ≈ 86.1 blankets**</pre></div></details>
-  <details><summary>Download failed</summary><div>Reload the page and try again.</div></details>
-  <details><summary>My posts disappeared</summary><div>Your browser data was cleared. Style → Backup → <b>Import</b> your last backup.</div></details>
-  <details><summary>New phone or computer?</summary><div>Style → Backup → <b>Export</b> on the old one, then <b>Import</b> the file on the new one.</div></details>
-</section>
 </main>
-
-<footer><a class="btn red" href="./">Open Market Manager</a><p>Hay Day trade post maker</p></footer>
+<footer><div class="wrap">Market Manager — a fan-made tool, not affiliated with Supercell. <a href="index.html">Open the site</a></div></footer>
 
 <script>
-/* Game pictures and post pictures come from the site itself, loaded in one hidden read-only copy
+/* Item pictures and example posts come from the site itself, loaded in one hidden read-only copy
    (index.html?demo): it never reads or changes your posts. */
 function frameLib() {
-  window.__wait = ms => new Promise(r => setTimeout(r, ms));
   window.__settle = (ms = 9000) => new Promise(res => { const t0 = Date.now(); (function poll() { const done = pend.size === 0 && mpQueue.length === 0 && mpActive === 0 && [...IMGS.values()].every(s => s.ok || s.fail); if (done || Date.now() - t0 > ms) res(); else setTimeout(poll, 150); })(); });
+  const post = type => { const p = STATE.list.find(x => x.type === type); STATE.list.forEach(x => x.user = "YourName"); selectProfile(p.id); BT_KEYS.forEach(k => delete st[k]); delete st.betaOff; return p; };
   window.D = {
-    trade() { STATE.list.forEach(p => p.user = "YourName"); selectProfile(STATE.list[0].id); },
-    sale() {
-      STATE.list.forEach(p => p.user = "YourName"); selectProfile(STATE.list[1].id);
-      st.wants = [mkItem("lobster-tail", { q: "20", p: "1500" }), mkItem("blanket", { q: "10", p: "1", pu: "ring", hot: 1 }), mkItem("corn", { q: "300", p: "5", pu: "xmp", note: "Fresh harvest" }), mkItem("olive-oil", { q: "30", p: "900" }), mkItem("carrot-pie", { q: "15", p: "450" })];
-      st.details = "- Bulk orders welcome\n- Paid in diamond rings or blankets"; st.disc = ""; renderAll();
+    sale(theme) {
+      post("vente"); st.name = "Shop open";
+      st.wants = [["lobster-tail", 20, "1500", "coin"], ["olive-oil", 30, "900", "coin"], ["mayonnaise", 40, "900", "coin"], ["strawberry-jam", 25, "5", "xmp"], ["blackberry-jam", 25, "5", "xmp"], ["apple-jam", 25, "5", "xmp"], ["goat-cheese", 30, "4", "xmp"], ["feta-pie", 15, "4", "xmp"]]
+        .map(([id, q, p, pu]) => mkItem(id, { q: String(q), p, pu }));
+      st.details = "-10% if you buy 100+ items"; if (theme) st.bTheme = theme; renderAll();
+    },
+    trade() {
+      post("trade"); st.name = "Trade";
+      st.have = [mkItem("bem-set", { q: "10" })]; const g = st.have[0].uid;
+      st.wants = [["lemon-curd", "50"], ["mayonnaise", "50"], ["goat-cheese", "50"], ["soy-sauce", "50"], ["tomato-sauce", "45"], ["olive-oil", "45"], ["strawberry-jam", "45"], ["lobster-tail", "40"]]
+        .map(([id, a]) => mkItem(id, { ra: "89", rb: a, give: g }));
+      st.details = ""; st.bTheme = "barn"; renderAll();
     },
     buy() {
-      STATE.list.forEach(p => p.user = "YourName"); selectProfile(STATE.list[2].id);
-      st.wants = [mkItem("tomato-sauce", { q: "30", p: "1100", hot: 1 }), mkItem("mayonnaise", { q: "40", p: "800" }), mkItem("lemon-curd", { q: "40", p: "600" })];
-      st.bulk = [{ at: "100", pct: "10", mode: "pct" }, { at: "100", pct: "15", mode: "order" }]; renderAll();
+      post("achat"); st.name = "Buying";
+      st.wants = [mkItem("tomato-sauce", { q: "30", p: "1100" }), mkItem("mayonnaise", { q: "40", p: "800" }), mkItem("lemon-curd", { q: "40", p: "600" }), mkItem("soy-sauce", { q: "40", p: "700" })];
+      st.bulk = []; st.details = "+10% if you sell me 100+ items"; st.bTheme = "sky"; renderAll();
     }
   };
 }
 const PICS = {
-  trade: async () => { D.trade(); },
-  buy: async () => { D.buy(); },
-  sale: async () => { D.sale(); },
-  theme_grange: async () => { st.theme = "grange"; },
-  theme_verger: async () => { st.theme = "verger"; },
-  theme_lagon: async () => { st.theme = "lagon"; },
-  theme_ble: async () => { st.theme = "ble"; },
-  theme_rose: async () => { st.theme = "rose"; },
-  theme_nuit: async () => { st.theme = "nuit"; }
+  sale: () => D.sale("cream"),
+  trade: () => D.trade(),
+  buy: () => D.buy(),
+  theme_cream: () => D.sale("cream"),
+  theme_ocean: () => D.sale("ocean"),
+  theme_night: () => D.sale("night"),
+  theme_rose: () => D.sale("rose")
 };
 const SQUARE = k => k.startsWith("theme_");
 function ready(w) { return new Promise((res, rej) => { const t0 = Date.now(); (function poll() { try { if (w.hdReady) return res(); } catch (e) {} if (Date.now() - t0 > 20000) return rej(); setTimeout(poll, 60); })(); }); }
@@ -905,11 +566,11 @@ document.querySelectorAll(".gi").forEach(s => s.textContent = s.dataset.e || "")
   fr.src = "index.html?demo=guide"; document.body.append(fr);
   await new Promise(r => fr.addEventListener("load", r, { once: true }));
   const w = fr.contentWindow;
-  try { await ready(w); } catch (e) { return; }
+  try { await ready(w); } catch (e) { document.querySelectorAll("[data-pic]").forEach(d => d.textContent = "Open the site to see an example"); return; }
   w.eval("(" + frameLib + ")()");
   const ids = [...new Set([...document.querySelectorAll(".gi[data-id]")].map(s => s.dataset.id))];
   try {
-    const srcs = await w.eval("(async () => { const ids = " + JSON.stringify(ids) + "; ids.forEach(id => prodState(id)); await __settle(8000); return ids.map(id => { const s = prodState(id); return s.ok ? s.src : ''; }); })()");
+    const srcs = await w.eval("(async () => { const ids = " + JSON.stringify(ids) + "; ids.forEach(id => { if (CAT.byId[id]) prodState(id); }); await __settle(8000); return ids.map(id => { if (!CAT.byId[id]) return ''; const s = prodState(id); return s.ok ? s.src : ''; }); })()");
     ids.forEach((id, i) => { if (!srcs[i]) return; document.querySelectorAll(`.gi[data-id="${id}"]`).forEach(s => { const im = new Image(); im.alt = ""; im.src = srcs[i]; im.onload = () => s.replaceChildren(im); }); });
   } catch (e) {}
   try { await w.document.fonts.ready; } catch (e) {}
@@ -921,9 +582,10 @@ document.querySelectorAll(".gi").forEach(s => s.textContent = s.dataset.e || "")
     } catch (e) {}
   }
 })();
-/* menu: highlight the section on screen */
+/* the chapters bar: the chapter on screen is highlighted */
 const links = [...document.querySelectorAll("#toc a")], secs = links.map(a => document.querySelector(a.getAttribute("href")));
-const mark = () => { let k = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 150) k = i; }); links.forEach((a, i) => a.classList.toggle("on", i === k)); const on = links[k]; if (on) { const t = on.parentElement, a = t.getBoundingClientRect(), b = on.getBoundingClientRect(); if (b.right > a.right - 20 || b.left < a.left) t.scrollLeft += b.left - a.left - 18; } };
+const mark = () => { let k = -1; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 160) k = i; }); links.forEach((a, i) => a.classList.toggle("on", i === k));
+  const on = links[k]; if (on) { const t = on.parentElement, a = t.getBoundingClientRect(), b = on.getBoundingClientRect(); if (b.left < a.left + 10 || b.right > a.right - 10) t.scrollTo({ left: t.scrollLeft + b.left - a.left - 40, behavior: "smooth" }); } };
 addEventListener("scroll", () => requestAnimationFrame(mark), { passive: true }); mark();
 </script>
 </body>
