@@ -4226,7 +4226,7 @@ function drawBeta0() {
         });
       }
       py += totH;
-      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: T.acc, al: "center" }); py += totS * 1.2; }
+      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% " + (TT.allD ? "if you take everything" : "included") + " (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: T.acc, al: "center" }); py += totS * 1.2; }
     }
     if (BT.length) {
       if (showTot) { py += UB * .06; rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); py += UB * .06; }
@@ -4501,9 +4501,10 @@ function totals() {
   const wants = st.wants.filter(w => ((w.name || "").trim() || w.ref) && !w.oos); // out of stock: not counted
   const sub = wants.reduce((a, w) => a + itemValue(w), 0);
   const d0 = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc))); // buying posts use the bulk bonus instead
-  const all = st.discAtU === "all", cond = d0 > 0 && (num(st.discAt) > 0 || all), d = cond ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
+  // "−30% if you take everything": the post's total IS everything → shown with the discount; "from 300 items": a deal apart
+  const all = st.discAtU === "all", cond = d0 > 0 && num(st.discAt) > 0 && !all, d = cond ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
   const tot = sub * (1 - d / 100);
-  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: all ? "all" : st.discAtU === "coins" ? "coins" : "items" };
+  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD: all && d0 > 0, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: st.discAtU === "coins" ? "coins" : "items" };
 }
 /** Ratio "1 [mine] : 40 [theirs]" — width, or draw right-aligned at xr / centred at cx. */
 /** Out of stock on the picture: the row is faded and struck through (like ~~this~~ on Discord). */
@@ -5011,7 +5012,7 @@ function drawClassic() {
       txt("Subtotal", M, y + 20 * z, { f: "500i", s: 29 * z, c: T.mut });
       const sw = txt(fmt(TT.sub), W - M, y + 20 * z, { f: "600", s: 29 * z, c: T.mut, al: "right" }); rule(W - M - sw - 4, W - M + 4, y + 21 * z, 2 * z, T.mut);
       y += 46 * z;
-      txt((st.discLabel || "").trim() || "Discount", M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 240 * z });
+      txt((st.discLabel || "").trim() || (TT.allD ? "If you take everything" : "Discount"), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 240 * z });
       txt("−" + fmtR(TT.disc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
       y += 46 * z;
     } else if (TT.cdisc) {
@@ -8750,7 +8751,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 01:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 01:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
