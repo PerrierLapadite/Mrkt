@@ -1709,7 +1709,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <div class="pct" id="discBox">
           <div><label class="lbl">Discount</label><div class="box"><input id="disc" inputmode="decimal" placeholder="0"><span class="u">%</span></div></div>
           <div><label class="lbl">Discount name</label><input class="inp" data-k="discLabel" placeholder="Bundle deal"></div>
-          <div><label class="lbl">From (items in one order)</label><input class="inp" id="discAt" inputmode="numeric" placeholder="empty: always"></div>
+          <div><label class="lbl">From (items in one order)</label><input class="inp" id="discAt" inputmode="numeric" placeholder="empty: always · all: if they take everything"></div>
         </div>
         <label class="switch">Show the total<input type="checkbox" id="showTot"></label>
         <div><label class="lbl">Total in</label><div class="seg" id="totSeg"><button data-u="coins">Coins</button><button data-u="rings">Rings</button><button data-u="blankets">Blankets</button></div></div>
@@ -3216,8 +3216,12 @@ function nrLine(raw, type) {
   if (pcts.length) { pct = pcts[0].v; sign = pcts[0].sign; }
   else { const x = pair(X); if (x && x.old && x.old.v > 0) { const d = (x.nw.v - x.old.v) / x.old.v * 100; pct = Math.abs(Math.round(d * 10) / 10); sign = d < 0 ? "-" : "+"; } }
   if (!(pct > 0 && pct < 100)) return null;
+  // "if you take everything", "if every items", "buy it all", "for the whole stock", "si tu prends tout"…: only when the whole post is taken
+  const ALLW = /\b(?:if|when|once|for|si|quand|pour|lorsque)\b[^%\n]*?(?:\bevery\s*(?:thing|items?|ones?|products?)\b|\ball\s+(?:of\s+)?(?:my|the|your|it|them|items?|products?|stock|list|post|at\s+once)\b|\b(?:whole|entire|full)\s+(?:stock|list|post|lot|thing|order|shop)|\btout(?:e|es)?\b|\btotalit[eé]|\bl'ensemble)|\b(?:take|takes|taking|buy|buys|buying|purchase|grab|clear|prends?|prenez|ach[eè]tes?|achetez|rach[eè]tes?)\s+(?:it\s+|them\s+|me\s+)?(?:all\b|everything|every\s*thing|tout\b|the\s+(?:whole|full|entire|lot)\b|my\s+whole|the\s+lot|out\b)|\b(?:everything|all|tout)\s+(?:at\s+once|in\s+one\s+go|d'un\s+coup|en\s+une\s+fois)|\ben\s+entier\b/;
+  const takeAll = (!at || (unit === "pct" && !pctAt)) && ALLW.test(s);   // ("the whole stock" also reads as "the full quantity" for a buying post)
   if (type === "vente") {
     if (sign === "+" || (!sign && ON.test(s) && !OFF.test(s))) return null;
+    if (takeAll) return { kind: "disc", pct, at: 0, unit: "all" };
     if (!sign && !OFF.test(s) && !at) return null;              // a bare "10%" with nothing else isn't a deal
     return { kind: "disc", pct, at: unit === "pct" ? 0 : at, unit: unit === "coins" ? "coins" : "items" };
   }
@@ -3252,7 +3256,7 @@ function applyNoteRules() {
   if (st.type === "vente") {
     const r = R.filter(x => x.kind === "disc").pop();
     if (r) { if (!st.discAuto) st._discMan = { disc: st.disc || "", discAt: st.discAt || "", discAtU: st.discAtU || "" };
-      st.disc = String(r.pct); st.discAt = r.at ? String(r.at) : ""; st.discAtU = r.unit === "coins" ? "coins" : ""; st.discAuto = 1; r.ok = 1; }
+      st.disc = String(r.pct); st.discAt = r.at ? String(r.at) : ""; st.discAtU = r.unit === "coins" ? "coins" : r.unit === "all" ? "all" : ""; st.discAuto = 1; r.ok = 1; }
     else if (st.discAuto) { const m = st._discMan || {}; st.disc = m.disc || ""; st.discAt = m.discAt || ""; st.discAtU = m.discAtU || ""; delete st.discAuto; delete st._discMan; }
   } else if (st.type === "achat") {
     const L = R.filter(x => x.kind === "bonus").slice(0, 4);
@@ -3273,7 +3277,11 @@ function applyNoteRules() {
 /** The notes as the picture shows them: without the lines turned into deals (kept when the picture can't show that deal:
     a trade's bulk ratio is written over its group — no groups, the note line stays). */
 const picNotes = keep => { if (keep) return (st.details || "").trim(); const hide = new Set(st.nrHide || []); return (st.details || "").split("\n").filter(l => !hide.has(l.trim())).join("\n").trim(); };
-const discAtTxt = T => T.catU === "coins" ? "on orders of " + fmt(T.cat) + "+ coins" : "from " + fmt(T.cat) + " items in one order";
+/** an order takes all the post (each item with a quantity, its full quantity) */
+function orderTakesAll() { const need = st.wants.filter(w => num(w.q) > 0 && !w.oos); if (!need.length) return { ok: false, left: 0 };
+  const m = new Map(); (ORDER.lines || []).forEach(x => { if (x.r && x.r.w) m.set(x.r.w.uid, (m.get(x.r.w.uid) || 0) + (x.q || 0)); });
+  const left = need.filter(w => (m.get(w.uid) || 0) < num(w.q)).length; return { ok: !left, left }; }
+const discAtTxt = T => T.catU === "all" ? "if you take everything" : T.catU === "coins" ? "on orders of " + fmt(T.cat) + "+ coins" : "from " + fmt(T.cat) + " items in one order";
 /** Under the notes: what was understood (and set up). */
 function renderNoteRules() {
   const box = $("#nrBox"); if (!box) return; box.textContent = "";
@@ -3283,7 +3291,7 @@ function renderNoteRules() {
   if (!R.length) { box.hidden = true; return; }
   box.hidden = false;
   box.append(h("span", { class: "nrh" }, "✓ Set up from your notes"), ...R.map(r => h("span", { class: "nrc" },
-    r.kind === "disc" ? "−" + fmtR(r.pct) + "% " + (r.at ? (r.unit === "coins" ? "on orders of " + fmt(r.at) + "+ coins" : "from " + fmt(r.at) + " items") : "on everything")
+    r.kind === "disc" ? "−" + fmtR(r.pct) + "% " + (r.unit === "all" ? "if they take everything" : r.at ? (r.unit === "coins" ? "on orders of " + fmt(r.at) + "+ coins" : "from " + fmt(r.at) + " items") : "on everything")
     : r.kind === "bonus" ? "+" + fmtR(r.pct) + "% " + (r.unit === "pct" ? (r.at >= 100 ? "for the full quantity" : "for " + fmtR(r.at) + "% of an item") : r.at > 1 ? "from " + fmt(r.at) + " items" : "on everything")
     : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""))),
     h("small", { class: "hint" }, "Shown on the picture as a deal (not repeated in the notes). Delete the line to remove it."));
@@ -4493,9 +4501,9 @@ function totals() {
   const wants = st.wants.filter(w => ((w.name || "").trim() || w.ref) && !w.oos); // out of stock: not counted
   const sub = wants.reduce((a, w) => a + itemValue(w), 0);
   const d0 = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc))); // buying posts use the bulk bonus instead
-  const cond = d0 > 0 && num(st.discAt) > 0, d = cond ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
+  const all = st.discAtU === "all", cond = d0 > 0 && (num(st.discAt) > 0 || all), d = cond ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
   const tot = sub * (1 - d / 100);
-  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: st.discAtU === "coins" ? "coins" : "items" };
+  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: all ? "all" : st.discAtU === "coins" ? "coins" : "items" };
 }
 /** Ratio "1 [mine] : 40 [theirs]" — width, or draw right-aligned at xr / centred at cx. */
 /** Out of stock on the picture: the row is faded and struck through (like ~~this~~ on Discord). */
@@ -6215,13 +6223,13 @@ function renderDeals() {
   $("#dealsT").textContent = buy ? "Bulk bonus & total" : "Discount & total";
   $("#discBox").hidden = buy; $("#bulkBox").hidden = !buy;
   if (buy) renderBulk();
-  const sum = [!buy && num(st.disc) > 0 ? "−" + fmtR(num(st.disc)) + "%" + (num(st.discAt) > 0 ? " from " + fmt(num(st.discAt)) + (st.discAtU === "coins" ? " coins" : " items") : "") : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
+  const sum = [!buy && num(st.disc) > 0 ? "−" + fmtR(num(st.disc)) + "%" + (st.discAtU === "all" ? " if all taken" : num(st.discAt) > 0 ? " from " + fmt(num(st.discAt)) + (st.discAtU === "coins" ? " coins" : " items") : "") : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
   $("#dealsSum").textContent = sum;
   const open = dealsOpen == null ? (buy ? bt.length > 0 : num(st.disc) > 0) : dealsOpen;
   $("#dealsBody").hidden = !open; $("#dealsTog").classList.toggle("open", open);
   $("#dealsTog").onclick = () => { dealsOpen = !open; renderDeals(); };
   const d = $("#disc"); if (document.activeElement !== d) d.value = st.disc || ""; d.oninput = () => { st.disc = d.value; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
-  const da = $("#discAt"); if (document.activeElement !== da) da.value = st.discAt || ""; da.oninput = () => { st.discAt = da.value; st.discAtU = ""; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
+  const da = $("#discAt"); if (document.activeElement !== da) da.value = st.discAtU === "all" ? "all" : st.discAt || ""; da.oninput = () => { const A = /^\s*(?:all|every\s*thing|tout)\s*$/i.test(da.value); st.discAt = A ? "" : da.value; st.discAtU = A ? "all" : ""; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
   renderNoteRules();
   d.onchange = () => { dealsOpen = true; renderDeals(); };
   $("#showTot").checked = st.showTotal !== false; $("#showTot").onchange = e => { st.showTotal = e.target.checked; dealsOpen = true; changed(); renderDeals(); };
@@ -7300,9 +7308,11 @@ function renderOrder(force) {
   } else {
     const sub = rows.reduce((a, L) => a + (L.r.v || 0), 0), d = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc)));
     const bonus = rows.reduce((a, L) => a + ((L.r.v || 0) - (L.r.base || L.r.v || 0)), 0), hasTiers = st.type === "achat" && bulkTiers().length > 0;
-    const dAt = num(st.discAt), dHit = !dAt || (st.discAtU === "coins" ? sub >= dAt : (ORDER.oq || 0) >= dAt);
+    const dAll = st.discAtU === "all", TA = dAll ? orderTakesAll() : null;
+    const dAt = num(st.discAt), dHit = dAll ? TA.ok : !dAt || (st.discAtU === "coins" ? sub >= dAt : (ORDER.oq || 0) >= dAt);
     const useD = d > 0 && ORDER.applyDisc && dHit, total = useD ? sub * (1 - d / 100) : sub;
-    if (d > 0 && !dHit) { const miss = st.discAtU === "coins" ? Math.ceil(dAt - sub) : Math.ceil(dAt - (ORDER.oq || 0)); tot.append(h("p", { class: "bnext" }, (st.discAtU === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(d) + "% on the whole order")); }
+    if (d > 0 && !dHit && dAll) tot.append(h("p", { class: "bnext" }, "Everything taken (" + (TA.left === 1 ? "1 item" : TA.left + " items") + " short of the full quantity) → −" + fmtR(d) + "% on the whole order"));
+    else if (d > 0 && !dHit) { const miss = st.discAtU === "coins" ? Math.ceil(dAt - sub) : Math.ceil(dAt - (ORDER.oq || 0)); tot.append(h("p", { class: "bnext" }, (st.discAtU === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(d) + "% on the whole order")); }
     // buying: bulk breakdown — subtotal, bonus with the tiers reached, and what's missing for the next "items" tier
     // tiers don't add up: each line gets the biggest tier it reaches, so only the tiers really applied are shown
     const reached = [], next = [], top = Math.max(0, ...rows.map(L => L.r.bulk || 0));
@@ -8740,7 +8750,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 00:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 01:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
