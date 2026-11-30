@@ -1627,6 +1627,19 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dkgrid .dkw{grid-column:1/-1}
 .dkgrid .dkit.short{border-color:#c8361f}
 .dkmorei{border:1px dashed var(--line2);background:none;border-radius:10px;color:var(--mut);font:700 13px var(--sans);min-height:40px}
+
+/* the deal form: two sides, the type follows */
+.dfkind{display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--line)}
+.dfkind>span{font-size:24px}
+.dfkind b{display:block;font-size:16px}.dfkind small{color:var(--mut);font-size:13px}
+.dfside .dline:last-of-type{border-bottom:1px solid var(--line)}
+.dfcoin{display:grid!important;place-items:center;background:var(--surface2)}
+.dfcoin .coin{width:16px;height:16px}
+.dswap2{justify-self:center;width:40px;height:40px;border-radius:50%;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:800 17px var(--sans);margin:-6px 0}
+.dfrat{display:grid;gap:6px;padding:10px 12px;border-radius:14px;border:1px dashed var(--line2)}
+.dfrat .dratio{flex-wrap:wrap}
+.dfrat .btn.sm{min-height:38px}
+.df2 .dres{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body data-tab="items">
@@ -5185,31 +5198,13 @@ function fitBrand() {
 fitBrand(); addEventListener("resize", debounce(fitBrand, 100)); if (document.fonts) { document.fonts.ready.then(fitBrand); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitBrand); }
 $("#helpBtn").onclick = () => openSheet("How it works", h("div", { class: "help" },
   h("ol", null,
-    h("li", null, h("b", null, "Pick a post"), " at the top: Trade, Selling or Buying (create more with ＋). The coloured dot tells the type: red = Trade, green = Selling, blue = Buying."),
-    h("li", null, h("b", null, "Moving around:"), " each tab of the bottom bar keeps your place. Tap the tab you are on to go back to the top. Swipe a panel down to close it."),
-    h("li", null, h("b", null, "Search products"), " (the search bar stays at the top while you scroll) and tap them to add them. For trades, choose first where they go: “I have”, a ratio like 50 : 89, or “+ Ratio”."),
-    h("li", null, h("b", null, "Selling / Buying:"), " enter the price each and the quantity — or “＝ Prices by group…”: one rule a line (all jams 5x · mussel products 6k · all bars 800 · everything 4x), checked before it's applied, with Undo. Price in coins, rings, blankets or ×MP — type “5x” or “5xmp” for 5 × the item’s max price in the game (fixed values). Totals and the conversions (10 rings = 8,244 coins · 10 blankets = 10,980 coins) are automatic. “Same price for all” sets every item at once."),
-    h("li", null, h("b", null, "Buying:"), " a bulk bonus lets you pay more when someone sells you a big part of an item’s quantity in one go (Notes → Bulk bonus & total)."),
-    h("li", null, h("b", null, "Add items (Items → search bar):"), " Add from 📚 Base = every game item · 📦 Inventory = your farms, with your quantities · 📝 Text = paste a list (e.g. “lobster tail x20 1500”) to build a post in one go."),
-    h("li", null, h("b", null, "Order:"), " paste a buyer’s or seller’s message (e.g. “carrot pies x26”) — it is priced automatically from your post, with a reply ready to copy. “Advanced” adds a group of items by rules (price, quantity, ×MP, category). Then “✓ Mark as done” can remove exactly what left (49 − 30 → 19 left) and save the deal in your History — Undo is there if needed."),
-    h("li", null, h("b", null, "Long lists:"), " “Filter my items” finds an item in your post, and the ↑ ↓ buttons jump to the top or the bottom of the page."),
-    h("li", null, h("b", null, "History:"), " every deal marked as done, with your totals for 7 days, 30 days or all time."),
-    h("li", null, h("b", null, "Check a post"), " (in Inventory): paste any post (a “buying” list, a trade “Have … / Need … 45:89”) or add its screenshot — it checks your inventory and makes the order at their prices or ratios. Groups like “mussel foods”: tap the items they mean."),
-    h("li", null, h("b", null, "How the trade goes:"), " under a trade order — how many of their accounts, the crates in the right order (7×10 = 70, then 9 = 79, then 10 = 89: an account buys while it's under 80), what you buy at their shop. Copy it for Discord."),
-    h("li", null, h("b", null, "Several posts in one (trade):"), " put all you offer under “I have” (with quantities), then on each ratio tap the picture of what you give: one item, or several ticked together (e.g. 220 of Shovel / TNT / Dynamite / Axe for 89 BEM). A ratio can have decimals (1.25 : 1), and each wanted item a quantity (“Want 150”). Import reads such posts too, “(me:you)” included."),
-    h("li", null, h("b", null, "Ratios (trade):"), " written as on Discord — 60 : 89 = 60 of the item for 89 of yours (the 89 is on the side of what you give, with its picture). Order gives 89 BEM for 60, 45 for 30."),
-    h("li", null, h("b", null, "Mixes:"), " First / Second / Third Page Jams and Juices (the Jam Maker's and Juice Press's pages, as in the game) and All Bars are items of their own: you have = all their items, a deal takes them from what you have most of, ×MP is counted item by item. Buyers can write “fp jams”, “2nd page jams”, “all bars”."),
-    h("li", null, h("b", null, "Deals:"), " several deals at once — save one for later from Order or “Check a post” (Inventory), or add one (also every-day trades, e.g. 89 BEM a day). Confirm it when it's done: History, Stats and inventory follow."),
-    h("li", null, h("b", null, "Import (⤓, top right):"), " an old post → a new post here: a screenshot of your Discord message or of a picture made by another post maker, or the copied text. Struck items come in as “out of stock”."),
-    h("li", null, h("b", null, "Out of stock:"), " ⋯ on an item → “Out of stock”: it stays on the picture, faded and struck through, and isn't counted or sold in Order."),
-    h("li", null, h("b", null, "Profile (top right):"), " your pseudo, your Inventory (read from a screen recording of your barn / silo, from screenshots, or by hand — it follows your deals) and your Stats."),
-    h("li", null, h("b", null, "Inventory in one go:"), " record your screen while you scroll your Barn slowly from top to bottom (then the Silo), then Inventory → 📷 Screenshots / video → pick the video. Every square is read many times; the total at the top lets you check it matches the game."),
-    h("li", null, h("b", null, "Style"), " (in the ☰ menu): title, username, paper colour and layout. “Custom” lets you pick rows or cards, the columns, the text size and what each item shows."),
-    h("li", null, h("b", null, "Remove:"), " the × on a card removes that item, “Remove all” at the bottom of the list clears it, the × on a post tab deletes that post."),
-    h("li", null, h("b", null, "Undo last action"), " (small red line, top right): takes back the last change, wherever it was: a post, your inventory, a deal, your History. Tap it again to go further back (up to 40 steps); “Redo” under it puts it back. Scrolled down when you remove something, the same line shows in the corner for a few seconds."),
-    h("li", null, h("b", null, "Preview:"), " Download, Share or Copy the picture and post it on Discord.")),
-  h("a", { class: "btn full guide", href: "guide.html", target: "_blank", rel: "noopener" }, "📖 Full guide"),
-  h("p", { class: "hint" }, "Everything is saved on this device only — nobody else can see or change your posts. Use Style → Backup to move them to another device.")));
+    h("li", null, h("b", null, "Pick a post"), " at the top, or ＋ to make one (trade, selling or buying)."),
+    h("li", null, h("b", null, "Add items to my post"), ": type a few letters, tap the item."),
+    h("li", null, h("b", null, "Set prices"), " (coins or ×MP) or, for a trade, ratios like 50 : 89."),
+    h("li", null, h("b", null, "Preview"), ": download, share or copy the picture for Discord."),
+    h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready.")),
+  h("a", { class: "btn full guide", href: "guide.html", target: "_blank", rel: "noopener" }, "📖 The full guide, with pictures"),
+  h("p", { class: "hint" }, "Everything is saved on this device only. ☰ → Style & backup moves it to another one.")));
 
 /* ---------- ring icon (DOM) ---------- */
 function ringEl() { const s = h("span", { class: "ringi" }); fillThumb(s, prodState("diamond-ring"), "💍"); return s; }
@@ -5941,7 +5936,7 @@ function samePriceBar() {
   ta.addEventListener("input", grow); requestAnimationFrame(grow);
   const card = h("div", { class: "card ratiobar spcard" },
     h("div", { class: "rb-t" }, h("b", null, trade ? "Ratios by group" : "Prices by group"), h("button", { type: "button", "aria-label": "Close", onclick: () => { spOpen = false; renderLists(); } }, "✕")),
-    h("p", { class: "hint" }, trade ? "One rule a line: a group of your items, then the ratio as on Discord (45:89 = 45 of them for 89 of yours). Later lines win." : "One rule a line: a group of your items, then the price — 5x (×MP), 6k, 800, 2r (rings), 1b (blankets). Later lines win."),
+    h("p", { class: "hint" }, trade ? "One rule a line: a group of your items, then the ratio as on Discord (45:89 = 45 of them for 89 of yours). Later lines win." : "One rule a line: a group of your items, then the price — 5x (×MP), 6k, 800. Later lines win."),
     sug.length ? chips : null, ta, prev, msg, apply);
   show();
   return card;
@@ -8775,7 +8770,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 02:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 03:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10864,134 +10859,128 @@ function dealMenu(d) {
 
 /* ---------- new / edit (by hand) ---------- */
 function dealForm(d) {
-  /* A deal by hand, on its own: no post needed. Each line: the item, how many, and its price (sale / purchase: coins
-     each, "150k" or "3xmp") or what you give for it (trade: "20 BEM", or one ratio for all, "89 : 50 BEM"). The totals
-     follow as you type. A trade post's ratios can still fill the lines, with one tap, when you want them. */
-  const e0 = d ? d.e : { type: "trade" }, tp = tradePosts();
-  const GOPT = () => { const o = [], seen = new Set(), add = g => { if (!g) return; const k = g.ref || "n:" + g.name; if (seen.has(k)) return; seen.add(k); o.push(g); };
-    ["bem-set", "sem-set", "lem-set", "tem-set", "tool-set", "diamond-ring", "blanket"].forEach(id => CAT.byId[id] && add({ ref: id, name: CAT.byId[id].en, e: CAT.byId[id].e }));
-    tp.forEach(p => p.have.filter(x => (x.name || "").trim() || x.ref).forEach(g => add({ ref: g.ref || null, name: pName(g), e: g.e || "" })));
-    F.get.forEach(x => add(x.give)); return o; };
-  const F = { type: e0.type, who: d ? d.who : "", note: d ? d.note : "", total: "", daily: d ? !!d.daily : false, days: d && d.daily && d.daily.days ? String(d.daily.days) : "",
-    get: [], extra: [], items: [], rat: null };
-  if (d && e0.type === "trade") {
-    const T = trOf(d);
-    F.get = T.lines.filter(l => l.q > 0).map(l => ({ ref: l.ref, e: l.e, name: l.name, n: asMat(l, l.q), pay: lineGive(l) ? Math.round(lineGive(l) * 100) / 100 : "", give: l.give || null }));
-    // what you give that no line explains (an extra, or a deal written as two lists)
-    const per = new Map(); F.get.forEach(x => { if (x.pay && x.give) { const k = x.give.ref || x.give.name; per.set(k, (per.get(k) || 0) + x.pay); } });
-    (e0.gives || []).forEach(g => { const k = g.ref || g.name, left = Math.round((g.n || 0) - (per.get(k) || 0)); if (left > 0) F.extra.push({ ref: g.ref, e: g.e, name: g.name, n: left }); });
-  } else if (d) {
-    F.items = (e0.lines || []).map(l => ({ ref: l.ref, e: l.e, name: l.name, n: l.q || 0, each: l.q ? String(Math.round((l.v || 0) / l.q)) : "" }));
-    const sum = F.items.reduce((a, x) => a + (num(x.each) * x.n || 0), 0);
-    if (Math.round(sum) !== Math.round(e0.total || 0)) F.total = String(e0.total || "");
+  /* One simple form for every deal: what THEY give you, what YOU give. Coins are just one more thing on a side.
+     The type follows by itself: items ⇄ coins is a sale or a purchase (with a price each, the coins add up), items ⇄ items a trade
+     (with one ratio for everything if you like: 50 : 89 BEM). */
+  const COIN = { coin: 1, ref: null, e: "🪙", name: "Coins" };
+  const F = { who: d ? d.who || "" : "", note: d ? d.note || "" : "", daily: d ? !!d.daily : false, days: d && d.daily && d.daily.days ? String(d.daily.days) : "",
+    they: [], you: [], coinAuto: true, rat: { a: "", b: "", g: null, on: false } };
+  const isCoin = l => !l.ref && /^coins?$/i.test(l.name || "");
+  const fromLine = l => isCoin(l) ? Object.assign({}, COIN, { n: Math.round(l.q != null ? l.q : l.n || 0) }) : { ref: l.ref || null, e: l.e || "", name: l.name, n: l.q != null ? asMat(l, l.q) : l.n || 0, each: l.q && l.v ? String(Math.round(l.v / asMat(l, l.q) * 100) / 100) : "" };
+  if (d) {
+    const e = d.e;
+    if (e.type === "vente") { F.you = (e.lines || []).map(fromLine); F.they = [Object.assign({}, COIN, { n: Math.round(e.total || 0) })]; }
+    else if (e.type === "achat") { F.they = (e.lines || []).map(fromLine); F.you = [Object.assign({}, COIN, { n: Math.round(e.total || 0) })]; }
+    else { F.they = (e.lines || []).map(fromLine); F.you = (e.gives || []).map(g => isCoin(g) ? Object.assign({}, COIN, { n: g.n }) : { ref: g.ref || null, e: g.e || "", name: g.name, n: g.n }); }
+    // the coins given were typed, not a sum of prices: keep them as they are
+    F.coinAuto = ![...F.they, ...F.you].some(l => !l.coin && num(l.each) > 0) ? false : true;
   }
-  const nm = x => { const p = x && x.ref && CAT.byId[x.ref]; return p && p.parts ? giveName({ ref: p.id }) : x ? x.name : ""; };
-  const gKey = g => g ? g.ref || "n:" + g.name : "";
-  // "3xmp" → 3 × the item's max price; "150k" → 150 000
-  const each = x => { const v = String(x.each || "").trim().toLowerCase(), m = v.match(/^(\d*\.?\d+)\s*[x×]\s*m\.?p$/); return m ? parseFloat(m[1]) * (maxPrice(x.ref) || 0) : num(v); };
-  const body = h("div", { class: "dform" });
-  const picker = (ph, onPick, mine) => {
-    const res = h("div", { class: "dres" });
-    const fill = v => { res.textContent = ""; (v ? search(v, "all") : mine ? mine() : []).filter(Boolean).slice(0, 8).forEach(p => res.append(h("button", { class: "mchip", type: "button", onclick: () => onPick(p) }, thumb(prodState(p.id), p.e, "mini"), p.parts ? giveName({ ref: p.id }) : p.en))); };
-    const q = h("input", { class: "inp", type: "search", placeholder: ph, autocapitalize: "off", onfocus: () => { if (!q.value) fill(""); }, oninput: e => fill(e.target.value.trim()) });
-    return h("div", { class: "dpick" }, q, res);
-  };
-  const focusLast = sel => requestAnimationFrame(() => { const a = body.querySelectorAll(sel); if (a.length) a[a.length - 1].focus(); });
-  const numIn = (val, ph, label, on) => h("input", { class: "dnum", value: val ?? "", inputMode: "decimal", placeholder: ph, "aria-label": label, onfocus: e => e.target.select(), oninput: e => on(e.target.value) });
+  const items = L => L.filter(l => !l.coin), coins = L => L.find(l => l.coin);
+  // sale: you give items, they give coins only · purchase: the other way · trade: items on both sides
+  const kind = () => { const ty = items(F.they).length, yi = items(F.you).length;
+    if (yi && !ty && coins(F.they)) return "vente";
+    if (ty && !yi && coins(F.you)) return "achat";
+    if (ty && yi) return "trade";
+    return "open"; };   // one side still empty: coins or items will tell
+  const nm = x => x.coin ? "Coins" : x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts ? giveName({ ref: x.ref }) : x.name;
+  const pic = x => x.coin ? h("span", { class: "th mini dfcoin" }, h("i", { class: "coin" })) : x.ref && CAT.byId[x.ref] ? thumb(prodState(x.ref), CAT.byId[x.ref].e, "mini") : h("span", { class: "th mini" }, x.e || "📦");
+  const each = x => { const v = String(x.each || "").trim().toLowerCase(), m = v.match(/^(\d*\.?\d+)\s*[x×]\s*(?:m\.?p)?$/); return m ? parseFloat(m[1]) * (maxPrice(x.ref) || 0) : num(v); };
+  const QUICK = [COIN, ...["bem-set", "sem-set", "lem-set", "tem-set", "tool-set", "diamond-ring", "blanket"].filter(id => CAT.byId[id]).map(id => ({ ref: id, e: CAT.byId[id].e, name: CAT.byId[id].en }))];
+  const body = h("div", { class: "dform df2" });
+  let focusSel = null;
   const draw = () => {
+    const sb = $("#sheetB"), y0 = sb && sb.contains(body) ? sb.scrollTop : null;
     body.textContent = "";
-    const seg = h("div", { class: "seg" }, Object.keys(DTYPE).map(k => h("button", { class: F.type === k ? "on" : "", onclick: () => { F.type = k; draw(); } }, DTYPE[k].i + " " + DTYPE[k].t)));
-    const who = h("input", { class: "inp", value: F.who, placeholder: "Partner's name (e.g. pkfaire)", autocapitalize: "off", oninput: e => { F.who = e.target.value; } });
-    const days = h("div", { class: "box", style: "max-width:200px" }, h("input", { value: F.days, inputMode: "numeric", placeholder: "until I stop", oninput: e => { F.days = e.target.value; } }), h("span", { class: "u" }, "days"));
-    put(body, seg, h("div", null, h("label", { class: "lbl" }, "With"), who), F.type === "trade" ? tradeUI() : saleUI(),
+    const k = kind(), priced = k === "vente" || k === "achat";
+    const K = { vente: ["🏷️", "A sale", "you give items, they pay coins"], achat: ["🛒", "A purchase", "they give items, you pay coins"], trade: ["🔁", "A trade", "items on both sides"],
+      open: ["🤝", "A new deal", !F.they.length && !F.you.length ? "add what they give you, and what you give" : "now the other side: coins (a sale / purchase) or items (a trade)"] }[k];
+    // coins on the other side follow the prices (until you type the coins yourself)
+    if (priced && F.coinAuto) { const side = k === "vente" ? F.they : F.you, src = k === "vente" ? F.you : F.they, sum = items(src).reduce((a, x) => a + (each(x) * x.n || 0), 0);
+      if (sum > 0) { let c = coins(side); if (!c) side.push(c = Object.assign({}, COIN, { n: 0 })); c.n = Math.round(sum); } }
+    const side = (key, title) => {
+      const L = F[key], box = h("div", { class: "dside dfside" }, h("label", { class: "lbl" }, title + (F.daily ? " · each day" : "")));
+      const showEach = priced && ((k === "vente" && key === "you") || (k === "achat" && key === "they"));
+      L.forEach(x => {
+        const sub = h("small", { class: "dsub" });
+        const paintSub = () => { const v = each(x); sub.textContent = v && x.n ? "= " + fmt(Math.round(v * x.n)) : ""; };
+        const qIn = h("input", { class: "dnum", value: x.n || "", inputMode: "decimal", placeholder: x.coin ? "e.g. 150k" : "qty", "aria-label": (x.coin ? "Coins" : "How many " + nm(x)) + " (" + key + ")",
+          onfocus: e => e.target.select(), oninput: e => { x.n = Math.round(num(e.target.value)); if (x.coin) F.coinAuto = false; paintSub(); later(); } });
+        const row = h("div", { class: "dline" }, h("div", { class: "dl1" }, pic(x), h("span", { class: "dnm" }, nm(x)), qIn,
+          h("button", { class: "odel", "aria-label": "Remove " + nm(x), onclick: () => { L.splice(L.indexOf(x), 1); if (x.coin) F.coinAuto = true; draw(); } }, "×")));
+        if (showEach && !x.coin) { row.append(h("div", { class: "dl2" }, h("span", null, "at"), h("input", { class: "dnum", value: x.each || "", inputMode: "decimal", placeholder: maxPrice(x.ref) ? "800 / 4x" : "800", "aria-label": "Price each " + nm(x),
+          onfocus: e => e.target.select(), oninput: e => { x.each = e.target.value; F.coinAuto = true; paintSub(); later(); } }), h("span", null, "each"), sub)); paintSub(); }
+        if (!x.coin && packOf(x) && x.n) row.append(h("small", { class: "tsp" }, splitTxt(x, x.n)));
+        if (x === focusSel) requestAnimationFrame(() => { qIn.focus(); focusSel = null; });
+        box.append(row);
+      });
+      box.append(adder(key));
+      return box;
+    };
+    const ratio = () => {
+      // trade: one ratio for everything they give → what you give (50 : 89 BEM)
+      if (!(k === "trade" || k === "open") || !items(F.they).length || items(F.you).length > 1) return null;
+      const G = [...items(F.you), ...QUICK.filter(q => !q.coin)].filter((g, i, A) => A.findIndex(z => z.ref === g.ref && z.name === g.name) === i);
+      if (!F.rat.g) F.rat.g = G[0];
+      const sel = h("select", { class: "tsel", "aria-label": "What you give", onchange: e => { F.rat.g = G[+e.target.value]; } }, G.map((g, i) => h("option", { value: i, selected: F.rat.g && g.ref === F.rat.g.ref && g.name === F.rat.g.name }, nm(g))));
+      const a = h("input", { class: "dnum", value: F.rat.a, inputMode: "decimal", placeholder: "50", "aria-label": "Their side of the ratio", oninput: e => { F.rat.a = e.target.value; } });
+      const b = h("input", { class: "dnum", value: F.rat.b, inputMode: "decimal", placeholder: "89", "aria-label": "Your side of the ratio", oninput: e => { F.rat.b = e.target.value; } });
+      return h("div", { class: "dfrat" }, h("div", { class: "dratio" }, h("span", null, "Ratio"), a, h("span", null, ":"), b, sel,
+        h("button", { class: "btn sm", type: "button", onclick: () => { if (!(num(F.rat.a) > 0 && num(F.rat.b) > 0)) return toast("Write the ratio, e.g. 50 : 89"); F.rat.on = true; applyRat(); draw(); } }, "Apply")),
+        h("small", { class: "hint" }, "Their items : yours. 50 : 89 BEM = for every 50 they give, you give 89 BEM materials (one set)."));
+    };
+    put(body,
+      h("div", { class: "dfkind" }, h("span", null, K[0]), h("div", null, h("b", null, K[1]), h("small", null, K[2]))),
+      h("div", null, h("label", { class: "lbl" }, "With"), h("input", { class: "inp", value: F.who, placeholder: "Their name (e.g. pkfaire)", autocapitalize: "off", oninput: e => { F.who = e.target.value; } })),
+      side("they", "They give you"),
+      h("button", { class: "dswap2", type: "button", "aria-label": "Swap the two sides", title: "Swap the two sides", onclick: () => { [F.they, F.you] = [F.you, F.they]; F.rat.on = false; draw(); } }, "⇅"),
+      side("you", "You give"), ratio(),
       h("div", null, h("label", { class: "lbl" }, "How often"), h("div", { class: "seg" }, h("button", { class: F.daily ? "" : "on", onclick: () => { F.daily = false; draw(); } }, "Once"), h("button", { class: F.daily ? "on" : "", onclick: () => { F.daily = true; draw(); } }, "Every day"))),
-      F.daily ? h("div", null, h("label", { class: "lbl" }, "For"), days, h("p", { class: "hint", style: "margin-top:6px" }, "The amounts above are for one day. Each day you tap “✓ Today done”.")) : null,
+      F.daily ? h("div", null, h("label", { class: "lbl" }, "For how many days"), h("div", { class: "box", style: "max-width:200px" }, h("input", { value: F.days, inputMode: "numeric", placeholder: "until I stop", oninput: e => { F.days = e.target.value; } }), h("span", { class: "u" }, "days"))) : null,
       h("div", null, h("label", { class: "lbl" }, "Note"), h("input", { class: "inp", value: F.note, placeholder: "optional — e.g. pays at 8 pm", oninput: e => { F.note = e.target.value; } })),
       h("button", { class: "btn pri full", onclick: save }, d ? "Save the changes" : "Add to my deals"));
+    if (y0 != null) sb.scrollTop = y0;   // editing keeps you where you were
   };
-  /* ---- sale / purchase: items, how many, price each → the total ---- */
-  const saleUI = () => {
-    const buy = F.type === "achat", wrap = h("div", { class: "dtrade" }), list = h("div", { class: "dside" }, h("label", { class: "lbl" }, (buy ? "You buy" : "You sell") + (F.daily ? " (each day)" : "")));
-    const totV = h("b", { class: "dtotv" }), paint = () => { const s = F.items.reduce((a, x) => a + (each(x) * x.n || 0), 0); totV.textContent = fmt(num(F.total) || s); totIn.placeholder = s ? fmt(s) : "e.g. 50k"; };
-    F.items.forEach(x => { const p = x.ref && CAT.byId[x.ref], sub = h("small", { class: "dsub" });
-      const ps = () => { const v = each(x); sub.textContent = v && x.n ? "= " + fmt(v * x.n) : ""; };
-      list.append(h("div", { class: "dline" },
-        h("div", { class: "dl1" }, p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"), h("span", { class: "dnm" }, nm(x) + (p && p.parts ? " set" : "")),
-          numIn(x.n || "", "qty", "How many " + nm(x), v => { x.n = Math.round(num(v)); ps(); paint(); }), h("button", { class: "odel", "aria-label": "Remove", onclick: () => { F.items.splice(F.items.indexOf(x), 1); draw(); } }, "×")),
-        h("div", { class: "dl2" }, h("span", null, "at"), numIn(x.each, maxPrice(x.ref) ? "150k / 3xmp" : "150k", "Price each", v => { x.each = v; ps(); paint(); }), h("span", null, "each"), sub)));
-      ps(); });
-    list.append(picker(buy ? "＋ Add what you buy" : "＋ Add what you sell", p => { F.items.push({ ref: p.id, e: p.e, name: p.en, n: 0, each: "" }); draw(); focusLast(".dline .dnum[aria-label^='How many']"); }));
-    const totIn = h("input", { value: F.total, inputMode: "decimal", placeholder: "e.g. 50k", oninput: e => { F.total = e.target.value; paint(); } });
-    const tot = h("div", { class: "dside dtot" }, h("div", { class: "dlh" }, h("label", { class: "lbl" }, (buy ? "You pay" : "You get") + (F.daily ? " (each day)" : "")), h("span", { class: "dtotw" }, totV, h("i", { class: "coin" }))),
-      h("div", { class: "box" }, totIn, h("span", { class: "u" }, "coins")), h("small", { class: "hint" }, "The sum of the prices — or write another total (a deal, a bulk price)."));
-    paint(); wrap.append(list, h("div", { class: "dswap", "aria-hidden": "true" }, "⇅"), tot);
-    return wrap;
-  };
-  /* ---- trade: what they give you, and for each line what you give for it ---- */
-  const tradeUI = () => {
-    const wrap = h("div", { class: "dtrade" }), list = h("div", { class: "dside" }, h("label", { class: "lbl" }, "They give you" + (F.daily ? " (each day)" : "")));
-    const sumBox = h("div"), G = GOPT();
-    const ratioTxt = x => x.n && num(x.pay) ? fmtR(x.n) + " : " + fmtR(num(x.pay)) : "";
-    const totals = () => {
-      const m = new Map(); F.get.forEach(x => { const v = num(x.pay); if (!v || !x.give) return; const k = gKey(x.give), o = m.get(k) || Object.assign({}, x.give, { n: 0 }); o.n += v; m.set(k, o); });
-      F.extra.forEach(x => { if (!x.n) return; const k = gKey(x), o = m.get(k) || { ref: x.ref, e: x.e, name: x.name, n: 0 }; o.n += x.n; m.set(k, o); });
-      return [...m.values()].map(o => Object.assign(o, { n: giveWhole(o.n) }));
-    };
-    const paintSum = () => { sumBox.textContent = ""; const T = totals();
-      sumBox.append(T.length ? h("div", { class: "dkchips" }, T.map(g => dealChip(g, reserved(), true))) : h("p", { class: "hint" }, "Write what you give for each line above (or one ratio for all)."));
-      T.filter(g => packOf(g)).forEach(g => sumBox.append(h("small", { class: "tsp" }, nm(g) + " = " + splitTxt(g, g.n)))); };
-    // one ratio for all the lines: "89 : 50 BEM" → each line gets its share (lines you wrote yourself keep theirs)
-    const R = F.rat || (F.rat = { a: "", b: "", give: G[0] });
-    const applyR = (force) => { const a = num(R.a), b = num(R.b); if (!a || !b) return; F.get.forEach(x => { if (force || !x.own) { x.pay = Math.round(x.n * b / a * 100) / 100 || ""; x.give = R.give; x.own = false; } }); };
-    const gSel = (cur, on) => h("select", { class: "tsel", "aria-label": "What you give", onchange: e => on(G[+e.target.value]) }, G.map((g, i) => h("option", { value: i, selected: gKey(g) === gKey(cur) }, nm(g))));
-    const rbar = h("div", { class: "dratio" }, h("span", null, "All at"), numIn(R.a, "89", "Their items", v => { R.a = v; applyR(); repaint(); }), h("span", null, ":"),
-      numIn(R.b, "50", "Yours", v => { R.b = v; applyR(); repaint(); }), gSel(R.give, g => { R.give = g; applyR(); repaint(); }));
-    // the ratio changes the lines in place (no redraw: the keyboard stays open)
-    const repaint = () => { F.get.forEach(x => { if (x._pi) x._pi.value = x.pay; if (x._gs) x._gs.value = String(G.findIndex(g => gKey(g) === gKey(x.give))); if (x._rt) x._rt.textContent = ratioTxt(x); }); paintSum(); };
-    F.get.forEach(x => { const p = x.ref && CAT.byId[x.ref], rt = h("small", { class: "dsub" }, ratioTxt(x));
-      if (!x.give) x.give = R.give || G[0];
-      list.append(h("div", { class: "dline" },
-        h("div", { class: "dl1" }, p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"), h("span", { class: "dnm" }, nm(x)),
-          numIn(x.n || "", "qty", "How many " + nm(x), v => { x.n = Math.round(num(v)); if (!x.own && num(R.a) && num(R.b)) { x.pay = Math.round(x.n * num(R.b) / num(R.a) * 100) / 100 || ""; x._pi.value = x.pay; } rt.textContent = ratioTxt(x); paintSum(); }),
-          h("button", { class: "odel", "aria-label": "Remove", onclick: () => { F.get.splice(F.get.indexOf(x), 1); draw(); } }, "×")),
-        h("div", { class: "dl2" }, h("span", null, "for"), x._pi = numIn(x.pay, "0", "You give for it", v => { x.pay = v; x.own = true; rt.textContent = ratioTxt(x); paintSum(); }), x._gs = gSel(x.give, g => { x.give = g; x.own = true; paintSum(); }), x._rt = rt)));
-    });
-    list.append(picker("＋ Add what they give you", p => { const x = { ref: p.id, e: p.e, name: p.en, n: 0, pay: "", give: R.give || G[0] }; F.get.push(x); draw(); focusLast(".dline .dnum[aria-label^='How many']"); }));
-    // a trade post's ratios, if you want them: one tap
-    const withR = tp.filter(p => F.get.some(x => postRatio(p, x.ref)));
-    if (withR.length) list.append(h("div", { class: "dpostr" }, withR.map(p => h("button", { type: "button", class: "dlink", onclick: () => {
-      F.get.forEach(x => { const r = postRatio(p, x.ref); if (r && r.give) { x.pay = Math.round(lineGive({ q: isPackRef(x.ref) ? x.n / SET_N : x.n, ra: r.ra, rb: r.rb, give: r.give }) * 100) / 100; x.give = r.give; x.own = true; } }); draw(); } }, "↺ Ratios of my post “" + (p.name || "Trade") + "”"))));
-    const ex = h("div", { class: "dside" }, h("div", { class: "dlh" }, h("label", { class: "lbl" }, "You give" + (F.daily ? " (each day)" : "")), h("span", { class: "dauto" }, "total")), sumBox);
-    F.extra.forEach(x => { const p = x.ref && CAT.byId[x.ref];
-      ex.append(h("div", { class: "dl1 dextra" }, p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, x.e || "📦"), h("span", { class: "dnm" }, "+ " + nm(x)),
-        numIn(x.n || "", "0", "Extra " + nm(x), v => { x.n = Math.round(num(v)); paintSum(); }), h("button", { class: "odel", "aria-label": "Remove", onclick: () => { F.extra.splice(F.extra.indexOf(x), 1); draw(); } }, "×"))); });
-    ex.append(picker("＋ Something else you give (a bonus…)", p => { F.extra.push({ ref: p.id, e: p.e, name: p.en, n: 0 }); draw(); focusLast(".dextra .dnum"); }));
-    paintSum();
-    wrap.append(h("div", { class: "dside dside0" }, rbar, h("small", { class: "hint" }, "Optional — one ratio for every line: their items : yours (e.g. 89 : 50 BEM). Or write it on each line.")), list, h("div", { class: "dswap", "aria-hidden": "true" }, "⇅"), ex);
-    return wrap;
+  let lt = 0; const later = () => { clearTimeout(lt); lt = setTimeout(() => { if (F.rat.on) applyRat(true); refresh(); }, 450); };
+  // quantities typed: the coins sum and the ratio follow without redrawing the field you're in
+  const refresh = () => { const k = kind(); if ((k === "vente" || k === "achat") && F.coinAuto) { const side = k === "vente" ? F.they : F.you, src = k === "vente" ? F.you : F.they, sum = items(src).reduce((a, x) => a + (each(x) * x.n || 0), 0), c = coins(side);
+      if (c && sum > 0) { c.n = Math.round(sum); const inp = body.querySelector(`input[aria-label="Coins (${k === "vente" ? "they" : "you"})"]`); if (inp && document.activeElement !== inp) inp.value = c.n; } }
+    if (F.rat.on) { const g = F.you.find(x => F.rat.g && x.ref === F.rat.g.ref && x.name === F.rat.g.name), inp = g && body.querySelector(`input[aria-label="How many ${nm(g)} (you)"]`); if (inp && document.activeElement !== inp) inp.value = g.n; } };
+  const applyRat = () => { const a = num(F.rat.a), b = num(F.rat.b), g = F.rat.g; if (!(a > 0 && b > 0 && g)) return;
+    const tot = items(F.they).reduce((s, x) => s + (x.n || 0), 0), n = giveWhole(tot * b / a);
+    let x = F.you.find(y => y.ref === g.ref && y.name === g.name); if (!x) F.you.push(x = { ref: g.ref, e: g.e, name: g.name, n: 0 }); x.n = n; };
+  const adder = key => {
+    const res = h("div", { class: "dres" });
+    const add = p => { const L = F[key]; const x = p.coin ? Object.assign({}, COIN, { n: 0 }) : { ref: p.id || p.ref, e: p.e, name: p.en || p.name, n: 0, each: "" };
+      const ex = L.find(y => (y.coin && x.coin) || (!y.coin && y.ref && y.ref === x.ref)); if (ex) { focusSel = ex; draw(); return; }
+      L.push(x); focusSel = x; if (x.coin) F.coinAuto = true; draw(); };
+    const fill = v => { res.textContent = "";
+      if (!v) { QUICK.forEach(q => res.append(h("button", { type: "button", class: "mchip", onclick: () => add(q) }, pic(q), q.coin ? "Coins" : q.ref && CAT.byId[q.ref].parts ? giveName({ ref: q.ref }) : q.name))); return; }
+      const L = search(v, "all").slice(0, 8); if (/^co/i.test(v)) res.append(h("button", { type: "button", class: "mchip", onclick: () => add(COIN) }, pic(COIN), "Coins"));
+      L.forEach(p => res.append(h("button", { type: "button", class: "mchip", onclick: () => add(p) }, thumb(prodState(p.id), p.e, "mini"), p.parts ? giveName({ ref: p.id }) : p.en))); };
+    const q = h("input", { class: "inp", type: "search", placeholder: "＋ Add an item or coins", autocapitalize: "off", onfocus: () => fill(q.value.trim()), oninput: e => fill(e.target.value.trim()) });
+    return h("div", { class: "dpick" }, q, res);
   };
   const save = () => {
+    const k = kind(), ti = items(F.they).filter(x => x.n > 0), yi = items(F.you).filter(x => x.n > 0), tc = coins(F.they), yc = coins(F.you);
+    if (!ti.length && !yi.length) return toast("Add what they give you, and what you give");
+    if (k === "open") return toast(F.they.length ? "Add what you give: coins or items" : "Add what they give you: coins or items");
+    const line = x => ({ ref: x.ref || null, e: x.e || "", name: x.name, q: isPackRef(x.ref) ? x.n / SET_N : x.n });
     const daily = F.daily ? { days: Math.round(num(F.days)) || 0, log: d && d.daily ? d.daily.log : [] } : null;
     let e, tr = null;
-    if (F.type === "trade") {
-      const get = F.get.filter(x => x.n > 0);
-      if (!get.length) return toast("Add what they give you");
-      const lines = get.map(x => ({ ref: x.ref || null, name: x.name, e: x.e || "", q: isPackRef(x.ref) ? x.n / SET_N : x.n, ra: num(x.pay) || "", rb: num(x.pay) ? (isPackRef(x.ref) ? x.n / SET_N : x.n) : "", give: num(x.pay) ? x.give : null }));
-      const m = new Map(); get.forEach(x => { const v = num(x.pay); if (!v || !x.give) return; const k = gKey(x.give), o = m.get(k) || Object.assign({}, x.give, { n: 0 }); o.n += v; m.set(k, o); });
-      F.extra.forEach(x => { if (!x.n) return; const k = gKey(x), o = m.get(k) || { ref: x.ref, e: x.e, name: x.name, n: 0 }; o.n += x.n; m.set(k, o); });
-      const gives = [...m.values()].map(o => { const n = giveWhole(o.n); return { ref: o.ref || null, e: o.e || "", name: packOf(o) ? giveName(o) : o.name, n, split: splitTxt(o, n) || undefined }; });
-      if (!gives.length) return toast("Write what you give (a ratio, or on each line)");
-      tr = { pid: null, manual: 1, lines };
-      e = { type: "trade", post: "Trade", lines: lines.map(l => ({ ref: l.ref, e: l.e, name: l.name, q: l.q, v: 0, bulk: 0, give: l.ra ? Math.round(l.ra * 100) / 100 : 0 })), gives, total: 0, bonus: 0, disc: 0, reply: "" };
+    if (k === "vente" || k === "achat") {
+      const L = k === "vente" ? yi : ti, c = k === "vente" ? tc : yc, tot = Math.round(c ? c.n : 0);
+      if (!tot) return toast("How many coins? Write a price each, or the coins");
+      const sum = L.reduce((a, x) => a + (each(x) * x.n || 0), 0), nAll = L.reduce((a, x) => a + x.n, 0) || 1;
+      e = { type: k, lines: L.map(x => Object.assign(line(x), { v: Math.round(sum ? each(x) * x.n * tot / sum : tot * x.n / nAll), bulk: 0, give: 0 })), gives: [], total: tot, bonus: 0, disc: 0, post: "Deal", reply: "" };
     } else {
-      const L = F.items.filter(x => x.n > 0);
-      if (!L.length) return toast(F.type === "vente" ? "Add what you sell" : "Add what you buy");
-      const sum = L.reduce((a, x) => a + (each(x) * x.n || 0), 0), tot = Math.round(num(F.total) || sum);
-      if (!tot) return toast("Write a price (each item, or the total)");
-      const k = sum ? tot / sum : 0, nAll = L.reduce((a, x) => a + x.n, 0) || 1;
-      e = { type: F.type, lines: L.map(x => ({ ref: x.ref || null, e: x.e || "", name: x.name, q: x.n, v: Math.round(sum ? each(x) * x.n * k : tot * x.n / nAll), bulk: 0, give: 0 })), gives: [], total: tot, bonus: 0, disc: 0, post: "Deal", reply: "" };
+      const lines = ti.map(line); if (tc && tc.n) lines.push({ ref: null, e: "🪙", name: "Coins", q: tc.n });
+      const gives = yi.map(x => { const n = giveWhole(x.n); return { ref: x.ref || null, e: x.e || "", name: packOf(x) ? giveName(x) : x.name, n, split: splitTxt(x, n) || undefined }; });
+      if (yc && yc.n) gives.push({ ref: null, e: "🪙", name: "Coins", n: yc.n });
+      if (!lines.length || !gives.length) return toast(lines.length ? "Add what you give" : "Add what they give you");
+      tr = { pid: null, manual: 1, lines: lines.map(l => Object.assign({}, l, { ra: "", rb: "", give: null })) };
+      e = { type: "trade", post: "Trade", lines: lines.map(l => Object.assign({}, l, { v: 0, bulk: 0, give: 0 })), gives, total: 0, bonus: 0, disc: 0, reply: "" };
     }
-    if (d) { Object.assign(d, { who: F.who.trim(), note: F.note.trim(), e, daily, tr }); saveDeals(); }
+    if (d) { Object.assign(d, { who: F.who.trim(), note: F.note.trim(), e, daily, tr }); delete d.order; saveDeals(); }
     else addDeal(e, { who: F.who.trim(), note: F.note.trim(), daily, tr });
     closeSheet(); if (document.body.dataset.tab !== "deals") tab("deals"); else renderOngoing(); toast(d ? "Deal updated ✔" : "Deal added ✔");
   };
