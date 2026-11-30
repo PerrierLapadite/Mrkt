@@ -4100,7 +4100,7 @@ function drawBeta0() {
   const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, IW * .9, UB * .13), tot2 = UB * .145, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
   // one panel: the total, what it is in rings and blankets, and the bulk bonus
   const bS = UB * .155, pp = UB * .1;   // the deal lines (bulk bonus, discount from N items): read at a glance
-  const panH = (showTot ? totH + (TT.disc ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
+  const panH = (showTot ? totH + (TT.disc || TT.allD ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
   if (panH) H += UB * .16 + panH + 2 * pp;
   // notes: one line each, the same bullet for all
   const nS = UB * .16, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
@@ -4226,7 +4226,9 @@ function drawBeta0() {
         });
       }
       py += totH;
-      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% " + (TT.allD ? "if you take everything" : "included") + " (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: T.acc, al: "center" }); py += totS * 1.2; }
+      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: T.acc, al: "center" }); py += totS * 1.2; }
+      else if (TT.allD) { const s0 = totS * .82, t = "−" + fmtR(TT.allD) + "% if you take everything → " + fmt(TT.dtot), tw = measure(t, "700", s0), x = W / 2 - (tw + s0) / 2;
+        txt(t, x, py + totS * .6, { f: "700", s: s0, c: T.acc }); coin(x + tw + s0 * .6, py + totS * .6, s0 * .4); py += totS * 1.2; }
     }
     if (BT.length) {
       if (showTot) { py += UB * .06; rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); py += UB * .06; }
@@ -4502,9 +4504,10 @@ function totals() {
   const sub = wants.reduce((a, w) => a + itemValue(w), 0);
   const d0 = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc))); // buying posts use the bulk bonus instead
   // "−30% if you take everything": the post's total IS everything → shown with the discount; "from 300 items": a deal apart
-  const all = st.discAtU === "all", cond = d0 > 0 && num(st.discAt) > 0 && !all, d = cond ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
+  // "−30% if you take everything": the base total stays, then the discount and the price with it (allD / dtot)
+  const all = st.discAtU === "all" && d0 > 0, cond = d0 > 0 && num(st.discAt) > 0 && !all, d = cond || all ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
   const tot = sub * (1 - d / 100);
-  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD: all && d0 > 0, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: st.discAtU === "coins" ? "coins" : "items" };
+  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD: all ? d0 : 0, dtot: all ? sub * (1 - d0 / 100) : tot, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: st.discAtU === "coins" ? "coins" : "items" };
 }
 /** Ratio "1 [mine] : 40 [theirs]" — width, or draw right-aligned at xr / centred at cx. */
 /** Out of stock on the picture: the row is faded and struck through (like ~~this~~ on Discord). */
@@ -4800,7 +4803,7 @@ function drawClassic() {
   const showTot = !trade && st.showTotal !== false && TT.sub > 0;
   // the total grows with the picture, so it stays readable when the image gets wide (many items)
   const ts = Math.min(1.9, Math.max(1, W / 1080));
-  if (showTot) H += 8 + 26 * ts + (TT.disc || TT.cdisc ? 92 * ts : 0) + (88 + convK.length * 42) * ts + 26;
+  if (showTot) H += 8 + 26 * ts + (TT.disc || TT.cdisc || TT.allD ? 92 * ts : 0) + (88 + convK.length * 42) * ts + 26;
   // buying: bulk bonus box (each tier with the total of the whole list at that bonus)
   const BT = trade ? [] : bulkTiers(), bRow = (showTot ? 70 + (convK.length ? 30 : 0) : 54) * ts;
   if (BT.length) H += 24 + 56 * ts + BT.length * bRow + 18 * ts + 30;
@@ -5015,13 +5018,19 @@ function drawClassic() {
       txt((st.discLabel || "").trim() || (TT.allD ? "If you take everything" : "Discount"), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 240 * z });
       txt("−" + fmtR(TT.disc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
       y += 46 * z;
-    } else if (TT.cdisc) {
+    } else if (TT.cdisc && !TT.allD) {
       txt(((st.discLabel || "").trim() || "Discount") + " " + discAtTxt(TT), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 160 * z });
       txt("−" + fmtR(TT.cdisc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
       y += 92 * z;
     }
     const cy = y + 42 * z;
     txt("Total", M, cy + 2, { f: "D", s: 58 * z, c: T.ink });
+    if (TT.allD) {   // under the total: the discount if they take everything, and the price with it
+      const yy = cy + (68 + convK.length * 42) * z;   // under the ≈ lines
+      txt(((st.discLabel || "").trim() || "If you take everything") + " −" + fmtR(TT.allD) + "%", M, yy, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 220 * z });
+      const tw2 = txt(fmt(TT.dtot), W - M, yy, { f: "700", s: 32 * z, c: T.acc, al: "right" }); coin(W - M - tw2 - 22 * z, yy - 2 * z, 14 * z);
+      y += 50 * z;
+    }
     const big = { t: [fmt(TT.tot), "coin"], r: [fmtR(TT.rings), "ring"], b: [fmtR(TT.blankets), "blanket"] }[mainK];
     const tw = txt(big[0], W - M, cy + 2, { f: "D", s: 68 * z, c: T.ink, al: "right" });
     if (big[1] === "coin") coin(W - M - tw - 34 * z, cy, 24 * z); else curIcon(big[1], W - M - tw - 36 * z, cy, 27 * z);
@@ -8751,7 +8760,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 01:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "1 Dec 2026 · 01:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
