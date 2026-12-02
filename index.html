@@ -1801,6 +1801,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
           <div class="drows2" id="discRows"></div>
           <button type="button" class="btn sm dashed" id="discAdd">＋ Add a discount</button>
         </div>
+        <div class="discs" id="ptBox" hidden></div>
         <div class="exbox" id="exBox"></div>
         <label class="switch">Show the total<input type="checkbox" id="showTot"></label>
         <div><label class="lbl">Total in</label><div class="seg" id="totSeg"><button data-u="coins">Coins</button><button data-u="rings">Rings</button><button data-u="blankets">Blankets</button></div></div>
@@ -3292,6 +3293,8 @@ function nrLine(raw, type) {
   const ex = type !== "trade" && NEG ? nrItems(/exclu/.test(NEG[0]) ? s.slice(0, NEG.index) : s.slice(NEG.index + NEG[0].length)) : [];
   const exO = o => (o && ex.length ? Object.assign(o, { ex }) : o);
   if (ex.length && !pcts.length && !X.length && /bulk|bonus|discount|remise|promo|r[eé]duc|rabais|\bdeals?\b|\boffers?\b|\bsale\b|\bprices?\b|\bprix\b/.test(s)) return { kind: "ex", ex, keep: 1 };
+  // a price for a quantity in one go: "1700 each if 50+", "2200 each if all 390", "100+ @ 1800", "4x if 100+"
+  if (type !== "trade" && !pcts.length) { const pt = nrPriceTier(s, X); if (pt) return pt; }
   if (type === "trade") {
     const r = pair(R); if (!r || !at) return null;
     return { kind: "ratio", ratio: [r.nw.a, r.nw.b], old: r.old ? [r.old.a, r.old.b] : null, at, unit: unit === "pct" ? "" : unit };
@@ -3376,11 +3379,83 @@ function exLine(p) {
   if (noteRulesOf(p.details, p.type).some(r => r.kind === "ex")) return "";
   return (p.type === "achat" ? "No bonus on " : "No discount on ") + exNames(p);
 }
+/* ---------- price tiers: a price for a quantity in one go ("1700 each if 50+, 2200 each if all 390") ----------
+   { refs: [item ids] (null: every item of the post priced the same way), at, all, p, pu, auto }. The biggest quantity
+   reached gives the price — never added to a % discount or bonus (the item has its own deal). */
+const ptiers = p => { p = p || st; return Array.isArray(p.ptiers) ? p.ptiers.filter(t => isObj(t) && num(t.p) > 0 && (t.all || num(t.at) > 0)) : []; };
+const ptiersOf = (w, p) => { if (!w) return []; const pu = w.pu || "coin"; return ptiers(p).filter(t => t.refs ? !!(w.ref && t.refs.includes(w.ref)) : (t.pu || "coin") === pu); };
+/** Not in the % deals: left out, or with its own price tiers. */
+const noPct = (w, p) => isEx(w, p) || ptiersOf(w, p).length > 0;
+const ptPrice = t => t.pu === "xmp" ? fmtR(num(t.p)) + "×MP" : isCur(t.pu) ? curTxt(t.pu, num(t.p)) : fmt(num(t.p));
+const ptSig = t => "p|" + (t.refs || ["*"]).join(",") + "|" + (t.all ? "all" : fmtR(num(t.at))) + "|" + fmtR(num(t.p)) + (t.pu || "coin");
+function ptAuto(t, p) {
+  p = p || st; const its = (p.wants || []).filter(w => (w.name || "").trim() || w.ref), w = t.refs && t.refs.length === 1 ? its.find(x => x.ref === t.refs[0]) : null;
+  const full = w ? num(w.q) : 0, who = t.refs && its.length > 1 ? t.refs.map(id => (CAT.byId[id] || {}).en || id).join(", ") + ": " : "";
+  return who + ptPrice(t) + " each  ·  " + (t.all ? "for all" + (full > 0 ? " " + fmt(full) : "") : "from " + fmt(num(t.at)));
+}
+function ptText(t, p) {
+  p = p || st; const own = typeof t.lbl === "string" ? t.lbl.trim() : "", L = isObj(p.discLbl) ? p.discLbl : null, kept = L && typeof L[ptSig(t)] === "string" ? L[ptSig(t)].trim() : "";
+  return own || kept || ptAuto(t, p);
+}
+/** The tier an order reaches for an item: qq of it in one go (all of it → the "all" tier); shared tiers count every item
+    priced the same way in the order. */
+function ptierFor(w, qq) {
+  const T = ptiersOf(w); if (!T.length) return null;
+  const full = num(w.q); let best = null;
+  T.forEach(t => {
+    const n = t.refs ? qq : ((ORDER.puN || {})[t.pu || "coin"] || 0);
+    const hit = t.all ? (t.refs ? full > 0 && qq >= full - 1e-9 : orderTakesAll().ok) : n >= num(t.at) - 1e-9, rank = t.all ? Infinity : num(t.at);
+    if (hit && (!best || rank > best.rank)) best = { t, rank };
+  });
+  return best ? best.t : null;
+}
+/** Everything at once (the post's full quantities): what the tiers make of the total — or 0 when they change nothing. */
+function ptAllTotal() {
+  if (!ptiers().length) return 0;
+  const W = st.wants.filter(w => ((w.name || "").trim() || w.ref) && !w.oos); let any = false;
+  const v = W.reduce((a, w) => { const T = ptiersOf(w), full = num(w.q) || 1; if (!T.length) return a + itemValue(w);
+    let best = null; T.forEach(t => { const r = t.all ? Infinity : num(t.at), hit = t.all || (t.refs ? full : W.filter(x => (x.pu || "coin") === (t.pu || "coin")).reduce((s, x) => s + (num(x.q) || 0), 0)) >= num(t.at); if (hit && (!best || r > best.r)) best = { t, r }; });
+    if (!best) return a + itemValue(w); any = true; return a + unitPrice(Object.assign({}, w, { p: best.t.p, pu: best.t.pu })) * full; }, 0);
+  return any ? v : 0;
+}
 /** Buying posts: the words of a bulk tier on the picture (yours, or what it is). */
 const bulkSig = t => "b|" + fmtR(t.pct) + "|" + t.mode + "|" + fmtR(t.at);
 function bulkText(t, p) {
   p = p || st; const own = t.src && typeof t.src.lbl === "string" ? t.src.lbl.trim() : "", L = isObj(p.discLbl) ? p.discLbl : null, kept = L && typeof L[bulkSig(t)] === "string" ? L[bulkSig(t)].trim() : "";
   return own || kept || bulkTxt(t);
+}
+/** A price for a quantity in one go — "1700 each if 50+", "1.8k ea for 100+", "2200 each if all 390", "100+ @ 1800", "50+ → 1700",
+    "4x if 100+", "2 rings each from 50", "1700 chacun dès 50". Only with a price AND a quantity (else just a note).
+    → { kind: "ptier", p, pu, at, all, items } (items: the ones the line names) */
+function nrPriceTier(s, X) {
+  let p = 0, pu = "coin", rest = s, m;
+  const cut = (i, n) => { rest = rest.slice(0, i) + " ".repeat(n) + rest.slice(i + n); };
+  const EACH = "(?:each|ea\\b|apiece|a\\s+piece|per\\s+(?:one|item|unit|piece|pc)|per\\b|pp\\b|\\/\\s*(?:u|ea|each|pc|pcs|unit|unité)\\b|l'unit[eé]|chacune?|chaque|la\\s+pi[eè]ce|unit[eé]\\b)";
+  if ((m = rest.match(new RegExp("(\\d[\\d.,]*\\s?[km]?)\\s*(?:coins?|gold|🪙)?\\s*" + EACH)))) { p = nrNum(m[1]); cut(m.index, m[0].length); }
+  else if ((m = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:rings?|💍)\s*(?:each|ea\b|per\b|chacun|\/\s*(?:u|ea|each)\b)/))) { p = nrNum(m[1]); pu = "ring"; cut(m.index, m[0].length); }
+  else if ((m = rest.match(/(\d+(?:[.,]\d+)?)\s*(?:blankets?|🛏️?)\s*(?:each|ea\b|per\b|chacun|\/\s*(?:u|ea|each)\b)/))) { p = nrNum(m[1]); pu = "blanket"; cut(m.index, m[0].length); }
+  else if (X.length === 1) { p = X[0].v; pu = "xmp"; cut(X[0].i, X[0].n); }
+  else if ((m = rest.match(/@\s*(\d[\d.,]*\s?[km]?)/))) { p = nrNum(m[1]); cut(m.index, m[0].length); }
+  else if ((m = rest.match(/(?:[:=]|->|→|=>)\s*(\d[\d.,]*\s?[km]?)\s*(?:coins?)?\s*$/))) { p = nrNum(m[1]); cut(m.index, m[0].length); }
+  if (!(p > 0)) return null;
+  // the quantity: "50+", "if 100", "from 200", "100 or more", "50-99:" — or all of it ("if all 390", "the whole stock")
+  let at = 0, all = false;
+  const A = rest.match(/\b(?:all|every\s*thing|whole|full|tout(?:e|es)?|totalit[eé])\b(?:\s+(?:of\s+)?(?:the\s+|my\s+|your\s+|it\s+)?(\d[\d.,]*\s?[km]?))?/);
+  if (A) { all = true; at = A[1] ? nrNum(A[1]) : 0; }
+  else {
+    const T = rest.match(/(\d[\d.,]*\s?[km]?)\s*\+/) || rest.match(/(?:\bif|\bfor|\bfrom|\bwhen|\bover|\babove|at\s+least|\bmin(?:imum)?|>=?|\bd[eè]s|[aà]\s+partir\s+de|\bsi|\bpour|plus\s+de|more\s+than|starting\s+(?:at|from))\s*(?:you\s+(?:sell|buy|take|get|bring)\s+(?:me\s+)?|tu\s+(?:prends|vends|ach[eè]tes)\s+)?(\d[\d.,]*\s?[km]?)/)
+      || rest.match(/(\d[\d.,]*\s?[km]?)\s*(?:or\s+more|and\s+(?:more|up|over|above)|ou\s+plus|et\s+plus)/) || rest.match(/^\s*(\d[\d.,]*)\s*[-–]\s*\d/);
+    if (T) at = nrNum(T[1]);
+  }
+  if (!all && !(at > 1)) return null;
+  return { kind: "ptier", p, pu, at, all, items: nrItems(rest) };
+}
+/** One line of someone's post → a price tier ("1700 each if 50+"), read like the notes (a line with a % isn't one). */
+function ptLine(raw) {
+  const s = " " + String(raw || "").toLowerCase().replace(/[−–—]/g, "-").replace(/≥|=>(?=\s*\d)/g, " >= ").replace(/[’']/g, "'").replace(/\s+/g, " ") + " ";
+  if (/%/.test(s)) return null;
+  const X = [...s.matchAll(/(\d+(?:[.,]\d+)?)\s*[x×]\s*(?:m\.?p\.?|max(?:\s*price)?)?(?![a-z])/g)].map(m => ({ v: nrNum(m[1]), i: m.index, n: m[0].length }));
+  return nrPriceTier(s, X);
 }
 const noteRulesOf = (text, type) => String(text || "").split("\n").map((l, i) => { const r = l.trim() ? nrLine(l, type) : null; return r ? Object.assign(r, { li: i, line: l.trim() }) : null; }).filter(Boolean);
 /** Which ratio group a "40:89 instead of 45:89" note is about, and in which order its numbers are (as shown: get : give). */
@@ -3421,6 +3496,25 @@ function applyNoteRules() {
       if (tg.g.items.some(w => num(w.bat) > 0 && !w.bauto)) return;                 // a bulk ratio set by hand stays
       tg.g.items.forEach(w => { w.bat = String(r.at); w.bra = String(tg.ra); w.brb = String(tg.rb); w.bauto = 1; }); r.ok = 1; r.g = tg.g; r.tr = tg; });
   }
+  // selling and buying: a price for a quantity in one go ("1700 each if 50+") — for the item the line names, or the post's
+  // only item, or every item priced the same way (coins / ×MP…)
+  if (st.type !== "trade") {
+    const pool = st.wants.filter(w => w.ref), T = [];
+    R.filter(r => r.kind === "ptier").forEach(r => {
+      const named = (r.items || []).filter(id => pool.some(w => w.ref === id));
+      if ((r.items || []).length && !named.length) return;              // about an item that isn't in this post: a note
+      T.push({ refs: named.length ? named : pool.length === 1 ? [pool[0].ref] : null, at: r.at ? String(r.at) : "", all: r.all ? 1 : 0, p: String(r.p), pu: r.pu, auto: 1 }); r.ok = 1;
+    });
+    st.ptiers = (Array.isArray(st.ptiers) ? st.ptiers : []).filter(t => isObj(t) && !t.auto).concat(T); if (!st.ptiers.length) delete st.ptiers;
+    // an item with no price: its smallest tier is its price ("1700 each if 50+" → 1,700) — until you write one yourself
+    const base = new Map(); T.filter(t => t.refs && t.refs.length === 1).forEach(t => { const b = base.get(t.refs[0]), r = x => x.all ? Infinity : num(x.at); if (!b || r(t) < r(b)) base.set(t.refs[0], t); });
+    st.wants.forEach(w => {
+      if (w.pAuto != null && String(w.p) !== w.pAuto) delete w.pAuto;            // changed by hand: yours now
+      const b = w.ref && base.get(w.ref);
+      if (b && (!(num(w.p) > 0) || w.pAuto != null)) { w.p = String(b.p); w.pu = b.pu; w.pAuto = w.p; }
+      else if (!b && w.pAuto != null) { w.p = ""; delete w.pAuto; }
+    });
+  } else delete st.ptiers;
   // every post but trades: the items left out of the discount / bonus, and the smallest partial order
   if (st.type !== "trade") { const X = [...new Set(R.flatMap(r => r.ex || []))]; if (X.length) st.discExA = X; else delete st.discExA; R.forEach(r => { if (r.kind === "ex") r.ok = 1; }); }
   else delete st.discExA;
@@ -3442,7 +3536,7 @@ const discAtTxt = T => T.catU === "all" ? "if you take everything" : T.catU === 
 /** Under the notes: what was understood (and set up). */
 function renderNoteRules() {
   const box = $("#nrBox"); if (!box) return; box.textContent = "";
-  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line) || (r.kind === "ex" && st.type !== "trade"));
+  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line) || (r.kind === "ex" && st.type !== "trade")).filter((r, i, A) => A.indexOf(r) === i);
   if (st.type === "trade") { const G = ratioGroups(st.wants).filter(g => !g.none && num(g.ra) > 0 && num(g.rb) > 0);
     R.forEach(r => { const tg = nrTarget(G, r); if (tg) { r.tr = tg; r.g = tg.g; } }); }
   if (!R.length) { box.hidden = true; return; }
@@ -3450,6 +3544,7 @@ function renderNoteRules() {
   const nms = L => L.map(id => (CAT.byId[id] || {}).en || id).join(", ");
   box.append(h("span", { class: "nrh" }, "✓ Set up from your notes"), ...R.map(r => h("span", { class: "nrc" },
     r.kind === "ex" ? (st.type === "achat" ? "No bulk bonus on " : "No discount on ") + nms(r.ex) :
+    r.kind === "ptier" ? ((r.items || []).length ? nms(r.items) + ": " : "") + ptPrice(r) + " each " + (r.all ? "for all" + (r.at ? " " + fmt(r.at) : "") : "from " + fmt(r.at)) :
     r.kind === "disc" ? "−" + fmtR(r.pct) + "% " + (r.unit === "all" ? "if they take everything" : r.at ? (r.unit === "coins" ? "on orders of " + fmt(r.at) + "+ coins" : "from " + fmt(r.at) + " items") : "on everything")
     : r.kind === "bonus" ? "+" + fmtR(r.pct) + "% " + (r.unit === "pct" ? (r.at >= 100 ? "for the full quantity" : "for " + fmtR(r.at) + "% of an item") : r.at > 1 ? "from " + fmt(r.at) + " items" : "on everything")
     : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""),
@@ -4010,11 +4105,14 @@ function btPages(list, trade) {
 /** Selling with many items at a few prices ("4×MP" on 80 squares): the price written once per group instead of on each
  *  square. Only when it really says less: ≥ 10 items, ≤ 4 prices, and no price alone on a single item mostly. */
 function btPriceGroups(list) {
-  if (list.length < 10 || st.bGroup === "off") return [];
+  if (list.length < 3 || st.bGroup === "off") return [];
   const m = new Map();
   for (const w of list) { const pr = btPrice(w); if (!pr) return []; const k = pr.t + "|" + pr.unit; if (!m.has(k)) m.set(k, { price: pr, items: [], v: unitPrice(w) || 0 }); m.get(k).items.push(w); }
   const g = [...m.values()];
-  if (g.length > 4 || g.length === list.length || g.filter(x => x.items.length === 1).length > 1) return [];
+  // grouped when it says less: 2 to 4 prices, one shared by several items, at most 2 prices alone on one item
+  // (3 items at 3.5×MP + one at 300 + one at 900 → 3 groups)
+  const solo = g.filter(x => x.items.length === 1).length;
+  if (g.length < 2 || g.length > 4 || g.length === list.length || solo > 2 || solo >= g.length) return [];
   return g.sort((a, b) => b.items.length - a.items.length || b.v - a.v);
 }
 /** a price, a ratio or a group's square (nothing): what the square says about what it costs */
@@ -4302,7 +4400,9 @@ function drawBeta0() {
   T.gap = G;
   const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? picNotes(trade && !(G0 => G0.length <= 4 && wants.length >= G0.length * 2 && !G0.some(g => g.none && G0.length > 1))(ratioGroups(wants))) : "", sub = lastPg ? (st.sub || "").trim() : "", title = (st.title || "").trim(), kick = (st.kicker || "").trim();
   const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
-  const BT = trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((TT.cond || []).map(t => discLine(t))));
+  // (total hidden: the discounts it would carry — "−5% on everything", "−15% if you take everything" — are deal lines too)
+  const totOff = st.showTotal === false || !(TT.sub > 0);
+  const BT = trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").map(t => discLine(t)), ptiers().map(t => ptText(t))));
   const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
@@ -4340,7 +4440,7 @@ function drawBeta0() {
     const bS = UB * .155, pp = UB * .1;   // the deal lines (bulk bonus, discount from N items): read at a glance
     // Design → Total: a card (default), a till receipt, a ticket, or a full-width bar
     const TK = ["receipt", "ticket", "bar"].includes(st.bTot) ? st.bTot : "card", labS = UB * .1, lab = TK !== "card" && showTot ? labS * 1.9 : 0;
-    const panH = lab + (showTot ? totH + (TT.disc || TT.allD ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
+    const panH = lab + (showTot ? totH + (TT.disc || TT.allD || TT.ptAll ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
     parts.push(panH ? UB * .16 + panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0) : 0);
     // notes: one line each, the same bullet for all
     const nS = UB * .16, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, BW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
@@ -4594,6 +4694,8 @@ function drawBeta0() {
       py += totH;
       if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", CX, py + totS * .6, { f: "700", s: totS * .78, c: P.acc, al: "center", maxW: BW - 2 * pp }); py += totS * 1.2; }
       else if (TT.allD) { const t = "−" + fmtR(TT.allD) + "% " + (TT.allT && TT.allT.u === "all" ? discText(TT.allT) : "if you take everything") + " → " + fmt(TT.dtot), s0 = fit(t, "700", totS * .82, BW - 2 * pp - totS * .9, totS * .45), tw = measure(t, "700", s0), x = CX - (tw + s0) / 2;
+        txt(t, x, py + totS * .6, { f: "700", s: s0, c: P.acc }); coin(x + tw + s0 * .6, py + totS * .6, s0 * .4); py += totS * 1.2; }
+      else if (TT.ptAll) { const t = (st.type === "achat" ? "If you sell me everything" : "If you take everything") + " → " + fmt(TT.ptAll), s0 = fit(t, "700", totS * .82, BW - 2 * pp - totS * .9, totS * .45), tw = measure(t, "700", s0), x = CX - (tw + s0) / 2;
         txt(t, x, py + totS * .6, { f: "700", s: s0, c: P.acc }); coin(x + tw + s0 * .6, py + totS * .6, s0 * .4); py += totS * 1.2; }
     }
     if (BT.length) {
@@ -4885,16 +4987,20 @@ function totals() {
   const wants = st.wants.filter(w => ((w.name || "").trim() || w.ref) && !w.oos); // out of stock: not counted
   const sub = wants.reduce((a, w) => a + itemValue(w), 0);
   // the discounts (selling; buying posts have the bulk bonus): the items left out keep their price and don't count
-  const ex = discEx(), inc = wants.filter(w => !(w.ref && ex.has(w.ref))), subX = inc.reduce((a, w) => a + itemValue(w), 0), nX = inc.reduce((a, w) => a + (num(w.q) || 0), 0);
+  // (an item with its own price tiers counts towards "from … items" but keeps its own price — never both)
+  const ex = discEx(), incT = wants.filter(w => !(w.ref && ex.has(w.ref))), inc = incT.filter(w => !ptiersOf(w).length), subX = inc.reduce((a, w) => a + itemValue(w), 0);
+  const nX = incT.reduce((a, w) => a + (num(w.q) || 0), 0), subT = incT.reduce((a, w) => a + itemValue(w), 0);
   const D = discTiers();
   // on everything: in the post's total ("−5% included (was …)")
   const alw = D.filter(t => t.u === "").reduce((m, t) => Math.max(m, t.pct), 0), tot = sub - subX * alw / 100;
   // "−30% if you take everything": the base total stays, then the discount and the price with it — the biggest one the whole
   // post reaches (taking everything also reaches "from 200 items")
-  const allT = D.some(t => t.u === "all") ? discFor(nX, subX, true) : null, allD = allT && allT.pct > alw ? allT.pct : 0;
+  const allT = D.some(t => t.u === "all") ? discFor(nX, subT, true) : null, allD = allT && allT.pct > alw ? allT.pct : 0;
   // "from 100 items", "on orders of 1m+ coins": deals apart, under the total (the biggest one an order reaches applies)
   const cond = D.filter(t => t.u === "items" || t.u === "coins");
-  return { sub, disc: alw, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD, allT: allD ? allT : null, dtot: allD ? sub - subX * allD / 100 : tot, cond };
+  // price tiers ("2200 each if all 390"): what everything at once comes to
+  const ptA = ptAllTotal(), ptAll = ptA && Math.round(ptA) !== Math.round(tot) ? ptA - subX * alw / 100 : 0;
+  return { sub, disc: alw, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD, allT: allD ? allT : null, dtot: allD ? sub - subX * allD / 100 : tot, cond, ptAll };
 }
 /** Ratio "1 [mine] : 40 [theirs]" — width, or draw right-aligned at xr / centred at cx. */
 /** Out of stock on the picture: the row is faded and struck through (like ~~this~~ on Discord). */
@@ -6702,6 +6808,14 @@ function renderDiscs() {
   const add = $("#discAdd"); add.hidden = view.length >= 8;
   add.onclick = () => { discToList(); st.discs.push({ pct: "", at: "", u: "items" }); dealsOpen = true; renderDeals(); const ins = $$("#discRows .dtier:last-child input"); if (ins.length) ins[0].focus(); };
 }
+/* selling / buying: the price tiers ("1700 each if 50+") — set from the notes; ✎ changes the words on the picture */
+function renderPtiers() {
+  const box = $("#ptBox"); if (!box) return; box.textContent = "";
+  const T = st.type === "trade" ? [] : ptiers(); box.hidden = !T.length; if (!T.length) return;
+  box.append(h("label", { class: "lbl" }, "Price for a quantity"));
+  T.forEach(t => box.append(h("div", { class: "dtier auto" }, lblRow("dt2", t.auto ? "📝" : "", () => ptText(t), () => ptAuto(t), x => lblSet(t.auto ? null : t, ptSig(t), x)))));
+  box.append(h("small", { class: "dtag" }, "The biggest quantity reached gives the price (never added to a % deal). Written in your notes: change the note line to change it."));
+}
 /* selling / buying: items left out of the deals, and the smallest partial order */
 function renderExBox() {
   const box = $("#exBox"); if (!box) return; box.textContent = "";
@@ -6726,7 +6840,8 @@ function dealsSumTxt() {
   const buy = st.type === "achat", bt = bulkTiers(), D = discTiers(), x = discEx().size;
   const dz = D.length === 1 ? "−" + fmtR(D[0].pct) + "% " + (D[0].u === "all" ? "if all taken" : D[0].u === "items" ? "from " + fmt(D[0].at) + " items" : D[0].u === "coins" ? "from " + short(D[0].at) + " coins" : "")
     : D.length ? D.length + " discounts, up to −" + fmtR(Math.max(...D.map(t => t.pct))) + "%" : "";
-  const sum = [!buy && dz ? dz.trim() : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", x ? x + " left out" : "",
+  const pn = ptiers().length;
+  const sum = [!buy && dz ? dz.trim() : "", pn ? plural(pn, "price tier") : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", x ? x + " left out" : "",
     st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
   const el = $("#dealsSum"); if (el) el.textContent = sum;
 }
@@ -6737,8 +6852,8 @@ function renderDeals() {
   $("#dealsT").textContent = buy ? "Bulk bonus & total" : "Discount & total";
   $("#discBox").hidden = buy; $("#bulkBox").hidden = !buy;
   if (buy) renderBulk(); else if (!trade) renderDiscs();
-  renderExBox(); dealsSumTxt();
-  const open = dealsOpen == null ? (buy ? bt.length > 0 : discTiers().length > 0) : dealsOpen;
+  renderPtiers(); renderExBox(); dealsSumTxt();
+  const open = dealsOpen == null ? (buy ? bt.length > 0 : discTiers().length > 0) || ptiers().length > 0 : dealsOpen;
   $("#dealsBody").hidden = !open; $("#dealsTog").classList.toggle("open", open);
   $("#dealsTog").onclick = () => { dealsOpen = !open; renderDeals(); };
   renderNoteRules();
@@ -7583,6 +7698,9 @@ function priceLine(L) {
     return Object.assign(R, { ratio: a && b ? { give: qm / b * a, g, a, b, bulk, tmp: !!T, post: T ? ratioLabel(R.w.ra, R.w.rb) : null } : null, v: 0 });
   }
   const pw = dealItem(R.w, L); let u = unitPrice(pw);
+  // price tiers ("1800 each if 100+"): the one this quantity reaches — unless this order has its own price for the line
+  const qq0 = ORDER.capStock !== false && L._cap != null ? L._cap : q, pt = st.type !== "trade" && pw === R.w ? ptierFor(R.w, qq0) : null;
+  if (pt) { const u2 = unitPrice(Object.assign({}, R.w, { p: pt.p, pu: pt.pu })); if (u2 > 0) u = u2; }
   // stock: selling → what's left in your post, buying → what you still want (the rest isn't counted)
   const qq = ORDER.capStock !== false && L._cap != null ? L._cap : q;
   // a mix (fp jams, all bars): the items it takes from your inventory, each at its own ×MP
@@ -7592,8 +7710,8 @@ function priceLine(L) {
   else if (mx && qq > 0) { R.mix = mixSplit(mx, qq, dealScope(), st.type === "achat");
     if (pw.pu === "xmp") { const v = R.mix.reduce((a, x) => a + x.n * maxPrice(x.id), 0); if (R.mix.every(x => !x.n || maxPrice(x.id) > 0)) u = num(pw.p) * v / qq; } }
   // buying: bulk bonus when the seller sells a big part of the item's quantity in one go
-  const wq = num(R.w.q), bulk = st.type === "achat" && ORDER.applyBulk !== false && !isEx(R.w) ? bulkForLine(qq, wq, ORDER.oqx != null ? ORDER.oqx : ORDER.oq || 0) : 0;
-  return Object.assign(R, { u, bulk, qq, short: L._short || 0, base: u * qq, v: u * qq * (1 + bulk / 100) });
+  const wq = num(R.w.q), bulk = st.type === "achat" && ORDER.applyBulk !== false && !noPct(R.w) ? bulkForLine(qq, wq, ORDER.oqx != null ? ORDER.oqx : ORDER.oq || 0) : 0;
+  return Object.assign(R, { u, bulk, qq, pt, short: L._short || 0, base: u * qq, v: u * qq * (1 + bulk / 100) });
 }
 /** Whole amounts per line that add up exactly to the rounded total of their group (largest remainder):
     3 lines of 44.5 BEM → 45 + 44 + 44 = 133.5 rounded → 134, not 45 × 3 = 135. */
@@ -7699,7 +7817,7 @@ function renderOrder(force) {
   if (!ORDER.lines.length && ORDER.setPick && ORDER.intent && ORDER.intent.sets) { out.append(setPickCard(ORDER.setPick, ORDER.intent)); return; }
   if (!ORDER.lines.length) { out.append(h("div", { class: "empty card" }, (ORDER.text || "").trim() ? "No item found in this message — write e.g. “20 apple pie” or “apple pie x20”, one item per line or with commas." : "Paste the message above — one item per line. No quantity = the whole quantity in your post.")); return; }
   // stock check: how many of each item your post still has (selling) or still wants (buying); lines share it in order
-  const capOn = ORDER.capStock !== false, avail = new Map(); ORDER.oq = 0; ORDER.oqx = 0;
+  const capOn = ORDER.capStock !== false, avail = new Map(); ORDER.oq = 0; ORDER.oqx = 0; ORDER.puN = {};
   // no quantity given → the whole quantity of the item in your post (minus what other lines already ask for)
   const asked = new Map(), auto = L => L.qGuess && !L.qEdit;
   ORDER.lines.forEach(L => { L._auto = 0; const R = resolveLine(L); if (R.w && !auto(L)) asked.set(R.w, (asked.get(R.w) || 0) + Math.max(0, L.q || 0)); });
@@ -7718,6 +7836,7 @@ function renderOrder(force) {
     avail.set(R.w, left - c); L._cap = c; L._short = q - c;
     ORDER.oq += capOn ? c : q; // units in the whole order (for "items" bulk tiers)
     if (!isEx(R.w)) ORDER.oqx += capOn ? c : q;   // … without the items the deals leave out
+    { const u = R.w.pu || "coin"; ORDER.puN[u] = (ORDER.puN[u] || 0) + (capOn ? c : q); }   // (shared price tiers: by kind of price)
   });
   if (trade) tradeBulk();
   const rows = ORDER.lines.map((L, i) => Object.assign(L, { i, r: priceLine(L) }));
@@ -7766,7 +7885,7 @@ function renderOrder(force) {
       const deal = L.pp && num(L.pp.p) > 0;
       const pb = h("button", { class: "opb" + (deal ? " on" : ""), title: "Another price for this order only", onclick: () => { L._edit = !L._edit; if (L._edit && !L.pp) L.pp = { p: "", pu: w.pu || "coin" }; renderOrder(); if (L._edit) setTimeout(() => { const e = $(`[data-edit="${L.i}"]`); e && e.focus(); }, 30); } }, r.mix && dealItem(w, L).pu === "xmp" && r.u ? fmtR(num(dealItem(w, L).p)) + "×MP · " + fmtP(r.u) + " ea" : deal ? priceLabel(dealItem(w, L)) : priceLabel(w), h("i", null, " ✎"));
       sub = [autoTag(L), deal ? h("s", null, priceLabel(w).split(" · ")[0]) : null, deal ? " " : null, pb, r.bulk ? h("b", { class: "bulkt" }, " · +" + fmtR(r.bulk) + "% bulk") : null, sh,
-        isEx(w) && (discTiers().length || bulkTiers().length) ? h("b", { class: "shortt" }, buy ? " · no bulk bonus" : " · not discounted") : null,
+        r.pt ? h("b", { class: "bulkt" }, " · " + ptPrice(r.pt) + " each (" + (r.pt.all ? "all" : fmt(num(r.pt.at)) + "+") + ")") : isEx(w) && (discTiers().length || bulkTiers().length) ? h("b", { class: "shortt" }, buy ? " · no bulk bonus" : " · not discounted") : null,
         r.mix ? h("span", { class: "omix" }, "= " + r.mix.filter(x => x.n).map(x => fmt(x.n) + " " + x.name).join(" · ")) : null];
     }
     if (L.grp && w) sub = [].concat(sub, h("span", { class: "omix" }, "from “" + L.grp + "”"));
@@ -7847,13 +7966,20 @@ function renderOrder(force) {
     const sub = rows.reduce((a, L) => a + (L.r.v || 0), 0);
     const bonus = rows.reduce((a, L) => a + ((L.r.v || 0) - (L.r.base || L.r.v || 0)), 0), hasTiers = st.type === "achat" && bulkTiers().length > 0;
     // selling: the biggest discount the order reaches (never added up); the items left out keep their price
-    const D = discTiers(), subX = rows.reduce((a, L) => a + (L.r.w && !isEx(L.r.w) ? L.r.v || 0 : 0), 0), nX = ORDER.oqx || 0;
-    const TA = D.some(t => t.u === "all") ? orderTakesAll() : null, best = D.length ? discFor(nX, subX, !!(TA && TA.ok)) : null, d = best ? best.pct : 0;
+    // (an item with its own price tiers counts towards "from … items", but keeps its tier price — never both)
+    const D = discTiers(), subX = rows.reduce((a, L) => a + (L.r.w && !noPct(L.r.w) ? L.r.v || 0 : 0), 0), subT = rows.reduce((a, L) => a + (L.r.w && !isEx(L.r.w) ? L.r.v || 0 : 0), 0), nX = ORDER.oqx || 0;
+    const TA = D.some(t => t.u === "all") ? orderTakesAll() : null, best = D.length ? discFor(nX, subT, !!(TA && TA.ok)) : null, d = best ? best.pct : 0;
     const useD = d > 0 && ORDER.applyDisc, total = useD ? sub - subX * d / 100 : sub;
     // the next one up, and what it takes
-    D.filter(t => t.pct > d && t.u !== "").map(t => ({ t, miss: t.u === "items" ? Math.ceil(t.at - nX) : t.u === "coins" ? Math.ceil(t.at - subX) : TA && !TA.ok ? TA.left : 0 })).filter(x => x.miss > 0)
+    D.filter(t => t.pct > d && t.u !== "").map(t => ({ t, miss: t.u === "items" ? Math.ceil(t.at - nX) : t.u === "coins" ? Math.ceil(t.at - subT) : TA && !TA.ok ? TA.left : 0 })).filter(x => x.miss > 0)
       .sort((a, b) => (a.t.u === "all") - (b.t.u === "all") || a.t.pct - b.t.pct).filter((x, i, A) => i === 0 || (x.t.u === "all" && A[0].t.u !== "all")).forEach(({ t, miss }) =>
         tot.append(h("p", { class: "bnext" }, (t.u === "all" ? "Everything taken (" + (miss === 1 ? "1 item" : miss + " items") + " short of the full quantity)" : t.u === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(t.pct) + "% on the whole order")));
+    // price tiers: the next one up for each line that has some ("60 more → 2,000 each")
+    rows.filter(L => L.r.w && !L.r.ignored && ptiersOf(L.r.w).length).slice(0, 3).forEach(L => {
+      const w = L.r.w, n = L.r.qq || 0, cur = L.r.pt ? (L.r.pt.all ? Infinity : num(L.r.pt.at)) : 0, full = num(w.q);
+      const nx = ptiersOf(w).filter(t => t.refs).map(t => ({ t, at: t.all ? full : num(t.at) })).filter(x => x.at > n && (x.t.all ? cur < Infinity : x.at > cur) && (!full || x.at <= full)).sort((a, b) => a.at - b.at)[0];
+      if (nx) tot.append(h("p", { class: "bnext" }, fmt(Math.ceil(nx.at - n)) + " more " + pName(w) + (nx.t.all ? " (all of it)" : "") + " → " + ptPrice(nx.t) + " each"));
+    });
     // buying: bulk breakdown — subtotal, bonus with the tiers reached, and what's missing for the next "items" tier
     // tiers don't add up: each line gets the biggest tier it reaches, so only the tiers really applied are shown
     const reached = [], next = [], top = Math.max(0, ...rows.map(L => L.r.bulk || 0));
@@ -8101,9 +8227,9 @@ function replyText() {
     if (trade) { const R = x.r.ratio; if (!(x.q > 0)) return null;
       const mw = mixOf(x.r.w), MI = mw ? mixIn(x, mw) : null, mt = mw ? (MI.custom ? " (" + MI.list.filter(o => o.n).map(o => fmt(o.n) + " " + o.name).join(", ") + ")" : " (any mix: " + mixShort(mw) + ")") : "";
       return R ? `${fmt(x.q)}× ${n}${mt} → ${fmt(R.n != null ? R.n : giveWhole(R.give))} ${giveName(R.g)}` : `${fmt(x.q)}× ${n}${mt} → no ratio`; }
-    const w = dealItem(x.r.w, x), p = num(w.p);
+    const w = x.r.pt ? Object.assign({}, x.r.w, { p: x.r.pt.p, pu: x.r.pt.pu }) : dealItem(x.r.w, x), p = num(w.p);
     if (!x.r.u) return null;   // no price in your post: not counted (the screen says so)
-    const how = w.pu === "xmp" ? `${fmtR(p)}×MP (${fmtP(x.r.u)} ea)` : isCur(w.pu) ? `${curTxt(w.pu, p)} ea` : `${fmtP(p)} ea`;
+    const how = (w.pu === "xmp" ? `${fmtR(p)}×MP (${fmtP(x.r.u)} ea)` : isCur(w.pu) ? `${curTxt(w.pu, p)} ea` : `${fmtP(p)} ea`) + (x.r.pt ? ` (${x.r.pt.all ? "all" : fmt(num(x.r.pt.at)) + "+"})` : "");
     const bk = "";   // the bulk bonus is written once, under the subtotal (not on each line, it would look counted twice)
     // only what is really counted: 10 asked, 1 left → "1× …"; none left → not in the reply
     const qn = ORDER.capStock !== false && x._cap != null ? x._cap : x.q;
@@ -8193,7 +8319,7 @@ function orderPicPost() {
   const who = (ORDER.who || "").trim(), tot = ORDER.total || 0;
   return Object.assign({}, st, {
     wants: items, have: [], title: "Order · " + fmt(units) + (units > 1 ? " items" : " item"), kicker: who ? "For " + who : "",
-    cta: trade && give.size ? "You get " + [...give].map(([k, v]) => fmtR(Math.round(v * 100) / 100) + " " + k).join(" + ") : "", sub: "", betaOff: false, showTotal: true, bulk: [], disc: 0, discs: [], discEx: [], discExA: null,
+    cta: trade && give.size ? "You get " + [...give].map(([k, v]) => fmtR(Math.round(v * 100) / 100) + " " + k).join(" + ") : "", sub: "", betaOff: false, showTotal: true, bulk: [], disc: 0, discs: [], discEx: [], discExA: null, ptiers: null,
     details: "",
     _tot: trade ? null : { sub: ORDER.useD && ORDER.sub ? ORDER.sub : tot, disc: ORDER.useD ? num(ORDER.d) : 0, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE }
   });
@@ -9371,7 +9497,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "2 Dec 2026 · 21:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "2 Dec 2026 · 22:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10942,9 +11068,20 @@ function srParse() {
     });
   });
   // coins: a buying list ("(10) nachos 4k each") — the whole text when it's not a trade post
-  const trade = R.groups.length || R.have.length, coinTxt = trade ? R.priced.join("\n") : text, pb = parseBuyList(coinTxt);
-  pb.items.forEach(it => { if (!it.p && !it.xmp && !SR.picks["c" + it.key] && (SR.shot || words(it.name).length >= 4) && !(srMatch(it).p && srMatch(it).sure) && !srGroup(it.name)) return;
-    asks.push({ key: "c" + it.key, kind: "coin", it, name: it.name, q: it.q, p: it.p || 0, xmp: it.xmp || 0 }); });
+  // (price tiers — "1700 each if 50+", "2200 each if all 390" — aren't items: the price for the quantity of the deal)
+  const trade = R.groups.length || R.have.length, tiers = [];
+  const coinTxt = (trade ? R.priced.join("\n") : text).split(/\r?\n/).filter(l => { const t = ptLine(emoNames(l)); if (t) { tiers.push(Object.assign(t, { line: l })); return false; } return true; }).join("\n"), pb = parseBuyList(coinTxt);
+  info.tiers = tiers; info.notes = info.notes.filter(n => !tiers.some(t => norm(t.line).includes(norm(n)) || norm(n).includes(norm(t.line).trim())));
+  const nk = s => norm(emoNames(s)).replace(/[^a-z0-9]+/g, " ").trim(), noteSet = new Set(info.notes.map(nk));
+  let prevA = null;
+  pb.items.forEach(it => {
+    // "Buying :beeswax: need 390": the quantity of the item just before
+    const nq = !it.p && !it.xmp && String(it.name || "").trim().match(/^(?:i\s+)?(?:need|needs|needed|want|wants|wanted|looking\s+for)\s*:?\s*(\d[\d.,]*\s?k?)$/i);
+    if (nq && prevA && prevA.q == null) { prevA.q = nrNum(nq[1]); return; }
+    // a line of the post's notes ("DM and ping", "Minimum 50 beeswax"): shown as a note, not as an item to pick
+    if (!it.p && !it.xmp && !SR.picks["c" + it.key] && noteSet.has(nk(it.name)) && !(srMatch(it).p && srMatch(it).sure)) return;
+    if (!it.p && !it.xmp && !SR.picks["c" + it.key] && (SR.shot || words(it.name).length >= 4) && !(srMatch(it).p && srMatch(it).sure) && !srGroup(it.name)) return;
+    const a = { key: "c" + it.key, kind: "coin", it, name: it.name, q: it.q, p: it.p || 0, xmp: it.xmp || 0 }; asks.push(a); prevA = a; });
   info.defQ = parseBuyList(text).defQ;
   // a line read as an item ("10 blanket 3mxp") isn't a note of the post
   const asItem = new Set(pb.items.filter(it => it.p || it.xmp).map(it => norm(emoNames(coinTxt.split(/\r?\n/)[it.li] || ""))));
@@ -10982,6 +11119,8 @@ const srHave = p => p ? (p.parts ? Math.floor(invQty({ ref: p.id }, SR.scope) / 
 /** Rows: one per item (a family adds the members you tapped), with what you have, the quantity and what it brings. */
 function srRows() {
   const { info, asks } = srParse(), dq = SR.defQ !== "" ? Math.round(num(SR.defQ)) : info.defQ, rows = [], groups = [], buy = srBuy(info);
+  // (price tiers that name no item: for the post's only item)
+  info.nCoin = new Set(asks.filter(a => a.kind === "coin").map(a => { const m = srItem(a); return m && m.p ? m.p.id : null; }).filter(Boolean)).size;
   const mk = (a, p, sure, key, from) => {
     const E = SR.ed[key] || {}, have = srHave(p), ask = a.q != null ? a.q : dq || null;
     // you buy: what they sell, whatever you have · you sell: no more than you have
@@ -10992,8 +11131,17 @@ function srRows() {
       if (E.q == null && ask == null && r.need >= 1 && r.have > 0 && q >= r.need && Number.isInteger(r.need)) q = Math.floor(q / r.need) * r.need;
       rows.push({ a, key, p, sure, have, ask, q, from, rate: r, off: !!E.off });
     } else {
-      const xmp = E.p == null && a.xmp ? a.xmp : 0, price = E.p != null ? E.p : xmp ? xmp * maxPrice(p && p.id) : a.p || 0;
-      rows.push({ a, key, p, sure, have, ask, q, from, price, xmp, off: !!E.off, v: q * price });
+      let xmp = E.p == null && a.xmp ? a.xmp : 0, price = E.p != null ? E.p : xmp ? xmp * maxPrice(p && p.id) : a.p || 0, tier = null;
+      // their price tiers: the one this quantity reaches (all they ask → the "all" one), else their smallest one
+      const T = E.p == null && p ? (info.tiers || []).filter(t => t.items.length ? t.items.includes(p.id) : info.nCoin === 1) : [];
+      if (T.length) {
+        const rank = t => t.all ? (ask || num(t.at) || Infinity) : num(t.at), hit = T.filter(t => t.all ? (ask ? q >= ask : num(t.at) > 0 && q >= num(t.at)) : q >= num(t.at)).sort((x, y) => rank(y) - rank(x));
+        tier = hit[0] || T.slice().sort((x, y) => rank(x) - rank(y))[0];
+        const u = tier.pu === "xmp" ? tier.p * (maxPrice(p.id) || 0) : isCur(tier.pu) ? tier.p * CUR[tier.pu].rate : tier.p;
+        if (u > 0) { price = u; xmp = tier.pu === "xmp" ? tier.p : 0; }
+        tier = Object.assign({}, tier, { reached: !!hit[0], next: T.filter(t => rank(t) > (hit[0] ? rank(hit[0]) : -1) && (!ask || rank(t) <= ask)).sort((x, y) => rank(x) - rank(y))[0] || null, rk: rank });
+      }
+      rows.push({ a, key, p, sure, have, ask, q, from, price, xmp, tier, off: !!E.off, v: q * price });
     }
   };
   asks.forEach(a => {
@@ -11132,6 +11280,8 @@ function renderSearch() {
       thumb(prodState(r.p.id), r.p.e, "oth"),
       h("div", { class: "omid" }, h("button", { class: "oname", onclick: () => srPick(r) }, r.p.en, !r.sure ? h("span", { class: "flag" }, "?") : null),
         h("small", null, pb, " · " + (r.ask != null ? (buy && !r.rate ? "they sell " : "asks ") + fmt(r.ask) + " · " : buy && !r.rate ? "how many? · " : "") + "you have " + fmt(r.have) + (r.from ? " · from “" + r.from + "”" : ""), short ? h("b", { class: "shortt" }, "only " + fmt(r.have) + " — " + fmt(r.ask - r.have) + " missing") : null,
+          r.tier ? h("b", { class: "bulkt" }, r.tier.reached ? " · their price for " + (r.tier.all ? "all" : fmt(num(r.tier.at)) + "+") : " · their price from " + fmt(num(r.tier.at))) : null,
+          r.tier && r.tier.next ? h("span", { class: "omix" }, fmt(Math.max(1, Math.ceil(r.tier.rk(r.tier.next) - r.q))) + " more → " + ptPrice(r.tier.next) + " each" + (r.tier.next.all ? " (all of it)" : "")) : null,
           r.a.cmd ? h("span", { class: "omix" }, "You give " + (r.p.parts ? setsTxt(r.q) + " (" + fmt(r.q * SET_N) + " materials)" : fmt(r.q) + " " + r.p.en) + " → you get " + (r.units ? unitsTxt(r.rate.give, r.units) : "? (set the ratio)"),
             r.a.canFlip ? h("button", { class: "omixb", onclick: () => { SR.flip[r.a.key] = !SR.flip[r.a.key]; SR.ed = {}; renderSearch(); } }, " ⇄ the other way round") : null) : null)),
       h("div", { class: "oq" }, h("span", null, "×"), qi),
@@ -12790,6 +12940,8 @@ function impParse(lines, tiles, picNotes, text) {
     if (BUY_RE.test(s)) buying = true; if (SELL_RE.test(s)) selling = true;
     // "10% off everything", "+10% for 100+ items": discounts and bonuses → notes (read when the post is made)
     if (!RAT.test(s) && /\d\s*%/.test(s) && /off|discount|disc\b|bonus|extra|bulk|r[ée]duc|\+\s*\d+(?:[.,]\d+)?\s*%/i.test(s)) { R.notes.push(cleanNote(s)); lastNote = null; return; }
+    // "1700 each if 50+", "2200 each if all 390": a price for a quantity → a note too (the post sets it up from its notes)
+    if (!RAT.test(s) && !emos.length && ptLine(s)) { R.notes.push(cleanNote(s)); lastNote = null; return; }
     if (HAVE_RE.test(s)) {
       sec = "have"; const rest = s.replace(HAVE_RE, "").replace(/^\s*[:\-–=]\s*/, "");
       let items = [...emos.map(t => emoQ(L, t, eItem(t))), ...namedItems(rest.split(/\s+/))];
@@ -12918,6 +13070,9 @@ function impPosts(R) {
   R.tiles.forEach(t => items.push({ ref: t.ref, unknown: t.ref ? null : t, src: t, view: t.view, m: t.m, q: t.q, p: t.px, pu: t.coin ? "coin" : t.px ? "xmp" : "coin" }));
   (R.list || []).forEach(x => items.push({ ref: x.ref, name: x.name || "", q: x.q, p: x.p, pu: x.pu }));
   if (R.priced.length) parseBuyList(R.priced.join("\n")).items.forEach(it => { const m = matchProduct(it.name); items.push({ ref: m.p && m.sure ? m.p.id : null, name: m.p && m.sure ? "" : it.name, q: it.q != null ? String(it.q) : "", p: it.xmp ? String(it.xmp) : it.p ? String(it.p) : "", pu: it.xmp ? "xmp" : "coin" }); });
+  // "Buying 🕯️ need 390": the number is the quantity of the item before it
+  for (let i = items.length - 1; i > 0; i--) { const x = items[i], m = !x.ref && !x.unknown && !num(x.p) && String(x.name || "").trim().match(/^(?:i\s+)?(?:need|needs|needed|want|wants|wanted|looking\s+for)\s*:?\s*(\d[\d.,]*\s?k?)$/i);
+    if (m && !num(items[i - 1].q)) { items[i - 1].q = String(nrNum(m[1])); items.splice(i, 1); } }
   if (items.length || !posts.length) posts.push({ type: R.groups.length && !items.length ? sell : R.kind === "trade" ? "vente" : sell, on: true, name: nm(R.kind === "trade" ? "vente" : sell), wants: items, notes: posts.length ? [] : notes });
   return posts;
 }
