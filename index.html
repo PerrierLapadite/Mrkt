@@ -1188,7 +1188,7 @@ details summary{-webkit-tap-highlight-color:transparent}
 .pvshape .dshape b{width:11px;height:17px;border-width:2px;border-radius:3px;border-color:currentColor}
 .pvshape .dshape.w b{width:19px;height:12px}
 .pvshape small{font:600 12px var(--sans);color:var(--mut)}
-#preview[data-pv=design] .pvshape,#preview[data-pv=design] .pvlinks{display:none}
+#preview[data-pv=design] .pvshape,#preview[data-pv=design] .pvlinks,#preview[data-pv=design] .pvgcs{display:none}
 .pvlinks{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin:4px 0 12px}
 .pvsw{display:inline-flex;align-items:center;gap:8px;border:0;background:none;padding:4px 2px;font:600 12.5px var(--sans);color:var(--mut);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pvsw[hidden]{display:none}
@@ -1717,6 +1717,31 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dhead.h-pill b{margin:0 auto;height:13px;width:76%;border-radius:999px;background:var(--a)}
 .dhead.h-pill u{margin:0 auto}
 .dhead.h-bar{border-left:5px solid var(--a);padding-left:7px}
+.dhead.h-awning{padding:0;align-content:start;gap:6px;background:linear-gradient(var(--surface2),var(--surface2)) 0 15px/100% 100% no-repeat,repeating-linear-gradient(90deg,var(--a) 0 8px,#fffaf0 8px 16px)}
+.dhead.h-awning b,.dhead.h-awning u{margin:0 auto}.dhead.h-awning b{margin-top:21px}
+.dhead.h-mast{gap:4px;align-content:center}.dhead.h-mast b{margin:0 auto;width:84%;height:10px;border-top:2px solid var(--ink);border-bottom:3px double var(--ink);border-radius:0;background:var(--ink);background-clip:content-box;padding:2px 0}
+.dhead.h-mast u{margin:0 auto;width:30%;height:3px}
+.dhead.h-bubble b{width:78%;height:16px;border-radius:9px;background:#fff;border:2px solid #16130f;box-shadow:2px 2px 0 #16130f}
+.dhead.h-bubble u{margin-left:auto}
+.dhead.h-marquee b{width:100%;height:18px;border-radius:4px;background:#1a1714 radial-gradient(circle,#ffe7a3 1.6px,transparent 2.2px) 0 0/7px 6px;box-shadow:inset 0 0 0 4px #1a1714}
+.dhead.h-marquee u{margin:0 auto}
+.dgb{display:grid!important;gap:3px;padding:5px;align-content:center}
+.dgb b{height:6px;width:55%;border-radius:3px;background:var(--a)}
+.dgb u{height:9px;border-radius:3px;background:var(--line2)}
+.dgb.g-box{background:color-mix(in srgb,var(--a) 14%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--a) 50%,transparent);border-radius:9px}
+.dgb.g-dash{background:color-mix(in srgb,var(--a) 10%,transparent);outline:1.5px dashed color-mix(in srgb,var(--a) 60%,transparent);outline-offset:-3px;border-radius:9px}
+.dgb.g-line b{width:100%;height:3px}
+.pvgcs{margin:-4px 0 12px;display:grid;gap:8px}
+.pvgcs[hidden]{display:none}
+.pvgrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px}
+.pvglab{font:600 12.5px var(--sans);color:var(--mut);margin-right:2px}
+.pvgc{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);border-radius:999px;padding:5px 11px 5px 6px;font:800 13px var(--sans);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pvgc i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--surface),0 0 0 3px var(--line2)}
+.pvgc.on{border-color:var(--ink)}
+.pvgc::after{content:"▾";font-size:10px;opacity:.6}
+.pvgc.on::after{content:"▴"}
+.pvgpal{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:8px;border-radius:14px;background:var(--surface2)}
+.pvgpal .dsq{width:32px;height:32px;border-radius:10px}
 .dtot{display:grid!important;place-items:center;background:var(--surface2)}
 .dtot b{display:block;width:70%;height:20px;border-radius:5px;background:var(--surface);box-shadow:0 0 0 1px var(--line2)}
 .dtot.t-receipt b{background:#fffdf6;border-radius:0;clip-path:polygon(0 3px,5% 0,10% 3px,15% 0,20% 3px,25% 0,30% 3px,35% 0,40% 3px,45% 0,50% 3px,55% 0,60% 3px,65% 0,70% 3px,75% 0,80% 3px,85% 0,90% 3px,95% 0,100% 3px,100% calc(100% - 3px),95% 100%,90% calc(100% - 3px),85% 100%,80% calc(100% - 3px),75% 100%,70% calc(100% - 3px),65% 100%,60% calc(100% - 3px),55% 100%,50% calc(100% - 3px),45% 100%,40% calc(100% - 3px),35% 100%,30% calc(100% - 3px),25% 100%,20% calc(100% - 3px),15% 100%,10% calc(100% - 3px),5% 100%,0 calc(100% - 3px))}
@@ -1909,6 +1934,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
       <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvTot" role="switch"><span>Total</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
+      <div class="pvgcs" id="pvGcs" hidden></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
@@ -3898,19 +3924,21 @@ const BT_THEMES = {
   cocoa: { name: "Cocoa", bg: "#2a1f18", bg2: "#3b2a1f", chip: "#4a382c", cell: "#382a21", line: "rgba(255,230,200,.13)", ink: "#f7ecdd", mut: "#bfa88f", acc: "#f0a640", gc: ["#e2725b", "#6fb0a0", "#b98ad6", "#7aa0e0", "#d6b04a", "#e07a9a"], dark: 1 }
 };
 /* the New look's other choices (Preview → Design): few, each one seen at a glance */
-const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" } };
+const BT_FONTS = { bold: { name: "Bold", css: SANS }, round: { name: "Rounded", css: "Fredoka, " + SANS }, slab: { name: "Classic", css: "'Zilla Slab', Georgia, serif" },
+  serif: { name: "Elegant", css: "Georgia, 'Times New Roman', serif" }, type: { name: "Typewriter", css: "'Courier New', Courier, monospace" } };
 const BT_BANDS = { dark: "Dark", color: "Colour", light: "Light" };
 const BT_SHAPES = { round: { name: "Round", r: .07 }, bubble: { name: "Bubble", r: .16 }, square: { name: "Square", r: .015 } };
 const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen", chalk: "Chalk", grid: "Grid", halftone: "Halftone", waves: "Waves", sunburst: "Sunburst", gradient: "Glow", dots: "Dots", check: "Gingham", stripes: "Stripes", stars: "Stars", planks: "Wood", hearts: "Hearts", snow: "Snow", confetti: "Confetti", aurora: "Aurora", bokeh: "Bokeh" };
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle"];
 /* groups (same price, same ratio) each in its own colour: the 1st in the price colour, then these */
 const BT_GCOLS = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a", "#c2416f", "#8a5a32"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
 let BT_GLIST = [];   // those groups: { key, label, c } — Design → Colours lets you set each one's colour
 const btHex = c => /^#[0-9a-f]{6}$/i.test(c || "");
+const btRgba = (c, a) => { if (!btHex(c)) return "rgba(128,128,128," + a + ")"; const n = parseInt(c.slice(1), 16); return "rgba(" + (n >> 16) + "," + (n >> 8 & 255) + "," + (n & 255) + "," + a + ")"; };
 const btDist = (a, b) => { if (!btHex(a) || !btHex(b)) return 999; const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
 /** the theme's group colours, minus any too close to the title band (a group never looks like the title) */
 /* harmony: the groups' colours come from the title's colour (or the accent, when the band is dark / grey) — its neighbours on
@@ -3932,21 +3960,22 @@ function btGroupPal(T) {
 /** a group's key: the same price / the same ratio keeps its colour when items move */
 const btGroupKey = (g, trade) => trade ? "r:" + num(g.rb) + ":" + num(g.ra) + ":" + ((g.items[0] && giveItem(g.items[0]) || {}).ref || "") : g.price ? "p:" + g.price.unit + ":" + g.price.t : "";
 function btGroupColor(T, gi, key, n) {
-  if (st.bGroupC === "one" || (n || 0) < 2) return T.band;
-  const c = st.bGcol && st.bGcol[key]; if (btHex(c)) return c;
+  if (st.bGroupC === "one") return T.band;
+  const c = key && st.bGcol && st.bGcol[key]; if (btHex(c)) return c;
+  if ((n || 0) < 2) return T.band;
   const pal = btGroupPal(T); return pal[gi % pal.length];
 }
 /** Design: one row per group of the picture — its label in its colour, then the colours to pick (the theme's first) */
 function btGroupColorsUI(L) {
   const box = h("div", { class: "dgrp dgcs" }, h("h5", null, "Group colours"));
   if (st.bGroupC === "one") { box.append(h("p", { class: "dhint" }, "All groups share the title's colour — turn on “A colour each” in Price to colour them.")); return box; }
-  if (BT_GLIST.length < 2) { box.append(h("p", { class: "dhint" }, "When your items have different prices (or ratios), each group gets its own colour — set it here.")); return box; }
+  if (!BT_GLIST.length) { box.append(h("p", { class: "dhint" }, "When several items share a price (or a ratio), they're shown as a group — set its colour here.")); return box; }
   const pal = [...new Set(btGroupPal(L).concat(BT_ACCENTS.map(a => a[0])))];
   const set = (k, c) => { st.bGcol = Object.assign({}, st.bGcol || {}); if (c) st.bGcol[k] = c; else delete st.bGcol[k]; if (!Object.keys(st.bGcol).length) delete st.bGcol; betaBar(); changed(); scheduleDraw(); };
   const pal0 = btGroupPal(L);
   BT_GLIST.forEach((g, i) => {
     // the colours as they are now (the list is from the last drawing: the theme may just have changed)
-    const own = st.bGcol && btHex(st.bGcol[g.key]) ? st.bGcol[g.key] : "", auto = st.bGroupC === "one" ? L.band : pal0[i % pal0.length];
+    const own = st.bGcol && btHex(st.bGcol[g.key]) ? st.bGcol[g.key] : "", auto = st.bGroupC === "one" || BT_GLIST.length < 2 ? L.band : pal0[i % pal0.length];
     g = Object.assign({}, g, { c: own || auto });
     const list = own && pal.indexOf(own) > 6 ? [own].concat(pal.filter(c => c !== own)) : pal;
     box.append(h("div", { class: "dgline" },
@@ -3960,25 +3989,23 @@ function btGroupColorsUI(L) {
   return box;
 }
 /* the squares' styles: each one a different object, not a variation of the same card */
-const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: "Price tag", shelf: "Shelf", solid: "Solid", minimal: "Minimal", gallery: "Gallery", crate: "Crate", neon: "Neon", chalk: "Chalk" };
+const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: "Price tag", shelf: "Shelf", solid: "Solid", minimal: "Minimal", gallery: "Gallery", crate: "Crate", neon: "Neon", chalk: "Chalk", pop: "Comic", glass: "Glass", ticket: "Ticket", scrap: "Scrapbook" };
 /* ready-made looks: one tap sets everything (then each choice can still be changed) */
 const BT_PRESETS = [
     { g: "clean", name: "Simple", e: "", v: {} },
-  { g: "new", name: "Latte", e: "", v: { bTheme: "latte", bBg: "grain", bHead: "bar", bTile: "card", bBand: "color", bShape: "bubble", bShadow: "lift", bBorder: "none", bTot: "receipt", bCta: "button", bFont: "round", bQty: "badge", bTitleZ: 1.1 } },
-  { g: "new", name: "Matcha", e: "", v: { bTheme: "matcha", bBg: "aurora", bHead: "pill", bTile: "polaroid", bBand: "color", bTot: "card", bCta: "text", bFont: "round", bTitleZ: 1.05 } },
-  { g: "new", name: "Terracotta", e: "", v: { bTheme: "terracotta", bBg: "linen", bHead: "underline", bTile: "tag", bBand: "color", bTot: "ticket", bCta: "stamp", bFont: "slab", bTitleZ: 1.15 } },
-  { g: "new", name: "Studio", e: "", v: { bTheme: "white", bAccent: "#1d9a84", bBg: "plain", bHead: "bar", bTile: "minimal", bBand: "dark", bNames: 1, bTot: "bar", bCta: "text", bFont: "bold", bShape: "square", bSpace: "airy", bTitleZ: 1.2 } },
-  { g: "new", name: "Bubblegum", e: "✨", v: { bTheme: "bubblegum", bBg: "aurora", bHead: "pill", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bShape: "bubble", bEmoji: "✨" } },
-  { g: "new", name: "Golden hour", e: "", v: { bTheme: "sunset", bBg: "gradient", bHead: "center", bTile: "solid", bBand: "color", bTot: "ticket", bCta: "button", bFont: "bold", bShape: "bubble", bShadow: "lift", bTitleZ: 1.15 } },
-  { g: "new", name: "Lavender", e: "", v: { bTheme: "lilac", bBg: "bokeh", bHead: "pill", bTile: "polaroid", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bQty: "badge" } },
-  { g: "new", name: "Market stall", e: "", v: { bTheme: "cream", bAccent: "#2a6bb0", bBg: "stripes", bHead: "banner", bTile: "shelf", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bFrame: "thin" } },
-  { g: "new", name: "Midnight", e: "", v: { bTheme: "ink", bBg: "bokeh", bHead: "center", bTile: "gallery", bBand: "color", bCta: "button", bFont: "slab", bFrame: "double", bTitleC: "accent", bTitleZ: 1.1, bTot: "ticket" } },
-  { g: "new", name: "Aurora", e: "", v: { bTheme: "night", bAccent: "#6ea8fe", bBg: "aurora", bHead: "poster", bTile: "card", bBand: "color", bShape: "bubble", bBorder: "none", bShadow: "lift", bTot: "ticket", bCta: "button", bFont: "round" } },
+  // signature looks: each one a place or an object, with its own title, squares and touches you can't get by mixing the rest
+  { g: "new", name: "Farm stand", e: "", v: { bTheme: "kraft", bAccent: "#c8402f", bBg: "kraft", bHead: "awning", bTile: "crate", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bShadow: "lift" } },
+  { g: "new", name: "Receipt", e: "", v: { bTheme: "white", bAccent: "#1c1c1c", bBg: "grain", bHead: "mast", bTile: "ticket", bBand: "dark", bTot: "receipt", bCta: "text", bFont: "type", bShape: "square", bGStyle: "dash" } },
+  { g: "new", name: "Comic", e: "", v: { bTheme: "cream", bAccent: "#e63946", bBg: "halftone", bHead: "bubble", bTile: "pop", bBand: "color", bTot: "card", bCta: "button", bFont: "round" } },
+  { g: "new", name: "Frosted", e: "", v: { bTheme: "ink", bAccent: "#7c8cff", bBg: "aurora", bHead: "pill", bTile: "glass", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bShape: "bubble" } },
+  { g: "new", name: "Scrapbook", e: "", v: { bTheme: "sand", bAccent: "#e2588a", bBg: "linen", bHead: "ribbon", bTile: "scrap", bBand: "color", bTot: "ticket", bCta: "stamp", bFont: "round", bSpace: "airy" } },
+  { g: "new", name: "Magazine", e: "", v: { bTheme: "white", bAccent: "#c0392b", bBg: "plain", bHead: "mast", bTile: "minimal", bBand: "color", bTot: "bar", bCta: "text", bFont: "serif", bNames: 1, bSpace: "airy", bGStyle: "line" } },
+  { g: "new", name: "Marquee", e: "", v: { bTheme: "noir", bBg: "grain", bHead: "marquee", bTile: "gallery", bBand: "color", bTot: "ticket", bCta: "button", bFont: "slab", bFrame: "double" } },
+  { g: "new", name: "Candy shop", e: "", v: { bTheme: "bubblegum", bBg: "dots", bHead: "awning", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bShape: "bubble" } },
     { g: "clean", name: "Poster", e: "", v: { bTheme: "white", bAccent: "#1f2937", bBg: "grain", bHead: "poster", bTile: "card", bBand: "dark", bTot: "bar", bCta: "text", bShape: "square", bSpace: "airy" } },
     { g: "clean", name: "Gallery", e: "", v: { bTheme: "cream", bAccent: "#b8923e", bBg: "grain", bHead: "center", bTile: "gallery", bBand: "color", bTot: "card", bCta: "text", bFont: "slab", bFrame: "double", bTitleC: "accent", bSpace: "airy" } },
     { g: "clean", name: "Clean", e: "", v: { bTheme: "white", bBg: "plain", bHead: "underline", bTile: "minimal", bBand: "dark", bTot: "bar", bCta: "text", bNames: 1, bShape: "square" } },
     { g: "cosy", name: "Corner shop", e: "", v: { bTheme: "cream", bBg: "grain", bHead: "underline", bTile: "tag", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bAccent: "#b5321e" } },
-    { g: "cosy", name: "Farmers' market", e: "", v: { bTheme: "kraft", bBg: "kraft", bHead: "poster", bTile: "crate", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bShadow: "lift" } },
     { g: "cosy", name: "Picnic", e: "", v: { bTheme: "white", bAccent: "#d93f2e", bBg: "check", bHead: "ribbon", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round" } },
     { g: "cosy", name: "Sunny", e: "", v: { bTheme: "cream", bAccent: "#e09a1a", bBg: "sunburst", bHead: "center", bTile: "polaroid", bBand: "color", bTot: "receipt", bCta: "button", bFont: "round" } },
     { g: "cosy", name: "Cabin", e: "", v: { bTheme: "cocoa", bBg: "planks", bHead: "banner", bTile: "shelf", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bFrame: "stitch" } },
@@ -3986,14 +4013,13 @@ const BT_PRESETS = [
     { g: "bold", name: "Neon", e: "", v: { bTheme: "neon", bBg: "grid", bHead: "center", bTile: "neon", bBand: "color", bTot: "ticket", bCta: "button", bFont: "bold" } },
     { g: "bold", name: "Noir & gold", e: "", v: { bTheme: "noir", bBg: "linen", bHead: "poster", bTile: "gallery", bBand: "color", bTot: "bar", bCta: "text", bFont: "slab" } },
     { g: "bold", name: "Blueprint", e: "", v: { bTheme: "blueprint", bBg: "grid", bHead: "plain", bTile: "chalk", bBand: "color", bTot: "receipt", bCta: "stamp", bFrame: "corners" } },
-    { g: "bold", name: "Pop", e: "", v: { bTheme: "peach", bAccent: "#ef4f7a", bBg: "halftone", bHead: "poster", bTile: "solid", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bShape: "bubble" } },
     { g: "bold", name: "Seaside", e: "", v: { bTheme: "sky", bBg: "waves", bHead: "ribbon", bTile: "card", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bShape: "bubble", bShadow: "lift", bQty: "badge" } },
-    { g: "season", name: "Halloween", e: "🎃", v: { bTheme: "night", bAccent: "#f08c2e", bBg: "stars", bHead: "poster", bTile: "neon", bBand: "color", bTot: "ticket", bCta: "stamp", bFont: "slab", bEmoji: "🎃" } },
-    { g: "season", name: "Christmas", e: "🎄", v: { bTheme: "forest", bAccent: "#d0453a", bBg: "snow", bHead: "ribbon", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bEmoji: "🎄", bFrame: "stitch" } },
-    { g: "season", name: "Valentine", e: "❤️", v: { bTheme: "rose", bBg: "hearts", bHead: "center", bTile: "polaroid", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bEmoji: "❤️", bTitleC: "accent" } }
+    { g: "season", name: "Halloween", e: "🎃", v: { bTheme: "night", bAccent: "#f08c2e", bBg: "stars", bHead: "marquee", bTile: "neon", bBand: "color", bTot: "ticket", bCta: "stamp", bFont: "slab", bEmoji: "🎃" } },
+    { g: "season", name: "Christmas", e: "🎄", v: { bTheme: "forest", bAccent: "#d0453a", bBg: "snow", bHead: "awning", bTile: "sticker", bBand: "color", bTot: "ticket", bCta: "button", bFont: "round", bEmoji: "🎄", bFrame: "stitch" } },
+    { g: "season", name: "Valentine", e: "❤️", v: { bTheme: "rose", bBg: "hearts", bHead: "center", bTile: "scrap", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bEmoji: "❤️", bTitleC: "accent" } }
 ];
 /* the ready-made looks, by kind (Design → Looks) */
-const BT_PGROUPS = [["new", "New"], ["clean", "Simple & clean"], ["cosy", "Warm & cosy"], ["bold", "Bold & night"], ["season", "Seasons"]];
+const BT_PGROUPS = [["new", "Signature looks"], ["clean", "Simple & clean"], ["cosy", "Warm & cosy"], ["bold", "Bold & night"], ["season", "Seasons"]];
 const btMix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const btLook = () => {
   const T0 = Object.assign({}, BT_THEMES[st.bTheme] || BT_THEMES.cream), band = BT_BANDS[st.bBand] ? st.bBand : "dark";
@@ -4293,6 +4319,47 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     band(x + S * .07, y + S - BH - S * .06, S * .86, BH, T.edge || T.acc, on(T.edge || T.acc), S * .04);
     if (!L) nameUnder(y + S * .84);
     bigQ(x + S * .93, y + S - BH - S * .08);
+  } else if (T.tile === "pop") {
+    // comic book: a thick black outline and a hard shadow, the price on an outlined label, the number white edged in black
+    const K = "#16130f", off = S * .04, s2 = S - off, r = S * (T.r || .07), lw = Math.max(3, S * .02);
+    rr(x + off, y + off, s2, s2, r); ctx.fillStyle = K; ctx.fill();
+    rr(x, y, s2, s2, r); ctx.fillStyle = T.dark ? T.chip : "#ffffff"; ctx.fill(); ctx.lineWidth = lw; ctx.strokeStyle = K; ctx.stroke();
+    ctx.save(); dim(); icon(picState(w), w.e, x + s2 / 2, y + s2 * .41, s2 * .7 * pic, 1); ctx.restore();
+    if (L && !oos) { const bx = x + s2 * .08, by = y + s2 - BH - s2 * .07, bw = s2 * .84; band(bx, by, bw, BH, col, on(col), BH * .3); rr(bx, by, bw, BH, BH * .3); ctx.lineWidth = lw * .75; ctx.strokeStyle = K; ctx.stroke(); }
+    else nameUnder(y + s2 * .86);
+    bigQ(x + s2 * .95, y + s2 - BH - s2 * .1, "#ffffff", K);
+  } else if (T.tile === "glass") {
+    // frosted glass: see-through, a bright edge and a soft light from the top; the price on a pill at its foot
+    const r = S * (T.r || .09), dk = T.dark;
+    ctx.save(); ctx.shadowColor = dk ? "rgba(0,0,0,.35)" : "rgba(60,40,90,.16)"; ctx.shadowBlur = S * .08; ctx.shadowOffsetY = S * .03; rr(x, y, S, S, r); ctx.fillStyle = dk ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.5)"; ctx.fill(); ctx.restore();
+    ctx.save(); rr(x, y, S, S, r); ctx.clip(); const gl = ctx.createLinearGradient(x, y, x + S * .6, y + S); gl.addColorStop(0, dk ? "rgba(255,255,255,.16)" : "rgba(255,255,255,.65)"); gl.addColorStop(.55, "rgba(255,255,255,0)"); ctx.fillStyle = gl; ctx.fillRect(x, y, S, S); ctx.restore();
+    rr(x + 1, y + 1, S - 2, S - 2, r); ctx.lineWidth = Math.max(2, S * .008); ctx.strokeStyle = dk ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.95)"; ctx.stroke();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .41, S * .7 * pic, 1); ctx.restore();
+    const ph = BH * .95;
+    if (L && !oos) { const pw = Math.min(S * .88, btLabelW(L, w, PS) + PS * 1.5), py = y + S - ph - S * .06; band(x + S / 2 - pw / 2, py, pw, ph, col, on(col), ph / 2); }
+    else nameUnder(y + S * .86);
+    bigQ(x + S * .94, y + S - ph - S * .09);
+  } else if (T.tile === "ticket") {
+    // a ticket: notches on both sides, a perforated line, the price on the stub
+    const paper = T.dark ? T.chip : "#fffdf7", cut = S * (L && !oos ? .7 : .8), nr = S * .055, r = S * .05;
+    const path = () => { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.lineTo(x + S - r, y); ctx.quadraticCurveTo(x + S, y, x + S, y + r); ctx.lineTo(x + S, y + cut - nr); ctx.arc(x + S, y + cut, nr, -Math.PI / 2, Math.PI / 2, true);
+      ctx.lineTo(x + S, y + S - r); ctx.quadraticCurveTo(x + S, y + S, x + S - r, y + S); ctx.lineTo(x + r, y + S); ctx.quadraticCurveTo(x, y + S, x, y + S - r); ctx.lineTo(x, y + cut + nr); ctx.arc(x, y + cut, nr, Math.PI / 2, -Math.PI / 2, true); ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath(); };
+    ctx.save(); shadow(.05, .02); path(); ctx.fillStyle = paper; ctx.fill(); ctx.restore();
+    const stub = L && !oos;
+    if (stub) { ctx.save(); path(); ctx.clip(); ctx.fillStyle = col; ctx.fillRect(x, y + cut, S, S - cut); ctx.restore(); }
+    ctx.save(); ctx.setLineDash([S * .035, S * .028]); ctx.lineWidth = Math.max(2, S * .01); ctx.strokeStyle = stub ? paper : T.line; ctx.beginPath(); ctx.moveTo(x + nr * 1.4, y + cut); ctx.lineTo(x + S - nr * 1.4, y + cut); ctx.stroke(); ctx.restore();
+    ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + cut * .52, cut * .82 * pic, 1); ctx.restore();
+    if (stub) btLabelDraw(L, w, x + S / 2, y + cut + (S - cut) / 2 + 1, PS, on(col), S * .82); else nameUnder(y + cut + (S - cut) * .55, "#2b2622");
+    bigQ(x + S * .95, y + cut - S * .05, null, "rgba(255,255,255,.95)");
+  } else if (T.tile === "scrap") {
+    // a photo stuck in a scrapbook: the print, a strip of washi tape across its top
+    ctx.restore(); btTileAlt(w, x, y, S, Object.assign({}, T, { tile: "polaroid" }), kind, idx);
+    const tc = T.edge || T.acc, rot = (((idx * 7) % 5) - 2) * .05, tw = S * .44, th = S * .12, z = th / 4;
+    ctx.save(); ctx.translate(x + S / 2, y + S * .03); ctx.rotate(rot); ctx.globalAlpha = .78; ctx.beginPath(); ctx.moveTo(-tw / 2, -th / 2);
+    for (let k = 0; k < 4; k++) ctx.lineTo(tw / 2 - (k % 2 ? z * .6 : 0), -th / 2 + (k + 1) * z);
+    for (let k = 0; k < 4; k++) ctx.lineTo(-tw / 2 + (k % 2 ? 0 : z * .6), th / 2 - (k + 1) * z);
+    ctx.closePath(); ctx.fillStyle = tc; ctx.fill(); ctx.globalAlpha = .22; ctx.fillStyle = "#ffffff"; for (let k = -2; k <= 2; k++) ctx.fillRect(k * tw * .18 - tw * .03, -th / 2, tw * .06, th); ctx.restore();
+    return;
   } else {
     // minimal: no box — the picture, the price big under it
     ctx.save(); dim(); icon(picState(w), w.e, x + S / 2, y + S * .42, S * .76 * pic, 1); ctx.restore();
@@ -4439,10 +4506,11 @@ function drawBeta0() {
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
   const grouped = trade ? GR.length <= 4 && wants.length >= GR.length * 2 && !GR.some(g => g.none && GR.length > 1) : GR.length > 0;
   if (!grouped) GR = [{ items: wants, solo: true }];
+  const gBox = grouped && !trade && st.bGStyle !== "line";
   // (the squares alone at their price, at the end: no heading, no group colour)
   const NG = GR.filter(g => !g.mix).length;
   BT_GROUPS = grouped ? NG : 0;
-  BT_GLIST = grouped && NG > 1 ? GR.filter(g => !g.mix).map((g, i) => { const k = btGroupKey(g, trade);
+  BT_GLIST = grouped && (NG > 1 || (!trade && NG > 0)) ? GR.filter(g => !g.mix).map((g, i) => { const k = btGroupKey(g, trade);
     const lb = trade ? fmtRt(num(g.rb)) + " : " + fmtRt(num(g.ra)) + " " + giveName(giveItem(g.items[0]) || {}) : g.price ? (g.price.unit === "mp" ? g.price.t + "MP" : g.price.t + (g.price.unit === "coin" ? " coins" : g.price.unit === "ring" ? " rings" : g.price.unit === "blanket" ? " blankets" : "")) : "Group " + (i + 1);
     return { key: k, label: lb.trim(), n: g.items.length, c: btGroupColor(T, i, k, NG) }; }) : [];
   // columns: the fewest that keep the picture at most ~1.55× taller than wide (Discord shows it whole while scrolling)
@@ -4503,7 +4571,7 @@ function drawBeta0() {
     const lay = (u, cFix) => {
       const ub = u, bwS = Math.round(Math.max(u * 2.25, 700)), gut = Math.round(Math.max(M, u * .2)), b0 = bm(ub, bwS), sd = b0.h > 0;
       const secH0 = u * .11 * 2.3, gHead0 = u * .165 * 2.3, pgHead0 = s => Math.max(u * .165 * 1.5, s * .32) * 2.05, bw = (c, s) => c * s + (c - 1) * G;
-      const wantH = (c, s) => (trade ? secH0 : 0) + GR.reduce((a, g) => a + (grouped ? (g.mix ? gHead0 * .55 : g.price ? pgHead0(s) : gHead0) : 0) + Math.ceil(g.items.length / c) * (s + G), 0) - G + (!wants.length ? s * .5 : 0);
+      const wantH = (c, s) => (trade ? secH0 : 0) + GR.reduce((a, g) => a + (grouped ? (g.mix ? u * .165 * 2.1 : g.price ? pgHead0(s) : gHead0) + (gBox ? Math.max(14, Math.min(M * .7, s * .07)) * 2.25 : 0) : 0) + Math.ceil(g.items.length / c) * (s + G), 0) - G + (!wants.length ? s * .5 : 0);
       const haveH = (c, s) => have.length ? secH0 + Math.ceil(have.length / c) * (s + G) - G : 0;
       // "I have": the fewest columns that keep it no taller than "I want" (and the column beside)
       const fitHave = (c, s) => { if (!have.length) return 0; for (let k = 1; k < mostH; k++) if (haveH(k, s) <= Math.max(wantH(c, s), sd ? b0.h : 0) + 1) return k; return mostH; };
@@ -4540,13 +4608,19 @@ function drawBeta0() {
   const pS = U * .11, tS = title ? fit(title, "800", U * .27 * tZ, IW, U * .15 * Math.min(1, tZ)) : 0, kS = U * .12;
   // title on the left, your name on the right of it; the type label under the title
   const uS = pS * 1.1, uW = user ? measure(user, "700", uS) : 0;
-  const head = T.head, hp = head === "banner" || head === "ribbon" || head === "pill" ? U * .075 : 0, titleE = title && T.emoji ? T.emoji + " " + title : title;
-  const tS2 = title ? fit(titleE, "800", tS, (head === "center" || head === "ribbon" ? IW - (head === "ribbon" ? U * .5 : 0) : head === "pill" ? IW - U * .3 : head === "bar" ? IW - U * .12 : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
+  const head = T.head, hp = head === "banner" || head === "ribbon" || head === "pill" ? U * .075 : head === "bubble" ? U * .09 : head === "marquee" ? U * .13 : 0, titleE = title && T.emoji ? T.emoji + " " + title : title;
+  const tS2 = title ? fit(titleE, "800", tS, (head === "center" || head === "ribbon" || head === "awning" ? IW - (head === "ribbon" ? U * .5 : 0) : head === "bubble" || head === "marquee" ? IW - U * .5 : head === "pill" ? IW - U * .3 : head === "bar" ? IW - U * .12 : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
   // a title says it already ("Shop open"): no SELLING label under it
   const showType = !title;
   // poster: a full-width block across the top of the picture, the title big on it
   const tSP = title ? fit(titleE, "800", U * .36 * tZ, IW, U * .16 * Math.min(1, tZ)) : 0, posterH = head === "poster" && title ? M * .85 + tSP * 1.12 + (user ? uS * 1.9 : U * .14) + U * .06 : 0;
-  const headH = !title ? 0 : head === "poster" ? posterH - M + U * .16 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06
+  // masthead (a magazine's name, huge and centred) · awning (a shop's striped awning across the top)
+  const tSM = head === "mast" && title ? fit(titleE, "800", U * .4 * tZ, IW, U * .16 * Math.min(1, tZ)) : 0, awS = Math.max(U * .2, W / 14), awH = U * .34;
+  const headH = !title ? 0 : head === "mast" ? U * .07 + tSM * 1.12 + U * .06 + (user ? uS * 1.7 : 0) + U * .04
+    : head === "awning" ? awH + awS / 2 + U * .2 - M + tS * 1.12 + (user ? uS * 1.7 : 0)
+    : head === "bubble" ? tS * 1.12 + 2 * hp + U * .24 + (user ? uS * .5 : 0)
+    : head === "marquee" ? tS * 1.12 + 2 * hp + U * .08 + (user ? uS * 1.6 : 0)
+    : head === "poster" ? posterH - M + U * .16 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06
     : head === "ribbon" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "underline" ? tS * 1.12 + U * .1
     : head === "pill" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "bar" ? tS * 1.12 + (user ? uS * 1.55 : 0) + U * .04 : tS * 1.12;
   let H = M + headH + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
@@ -4554,17 +4628,19 @@ function drawBeta0() {
   const gH = U * .165, gHead = gH * 2.3;
   // a price group's heading: big (the price is what you check first), each group in its own colour
   const pgS = Math.max(gH * 1.5, S * .32), pgHead = pgS * 2.05;
+  // Design → Layout → Groups: each group in its own box (default), or a line under its price
+  const gPad = Math.max(14, Math.min(M * .7, S * .07)), mixH = gH * 2.1, gHd = g => g.mix ? mixH : g.price ? pgHead : gHead, gEx = gBox ? gPad * 2.25 : 0;
   let bodyH = 0;
   if (!wide) {
     if (have.length) H += secH + Math.ceil(have.length / C) * (S + G) + U * .06;
     if (trade) H += secH;
-    GR.forEach(g => { if (grouped) H += g.mix ? gHead * .55 : g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
+    GR.forEach(g => { if (grouped) H += gHd(g) + gEx; H += Math.ceil(g.items.length / C) * (S + G); });
     H -= G;
     if (!wants.length) H += S * .5;
     B.parts.forEach(x => { if (x) H += x; });
   } else {
     const hv = have.length ? secH + Math.ceil(have.length / Ch) * (S + G) - G : 0;
-    const wt = (trade ? secH : 0) + GR.reduce((a, g) => a + (grouped ? (g.mix ? gHead * .55 : g.price ? pgHead : gHead) : 0) + Math.ceil(g.items.length / C) * (S + G), 0) - G + (!wants.length ? S * .5 : 0);
+    const wt = (trade ? secH : 0) + GR.reduce((a, g) => a + (grouped ? gHd(g) + gEx : 0) + Math.ceil(g.items.length / C) * (S + G), 0) - G + (!wants.length ? S * .5 : 0);
     bodyH = Math.max(hv, wt, B.h); H += bodyH;
   }
   const urlS = Math.max(40, UB * .23);
@@ -4587,6 +4663,45 @@ function drawBeta0() {
     const ty = M * .85 + tSP * .56; txt(titleE, M, ty, { f: "800", s: tSP, c: fg, maxW: IW });
     if (user) { ctx.save(); ctx.globalAlpha = .8; txt(user, M, ty + tSP * .56 + uS * 1.05, { f: "700", s: uS, c: fg, maxW: IW }); ctx.restore(); }
     y = posterH + U * .16;
+  } else if (title && head === "awning") {
+    // a shop's awning: stripes of the accent and cream, scalloped edge with its shadow, the title under it
+    const c1 = /^#/.test(T.band) && T.band !== T.ink ? T.band : T.acc, c2 = T.dark ? btMix(T.bg, "#ffffff", .82) : "#fffaf0", n = Math.ceil(W / awS) + 1, rS = awS / 2;
+    ctx.save(); ctx.fillStyle = "rgba(0,0,0,.16)"; for (let i = 0; i < n; i++) { ctx.beginPath(); ctx.arc(i * awS + rS, awH + rS * .28, rS, 0, Math.PI); ctx.fill(); }
+    for (let i = 0; i < n; i++) { ctx.fillStyle = i % 2 ? c2 : c1; ctx.fillRect(i * awS, 0, awS + 1, awH); ctx.beginPath(); ctx.arc(i * awS + rS, awH - 1, rS, 0, Math.PI); ctx.fill(); }
+    const sh = ctx.createLinearGradient(0, 0, 0, awH + rS); sh.addColorStop(0, "rgba(0,0,0,.18)"); sh.addColorStop(.35, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.08)"); ctx.fillStyle = sh; ctx.fillRect(0, 0, W, awH);
+    ctx.fillStyle = btMix(c1, "#000000", .3); ctx.fillRect(0, 0, W, Math.max(6, awH * .16)); ctx.restore();
+    y = awH + rS + U * .2;
+    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.titleC, al: "center" }); y += tS * 1.12;
+    if (user) { txt(user, W / 2, y + uS * .7, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.7; }
+  } else if (title && head === "mast") {
+    // a magazine's masthead: a rule, the title huge and centred, a double rule, your name in small capitals
+    const lw = Math.max(3, U * .012); ctx.fillStyle = T.ink; ctx.fillRect(M, y, IW, lw); y += U * .07;
+    txt(titleE, W / 2, y + tSM * .56, { f: "800", s: tSM, c: T.titleC, al: "center", maxW: IW }); y += tSM * 1.12;
+    ctx.fillStyle = T.ink; ctx.fillRect(M, y, IW, lw); ctx.fillRect(M, y + U * .028, IW, Math.max(1.5, lw * .4)); y += U * .06;
+    if (user) { txt(user.toUpperCase(), W / 2, y + uS * .8, { f: "700", s: uS * .92, c: T.mut, al: "center", sp: 3, maxW: IW }); y += uS * 1.7; }
+    y += U * .04;
+  } else if (title && head === "bubble") {
+    // a comic speech bubble: thick outline, hard shadow, its tail on the left; your name on the right under it
+    const K = "#16130f", bh = tS * 1.12 + 2 * hp, bw = Math.min(IW - U * .05, measure(titleE, "800", tS2) + 2 * hp + U * .3), bx = M, by = y, off = U * .035, tl = U * .2;
+    const path = (dx, dy) => { const X = bx + dx, Y = by + dy, r = bh * .42; ctx.beginPath(); ctx.moveTo(X + r, Y); ctx.lineTo(X + bw - r, Y); ctx.quadraticCurveTo(X + bw, Y, X + bw, Y + r); ctx.lineTo(X + bw, Y + bh - r); ctx.quadraticCurveTo(X + bw, Y + bh, X + bw - r, Y + bh);
+      ctx.lineTo(X + U * .5, Y + bh); ctx.lineTo(X + U * .22, Y + bh + tl); ctx.lineTo(X + U * .3, Y + bh); ctx.lineTo(X + r, Y + bh); ctx.quadraticCurveTo(X, Y + bh, X, Y + bh - r); ctx.lineTo(X, Y + r); ctx.quadraticCurveTo(X, Y, X + r, Y); ctx.closePath(); };
+    path(off, off); ctx.fillStyle = K; ctx.fill(); path(0, 0); ctx.fillStyle = T.dark ? T.chip : "#ffffff"; ctx.fill(); ctx.lineWidth = Math.max(4, U * .02); ctx.lineJoin = "round"; ctx.strokeStyle = K; ctx.stroke();
+    txt(titleE, bx + hp + U * .15, by + bh / 2 + 1, { f: "800", s: tS2, c: T.dark ? T.ink : T.titleC, maxW: bw - 2 * hp - U * .3 });
+    if (user) txt(user, W - M, by + bh + U * .13, { f: "700", s: uS, c: T.mut, al: "right", maxW: IW - U * .7 });
+    y += bh + U * .24 + (user ? uS * .5 : 0);
+  } else if (title && head === "marquee") {
+    // a theatre marquee: a dark sign, a row of light bulbs around it, the title lit in the middle
+    const bh = tS * 1.12 + 2 * hp, bx = M, bw = IW, sg = T.dark ? btMix(T.bg, "#000000", .45) : "#1a1714", lit = btHex(T.acc) && btLum(T.acc) > .3 ? T.acc : "#ffe7a3";
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.35)"; ctx.shadowBlur = U * .06; ctx.shadowOffsetY = U * .02; rr(bx, y, bw, bh, U * .07); ctx.fillStyle = sg; ctx.fill(); ctx.restore();
+    rr(bx, y, bw, bh, U * .07); ctx.lineWidth = Math.max(4, U * .018); ctx.strokeStyle = btMix(lit, "#000000", .25); ctx.stroke();
+    const ins = U * .055, br = Math.max(3, U * .02), st0 = U * .11, bulb = (cx, cy) => { ctx.beginPath(); ctx.arc(cx, cy, br, 0, 7); ctx.fill(); };
+    ctx.save(); ctx.fillStyle = "#fff3c4"; ctx.shadowColor = "#ffc94d"; ctx.shadowBlur = U * .045;
+    { const x0 = bx + ins, x1 = bx + bw - ins, y0 = y + ins, y1 = y + bh - ins, nx = Math.max(2, Math.round((x1 - x0) / st0)), ny = Math.max(1, Math.round((y1 - y0) / st0));
+      for (let i = 0; i <= nx; i++) { const cx = x0 + (x1 - x0) * i / nx; bulb(cx, y0); bulb(cx, y1); }
+      for (let i = 1; i < ny; i++) { const cy = y0 + (y1 - y0) * i / ny; bulb(x0, cy); bulb(x1, cy); } }
+    ctx.restore();
+    ctx.save(); ctx.shadowColor = lit; ctx.shadowBlur = U * .05; txt(titleE, W / 2, y + bh / 2 + 1, { f: "800", s: tS2, c: lit, al: "center", maxW: bw - U * .5 }); ctx.restore();
+    y += bh + U * .08; if (user) { txt(user, W / 2, y + uS * .75, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.6; }
   } else if (title && head === "banner") {
     // the title on a band of the price colour, your name at its right end
     rr(M, y, IW, tS * 1.12 + 2 * hp, U * .06); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
@@ -4643,18 +4758,31 @@ function drawBeta0() {
   else if (have.length) { sec("I HAVE"); grid(have, "have"); y += U * .06 - G; y += G; }
   if (trade) sec("I WANT");
   if (!wants.length) { txt("Add items in the Items tab", GX + GW / 2, y + S * .25, { f: "600", s: U * .12, c: T.mut, al: "center" }); y += S * .5; }
+  const POP = T.tile === "pop", KK = "#16130f";
   GR.forEach(g => {
+    const y0 = y, gk0 = btGroupKey(g, trade), gc0 = g.mix ? T.mut : btGroupColor(T, GR.indexOf(g), gk0, NG);
+    if (gBox) {
+      // the group's box: a light wash of its colour, edged in it — where a group starts and ends is seen at once
+      const bh0 = gPad * .55 + gHd(g) + Math.ceil(g.items.length / C) * (S + G) - G + gPad;
+      ctx.save(); rr(GX - gPad, y0, GW + 2 * gPad, bh0, gPad * 1.1);
+      ctx.fillStyle = btRgba(btHex(gc0) ? gc0 : T.acc, g.mix ? (T.dark ? .07 : .06) : (T.dark ? .16 : .12)); ctx.fill();
+      if (POP) { ctx.lineWidth = Math.max(3, U * .012); ctx.strokeStyle = KK; ctx.stroke(); }
+      else { if (st.bGStyle === "dash") ctx.setLineDash([U * .03, U * .022]); ctx.lineWidth = Math.max(2, U * .008); ctx.strokeStyle = btRgba(btHex(gc0) ? gc0 : T.acc, g.mix ? .3 : .5); ctx.stroke(); }
+      ctx.restore(); y += gPad * .55;
+    }
     if (grouped && g.mix) {
-      // the items alone at their price: a thin rule, then their squares, each with its own price
-      const cy = y + gHead * .55 * .5; ctx.save(); ctx.fillStyle = T.mut; ctx.globalAlpha = .3; ctx.fillRect(GX, cy - 1, GW, Math.max(2, gH * .08)); ctx.restore();
-      y += gHead * .55;
+      // the items alone at their price: together under "Other prices", each square with its own price
+      const cy = y + mixH * .46, ls = gH * .92, tw = txt("Other prices", GX + (gBox ? 0 : 0), cy, { f: "800", s: ls, c: T.mut });
+      if (!gBox) { ctx.save(); ctx.fillStyle = T.mut; ctx.globalAlpha = .3; ctx.fillRect(GX + tw + ls * .6, cy - 1, GW - tw - ls * .6, Math.max(2, gH * .08)); ctx.restore(); }
+      y += mixH;
     } else if (grouped && g.price) {
       // the price once for the group ("4×MP each"), the squares under it without their own band
       const gS = pgS, cy = y + pgHead * .46, pr = g.price, t = pr.unit === "mp" ? pr.t + "MP" : pr.t, iw = pr.unit === "mp" ? 0 : gS * 1.15;
       // the 1st group in the price colour, the next ones in other strong colours: 4×MP and 8×MP told apart at a glance
       const gi = GR.indexOf(g), gc = btGroupColor(T, gi, btGroupKey(g, trade), NG), gf = gc === T.band ? T.bandFg : btFg(gc, T);
       const each = " each", tw = measure(t, "800", gS), ew = measure(each, "700", gS * .55), bw = tw + iw + ew + gS * 1.1, bh = gS * 1.6;
-      ctx.save(); rr(GX, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gc === T.band && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+      ctx.save(); if (POP) { rr(GX + gS * .09, cy - bh / 2 + gS * .09, bw, bh, bh * .28); ctx.fillStyle = KK; ctx.fill(); }
+      rr(GX, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (POP) { ctx.lineWidth = Math.max(3, gS * .07); ctx.strokeStyle = KK; ctx.stroke(); } else if (gc === T.band && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
       // a rule in the group's colour across the rest of the width
       ctx.fillStyle = gc; ctx.globalAlpha = .55; ctx.fillRect(GX + bw + gS * .35, cy - gS * .05, GW - bw - gS * .35, Math.max(3, gS * .1)); ctx.restore();
       let x = GX + gS * .55; x += txt(t, x, cy + 1, { f: "800", s: gS, c: gf });
@@ -4678,8 +4806,9 @@ function drawBeta0() {
       y += gHead;
     }
     let T2 = null;
-    if (grouped && NG > 1 && !g.mix && st.bGroupC !== "one") { const gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), NG); T2 = Object.assign({}, T, { band: gc, bandFg: gc === T.band ? T.bandFg : btFg(gc, T), bandLine: gc === T.band && T.bandLine, edge: T.border !== "none" ? gc : null }); }
+    if (grouped && !g.mix && st.bGroupC !== "one" && (NG > 1 || (st.bGcol && btHex(st.bGcol[gk0])))) { const gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), NG); T2 = Object.assign({}, T, { band: gc, bandFg: gc === T.band ? T.bandFg : btFg(gc, T), bandLine: gc === T.band && T.bandLine, edge: T.border !== "none" ? gc : null }); }
     grid(g.items, trade ? (grouped ? "tq" : "trade") : g.price ? "sq" : "sale", T2);
+    if (gBox) y += gPad - G + gPad * .7 + G;
   });
   y -= G;
 
@@ -4689,7 +4818,8 @@ function drawBeta0() {
   if (cta && ctaK === "button") {
     // a big button in the accent colour
     y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(BW, tw + ctaS * 2), bh = ctaS * 1.75, bx = CX - bw / 2;
-    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = ctaS * .4; ctx.shadowOffsetY = ctaS * .12; rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); ctx.restore();
+    if (T.tile === "pop") { rr(bx + ctaS * .12, y + ctaS * .12, bw, bh, bh / 2); ctx.fillStyle = "#16130f"; ctx.fill(); rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); ctx.lineWidth = Math.max(4, ctaS * .08); ctx.strokeStyle = "#16130f"; ctx.stroke(); }
+    else { ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = ctaS * .4; ctx.shadowOffsetY = ctaS * .12; rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); ctx.restore(); }
     txt(cta, CX, y + bh / 2 + 1, { f: "800", s: ctaS, c: btFg(T.acc, T), al: "center", maxW: bw - ctaS }); y += ctaS * 2;
   } else if (cta && ctaK === "stamp") {
     // a rubber stamp, tilted, outlined in the accent colour
@@ -4724,7 +4854,9 @@ function drawBeta0() {
       const bg = T.ink, fg = T.dark ? T.bg : "#ffffff"; ctx.fillStyle = bg; if (wide) { rr(BX, y, BW, PH, UB * .07); ctx.fill(); } else ctx.fillRect(0, y, W, PH);
       ctx.fillStyle = T.acc; if (wide) { ctx.save(); rr(BX, y, BW, PH, UB * .07); ctx.clip(); ctx.fillRect(BX, y, BW, Math.max(4, UB * .018)); ctx.restore(); } else ctx.fillRect(0, y, W, Math.max(4, UB * .018));
       P = { ink: fg, mut: btMix(fg, bg, .3), acc: T.dark ? T.acc : btLum(T.acc) > .3 ? T.acc : btMix(T.acc, "#ffffff", .62) };
-    } else { rr(BX, y, BW, PH, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+    } else if (T.tile === "glass") { rr(BX, y, BW, PH, UB * .07); ctx.fillStyle = T.dark ? "rgba(255,255,255,.08)" : "rgba(255,255,255,.55)"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.dark ? "rgba(255,255,255,.28)" : "rgba(255,255,255,.95)"; ctx.stroke(); }
+    else { if (T.tile === "pop") { rr(BX + UB * .035, y + UB * .035, BW, PH, UB * .07); ctx.fillStyle = "#16130f"; ctx.fill(); }
+      rr(BX, y, BW, PH, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.tile === "pop" && !T.dark ? "#ffffff" : T.cell; ctx.fill(); ctx.lineWidth = T.tile === "pop" ? Math.max(4, UB * .014) : 2; ctx.strokeStyle = T.tile === "pop" ? "#16130f" : T.line; ctx.stroke(); }
     let py = y + pp + (TK === "receipt" ? UB * .03 : 0);
     const pf0 = PF; PF = SANS;   // the numbers in the heavy sans, whatever the title font
     if (lab) { txt(TK === "receipt" ? "TOTAL" : "TOTAL", CX, py + labS * .7, { f: "800", s: labS, c: P.mut, al: "center", sp: 4 }); py += lab; }
@@ -4940,7 +5072,7 @@ function betaBar() {
   else if (DCAT === "texts") {
     if (!st.betaOff) {
       O.append(lrow("Font", Object.entries(BT_FONTS).map(([k, F]) => chip((st.bFont || "bold") === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "150k"), F.name))));
-      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["bar", "Side bar"], ["pill", "Pill"], ["underline", "Underline"], ["banner", "Banner"], ["ribbon", "Ribbon"], ["poster", "Poster"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band === L.ink ? L.acc : L.band};--a:${L.acc}` }, h("b"), h("u")))));
+      O.append(lrow("Title style", opts("bHead", "plain", [["plain", "Left"], ["center", "Centred"], ["bar", "Side bar"], ["pill", "Pill"], ["underline", "Underline"], ["banner", "Banner"], ["ribbon", "Ribbon"], ["poster", "Poster"], ["awning", "Awning"], ["mast", "Magazine"], ["bubble", "Bubble"], ["marquee", "Marquee"]], v => h("i", { class: "dhead h-" + v, style: `--bd:${L.band === L.ink ? L.acc : L.band};--a:${L.acc}` }, h("b"), h("u")))));
       O.append(slide("Title size", 70, 150, 5, () => Math.round((+st.bTitleZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bTitleZ; else st.bTitleZ = v / 100; }));
       O.append(lrow("Title colour", opts("bTitleC", "", [["", "Ink"], ["accent", "Accent"]], v => h("i", { class: "dfont", style: `color:${v ? L.acc : "var(--ink)"};font-size:19px;font-weight:800` }, "Aa"))));
       O.append(h("div", { class: "dgrp" }, h("h5", null, "Next to the title"), h("div", { class: "ddots emo" }, BT_EMOJIS.map(e => h("button", { type: "button", class: "ddot" + ((st.bEmoji || "") === e ? " on" : ""), onclick: () => pick("bEmoji", e) }, e || "∅")))));
@@ -4978,6 +5110,7 @@ function betaBar() {
     O.append(lrow("Spacing", opts("bSpace", "", [["compact", "Compact"], ["", "Normal"], ["airy", "Airy"]], v => h("i", { class: "dsp s-" + (v || "normal") }, h("b"), h("b"), h("b"), h("b")))));
     O.append(lrow("Frame", opts("bFrame", "none", [["none", "None"], ["thin", "Thin"], ["double", "Double"], ["stitch", "Stitched"], ["corners", "Corners"]], v => h("i", { class: "dframe f-" + v, style: `--a:${L.acc}` }))));
     O.append(lrow("Order of the items", [["qty", "Quantity", "123"], ["price", "Price", "150k"]].map(([k, n, ic]) => chip(sortKey() === k, () => { st.sortV = 1; pick("sort", k); }, h("i", { class: "dfont" }, ic), n))));
+    O.append(lrow("Groups", opts("bGStyle", "", [["", "Boxes"], ["dash", "Dashed"], ["line", "Lines"]], v => h("i", { class: "dgb g-" + (v || "box"), style: `--a:${L.acc}` }, h("b"), h("u"), h("u")))));
     O.append(lrow("Same price on many items", opts("bGroup", "", [["", "Once per group"], ["off", "On each square"]], v => h("i", { class: "dfont", style: "font-size:13px;font-weight:800" }, v ? "4× 4× 4×" : "4× ▦"))));
     O.append(lrow("Long lists (30+ items)", opts("bPages", "", [["", "One picture"], ["split", "A few pictures"]], v => h("i", { class: "dfont", style: "font-size:17px;font-weight:800" }, v ? "▯▯" : "▯"))));
   }
@@ -7003,7 +7136,29 @@ async function download() {
   } catch (e) { if (!e || e.name !== "AbortError") toast("Export failed — reload the page and try again."); }
 }
 $("#dl").onclick = download;
+/* Picture → the groups' colours under the picture: tap a group, pick its colour */
+let PVGC = "";
+function pvGcs() {
+  const box = $("#pvGcs"); if (!box) return;
+  const L = BT_GLIST, show = !st.betaOff && L.length > 0 && st.bGroupC !== "one";
+  box.hidden = !show; if (!show) { box.textContent = ""; box.dataset.sig = ""; return; }
+  if (!L.some(g => g.key === PVGC)) PVGC = "";
+  const sig = JSON.stringify([L.map(g => g.key + g.c + g.label), PVGC, st.bGcol || null, st.bTheme, st.bAccent, st.bBand]);
+  if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.textContent = "";
+  const T = btLook(), pal0 = btGroupPal(T), pal = [...new Set(pal0.concat(BT_ACCENTS.map(a => a[0])))];
+  const set = (k, c) => { st.bGcol = Object.assign({}, st.bGcol || {}); if (c) st.bGcol[k] = c; else delete st.bGcol[k]; if (!Object.keys(st.bGcol).length) delete st.bGcol; changed(); scheduleDraw(); if (PVTAB === "design") betaBar(); };
+  box.append(h("div", { class: "pvgrow" }, h("span", { class: "pvglab" }, L.length > 1 ? "Group colours" : "Group colour"),
+    L.map(g => h("button", { type: "button", class: "pvgc" + (PVGC === g.key ? " on" : ""), style: `--c:${g.c}`, "aria-expanded": PVGC === g.key ? "true" : "false", onclick: () => { PVGC = PVGC === g.key ? "" : g.key; pvGcs(); } }, h("i"), g.label))));
+  if (PVGC) {
+    const i = L.findIndex(x => x.key === PVGC), g = L[i], own = st.bGcol && btHex(st.bGcol[g.key]) ? st.bGcol[g.key] : "", auto = L.length < 2 ? T.band : pal0[i % pal0.length];
+    box.append(h("div", { class: "pvgpal" },
+      h("button", { type: "button", class: "dsq auto" + (!own ? " on" : ""), style: `--c:${auto}`, title: "Automatic", "aria-label": "Automatic", onclick: () => set(g.key, "") }, h("small", null, "A")),
+      pal.map(c => h("button", { type: "button", class: "dsq" + (own === c ? " on" : ""), style: `--c:${c}`, "aria-label": c, onclick: () => set(g.key, c) })),
+      h("label", { class: "dsq pick", title: "Any colour" }, "+", h("input", { type: "color", value: btHex(g.c) ? g.c : "#888888", oninput: e => { st.bGcol = Object.assign({}, st.bGcol || {}, { [g.key]: e.target.value }); changed(); scheduleDraw(); } }))));
+  }
+}
 function pvShape() {
+  pvGcs();
   const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
   const tk = $("#pvTot"); if (tk) { tk.hidden = st.type === "trade"; tk.setAttribute("aria-checked", st.showTotal !== false ? "true" : "false"); }
   const gk = $("#pvGcol"); if (gk) { gk.hidden = st.betaOff || BT_GROUPS < 2; gk.setAttribute("aria-checked", st.bGroupC === "one" ? "false" : "true"); }
@@ -9566,7 +9721,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "2 Dec 2026 · 23:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 00:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
