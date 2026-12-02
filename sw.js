@@ -1,5 +1,6 @@
 /* Market Manager — service worker.
-   - The pages (index, beta, guide): always the newest from the network when there is one; if the network is slow
+   - The pages (index, beta, guide): always the newest from the site (checked with it each time, never the browser's
+     10-minute copy) when there is network; if the network is slow
      (over 4 s) or absent, the copy kept from the last visit opens instead → the site works without network.
    - Game pictures (wiki, wsrv.nl): kept after the first load, then served at once. Your own images/ pack: newest
      first (a new pack never mixes with old sheets), the kept copy when there is no network.
@@ -26,7 +27,8 @@ self.addEventListener("install", e => {
 self.addEventListener("activate", e => {
   e.waitUntil((async () => {
     for (const k of await caches.keys()) if (k.startsWith("mm-") && !KEEP.includes(k)) await caches.delete(k);
-    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.enable(); } catch (err) {} }
+    // (no navigation preload: its answer could come from the browser's own cache — up to 10 min old on GitHub Pages)
+    if (self.registration.navigationPreload) { try { await self.registration.navigationPreload.disable(); } catch (err) {} }
     await self.clients.claim();
   })());
 });
@@ -45,6 +47,7 @@ self.addEventListener("fetch", e => {
   if (same) {
     const p = url.pathname;
     if (p.endsWith("/sw.js")) return;                                           // the browser updates it itself
+    if (url.searchParams.has("mmv")) return;                                    // the page checking the site's version: straight to the network
     if (req.mode === "navigate" || p.endsWith("/") || p.endsWith(".html")) return e.respondWith(page(e));
     // your own pictures pack (images/): newest first — a new pack must never mix with old sheets; kept for offline
     if (/\/images\/[^/]+\.png$/.test(p)) return e.respondWith(netFirst(req, PICS, 2500));
@@ -104,8 +107,10 @@ async function page(e) {
   let served = null, changed = false, told = false;
   const tell = () => { if (served === "kept" && changed && !told) { told = true; notify({ type: "mm-new-version" }); } };
   const net = (async () => {
-    const pre = e.preloadResponse ? await e.preloadResponse.catch(() => null) : null;
-    const r = pre || await fetch(req);
+    // always asked to the site ("no-cache": a quick "still the same?" — a 304 when nothing changed), never the browser's
+    // own copy: GitHub Pages lets browsers keep a page 10 min, so a new version uploaded then opened showed the old one
+    const r = req.mode === "navigate" ? await fetch(new Request(req.url, { cache: "no-cache", credentials: "same-origin", redirect: "manual" }))
+      : await fetch(req, { cache: "no-cache" });
     if (r && r.ok && r.type === "basic") {
       const old = await c.match(key, { ignoreSearch: true });
       const a = old && (old.headers.get("etag") || old.headers.get("last-modified")), b = r.headers.get("etag") || r.headers.get("last-modified");

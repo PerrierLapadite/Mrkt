@@ -428,6 +428,73 @@ body[data-tab=prev] #editor{display:none}
 .jump button{width:28px;height:40px;font-size:15px;border-radius:10px 0 0 10px;border-right:0;background:color-mix(in srgb,var(--surface) 90%,transparent);box-shadow:-2px 2px 8px rgba(0,0,0,.18)}
 @media (min-width:1000px){.jump{opacity:1;pointer-events:auto}}
 .bulk{display:grid;gap:8px}
+.dslide{width:100%;accent-color:var(--acc,#e0533a);height:28px;margin:2px 0}
+.dgrp h5 .dsv{font-weight:800;color:var(--acc,#e0533a);margin-left:4px}
+.bkcard .btn.full{width:100%}
+.dlview{margin-bottom:2px}
+.dlview .segn{display:inline-block;min-width:20px;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--line);font:800 12px/20px var(--sans);color:var(--ink)}
+.dlview .on .segn{background:rgba(255,255,255,.25);color:inherit}
+.pcard{display:grid;gap:8px;padding:12px 14px}
+.pcard .ph{display:flex;align-items:center;gap:10px;min-width:0}
+.pcard .pav{flex:none;width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:800 18px var(--sans)}
+.pcard .pid{flex:1;min-width:0;display:grid}
+.pcard .pid b{font:800 17px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .pid small{font:600 13px var(--sans);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .prow{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;align-items:start}
+.pcard .prow .dl{font:800 11.5px var(--sans);text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding-top:6px}
+.pcard .pnote{margin:0;font:600 14px/1.4 var(--sans);color:var(--ink)}
+.pcard .pstat{font:600 12.5px var(--sans);color:var(--mut)}
+.pcard .pact{display:flex;flex-wrap:wrap;gap:6px}
+.pform{display:grid;gap:10px}
+.pitems{display:grid;gap:6px}
+.qcsave{padding:10px 12px;display:grid;gap:8px;margin-top:4px}
+.qcsave summary{font:800 15px var(--sans);cursor:pointer}
+.qcsave[open]{display:grid}
+.qcsave>*+*{margin-top:8px}
+.fask{display:grid;gap:10px}
+.fall{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:700 13px var(--sans);color:var(--mut)}
+.fitem{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:6px}
+.fitem .fh{display:flex;align-items:center;gap:8px;min-width:0}
+.fitem .fn{flex:1;min-width:0;font:700 15px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem .fd{font:800 15px var(--sans)}
+.fitem .fd.out{color:var(--red,#c0392b)}
+.fitem .fd.in{color:var(--ok,#2f8f46)}
+.fitem .fst{font:700 12px var(--sans);white-space:nowrap}
+.fitem .fst.ok{color:var(--ok,#2f8f46);font-size:16px}
+.fitem .fst.todo{color:var(--mut)}
+.fitem .fst.over{color:var(--red,#c0392b)}
+.fitem .frow{display:grid;grid-template-columns:minmax(0,1fr) 84px auto;gap:6px;align-items:center}
+.fitem .ff{font:700 14px var(--sans);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fitem .ff small{font-weight:600;color:var(--mut)}
+.fitem .dnum{height:40px;width:100%;min-width:0;text-align:center;font:700 16px var(--sans);border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--ink)}
+.discs{display:grid;gap:8px}
+.drows2{display:grid;gap:10px}
+.dtier{border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;gap:6px;background:var(--surface,transparent)}
+.dtier .dt1{display:grid;grid-template-columns:100px minmax(0,1fr) 98px 30px;gap:6px;align-items:center}
+.dtier .dt1 .box{min-width:0}
+.dtier .dt1 .box input{min-width:0;width:100%}
+.dtier .dt1 .sel{min-width:0;width:100%;height:42px}
+.dtier .dt1.noat{grid-template-columns:100px minmax(0,1fr) 30px}
+.dtier.auto{border-style:dashed;padding:6px 8px}
+.dtier .dt2{display:flex;align-items:center;gap:6px;min-width:0;font:700 13.5px/1.3 var(--sans);color:var(--acc)}
+.dtier .dt2 .dtx{flex:1;min-width:0;overflow-wrap:anywhere}
+.dtier .dt2 .pre{flex:none;color:var(--acc)}
+.dtier .dt2 input{flex:1;min-width:0;height:34px;font-size:15px}
+.dtier .dpen{flex:none;border:1px solid var(--line);background:transparent;border-radius:8px;min-width:34px;height:30px;font:700 13px var(--sans);color:var(--ink);cursor:pointer;padding:0 8px}
+.dtier .dtag{font:700 11.5px var(--sans);color:var(--mut);text-transform:none}
+.tier+.btx{margin-top:-2px}
+.btx{display:flex;align-items:center;gap:6px;font:700 13px/1.3 var(--sans);color:var(--acc);padding:0 4px 4px;min-width:0}
+.btx .dtx{flex:1;min-width:0;overflow-wrap:anywhere}
+.btx input{flex:1;min-width:0;height:32px;font-size:15px}
+.btx .dpen{flex:none;border:1px solid var(--line);background:transparent;border-radius:8px;min-width:34px;height:30px;font:700 13px var(--sans);color:var(--ink);cursor:pointer;padding:0 8px}
+.exbox{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+.exchips{display:flex;flex-wrap:wrap;gap:6px}
+.exchips:empty{display:none}
+.mchip.exc{padding-right:4px}
+.mchip.exc .x{border:0;background:transparent;font:800 16px var(--sans);color:var(--mut);cursor:pointer;padding:0 6px;line-height:1}
+.mchip.exc.auto small{margin-left:4px}
+.pminrow{display:grid;gap:4px}
+.pminrow .box{max-width:260px}
 .bulk-rows{display:grid;gap:8px}
 .tier{display:grid;grid-template-columns:minmax(0,1.5fr) 18px minmax(0,1fr) 32px;gap:6px;align-items:center}
 .tier .box .u.mode{border:0;border-left:1px solid var(--line2);font:600 12.5px var(--sans);white-space:nowrap;cursor:pointer;color:var(--ink)}
@@ -999,7 +1066,7 @@ body{padding-bottom:calc(var(--tabh) + 22px + var(--safe-b));-webkit-font-smooth
 .btn.pri{box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 4px 12px -6px rgba(0,0,0,.45)}
 .btn.gold{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 88%,#fff),var(--acc));box-shadow:0 1px 0 rgba(255,255,255,.22) inset,0 6px 16px -8px color-mix(in srgb,var(--acc) 85%,transparent)}
 .btn.dashed{border-color:var(--line2);box-shadow:none}
-@media (hover:hover){.btn:hover{border-color:var(--ink)}.btn.pri:hover,.btn.gold:hover{filter:brightness(1.06)}.chip:hover,.pchip:not(.on):hover{color:var(--ink)}.meit:hover,.menu button:hover{background:var(--surface2)}}
+@media (hover:hover){.btn:hover{border-color:var(--ink)}.btn.pri:hover,.btn.gold:hover{filter:brightness(1.06)}.chip:not(.on):hover,.pchip:not(.on):hover{color:var(--ink)}.meit:hover,.menu button:hover{background:var(--surface2)}}
 .seg{border:0;border-radius:12px;background:var(--surface2);padding:3px;gap:3px;box-shadow:inset 0 0 0 1px var(--line)}
 .seg button{border:0;border-radius:9px;min-height:38px;transition:background .18s,color .18s,box-shadow .18s}
 .seg button.on{box-shadow:0 2px 6px -2px rgba(0,0,0,.35)}
@@ -1730,11 +1797,12 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
           <div class="bulk-rows" id="bulkRows"></div>
           <button type="button" class="btn sm dashed" id="bulkAdd">＋ Add a tier</button>
         </div>
-        <div class="pct" id="discBox">
-          <div><label class="lbl">Discount</label><div class="box"><input id="disc" inputmode="decimal" placeholder="0"><span class="u">%</span></div></div>
-          <div><label class="lbl">Discount name</label><input class="inp" data-k="discLabel" placeholder="Bundle deal"></div>
-          <div><label class="lbl">From (items in one order)</label><input class="inp" id="discAt" inputmode="numeric" placeholder="empty: always · all: if they take everything"></div>
+        <div class="discs" id="discBox">
+          <p class="hint">As many as you like — <b>only the biggest one an order reaches applies</b>, they never add up. The words under each one are what the picture says: ✎ to write your own (the discount stays the same).</p>
+          <div class="drows2" id="discRows"></div>
+          <button type="button" class="btn sm dashed" id="discAdd">＋ Add a discount</button>
         </div>
+        <div class="exbox" id="exBox"></div>
         <label class="switch">Show the total<input type="checkbox" id="showTot"></label>
         <div><label class="lbl">Total in</label><div class="seg" id="totSeg"><button data-u="coins">Coins</button><button data-u="rings">Rings</button><button data-u="blankets">Blankets</button></div></div>
         <label class="switch">Show ≈ rings<input type="checkbox" id="showR"></label>
@@ -1805,12 +1873,6 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
     <!-- ===== STYLE ===== -->
     <section class="panel" id="p-style">
       <div class="card fieldset">
-        <div class="ch"><h2>Post</h2></div>
-        <div class="seg" id="typeSeg"><button data-y="trade">Trade</button><button data-y="vente">Selling</button><button data-y="achat">Buying</button></div>
-        <div><label class="lbl">Profile name</label><input class="inp" data-k="name"></div>
-        <div class="two"><button class="btn" id="dupP">Duplicate</button><button class="btn danger" id="delP">Delete</button></div>
-      </div>
-      <div class="card fieldset">
         <div class="ch"><h2>Paper</h2></div>
         <div class="themes" id="themes"></div>
       </div>
@@ -1820,27 +1882,15 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <div id="custBox" class="stack" hidden></div>
         <div><label class="lbl">Order</label><div class="seg" id="sortSeg"><button data-s="qty">Quantity</button><button data-s="price">Price</button></div></div>
       </div>
-      <div class="card fieldset">
-        <div class="ch"><h2>Texts</h2></div>
-        <div><label class="lbl">Title</label><input class="inp" data-k="title"></div>
-        <div class="two">
-          <div><label class="lbl">Username</label><input class="inp" data-k="user" placeholder="Your Discord name"></div>
-          <div><label class="lbl">Subtitle</label><input class="inp" data-k="kicker" placeholder="optional"></div>
-        </div>
-        <div class="two" id="titlesBox">
-          <div id="haveTitleF"><label class="lbl">“I have” heading</label><input class="inp" data-k="haveTitle"></div>
-          <div><label class="lbl">List heading</label><input class="inp" data-k="wantTitle"></div>
-        </div>
-        <div><label class="lbl">Stamp</label>
-          <input class="inp" data-k="cta" placeholder="e.g. Mix accepted"></div>
-        <div><label class="lbl">Footer</label><input class="inp" data-k="sub" placeholder="optional"></div>
-      </div>
-      <div class="card fieldset">
+      <div class="card fieldset bkcard">
         <div class="ch"><h2>Backup</h2></div>
-        <div class="two"><button class="btn" id="bkOut">Export</button><label class="btn filebtn">Import<input type="file" id="bkIn" accept=".json,application/json"></label></div>
+        <p class="hint">Everything in one file: your posts and their looks, History, inventory (all your farms), deals, regulars and your own pictures. Open it on another phone or on a computer with <b>Import</b> — nothing to retype.</p>
+        <button class="btn pri full" id="bkOut">⬆️ Export everything</button>
+        <label class="btn full filebtn">⬇️ Import a backup file<input type="file" id="bkIn" accept=".json,application/json"></label>
+        <p class="hint" id="bkWhat"></p>
         <div class="two"><button class="btn" id="bkCopy" title="Everything, copied: paste it in the app or on another browser">📋 Copy all</button><button class="btn" id="bkPaste" title="Paste what “Copy all” copied">📋 Paste</button></div>
+        <small class="hint">The same through the clipboard — e.g. from Safari to the app on your home screen.</small>
         <button class="btn" id="picPack" title="The game pictures on your own site, for networks where the wiki is blocked">🖼️ Pictures for your site</button>
-        <button class="btn dashed" id="resetP">Reset this post</button>
       </div>
     </section>
   </div>
@@ -1853,7 +1903,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
-      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
+      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvTot" role="switch"><span>Total</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
       <div class="pv-actions">
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
@@ -1866,10 +1916,17 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
           <div><label class="lbl">Title</label><input class="inp" data-k="title" placeholder="e.g. Shop open"></div>
           <div class="two">
             <div><label class="lbl">Your name</label><input class="inp" data-k="user" placeholder="Discord name"></div>
-            <div><label class="lbl">Stamp</label><input class="inp" data-k="cta" placeholder="e.g. Mix accepted"></div>
+            <div><label class="lbl">Subtitle</label><input class="inp" data-k="kicker" placeholder="optional"></div>
+          </div>
+          <div class="two">
+            <div><label class="lbl">Big line</label><input class="inp" data-k="cta" placeholder="e.g. DM to buy"></div>
+            <div><label class="lbl">Footer</label><input class="inp" data-k="sub" placeholder="optional"></div>
           </div>
           <div><label class="lbl">Notes</label><textarea class="ta" data-k="details" rows="2" placeholder="One line per point"></textarea></div>
-          <div><label class="lbl">Footer</label><input class="inp" data-k="sub" placeholder="optional"></div>
+          <div class="two" id="titlesBox">
+            <div id="haveTitleF"><label class="lbl">“I have” heading</label><input class="inp" data-k="haveTitle"></div>
+            <div><label class="lbl">List heading</label><input class="inp" data-k="wantTitle"></div>
+          </div>
         </div>
       </details>
     </div>
@@ -3231,6 +3288,16 @@ function nrLine(raw, type) {
   if (pctAt) { at = nrNum(pctAt[2]); unit = "pct"; }
   if (!at && /full\s+(?:quantity|amount|stock)|everything\s+at\s+once|all\s+(?:of\s+it|at\s+once)|the\s+whole\s+(?:quantity|stock|lot)|toute?\s+la\s+(?:quantit[eé]|totalit[eé])|tout\s+(?:le\s+stock|d'un\s+coup)|la\s+totalit[eé]|en\s+entier/.test(s)) { at = 100; unit = "pct"; }
   const OFF = /\boff\b|discount|remise|r[eé]duc|rabais|cheaper|less|moins|promo|sale\b|soldes?|saving|[eé]conomi/, ON = /bonus|extra|more\s+(?:coins|money|per)|en\s+plus|suppl[eé]ment|major|top\s*up|pay\s+(?:you\s+)?more|je\s+paie\s+plus|\bplus\s+cher/;
+  // "Only partials of 20+", "partials 20+ only", "min 20 per item": the smallest quantity of one item an order can take
+  if (!pcts.length && !X.length && /\bpartials?\b|\bpartiel|\bper\s+item\b|\beach\s+item\b|\bpar\s+(?:article|objet|item|produit)\b/.test(s) && !/\bno\s+partials?\b|\bpas\s+de\s+partiel/.test(s)) {
+    const m = s.match(/(\d+)\s*\+/) || s.match(/(?:min(?:imum)?\.?|at\s+least|from|of|de|d[eè]s|[aà]\s+partir\s+de|over|above|plus\s+de)\s*(\d+)/) || s.match(/\b(\d+)\b/);
+    if (m && +m[1] > 1 && +m[1] < 1e5) return { kind: "part", n: +m[1], keep: 1 };
+  }
+  // items left out of the discount / bonus: "Bulk doesn't apply to diamond rings", "no discount on rings", "−10% (except rings)"
+  const NEG = s.match(/\b(?:doesn'?t|does\s+not|don'?t|do\s+not|won'?t|isn'?t|aren'?t|not|no|never|except(?:\s+for)?|excluding|excluded|exclus?|sauf|hors|pas)\b/);
+  const ex = type !== "trade" && NEG ? nrItems(/exclu/.test(NEG[0]) ? s.slice(0, NEG.index) : s.slice(NEG.index + NEG[0].length)) : [];
+  const exO = o => (o && ex.length ? Object.assign(o, { ex }) : o);
+  if (ex.length && !pcts.length && !X.length && /bulk|bonus|discount|remise|promo|r[eé]duc|rabais|\bdeals?\b|\boffers?\b|\bsale\b|\bprices?\b|\bprix\b/.test(s)) return { kind: "ex", ex, keep: 1 };
   if (type === "trade") {
     const r = pair(R); if (!r || !at) return null;
     return { kind: "ratio", ratio: [r.nw.a, r.nw.b], old: r.old ? [r.old.a, r.old.b] : null, at, unit: unit === "pct" ? "" : unit };
@@ -3245,16 +3312,83 @@ function nrLine(raw, type) {
   const takeAll = (!at || (unit === "pct" && !pctAt)) && ALLW.test(s);   // ("the whole stock" also reads as "the full quantity" for a buying post)
   if (type === "vente") {
     if (sign === "+" || (!sign && ON.test(s) && !OFF.test(s))) return null;
-    if (takeAll) return { kind: "disc", pct, at: 0, unit: "all" };
+    if (takeAll) return exO({ kind: "disc", pct, at: 0, unit: "all" });
     if (!sign && !OFF.test(s) && !at) return null;              // a bare "10%" with nothing else isn't a deal
-    return { kind: "disc", pct, at: unit === "pct" ? 0 : at, unit: unit === "coins" ? "coins" : "items" };
+    return exO({ kind: "disc", pct, at: unit === "pct" ? 0 : at, unit: unit === "coins" ? "coins" : "items" });
   }
   if (type === "achat") {
     if (sign === "-" || (!sign && OFF.test(s) && !ON.test(s))) return null;
     if (!sign && !ON.test(s) && !at) return null;
-    return { kind: "bonus", pct, at: at || 1, unit: unit === "pct" ? "pct" : "items" };
+    return exO({ kind: "bonus", pct, at: at || 1, unit: unit === "pct" ? "pct" : "items" });
   }
   return null;
+}
+/** The items a bit of text names ("diamond rings, BEM sets and blankets"): the longest names first, plurals and the usual short names too. */
+let NR_IX = null;
+function nrItems(s) {
+  if (!NR_IX || NR_IX.n !== CAT.list.length) {
+    const m = new Map(), put = (k, id) => { k = norm(k).replace(/[^a-z0-9]+/g, " ").trim(); if (k && !m.has(k)) m.set(k, id); };
+    CAT.list.forEach(p => { if (!p.custom) put(p.en, p.id); });
+    [["rings", "diamond-ring"], ["ring", "diamond-ring"], ["dr", "diamond-ring"], ["drs", "diamond-ring"], ["diamonds rings", "diamond-ring"], ["blankets", "blanket"],
+      ["bem", "bem-set"], ["bems", "bem-set"], ["sem", "sem-set"], ["sems", "sem-set"], ["lem", "lem-set"], ["tem", "tem-set"], ["tools", "tool-set"], ["tool", "tool-set"]].forEach(([k, id]) => { if (CAT.byId[id]) put(k, id); });
+    NR_IX = { n: CAT.list.length, m };
+  }
+  const m = NR_IX.m, w = norm(s).split(/[^a-z0-9]+/).filter(Boolean), out = [];
+  for (let i = 0; i < w.length;) {
+    let hit = null, len = 0;
+    for (let n = Math.min(4, w.length - i); n >= 1 && !hit; n--) {
+      const ph = w.slice(i, i + n).join(" ");
+      for (const c of [ph, ph.replace(/ies$/, "y"), ph.replace(/(?:ch|sh|x|s)es$/, m2 => m2.slice(0, -2)), ph.replace(/s$/, ""), ph.replace(/ sets?$/, "")]) if (m.has(c)) { hit = m.get(c); len = n; break; }
+    }
+    if (hit) { if (!out.includes(hit)) out.push(hit); i += len; } else i++;
+  }
+  return out;
+}
+/* ---------- selling posts: discounts — as many as you like, the biggest one an order reaches applies (never added) ---------- */
+/** Each one: { pct, at, u } — u "" on everything · "items" from `at` items in one order · "coins" on orders of `at`+ coins ·
+    "all" if they take everything. auto: set from the notes (they follow the notes: a line deleted removes it). */
+const DISC_U = ["", "items", "coins", "all"];
+const discSig = t => fmtR(t.pct) + "|" + (t.u || "always") + "|" + (t.u === "items" || t.u === "coins" ? fmtR(t.at) : 0);
+function discTiers(p) {
+  p = p || st; if (!p || p.type !== "vente") return [];
+  const L = (Array.isArray(p.discs) ? p.discs : []).filter(isObj).map(t => ({ pct: num(t.pct), at: num(t.at), u: DISC_U.includes(t.u) ? t.u : "", auto: !!t.auto, src: t }));
+  // (a post from before: its one discount in disc / discAt / discAtU)
+  if (num(p.disc) > 0) { const all = p.discAtU === "all", at = num(p.discAt); L.unshift({ pct: num(p.disc), at: all ? 0 : at, u: all ? "all" : at > 0 ? (p.discAtU === "coins" ? "coins" : "items") : "", old: true, src: null }); }
+  const seen = new Set(), rank = { "": 0, items: 1, coins: 2, all: 3 }, out = [];
+  L.forEach(t => { t.pct = Math.min(99, Math.max(0, t.pct)); if (t.u !== "items" && t.u !== "coins") t.at = 0;
+    if (!(t.pct > 0) || ((t.u === "items" || t.u === "coins") && !(t.at > 0))) return; const k = discSig(t); if (seen.has(k)) return; seen.add(k); out.push(t); });
+  return out.sort((a, b) => rank[a.u] - rank[b.u] || a.at - b.at || a.pct - b.pct);
+}
+/** What a discount says on the picture and in replies: your own words if you wrote some, else what it is. */
+const discAuto = t => t.u === "all" ? "if you take everything" : t.u === "coins" ? "on orders of " + fmt(t.at) + "+ coins" : t.u === "items" ? "from " + fmt(t.at) + " items in one order" : "on everything";
+function discText(t, p) {
+  p = p || st; const own = t.src && typeof t.src.lbl === "string" ? t.src.lbl.trim() : "", L = isObj(p.discLbl) ? p.discLbl : null, kept = L && typeof L[discSig(t)] === "string" ? L[discSig(t)].trim() : "";
+  return own || kept || discAuto(t);
+}
+const discLine = (t, p) => "−" + fmtR(t.pct) + "%  ·  " + discText(t, p);
+/** The biggest discount an order reaches: n items, worth `coins`, taking everything or not. */
+function discFor(n, coins, all, p) {
+  let best = null;
+  discTiers(p).forEach(t => { const hit = t.u === "" || (t.u === "items" && n >= t.at) || (t.u === "coins" && coins >= t.at - 1e-9) || (t.u === "all" && all); if (hit && (!best || t.pct > best.pct)) best = t; });
+  return best;
+}
+/** Items the discounts and the bulk bonus leave out ("Bulk doesn't apply to diamond rings"): set by hand + read in the notes. */
+const discEx = p => { p = p || st; return new Set([...(Array.isArray(p.discEx) ? p.discEx : []), ...(Array.isArray(p.discExA) ? p.discExA : [])].filter(Boolean)); };
+const isEx = (w, p) => !!(w && w.ref && discEx(p).has(w.ref));
+const exNames = p => [...discEx(p)].map(id => (CAT.byId[id] || {}).en || id).join(", ");
+/** "No discount on Diamond Ring": with the deals on the picture, unless a note line already says it (it stays in the notes). */
+function exLine(p) {
+  p = p || st; if (!discEx(p).size) return "";
+  if (noteRulesOf(p.details, p.type).some(r => r.kind === "ex")) return "";
+  return (p.type === "achat" ? "No bonus on " : "No discount on ") + exNames(p);
+}
+/** Partial orders: the smallest quantity of one item ("Only partials of 20+"); 0 = any. */
+const minPart = p => { p = p || st; return Math.max(0, Math.round(num(p.minPart) || num(p.minPartA) || 0)); };
+/** Buying posts: the words of a bulk tier on the picture (yours, or what it is). */
+const bulkSig = t => "b|" + fmtR(t.pct) + "|" + t.mode + "|" + fmtR(t.at);
+function bulkText(t, p) {
+  p = p || st; const own = t.src && typeof t.src.lbl === "string" ? t.src.lbl.trim() : "", L = isObj(p.discLbl) ? p.discLbl : null, kept = L && typeof L[bulkSig(t)] === "string" ? L[bulkSig(t)].trim() : "";
+  return own || kept || bulkTxt(t);
 }
 const noteRulesOf = (text, type) => String(text || "").split("\n").map((l, i) => { const r = l.trim() ? nrLine(l, type) : null; return r ? Object.assign(r, { li: i, line: l.trim() }) : null; }).filter(Boolean);
 /** Which ratio group a "40:89 instead of 45:89" note is about, and in which order its numbers are (as shown: get : give). */
@@ -3278,10 +3412,12 @@ function applyNoteRules() {
   if (!st) return [];
   const R = noteRulesOf(st.details, st.type);
   if (st.type === "vente") {
-    const r = R.filter(x => x.kind === "disc").pop();
-    if (r) { if (!st.discAuto) st._discMan = { disc: st.disc || "", discAt: st.discAt || "", discAtU: st.discAtU || "" };
-      st.disc = String(r.pct); st.discAt = r.at ? String(r.at) : ""; st.discAtU = r.unit === "coins" ? "coins" : r.unit === "all" ? "all" : ""; st.discAuto = 1; r.ok = 1; }
-    else if (st.discAuto) { const m = st._discMan || {}; st.disc = m.disc || ""; st.discAt = m.discAt || ""; st.discAtU = m.discAtU || ""; delete st.discAuto; delete st._discMan; }
+    // every discount line of the notes is one discount of the list (the ones set by hand stay)
+    const D = R.filter(x => x.kind === "disc").slice(0, 8);
+    st.discs = (Array.isArray(st.discs) ? st.discs : []).filter(t => isObj(t) && !t.auto).concat(D.map(r => ({ pct: String(r.pct), at: r.at ? String(r.at) : "", u: r.unit === "all" ? "all" : r.unit === "coins" ? "coins" : r.at ? "items" : "", auto: 1 })));
+    D.forEach(r => { r.ok = 1; });
+    // (from before: one discount written in the fields from the notes — the list has it now)
+    if (st.discAuto) { const m = st._discMan || {}; st.disc = m.disc || ""; st.discAt = m.discAt || ""; st.discAtU = m.discAtU || ""; delete st.discAuto; delete st._discMan; }
   } else if (st.type === "achat") {
     const L = R.filter(x => x.kind === "bonus").slice(0, 4);
     st.bulk = (st.bulk || []).filter(t => !t.auto).concat(L.map(r => ({ mode: r.unit === "pct" ? "pct" : "order", at: String(r.at), pct: String(r.pct), auto: 1 })));
@@ -3293,8 +3429,13 @@ function applyNoteRules() {
       if (tg.g.items.some(w => num(w.bat) > 0 && !w.bauto)) return;                 // a bulk ratio set by hand stays
       tg.g.items.forEach(w => { w.bat = String(r.at); w.bra = String(tg.ra); w.brb = String(tg.rb); w.bauto = 1; }); r.ok = 1; r.g = tg.g; r.tr = tg; });
   }
+  // every post but trades: the items left out of the discount / bonus, and the smallest partial order
+  if (st.type !== "trade") { const X = [...new Set(R.flatMap(r => r.ex || []))]; if (X.length) st.discExA = X; else delete st.discExA; R.forEach(r => { if (r.kind === "ex") r.ok = 1; }); }
+  else delete st.discExA;
+  const PT = R.filter(r => r.kind === "part").pop(); if (PT) { st.minPartA = PT.n; PT.ok = 1; } else delete st.minPartA;
   const ok = R.filter(r => r.ok);
-  st.nrHide = ok.map(r => r.line);
+  // a deal shown in its own place leaves the notes; a rule for buyers (partials, items left out) stays written in them
+  st.nrHide = ok.filter(r => !r.keep).map(r => r.line);
   if (!st.nrHide.length) delete st.nrHide;
   return ok;
 }
@@ -3309,23 +3450,26 @@ const discAtTxt = T => T.catU === "all" ? "if you take everything" : T.catU === 
 /** Under the notes: what was understood (and set up). */
 function renderNoteRules() {
   const box = $("#nrBox"); if (!box) return; box.textContent = "";
-  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line));
+  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line) || r.kind === "part" || (r.kind === "ex" && st.type !== "trade"));
   if (st.type === "trade") { const G = ratioGroups(st.wants).filter(g => !g.none && num(g.ra) > 0 && num(g.rb) > 0);
     R.forEach(r => { const tg = nrTarget(G, r); if (tg) { r.tr = tg; r.g = tg.g; } }); }
   if (!R.length) { box.hidden = true; return; }
   box.hidden = false;
+  const nms = L => L.map(id => (CAT.byId[id] || {}).en || id).join(", ");
   box.append(h("span", { class: "nrh" }, "✓ Set up from your notes"), ...R.map(r => h("span", { class: "nrc" },
+    r.kind === "part" ? "Partial orders: " + fmt(r.n) + "+ of an item" : r.kind === "ex" ? (st.type === "achat" ? "No bulk bonus on " : "No discount on ") + nms(r.ex) :
     r.kind === "disc" ? "−" + fmtR(r.pct) + "% " + (r.unit === "all" ? "if they take everything" : r.at ? (r.unit === "coins" ? "on orders of " + fmt(r.at) + "+ coins" : "from " + fmt(r.at) + " items") : "on everything")
     : r.kind === "bonus" ? "+" + fmtR(r.pct) + "% " + (r.unit === "pct" ? (r.at >= 100 ? "for the full quantity" : "for " + fmtR(r.at) + "% of an item") : r.at > 1 ? "from " + fmt(r.at) + " items" : "on everything")
-    : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""))),
-    h("small", { class: "hint" }, "Shown on the picture as a deal (not repeated in the notes). Delete the line to remove it."));
+    : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""),
+    r.ex && r.kind !== "ex" ? " · not on " + nms(r.ex) : "")),
+    h("small", { class: "hint" }, "Deals show on the picture in their own place (not repeated in the notes); partials and items left out stay written in the notes. Delete a line to remove what it set."));
 }
 let nrT = 0;
 const scheduleNoteRules = () => { clearTimeout(nrT); nrT = setTimeout(() => { applyNoteRules(); st.nrSrc = st.details || ""; renderNoteRules(); renderDeals(); if (st.type === "trade") renderLists(); renderSummary(); changed(); }, 350); };
 function bulkTiers(p) {
   p = p || st;
   if (!p || p.type !== "achat" || !Array.isArray(p.bulk)) return [];
-  return p.bulk.map(t => { const mode = t.mode === "qty" || t.mode === "order" ? "order" : "pct"; return { mode, at: mode === "pct" ? Math.min(100, num(t.at)) : num(t.at), pct: num(t.pct) }; })
+  return p.bulk.map(t => { const mode = t.mode === "qty" || t.mode === "order" ? "order" : "pct"; return { mode, at: mode === "pct" ? Math.min(100, num(t.at)) : num(t.at), pct: num(t.pct), src: t }; })
     .filter(t => t.at > 0 && t.pct > 0).sort((a, b) => a.pct - b.pct || a.at - b.at);
 }
 /** Tier modes — what "sold in one go" counts: % of an item's quantity, or a number of items (all items of the order together). */
@@ -3430,7 +3574,7 @@ function mkItem(ref, extra) {
 }
 const frName = p => { const f = (p.fr || "").split("~")[0].trim(); return f ? f.charAt(0).toUpperCase() + f.slice(1) : p.en; };
 function defaults(type) {
-  const base = { rv2: 1, defRa: "1", defRb: "", type, theme: { trade: "grange", vente: "verger", achat: "lagon" }[type], layout: "auto", sort: "manual", showTotal: true, totUnit: "coins", showR: true, showB: true, v15: 1, bulk: [], disc: "", discLabel: "", details: "", user: "", have: [], wants: [], ctaE: "", ctaRef: null, haveTitle: "I have", kicker: "", sub: "" };
+  const base = { rv2: 1, defRa: "1", defRb: "", type, theme: { trade: "grange", vente: "verger", achat: "lagon" }[type], layout: "auto", sort: "manual", showTotal: true, totUnit: "coins", showR: true, showB: true, v15: 1, v16: 1, bulk: [], discs: [], disc: "", discLabel: "", details: "", user: "", have: [], wants: [], ctaE: "", ctaRef: null, haveTitle: "I have", kicker: "", sub: "" };
   if (type === "vente") return { ...base, title: "Shop open", wantTitle: "Available now", cta: "DM to buy",
     wants: [] };
   if (type === "achat") return { ...base, title: "Wanted", wantTitle: "Looking for", cta: "Sell me yours",
@@ -3460,6 +3604,15 @@ function normProfile(p) {
   const d = defaults(p.type);
   if (!p.v8) { if (p.layout === "list") p.layout = "auto"; p.v8 = 1; }
   if (!Array.isArray(p.bulk)) p.bulk = [];
+  if (!Array.isArray(p.discs)) p.discs = [];
+  // v16: one discount (disc / discAt / discAtU) → a list of discounts. One set from the notes comes back from the notes.
+  if (!p.v16) {
+    if (p.discAuto) { const m = p._discMan || {}; p.disc = m.disc || ""; p.discAt = m.discAt || ""; p.discAtU = m.discAtU || ""; delete p.discAuto; delete p._discMan; delete p.nrSrc; }
+    if (num(p.disc) > 0) { const all = p.discAtU === "all", at = num(p.discAt), t = { pct: String(num(p.disc)), at: all || !(at > 0) ? "" : String(at), u: all ? "all" : at > 0 ? (p.discAtU === "coins" ? "coins" : "items") : "" };
+      if ((p.discLabel || "").trim()) t.lbl = p.discLabel.trim() + (t.u ? " (" + discAuto({ pct: num(t.pct), at: num(t.at), u: t.u }) + ")" : "");
+      p.discs.unshift(t); }
+    p.disc = ""; p.discAt = ""; p.discAtU = ""; p.discLabel = ""; p.v16 = 1;
+  }
   // game items always show their real name and picture
   [...(p.have || []), ...(p.wants || [])].forEach(w => { const g = w && w.ref && CAT.byId[w.ref]; if (g) { w.name = g.en; w.img = ""; } });
   // v15: "Total in" = main currency (coins / rings / blankets) + ≈ rings / ≈ blankets switches
@@ -3527,7 +3680,7 @@ function histClean(a) { return (Array.isArray(a) ? a : []).filter(isObj).map(e =
 function dealsClean(a) { return (Array.isArray(a) ? a : []).filter(d => isObj(d) && isObj(d.e) && ["trade", "vente", "achat"].includes(d.e.type)).map(d => { if (!Array.isArray(d.e.lines)) d.e.lines = []; d.e.lines = d.e.lines.filter(isObj); if (d.daily && !Array.isArray(d.daily.log)) d.daily.log = []; return d; }); }
 HIST = histClean(HIST);
 const saveHist = () => { if (HIST.length > 1000) HIST.length = 1000; store.set("hd5_hist", HIST); };
-function changed() { scheduleDraw(); saveSoon(); renderSummary(); }
+function changed() { if (st) st.mt = Date.now(); scheduleDraw(); saveSoon(); renderSummary(); }
 function pushRecent(id) { if (!id) return; SETTINGS.recent = [id, ...(SETTINGS.recent || []).filter(x => x !== id)].slice(0, 18); saveSettings(); }
 
 /* =====================================================================
@@ -3654,7 +3807,7 @@ const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen",
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot"];
+const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ"];
 /* groups (same price, same ratio) each in its own colour: the 1st in the price colour, then these */
 const BT_GCOLS = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a", "#c2416f", "#8a5a32"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
@@ -3745,9 +3898,9 @@ const btLook = () => {
     if (lb != null && band !== "light") { const ink = T0.dark ? "#16130f" : T0.ink; const lk = L(ink); if (lk != null && con(lb, lk) > con(lb, 1) * 1.15) T.bandFg = ink; } }
   T.bandLine = band === "light"; T.r = (BT_SHAPES[st.bShape] || BT_SHAPES.round).r; T.bgp = BT_BGS[st.bBg] ? st.bBg : "plain";
   T.qty = st.bQty || "big"; T.price = st.bPrice || "band"; T.names = !!st.bNames; T.lift = st.bShadow === "lift";
-  T.tile = BT_TILES[st.bTile] ? st.bTile : "card"; T.pic = st.bPic === "big" ? 1.12 : st.bPic === "small" ? .78 : 1;
-  T.titleC = st.bTitleC === "accent" ? T0.acc : T0.ink; T.bigPic = st.bPic === "big"; T.border = st.bBorder || ""; T.cta = st.bCta || "text"; T.space = st.bSpace || "";
-  T.frame = st.bFrame || "none"; T.head = st.bHead || "plain"; T.emoji = st.bEmoji || ""; T.cols = Math.max(0, Math.min(6, +st.bCols || 0));
+  T.tile = BT_TILES[st.bTile] ? st.bTile : "card"; T.pic = +st.bPicZ > 0 ? Math.max(.6, Math.min(1.35, +st.bPicZ)) : st.bPic === "big" ? 1.12 : st.bPic === "small" ? .78 : 1;
+  T.titleC = st.bTitleC === "accent" ? T0.acc : T0.ink; T.bigPic = T.pic >= 1.1; T.border = st.bBorder || ""; T.cta = st.bCta || "text"; T.space = st.bSpace || "";
+  T.frame = st.bFrame || "none"; T.head = st.bHead || "plain"; T.emoji = st.bEmoji || ""; T.cols = Math.max(0, Math.min(10, +st.bCols || 0));
   return T;
 };
 /** white or dark text on a colour: whichever stands out more */
@@ -4156,7 +4309,7 @@ function drawBeta0() {
   T.gap = G;
   const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? picNotes(trade && !(G0 => G0.length <= 4 && wants.length >= G0.length * 2 && !G0.some(g => g.none && G0.length > 1))(ratioGroups(wants))) : "", sub = lastPg ? (st.sub || "").trim() : "", title = (st.title || "").trim(), kick = (st.kicker || "").trim();
   const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
-  const BT = trade || !lastPg ? [] : bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkTxt(t)).concat(TT.cdisc ? ["−" + fmtR(TT.cdisc) + "%  ·  " + discAtTxt(TT)] : []);
+  const BT = trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((TT.cond || []).map(t => discLine(t))));
   const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
@@ -4169,7 +4322,7 @@ function drawBeta0() {
   // columns: the fewest that keep the picture at most ~1.55× taller than wide (Discord shows it whole while scrolling)
   const rowsOf = c => GR.reduce((a, g) => a + Math.ceil(g.items.length / c), 0);
   const est = c => {
-    const Wc = c * S + (c - 1) * G + 2 * M, Uc = st.bWide ? S * 1.25 : Math.max(Math.min(S, (Wc - 2 * M) / 2.9), Wc * .17) * 1.07;
+    const Wc = c * S + (c - 1) * G + 2 * M, Uc = Math.max(Math.min(S, (Wc - 2 * M) / 2.9), Wc * .17) * 1.07;
     let Hc = M + (title ? Uc * .36 : 0) + (kick ? Uc * .14 : 0) + Uc * .3 + (have.length ? Uc * .3 + Math.ceil(have.length / c) * (S + G) : 0) + (trade ? Uc * .3 : 0);
     Hc += rowsOf(c) * (S + G) + (grouped ? GR.length * Uc * .3 : 0);
     Hc += (cta ? Uc * .6 : 0) + (!trade && TT.sub > 0 ? Uc * .42 : 0) + BT.length * Uc * .2 + (notes ? Math.min(12, notes.split("\n").length) * Uc * .19 + Uc * .14 : 0) + Uc * .22 + M;
@@ -4180,23 +4333,80 @@ function drawBeta0() {
   // (at most 4 side by side unless the list is long: Discord shrinks the picture to the phone's width, and at 5 the
   //  numbers come out tiny)
   const cMax = (PG.n > 1 ? PG.max : wants.length) > 24 || have.length > 24 ? 6 : 4;
-  if (st.bWide) { for (; C < 16; C++) { const e = est(C); if (e.Hc / e.Wc <= .62 || C >= most) break; } }   // Design → Squares → Wide
-  else for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.75 || C >= most) break; }
-  // no lonely square on the last row: one more column if the picture doesn't get too flat
-  if (!grouped && !st.bWide && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
-  if (T.cols) C = Math.max(1, Math.min(T.cols, most));   // (older posts: a fixed number of columns)
-  // Design → Squares → Size: smaller / bigger squares than the automatic choice
-  else if (st.bSize) C = Math.max(Math.min(2, most), Math.min(most, C + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0)));
-  // few items: bigger squares, so the picture is never small (Discord doesn't enlarge it)
-  S = Math.max(300, Math.floor(((st.bSpace === "airy" ? 1080 : 1040) - 2 * M - (C - 1) * G) / C));
-  const W = C * S + (C - 1) * G + 2 * M, IW = W - 2 * M;
-  // text unit: follows the squares; on a wide picture it grows with the width, so the text stays readable once Discord shrinks it
-  // (wide: the text follows the squares, not the width — else the title and the total eat half the picture)
-  const U = st.bWide && C > 4 ? S * 1.25 : Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
-  // the bottom (call to action, total, notes, the site's address): sized on the picture's width too — a picture with many
-  // columns is shrunk a lot by Discord, and these texts followed the squares down to unreadable
-  const UB = Math.max(U, W * (st.bWide ? .1 : .2));
+  const wide = !!st.bWide;
   const fit = (t, f, s0, max, min) => { let z = s0; font(f, z); while (t && ctx.measureText(t).width > max && z > min) { z -= 1; font(f, z); } return z; };
+  // the bottom — big line, total, deals, notes, footer — measured for a width: under the squares, or (wide) in its own column
+  const ctaZ = Math.max(.5, Math.min(1.8, +st.bCtaZ || 1));   // Design → Bottom → size of the big line
+  const bm = (UB, BW) => {
+    const ctaK = T.cta, ctaS = cta ? fit(cta, "800", (ctaK === "button" ? UB * .3 : ctaK === "stamp" ? UB * .3 : UB * .39) * ctaZ, ctaK === "text" ? BW : BW * .78, UB * .15 * Math.min(1, ctaZ)) : 0;
+    const parts = [cta ? UB * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12) : 0];
+    const showTot = !trade && lastPg && st.showTotal !== false && TT.sub > 0, totS = UB * .16;
+    const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
+    const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, BW * .9, UB * .13), tot2 = UB * .145, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
+    // one panel: the total, what it is in rings and blankets, and the bulk bonus
+    const bS = UB * .155, pp = UB * .1;   // the deal lines (bulk bonus, discount from N items): read at a glance
+    // Design → Total: a card (default), a till receipt, a ticket, or a full-width bar
+    const TK = ["receipt", "ticket", "bar"].includes(st.bTot) ? st.bTot : "card", labS = UB * .1, lab = TK !== "card" && showTot ? labS * 1.9 : 0;
+    const panH = lab + (showTot ? totH + (TT.disc || TT.allD ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
+    parts.push(panH ? UB * .16 + panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0) : 0);
+    // notes: one line each, the same bullet for all
+    const nS = UB * .16, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, BW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
+    parts.push(nl.length ? UB * .16 + nl.length * nS * 1.38 : 0, sub ? UB * .05 + nS * 1.4 : 0);
+    return { ctaK, ctaS, showTot, totS, sec2, tot1, tot2, totH, bS, pp, TK, labS, lab, panH, nS, nl, parts, h: parts.reduce((x, y) => x + y, 0) };
+  };
+  let W, IW, U, UB, BW, Ch = 0, GUT = 0, side = false, B0 = null;
+  if (!wide) {
+    for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= 1.75 || C >= most) break; }
+    // no lonely square on the last row: one more column if the picture doesn't get too flat
+    if (!grouped && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
+    if (T.cols) C = Math.max(1, Math.min(T.cols, most));   // Design → Squares → Per row (and older posts' fixed columns)
+    // Design → Squares → Size: smaller / bigger squares than the automatic choice
+    else if (st.bSize) C = Math.max(Math.min(2, most), Math.min(most, C + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0)));
+    // few items: bigger squares, so the picture is never small (Discord doesn't enlarge it)
+    S = Math.max(300, Math.floor(((st.bSpace === "airy" ? 1080 : 1040) - 2 * M - (C - 1) * G) / C));
+    W = C * S + (C - 1) * G + 2 * M; IW = W - 2 * M;
+    // text unit: follows the squares; on a wide picture it grows with the width, so the text stays readable once Discord shrinks it
+    U = Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
+    // the bottom (call to action, total, notes, the site's address): sized on the picture's width too — a picture with many
+    // columns is shrunk a lot by Discord, and these texts followed the squares down to unreadable
+    UB = Math.max(U, W * .2); BW = IW;
+  } else {
+    // Wide (Design → Wide): a picture for a screen held sideways, about 16:9 — the squares on the left, the rest (big line,
+    // total, deals, notes) in a column on their right, a trade's "I have" and "I want" side by side. Same look, any style.
+    const mostW = Math.max(1, ...GR.map(g => g.items.length), PG.n > 1 ? PG.max : 0), mostH = Math.max(1, have.length);
+    const lay = (u, cFix) => {
+      const ub = u, bwS = Math.round(Math.max(u * 2.25, 700)), gut = Math.round(Math.max(M, u * .2)), b0 = bm(ub, bwS), sd = b0.h > 0;
+      const secH0 = u * .11 * 2.3, gHead0 = u * .165 * 2.3, pgHead0 = s => Math.max(u * .165 * 1.5, s * .32) * 2.05, bw = (c, s) => c * s + (c - 1) * G;
+      const wantH = (c, s) => (trade ? secH0 : 0) + GR.reduce((a, g) => a + (grouped ? (g.price ? pgHead0(s) : gHead0) : 0) + Math.ceil(g.items.length / c) * (s + G), 0) - G + (!wants.length ? s * .5 : 0);
+      const haveH = (c, s) => have.length ? secH0 + Math.ceil(have.length / c) * (s + G) - G : 0;
+      // "I have": the fewest columns that keep it no taller than "I want" (and the column beside)
+      const fitHave = (c, s) => { if (!have.length) return 0; for (let k = 1; k < mostH; k++) if (haveH(k, s) <= Math.max(wantH(c, s), sd ? b0.h : 0) + 1) return k; return mostH; };
+      const shape = (c, s) => { const ch = fitHave(c, s); return { ch, w: 2 * M + (ch ? bw(ch, s) + gut : 0) + bw(c, s) + (sd ? gut + bwS : 0), hh: M + u * .62 + Math.max(haveH(ch, s), wantH(c, s), sd ? b0.h : 0) + ub * .14 + Math.max(40, ub * .23) + M * .75 }; };
+      let c = cFix || 0, s = 300;
+      if (!c && T.cols) c = Math.max(1, Math.min(T.cols, mostW));
+      if (!c) {
+        // the columns giving the picture closest to 16:9 — no lonely square on a last row, no giant picture either
+        let best = null;
+        for (let k = 1; k <= Math.min(mostW, 12); k++) {
+          const e = shape(k, s), lonely = k > 2 && GR.some(g => g.items.length > k && g.items.length % k === 1) ? .18 : 0;
+          const sc = Math.abs(Math.log(e.hh / e.w / .56)) + lonely + Math.max(0, e.w - 3800) / 4000;
+          if (!best || sc < best.sc - 1e-9) best = { k, sc };
+        }
+        c = best.k;
+        if (st.bSize) c = Math.max(1, Math.min(mostW, c + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0)));
+      }
+      // few squares: bigger ones — as tall as the column beside them, and a picture never small
+      const grow = x => Math.max(haveH(fitHave(c, x), x), wantH(c, x)) <= (sd ? b0.h : 0) || shape(c, x).w < 1240;
+      while (s < 540 && grow(s + 20)) s += 20;
+      return { c, s, ch: fitHave(c, s), w: shape(c, s).w, bwS, gut, b0, sd };
+    };
+    // many columns: Discord shrinks the picture more → the texts a little bigger (then sized again with them)
+    let L = lay(300 * 1.07), k = 1 + Math.max(0, L.c + L.ch - 6) * .05;
+    if (k > 1) L = lay(300 * 1.07 * Math.min(1.5, k), L.c);
+    U = 300 * 1.07 * Math.min(1.5, k); UB = U; BW = L.bwS; GUT = L.gut; B0 = L.b0; side = L.sd;
+    C = L.c; S = L.s; Ch = L.ch; W = L.w; IW = W - 2 * M;
+  }
+  const B = bm(UB, BW), { ctaK, ctaS, showTot, totS, sec2, tot1, tot2, totH, bS, pp, TK, labS, lab, panH, nS, nl } = B;
 
   /* measure */
   const typeLabel = { trade: "TRADE", vente: "SELLING", achat: "BUYING" }[type];
@@ -4213,30 +4423,22 @@ function drawBeta0() {
     : head === "ribbon" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "underline" ? tS * 1.12 + U * .1 : tS * 1.12;
   let H = M + headH + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
   const secS = U * .11, secH = secS * 2.3;
-  if (have.length) H += secH + Math.ceil(have.length / C) * (S + G) + U * .06;
-  if (trade && (!grouped || !have.length)) H += secH;
-  else if (trade) H += secH;
   const gH = U * .165, gHead = gH * 2.3;
   // a price group's heading: big (the price is what you check first), each group in its own colour
-  const pgS = Math.max(gH * 1.5, S * (st.bWide && C > 6 ? .46 : .32)), pgHead = pgS * 2.05;
-  GR.forEach(g => { if (grouped) H += g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
-  H -= G;
-  if (!wants.length) H += S * .5;
-  const ctaK = T.cta, ctaS = cta ? fit(cta, "800", ctaK === "button" ? UB * .3 : ctaK === "stamp" ? UB * .3 : UB * .39, ctaK === "text" ? IW : IW * .78, UB * .15) : 0;
-  if (cta) H += UB * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12);
-  const showTot = !trade && lastPg && st.showTotal !== false && TT.sub > 0, totS = UB * .16;
-  const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
-  const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, IW * .9, UB * .13), tot2 = UB * .145, totPad = 0, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
-  // one panel: the total, what it is in rings and blankets, and the bulk bonus
-  const bS = UB * .155, pp = UB * .1;   // the deal lines (bulk bonus, discount from N items): read at a glance
-  // Design → Total: a card (default), a till receipt, a ticket, or a full-width bar
-  const TK = ["receipt", "ticket", "bar"].includes(st.bTot) ? st.bTot : "card", labS = UB * .1, lab = TK !== "card" && showTot ? labS * 1.9 : 0;
-  const panH = lab + (showTot ? totH + (TT.disc || TT.allD ? totS * 1.2 : 0) : 0) + (BT.length ? (showTot ? UB * .12 : 0) + BT.length * bS * 1.55 : 0);
-  if (panH) H += UB * .16 + panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0);
-  // notes: one line each, the same bullet for all
-  const nS = UB * .16, nl = notes ? notes.split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).flatMap(l => wrap(l, IW - nS * 1.2, "600", nS).map((x, i) => ({ t: x, b: i === 0 }))).slice(0, 12) : [];
-  if (nl.length) H += UB * .16 + nl.length * nS * 1.38;
-  if (sub) H += UB * .05 + nS * 1.4;
+  const pgS = Math.max(gH * 1.5, S * .32), pgHead = pgS * 2.05;
+  let bodyH = 0;
+  if (!wide) {
+    if (have.length) H += secH + Math.ceil(have.length / C) * (S + G) + U * .06;
+    if (trade) H += secH;
+    GR.forEach(g => { if (grouped) H += g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
+    H -= G;
+    if (!wants.length) H += S * .5;
+    B.parts.forEach(x => { if (x) H += x; });
+  } else {
+    const hv = have.length ? secH + Math.ceil(have.length / Ch) * (S + G) - G : 0;
+    const wt = (trade ? secH : 0) + GR.reduce((a, g) => a + (grouped ? (g.price ? pgHead : gHead) : 0) + Math.ceil(g.items.length / C) * (S + G), 0) - G + (!wants.length ? S * .5 : 0);
+    bodyH = Math.max(hv, wt, B.h); H += bodyH;
+  }
   const urlS = Math.max(40, UB * .23);
   H += UB * .14 + urlS + M * .75;
   H = Math.round(H); cvFit(W, H);
@@ -4287,15 +4489,19 @@ function drawBeta0() {
     if (user && !title) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right", maxW: IW - tw - pS * 3 });
     y += ph + U * .15;
   }
-  const grid = (list, kind, T2) => {
-    if (!BT_FIRST) BT_FIRST = { x: M, y, S, G };
-    list.forEach((w, i) => { const r = Math.floor(i / C), c = i % C; btTile(w, M + c * (S + G), y + r * (S + G), S, T2 || T, kind, i + r); });
-    y += Math.ceil(list.length / C) * (S + G);
+  let GX = M, GW = IW;   // the block of squares being drawn (wide: "I have", "I want" side by side)
+  const grid = (list, kind, T2, cols) => {
+    const cc = cols || C;
+    if (!BT_FIRST) BT_FIRST = { x: GX, y, S, G };
+    list.forEach((w, i) => { const r = Math.floor(i / cc), c = i % cc; btTile(w, GX + c * (S + G), y + r * (S + G), S, T2 || T, kind, i + r); });
+    y += Math.ceil(list.length / cc) * (S + G);
   };
-  const sec = t => { txt(t, M, y + secH * .45, { f: "800", s: secS, c: T.mut, sp: 3 }); y += secH; };
-  if (have.length) { sec("I HAVE"); grid(have, "have"); y += U * .06 - G; y += G; }
+  const sec = t => { txt(t, GX, y + secH * .45, { f: "800", s: secS, c: T.mut, sp: 3 }); y += secH; };
+  const yB = y;
+  if (wide) { GW = Ch * S + (Ch - 1) * G; if (have.length) { sec("I HAVE"); grid(have, "have", null, Ch); y = yB; GX = M + GW + GUT; } GW = C * S + (C - 1) * G; }
+  else if (have.length) { sec("I HAVE"); grid(have, "have"); y += U * .06 - G; y += G; }
   if (trade) sec("I WANT");
-  if (!wants.length) { txt("Add items in the Items tab", W / 2, y + S * .25, { f: "600", s: U * .12, c: T.mut, al: "center" }); y += S * .5; }
+  if (!wants.length) { txt("Add items in the Items tab", GX + GW / 2, y + S * .25, { f: "600", s: U * .12, c: T.mut, al: "center" }); y += S * .5; }
   GR.forEach(g => {
     if (grouped && g.price) {
       // the price once for the group ("4×MP each"), the squares under it without their own band
@@ -4303,13 +4509,13 @@ function drawBeta0() {
       // the 1st group in the price colour, the next ones in other strong colours: 4×MP and 8×MP told apart at a glance
       const gi = GR.indexOf(g), gc = btGroupColor(T, gi, btGroupKey(g, trade), GR.length), gf = gc === T.band ? T.bandFg : btFg(gc, T);
       const each = " each", tw = measure(t, "800", gS), ew = measure(each, "700", gS * .55), bw = tw + iw + ew + gS * 1.1, bh = gS * 1.6;
-      ctx.save(); rr(M, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gc === T.band && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+      ctx.save(); rr(GX, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gc === T.band && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
       // a rule in the group's colour across the rest of the width
-      ctx.fillStyle = gc; ctx.globalAlpha = .55; ctx.fillRect(M + bw + gS * .35, cy - gS * .05, IW - bw - gS * .35, Math.max(3, gS * .1)); ctx.restore();
-      let x = M + gS * .55; x += txt(t, x, cy + 1, { f: "800", s: gS, c: gf });
+      ctx.fillStyle = gc; ctx.globalAlpha = .55; ctx.fillRect(GX + bw + gS * .35, cy - gS * .05, GW - bw - gS * .35, Math.max(3, gS * .1)); ctx.restore();
+      let x = GX + gS * .55; x += txt(t, x, cy + 1, { f: "800", s: gS, c: gf });
       if (pr.unit === "coin") coin(x + iw * .5, cy, gS * .4); else if (pr.unit === "ring") ringIcon(x + iw * .5, cy, gS * .46); else if (pr.unit === "blanket") blanketIcon(x + iw * .5, cy, gS * .44);
       x += iw; ctx.save(); ctx.globalAlpha = .85; txt(each, x, cy + gS * .08, { f: "700", s: gS * .55, c: gf }); ctx.restore();
-      { const nt = plural(g.items.length, "item"), ns = gS * .5, nw = measure(nt, "700", ns), nx = W - M - nw - gS * .2;
+      { const nt = plural(g.items.length, "item"), ns = gS * .5, nw = measure(nt, "700", ns), nx = GX + GW - nw - gS * .2;
         ctx.save(); rr(nx - gS * .3, cy - ns * .85, nw + gS * .6, ns * 1.7, ns * .5); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore();
         txt(nt, nx, cy + 1, { f: "700", s: ns, c: T.mut }); }
       y += pgHead;
@@ -4317,13 +4523,13 @@ function drawBeta0() {
       // "60 : 89 [BEM]" once for the whole row(s), and the bigger deal ratio next to it
       const w0 = g.items[0], gi = giveItem(w0), parts = giveParts(gi).slice(0, 4), iz = gH * 1.5, cy = y + gHead * .45, gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), GR.length), gf = gc === T.band ? T.bandFg : btFg(gc, T);
       font("800", gH); const a = fmtRt(num(g.rb)), b = fmtRt(num(g.ra));
-      let x = M; ctx.save();
+      let x = GX; ctx.save();
       const bw = measure(a + " : " + b, "800", gH) + iz * (1 + (parts.length - 1) * .62) + gH * 1.6;
-      rr(M, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = gc; ctx.fill(); if (T.bandLine && gc === T.band) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); } ctx.restore();
+      rr(GX, cy - gH * .95, bw, gH * 1.9, gH * .32); ctx.fillStyle = gc; ctx.fill(); if (T.bandLine && gc === T.band) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); } ctx.restore();
       x += gH * .6; x += txt(a + " : " + b, x, cy + 1, { f: "800", s: gH, c: gf });
       parts.forEach((it, i) => icon(picState(it), it.e, x + gH * .3 + iz / 2 + i * iz * .62, cy, iz, 1));
-      let x2 = M + bw + gH * .5;
-      if (g.bulk) txt(fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + " → " + fmtR(num(g.bulk.rb)) + " : " + fmtR(num(g.bulk.ra)), x2, cy + 1, { f: "700", s: gH * .72, c: T.acc, maxW: W - M - x2 });
+      let x2 = GX + bw + gH * .5;
+      if (g.bulk) txt(fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + " → " + fmtR(num(g.bulk.rb)) + " : " + fmtR(num(g.bulk.ra)), x2, cy + 1, { f: "700", s: gH * .72, c: T.acc, maxW: GX + GW - x2 });
       y += gHead;
     }
     let T2 = null;
@@ -4332,26 +4538,28 @@ function drawBeta0() {
   });
   y -= G;
 
-  /* under the grid: the stamp, the total, bulk, notes */
+  /* under the grid: the stamp, the total, bulk, notes — wide: in their column on the right, in the middle of the squares' height */
+  const BX = wide ? W - M - BW : M, CX = BX + BW / 2, RX = BX + BW, yEnd = wide ? yB + bodyH : 0;
+  if (wide) y = yB + Math.max(0, (bodyH - B.h) / 2);
   if (cta && ctaK === "button") {
     // a big button in the accent colour
-    y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW, tw + ctaS * 2), bh = ctaS * 1.75, bx = W / 2 - bw / 2;
+    y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(BW, tw + ctaS * 2), bh = ctaS * 1.75, bx = CX - bw / 2;
     ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = ctaS * .4; ctx.shadowOffsetY = ctaS * .12; rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); ctx.restore();
-    txt(cta, W / 2, y + bh / 2 + 1, { f: "800", s: ctaS, c: btFg(T.acc, T), al: "center", maxW: bw - ctaS }); y += ctaS * 2;
+    txt(cta, CX, y + bh / 2 + 1, { f: "800", s: ctaS, c: btFg(T.acc, T), al: "center", maxW: bw - ctaS }); y += ctaS * 2;
   } else if (cta && ctaK === "stamp") {
     // a rubber stamp, tilted, outlined in the accent colour
-    y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(IW * .9, tw + ctaS * 1.4), bh = ctaS * 1.6, cx = W / 2, cy = y + ctaS;
+    y += UB * .16; const tw = measure(cta, "800", ctaS), bw = Math.min(BW * .9, tw + ctaS * 1.4), bh = ctaS * 1.6, cx = CX, cy = y + ctaS;
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.06); ctx.strokeStyle = T.acc; ctx.lineWidth = Math.max(5, ctaS * .1);
     rr(-bw / 2, -bh / 2, bw, bh, ctaS * .2); ctx.stroke(); ctx.lineWidth = Math.max(2, ctaS * .04); rr(-bw / 2 + ctaS * .14, -bh / 2 + ctaS * .14, bw - ctaS * .28, bh - ctaS * .28, ctaS * .14); ctx.stroke();
     txt(cta.toUpperCase(), 0, 1, { f: "800", s: ctaS * .92, c: T.acc, al: "center", maxW: bw - ctaS * .5, sp: 2 }); ctx.restore(); y += ctaS * 2.1;
-  } else if (cta) { y += UB * .16; txt(cta, W / 2, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
+  } else if (cta) { y += UB * .16; txt(cta, CX, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
   if (panH) {
     y += UB * .16;
     const PH = panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0);
     // the panel's colours: its own paper, so the texts are always readable on it
     let P = { ink: T.ink, mut: T.mut, acc: T.acc };
     if (TK === "receipt") {
-      const paper = "#fffdf6", tooth = UB * .045, x0 = M + IW * .04, x1 = W - M - IW * .04, n = Math.max(8, Math.round((x1 - x0) / (tooth * 2)));
+      const paper = "#fffdf6", tooth = UB * .045, x0 = BX + BW * .04, x1 = RX - BW * .04, n = Math.max(8, Math.round((x1 - x0) / (tooth * 2)));
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.25)"; ctx.shadowBlur = UB * .06; ctx.shadowOffsetY = UB * .02;
       ctx.beginPath(); ctx.moveTo(x0, y + tooth);
       for (let i = 0; i < n; i++) { const a = x0 + (x1 - x0) * i / n, b = x0 + (x1 - x0) * (i + .5) / n, c = x0 + (x1 - x0) * (i + 1) / n; ctx.lineTo(b, y); ctx.lineTo(c, y + tooth); }
@@ -4362,27 +4570,27 @@ function drawBeta0() {
     } else if (TK === "ticket") {
       const bg = /^#/.test(T.band) && T.band !== T.ink ? T.band : T.acc, nr = UB * .09, cy0 = y + PH / 2, rad = UB * .05;
       ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = UB * .06; ctx.shadowOffsetY = UB * .02;
-      ctx.beginPath(); ctx.moveTo(M + rad, y); ctx.lineTo(W - M - rad, y); ctx.quadraticCurveTo(W - M, y, W - M, y + rad); ctx.lineTo(W - M, cy0 - nr); ctx.arc(W - M, cy0, nr, -Math.PI / 2, Math.PI / 2, true);
-      ctx.lineTo(W - M, y + PH - rad); ctx.quadraticCurveTo(W - M, y + PH, W - M - rad, y + PH); ctx.lineTo(M + rad, y + PH); ctx.quadraticCurveTo(M, y + PH, M, y + PH - rad); ctx.lineTo(M, cy0 + nr); ctx.arc(M, cy0, nr, Math.PI / 2, -Math.PI / 2, true);
-      ctx.lineTo(M, y + rad); ctx.quadraticCurveTo(M, y, M + rad, y); ctx.closePath(); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
-      ctx.save(); ctx.setLineDash([UB * .03, UB * .025]); ctx.strokeStyle = btFg(bg, T); ctx.globalAlpha = .35; ctx.lineWidth = Math.max(2, UB * .008); rr(M + UB * .05, y + UB * .05, IW - UB * .1, PH - UB * .1, rad * .6); ctx.stroke(); ctx.restore();
+      ctx.beginPath(); ctx.moveTo(BX + rad, y); ctx.lineTo(RX - rad, y); ctx.quadraticCurveTo(RX, y, RX, y + rad); ctx.lineTo(RX, cy0 - nr); ctx.arc(RX, cy0, nr, -Math.PI / 2, Math.PI / 2, true);
+      ctx.lineTo(RX, y + PH - rad); ctx.quadraticCurveTo(RX, y + PH, RX - rad, y + PH); ctx.lineTo(BX + rad, y + PH); ctx.quadraticCurveTo(BX, y + PH, BX, y + PH - rad); ctx.lineTo(BX, cy0 + nr); ctx.arc(BX, cy0, nr, Math.PI / 2, -Math.PI / 2, true);
+      ctx.lineTo(BX, y + rad); ctx.quadraticCurveTo(BX, y, BX + rad, y); ctx.closePath(); ctx.fillStyle = bg; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.setLineDash([UB * .03, UB * .025]); ctx.strokeStyle = btFg(bg, T); ctx.globalAlpha = .35; ctx.lineWidth = Math.max(2, UB * .008); rr(BX + UB * .05, y + UB * .05, BW - UB * .1, PH - UB * .1, rad * .6); ctx.stroke(); ctx.restore();
       const fg = btFg(bg, T); P = { ink: fg, mut: fg, acc: fg };
     } else if (TK === "bar") {
-      const bg = T.ink, fg = T.dark ? T.bg : "#ffffff"; ctx.fillStyle = bg; ctx.fillRect(0, y, W, PH);
-      ctx.fillStyle = T.acc; ctx.fillRect(0, y, W, Math.max(4, UB * .018));
+      const bg = T.ink, fg = T.dark ? T.bg : "#ffffff"; ctx.fillStyle = bg; if (wide) { rr(BX, y, BW, PH, UB * .07); ctx.fill(); } else ctx.fillRect(0, y, W, PH);
+      ctx.fillStyle = T.acc; if (wide) { ctx.save(); rr(BX, y, BW, PH, UB * .07); ctx.clip(); ctx.fillRect(BX, y, BW, Math.max(4, UB * .018)); ctx.restore(); } else ctx.fillRect(0, y, W, Math.max(4, UB * .018));
       P = { ink: fg, mut: btMix(fg, bg, .3), acc: T.dark ? T.acc : btLum(T.acc) > .3 ? T.acc : btMix(T.acc, "#ffffff", .62) };
-    } else { rr(M, y, IW, PH, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
+    } else { rr(BX, y, BW, PH, UB * .07); if (T.bgp !== "plain") { ctx.fillStyle = T.bg; ctx.fill(); } ctx.fillStyle = T.cell; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
     let py = y + pp + (TK === "receipt" ? UB * .03 : 0);
     const pf0 = PF; PF = SANS;   // the numbers in the heavy sans, whatever the title font
-    if (lab) { txt(TK === "receipt" ? "TOTAL" : "TOTAL", W / 2, py + labS * .7, { f: "800", s: labS, c: P.mut, al: "center", sp: 4 }); py += lab; }
+    if (lab) { txt(TK === "receipt" ? "TOTAL" : "TOTAL", CX, py + labS * .7, { f: "800", s: labS, c: P.mut, al: "center", sp: 4 }); py += lab; }
     if (showTot) {
       const cy1 = py + tot1 * .55, cy2 = cy1 + tot1 * .55 + tot2 * .95;
-      { const t = fmt(TT.tot), tw = measure(t, "800", tot1), cw = tot1 * .9, x = W / 2 - (tw + cw) / 2;
+      { const t = fmt(TT.tot), tw = measure(t, "800", tot1), cw = tot1 * .9, x = CX - (tw + cw) / 2;
         txt(t, x, cy1, { f: "800", s: tot1, c: P.ink }); coin(x + tw + cw * .58, cy1, tot1 * .36); }
       if (sec2.length) {
         let ts = tot2, gap, iw, widths;
-        for (;;) { gap = ts * 1.2; iw = ts * 1.2; widths = sec2.map(p => measure(p.t, "600", ts) + (p.k ? iw : 0)); if (widths.reduce((a, b) => a + b, 0) + gap * (sec2.length - 1) <= IW - 2 * pp || ts < tot2 * .6) break; ts -= 1; }
-        let x = W / 2 - (widths.reduce((a, b) => a + b, 0) + gap * (sec2.length - 1)) / 2;
+        for (;;) { gap = ts * 1.2; iw = ts * 1.2; widths = sec2.map(p => measure(p.t, "600", ts) + (p.k ? iw : 0)); if (widths.reduce((a, b) => a + b, 0) + gap * (sec2.length - 1) <= BW - 2 * pp || ts < tot2 * .6) break; ts -= 1; }
+        let x = CX - (widths.reduce((a, b) => a + b, 0) + gap * (sec2.length - 1)) / 2;
         sec2.forEach((p, i) => {
           const tw = txt(p.t, x, cy2, { f: "600", s: ts, c: P.mut }), ix = x + tw + iw * .55;
           if (p.k === "ring") ringIcon(ix, cy2, ts * .46); else if (p.k === "blanket") blanketIcon(ix, cy2, ts * .44);
@@ -4391,28 +4599,29 @@ function drawBeta0() {
         });
       }
       py += totH;
-      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", W / 2, py + totS * .6, { f: "700", s: totS * .78, c: P.acc, al: "center" }); py += totS * 1.2; }
-      else if (TT.allD) { const s0 = totS * .82, t = "−" + fmtR(TT.allD) + "% if you take everything → " + fmt(TT.dtot), tw = measure(t, "700", s0), x = W / 2 - (tw + s0) / 2;
+      if (TT.disc) { txt("−" + fmtR(TT.disc) + "% included (was " + fmt(TT.sub) + ")", CX, py + totS * .6, { f: "700", s: totS * .78, c: P.acc, al: "center", maxW: BW - 2 * pp }); py += totS * 1.2; }
+      else if (TT.allD) { const t = "−" + fmtR(TT.allD) + "% " + (TT.allT && TT.allT.u === "all" ? discText(TT.allT) : "if you take everything") + " → " + fmt(TT.dtot), s0 = fit(t, "700", totS * .82, BW - 2 * pp - totS * .9, totS * .45), tw = measure(t, "700", s0), x = CX - (tw + s0) / 2;
         txt(t, x, py + totS * .6, { f: "700", s: s0, c: P.acc }); coin(x + tw + s0 * .6, py + totS * .6, s0 * .4); py += totS * 1.2; }
     }
     if (BT.length) {
-      if (showTot) { py += UB * .06; if (TK === "card") rule(M + pp * 2, W - M - pp * 2, py, 2, T.line); else { ctx.save(); ctx.setLineDash([UB * .025, UB * .02]); ctx.strokeStyle = P.mut; ctx.globalAlpha = .5; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(M + pp * 2, py); ctx.lineTo(W - M - pp * 2, py); ctx.stroke(); ctx.restore(); } py += UB * .06; }
-      BT.forEach(t => { txt(t, W / 2, py + bS * .75, { f: "700", s: bS, c: P.acc, al: "center", maxW: IW - 2 * pp }); py += bS * 1.55; });
+      if (showTot) { py += UB * .06; if (TK === "card") rule(BX + pp * 2, RX - pp * 2, py, 2, T.line); else { ctx.save(); ctx.setLineDash([UB * .025, UB * .02]); ctx.strokeStyle = P.mut; ctx.globalAlpha = .5; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(BX + pp * 2, py); ctx.lineTo(RX - pp * 2, py); ctx.stroke(); ctx.restore(); } py += UB * .06; }
+      BT.forEach(t => { txt(t, CX, py + bS * .75, { f: "700", s: bS, c: P.acc, al: "center", maxW: BW - 2 * pp }); py += bS * 1.55; });
     }
     PF = pf0; y += PH;
   }
   if (nl.length) {
     y += UB * .16;
-    nl.forEach(l => { const cy = y + nS * .66; if (l.b) { ctx.beginPath(); ctx.arc(M + nS * .3, cy, nS * .14, 0, 7); ctx.fillStyle = T.mut; ctx.fill(); } txt(l.t, M + nS * 1.2, cy, { f: "600", s: nS, c: T.ink, maxW: IW - nS * 1.2 }); y += nS * 1.38; });
+    nl.forEach(l => { const cy = y + nS * .66; if (l.b) { ctx.beginPath(); ctx.arc(BX + nS * .3, cy, nS * .14, 0, 7); ctx.fillStyle = T.mut; ctx.fill(); } txt(l.t, BX + nS * 1.2, cy, { f: "600", s: nS, c: T.ink, maxW: BW - nS * 1.2 }); y += nS * 1.38; });
   }
-  if (sub) { y += UB * .05; txt(sub, M, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: IW }); y += nS * 1.4; }
+  if (sub) { y += UB * .05; txt(sub, BX, y + nS * .66, { f: "600", s: nS, c: T.mut, maxW: BW }); y += nS * 1.4; }
+  if (wide) y = yEnd;
   // the site's address: in ink (a muted grey on a coloured paper was lost), a little lighter than the texts
   { ctx.save(); ctx.globalAlpha = .78; txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: urlS, c: T.ink, al: "center", maxW: IW }); ctx.restore(); }
   btFrame(T, W, H, U, M);
   pvPager(PG.n, pi); pvShape();
 
   const mc = $("#miniCv"); if (mc) { const k = mc.width / W; if (mc.height !== Math.round(H * k)) mc.height = Math.round(H * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
-  $("#pvSize").textContent = cv.width + " × " + cv.height + " px · " + C + (C > 1 ? " columns" : " column") + (mpMissing().length ? " · ⏳ max prices loading" : "");
+  $("#pvSize").textContent = cv.width + " × " + cv.height + " px · " + (Ch ? Ch + " + " : "") + C + (C + Ch > 1 ? " columns" : " column") + (wide ? " · wide" : "") + (mpMissing().length ? " · ⏳ max prices loading" : "");
   $("#pvCount").textContent = allW.length + (allW.length > 1 ? " items" : " item") + (PG.n > 1 ? " in " + PG.n + " pictures" : "") + (!trade && TT.tot ? " · " + fmt(TT.tot) + " coins" : "");
 }
 function draw() {
@@ -4512,6 +4721,13 @@ function betaBar() {
   const lrow = (label, list) => h("div", { class: "dgrp" }, h("h5", null, label), row(list));
   const opts = (k, def, list, vis) => list.map(([v, n, ...x]) => chip((st[k] === undefined || st[k] === "" ? def : st[k]) === v, () => pick(k, v), vis(v, ...x), n));
   const glyph = (t, css) => h("i", { class: "dfont", style: css || "" }, t);
+  // a slider: the picture follows as you drag, saved when you let go
+  const slide = (label, min, max, step, get, show, set, hint) => {
+    const out = h("b", { class: "dsv" }, String(show(get())));
+    const r = h("input", { type: "range", class: "dslide", min, max, step, value: get(), "aria-label": label,
+      oninput: e => { const v = +e.target.value; set(v); out.textContent = show(v); scheduleDraw(); }, onchange: () => { changed(); pvShape(); } });
+    return h("div", { class: "dgrp" }, h("h5", null, label, " ", out), r, hint ? h("small", { class: "dhint", style: "margin:2px 0 0" }, hint) : null);
+  };
   const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", T = BT_THEMES[th], L = btLook();
   const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "All posts"]]
     : [["presets", "✨ Ready-made"], ["colours", "Colours"], ["texts", "Title & texts"], ["font", "Font"], ["band", "Price"], ["qty", "Quantity"], ["shape", "Squares"], ["bg", "Background"], ["frame", "Frame"], ["bottom", "Bottom"], ["sort", "Sort"], ["more", "All posts"]];
@@ -4572,6 +4788,7 @@ function betaBar() {
   else if (DCAT === "bottom") {
     O.append(lrow("Total", opts("bTot", "card", [["card", "Card"], ["receipt", "Receipt"], ["ticket", "Ticket"], ["bar", "Bar"]], v => h("i", { class: "dtot t-" + v, style: `--a:${L.acc};--k:${L.ink}` }, h("b")))));
     O.append(lrow("Call to action", opts("bCta", "text", [["text", "Big text"], ["button", "Button"], ["stamp", "Stamp"]], v => h("i", { class: "dcta c-" + v, style: `--a:${L.acc}` }, h("b", null, "DM")))));
+    O.append(slide("Size of “" + ((st.cta || "").trim() || "DM to buy") + "”", 50, 160, 5, () => Math.round((+st.bCtaZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bCtaZ; else st.bCtaZ = v / 100; }));
     O.append(lrow("Total", opts("showTotal", true, [[true, "Shown"], [false, "Hidden"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800" + (v ? "" : ";opacity:.35;text-decoration:line-through") }, "54k"))));
     O.append(lrow("Spacing", opts("bSpace", "", [["compact", "Compact"], ["", "Normal"], ["airy", "Airy"]], v => h("i", { class: "dsp s-" + (v || "normal") }, h("b"), h("b"), h("b"), h("b")))));
   }
@@ -4582,8 +4799,8 @@ function betaBar() {
       const on = (st.bTile || "card") === k;
       return h("button", { type: "button", class: "dpre" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", onclick: () => pick("bTile", k) }, TH[i] ? h("img", { src: TH[i], alt: "" }) : h("i"), h("span", null, n));
     }))));
-    O.append(lrow("Size", opts("bSize", "", [["s", "Small"], ["", "Auto"], ["l", "Large"], ["xl", "Huge"]], v => h("i", { class: "dsz z-" + (v || "m") }, h("b"), h("b"), h("b"), h("b")))));
-    O.append(lrow("Picture", opts("bPic", "", [["small", "Small"], ["", "Normal"], ["big", "Big"]], v => h("i", { class: "dfont", style: `font-size:${v === "big" ? 32 : v ? 15 : 22}px` }, "🍰"))));
+    O.append(slide("Squares per row", 0, 8, 1, () => +st.bCols || 0, v => v ? v : "Auto", v => { delete st.bSize; if (v) st.bCols = v; else delete st.bCols; }, "Fewer per row = bigger squares. Auto: chosen for Discord."));
+    O.append(slide("Picture in the square", 70, 130, 5, () => Math.round((+st.bPicZ || (st.bPic === "big" ? 1.12 : st.bPic === "small" ? .78 : 1)) * 100), v => v + "%", v => { delete st.bPic; if (v === 100) delete st.bPicZ; else st.bPicZ = v / 100; }));
     if (cardish) O.append(lrow("Corners", Object.entries(BT_SHAPES).map(([k, S]) => chip((st.bShape || "round") === k, () => pick("bShape", k), h("i", { class: "dmini", style: `--r:${Math.round(S.r * 34)}px` }), S.name))));
     if (L.tile === "card") {
     O.append(lrow("Border", opts("bBorder", "", [["", "Thin"], ["bold", "Bold"], ["none", "None"]], v => h("i", { class: "dmini db-" + (v || "thin"), style: `--r:6px;--a:${L.acc}` }))));
@@ -4674,12 +4891,17 @@ function totals() {
   if (st._tot) return st._tot;                       // the order picture: the order's own total (discount, bulk bonus, special prices)
   const wants = st.wants.filter(w => ((w.name || "").trim() || w.ref) && !w.oos); // out of stock: not counted
   const sub = wants.reduce((a, w) => a + itemValue(w), 0);
-  const d0 = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc))); // buying posts use the bulk bonus instead
-  // "−30% if you take everything": the post's total IS everything → shown with the discount; "from 300 items": a deal apart
-  // "−30% if you take everything": the base total stays, then the discount and the price with it (allD / dtot)
-  const all = st.discAtU === "all" && d0 > 0, cond = d0 > 0 && num(st.discAt) > 0 && !all, d = cond || all ? 0 : d0;              // "−10% from 300 items": a deal, not in the total
-  const tot = sub * (1 - d / 100);
-  return { sub, disc: d, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD: all ? d0 : 0, dtot: all ? sub * (1 - d0 / 100) : tot, cdisc: cond ? d0 : 0, cat: cond ? num(st.discAt) : 0, catU: st.discAtU === "coins" ? "coins" : "items" };
+  // the discounts (selling; buying posts have the bulk bonus): the items left out keep their price and don't count
+  const ex = discEx(), inc = wants.filter(w => !(w.ref && ex.has(w.ref))), subX = inc.reduce((a, w) => a + itemValue(w), 0), nX = inc.reduce((a, w) => a + (num(w.q) || 0), 0);
+  const D = discTiers();
+  // on everything: in the post's total ("−5% included (was …)")
+  const alw = D.filter(t => t.u === "").reduce((m, t) => Math.max(m, t.pct), 0), tot = sub - subX * alw / 100;
+  // "−30% if you take everything": the base total stays, then the discount and the price with it — the biggest one the whole
+  // post reaches (taking everything also reaches "from 200 items")
+  const allT = D.some(t => t.u === "all") ? discFor(nX, subX, true) : null, allD = allT && allT.pct > alw ? allT.pct : 0;
+  // "from 100 items", "on orders of 1m+ coins": deals apart, under the total (the biggest one an order reaches applies)
+  const cond = D.filter(t => t.u === "items" || t.u === "coins");
+  return { sub, disc: alw, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE, allD, allT: allD ? allT : null, dtot: allD ? sub - subX * allD / 100 : tot, cond };
 }
 /** Ratio "1 [mine] : 40 [theirs]" — width, or draw right-aligned at xr / centred at cx. */
 /** Out of stock on the picture: the row is faded and struck through (like ~~this~~ on Discord). */
@@ -4975,7 +5197,7 @@ function drawClassic() {
   const showTot = !trade && st.showTotal !== false && TT.sub > 0;
   // the total grows with the picture, so it stays readable when the image gets wide (many items)
   const ts = Math.min(1.9, Math.max(1, W / 1080));
-  if (showTot) H += 8 + 26 * ts + (TT.disc || TT.cdisc || TT.allD ? 92 * ts : 0) + (88 + convK.length * 42) * ts + 26;
+  if (showTot) H += 8 + 26 * ts + ((TT.disc ? 92 : 0) + ((TT.cond || []).length ? 46 * TT.cond.length + 46 : 0) + (TT.allD ? 50 : 0)) * ts + (88 + convK.length * 42) * ts + 26;
   // buying: bulk bonus box (each tier with the total of the whole list at that bonus)
   const BT = trade ? [] : bulkTiers(), bRow = (showTot ? 70 + (convK.length ? 30 : 0) : 54) * ts;
   if (BT.length) H += 24 + 56 * ts + BT.length * bRow + 18 * ts + 30;
@@ -5187,19 +5409,21 @@ function drawClassic() {
       txt("Subtotal", M, y + 20 * z, { f: "500i", s: 29 * z, c: T.mut });
       const sw = txt(fmt(TT.sub), W - M, y + 20 * z, { f: "600", s: 29 * z, c: T.mut, al: "right" }); rule(W - M - sw - 4, W - M + 4, y + 21 * z, 2 * z, T.mut);
       y += 46 * z;
-      txt((st.discLabel || "").trim() || (TT.allD ? "If you take everything" : "Discount"), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 240 * z });
+      const t0 = discTiers().filter(t => t.u === "").sort((a, b) => b.pct - a.pct)[0];
+      txt(t0 && discText(t0) !== discAuto(t0) ? discText(t0) : "Discount", M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 240 * z });
       txt("−" + fmtR(TT.disc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
       y += 46 * z;
-    } else if (TT.cdisc && !TT.allD) {
-      txt(((st.discLabel || "").trim() || "Discount") + " " + discAtTxt(TT), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 160 * z });
-      txt("−" + fmtR(TT.cdisc) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" });
-      y += 92 * z;
+    }
+    if ((TT.cond || []).length) {
+      TT.cond.forEach(t => { txt(discText(t), M, y + 20 * z, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 160 * z });
+        txt("−" + fmtR(t.pct) + "%", W - M, y + 20 * z, { f: "700", s: 29 * z, c: T.acc, al: "right" }); y += 46 * z; });
+      y += 46 * z;
     }
     const cy = y + 42 * z;
     txt("Total", M, cy + 2, { f: "D", s: 58 * z, c: T.ink });
     if (TT.allD) {   // under the total: the discount if they take everything, and the price with it
       const yy = cy + (68 + convK.length * 42) * z;   // under the ≈ lines
-      txt(((st.discLabel || "").trim() || "If you take everything") + " −" + fmtR(TT.allD) + "%", M, yy, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 220 * z });
+      txt((TT.allT && TT.allT.u === "all" && discText(TT.allT) !== discAuto(TT.allT) ? discText(TT.allT) : "If you take everything") + " −" + fmtR(TT.allD) + "%", M, yy, { f: "600", s: 29 * z, c: T.acc, maxW: W - 2 * M - 220 * z });
       const tw2 = txt(fmt(TT.dtot), W - M, yy, { f: "700", s: 32 * z, c: T.acc, al: "right" }); coin(W - M - tw2 - 22 * z, yy - 2 * z, 14 * z);
       y += 50 * z;
     }
@@ -5348,7 +5572,7 @@ $("#helpBtn").onclick = () => openSheet("How it works", h("div", { class: "help"
     h("li", null, h("b", null, "Preview"), ": download, share or copy the picture for Discord."),
     h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready.")),
   h("a", { class: "btn full guide", href: "guide.html", target: "_blank", rel: "noopener" }, "📖 The full guide, with pictures"),
-  h("p", { class: "hint" }, "Everything is saved on this device only. ☰ → Style & backup moves it to another one.")));
+  h("p", { class: "hint" }, "Everything is saved on this device only. ☰ → Backup moves it to another one.")));
 
 /* ---------- ring icon (DOM) ---------- */
 function ringEl() { const s = h("span", { class: "ringi" }); fillThumb(s, prodState("diamond-ring"), "💍"); return s; }
@@ -5360,7 +5584,7 @@ function convEls(v) { const out = []; convs().forEach((k, i) => out.push(h("smal
 /* ---------- profiles ---------- */
 function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
-  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return renameSheet(p); selectProfile(p.id); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
+  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
   f.append(h("button", { class: "pchip add", title: "New post", "aria-label": "New post", onclick: newProfileSheet }, h("span", null, "＋"), h("span", { class: "pal" }, "New post")));
   // the open post is always in sight (a new or imported post is at the end of the list)
   requestAnimationFrame(() => { const on = f.querySelector(".pchip.on"); if (on && (on.offsetLeft < f.scrollLeft || on.offsetLeft + on.offsetWidth > f.scrollLeft + f.clientWidth)) f.scrollLeft = Math.max(0, on.offsetLeft - (f.clientWidth - on.offsetWidth) / 2); });
@@ -5403,6 +5627,24 @@ function renameSheet(p, title) {
   openSheet(title || "Rename the post", h("div", { class: "npost" }, inp, h("small", { class: "hint" }, "Tip: tap the open post's tab to rename it."),
     h("div", { class: "two" }, h("button", { class: "btn pri", onclick: save }, "Save"), h("button", { class: "btn", onclick: () => closeSheet() }, "Cancel"))));
   setTimeout(() => { inp.focus(); inp.select(); }, 120);
+}
+/** The open post's own settings (tap its tab): name, type, duplicate, start again, delete. */
+function postSheet(p) {
+  let type = p.type, arm = "";
+  const inp = h("input", { class: "inp npname", value: p.name || "", maxLength: 40, autocapitalize: "sentences", enterkeyhint: "done", "aria-label": "Name of the post", onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); save(); } } });
+  const seg = h("div", { class: "seg nptype" }), paint = () => { seg.textContent = ""; Object.keys(TYPES).forEach(t => seg.append(h("button", { type: "button", class: type === t ? "on" : "", onclick: () => { type = t; paint(); } }, TYPES[t].icon + " " + TYPES[t].name))); };
+  const save = () => { const v = inp.value.trim(); let ch = 0;
+    if (v && v !== p.name) { undoHint("Post renamed “" + v + "”"); p.name = v; ch = 1; }
+    if (type !== p.type) { undoHint("Post “" + (p.name || "") + "” is now " + TYPES[type].name); p.type = type; ch = 1; }
+    closeSheet(); if (ch) { renderAll(); changed(); toast("Saved ✔"); } };
+  const armed = (k, label, fn) => h("button", { class: "btn" + (k === "del" ? " danger" : ""), onclick: e => { if (arm !== k) { arm = k; e.target.textContent = "Tap again to confirm"; setTimeout(() => { if (arm === k) { arm = ""; e.target.textContent = label; } }, 3000); return; } closeSheet(); fn(); } }, label);
+  paint();
+  openSheet("This post", h("div", { class: "npost" },
+    h("label", { class: "lbl" }, "Name"), inp, h("small", { class: "hint" }, "Only for you, to find it among your posts."),
+    h("label", { class: "lbl" }, "Type"), seg,
+    h("button", { class: "btn pri full", onclick: save }, "Save"),
+    h("div", { class: "two" }, h("button", { class: "btn", onclick: () => { closeSheet(); dupPost(); } }, "⧉ Duplicate"), armed("reset", "↺ Start again", resetPost)),
+    STATE.list.length > 1 ? armed("del", "Delete this post", () => deletePost(p)) : null));
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
 function renderAll() { if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
@@ -5812,7 +6054,24 @@ $("#freeAdd").onclick = () => {
   targetList().push(it); renderLists(); changed();
   setTimeout(() => { const el = document.querySelector(`[data-uid="${it.uid}"] .name`); if (el) { el.focus(); el.scrollIntoView({ block: "center", behavior: "smooth" }); } }, 50);
 };
-function flashItem(u) { const el = document.querySelector(`[data-uid="${u}"]`); if (!el) return; el.scrollIntoView({ block: "center", behavior: "smooth" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1200); }
+function flashItem(u) { const el = document.querySelector(`[data-uid="${u}"]`); if (!el) return; goEl(el); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); }
+/** The page scrolled so an element sits in the middle of what you really see: under the sticky search bar and its open
+    panel, above the tab bar. A phone keyboard still closing moves the page as it goes: wait for it, and look once more
+    at the end (an item hidden after all → put back in sight). */
+function goEl(el) {
+  const cover = () => {
+    let t = 0, b = 0; const H = window.visualViewport ? visualViewport.height : innerHeight;
+    [$("#sbar"), !$("#sdrop").hidden ? $("#sdrop") : null, $("#tabbar")].forEach(e => { if (!e || !e.offsetParent) return; const r = e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= H) return;
+      if (r.top < H / 2) t = Math.max(t, Math.min(r.bottom, H * .8)); else b = Math.max(b, H - r.top); });
+    return { t, b: H - b };
+  };
+  const run = smooth => { const r = el.getBoundingClientRect(), c = cover(), mid = c.t + (c.b - c.t) / 2;
+    scrollTo({ top: Math.max(0, scrollY + r.top + r.height / 2 - mid), behavior: smooth ? "smooth" : "auto" }); };
+  const kb = window.visualViewport && innerHeight - visualViewport.height > 120;
+  // (looked at again while it scrolls: the sticky bar settling at the top moves things — the item's middle must be in sight)
+  const check = () => { if (!el.isConnected) return; const r = el.getBoundingClientRect(), c = cover(), m = r.top + r.height / 2; if (m < c.t + 12 || m > c.b - 12) run(false); };
+  setTimeout(() => { if (!el.isConnected) return; run(true); setTimeout(check, 650); setTimeout(check, 1200); }, kb ? 420 : 0);
+}
 
 /* ---------- summary ---------- */
 function renderSummary() {
@@ -5820,7 +6079,8 @@ function renderSummary() {
   if (st.type !== "trade") {
     const T = totals();
     const bt = bulkTiers(), bmax = bt.reduce((m, t) => Math.max(m, t.pct), 0);
-    if (T.tot) s.append(...[T.disc ? h("span", { class: "tag", title: "Discount applied" }, "−" + fmtR(T.disc) + "%") : null, bmax ? h("span", { class: "tag bulk", title: "Bulk bonus" }, "bulk +" + fmtR(bmax) + "%") : null, h("i", { class: "coin" }), fmt(T.tot), ...convEls(T.tot)].filter(Boolean));
+    const cm = (T.cond || []).reduce((m, t) => Math.max(m, t.pct), T.allD || 0);
+    if (T.tot) s.append(...[T.disc ? h("span", { class: "tag", title: "Discount applied" }, "−" + fmtR(T.disc) + "%") : cm ? h("span", { class: "tag", title: "Discounts for big orders" }, "up to −" + fmtR(cm) + "%") : null, bmax ? h("span", { class: "tag bulk", title: "Bulk bonus" }, "bulk +" + fmtR(bmax) + "%") : null, h("i", { class: "coin" }), fmt(T.tot), ...convEls(T.tot)].filter(Boolean));
   }
   $("#wantN").textContent = w.length ? w.length + (w.length > 1 ? " items" : " item") : "";
   $("#haveN").textContent = st.have.length ? st.have.length + (st.have.length > 1 ? " items" : " item") : "";
@@ -6368,7 +6628,7 @@ let dealsOpen = null;
 /* buying: bulk bonus tiers — "[100]% of the quantity at once → [+20]%" */
 function renderBulk() {
   const rows = $("#bulkRows"), list = st.bulk || (st.bulk = []); rows.textContent = "";
-  const upd = () => { changed(); renderSummary(); const bt = bulkTiers(); $("#dealsSum").textContent = bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : ""; };
+  const upd = () => { changed(); renderSummary(); dealsSumTxt(); };
   list.forEach((t, i) => {
     const mode = t.mode === "qty" || t.mode === "order" ? "order" : "pct";
     const a = h("input", { value: t.at || "", inputMode: "decimal", placeholder: "100", "aria-label": "Sold in one go (" + BULK_MODES[mode] + ")", oninput: () => { t.at = a.value; delete t.auto; upd(); } });
@@ -6379,10 +6639,107 @@ function renderBulk() {
       h("span", { class: "tt" }, "→"),
       h("div", { class: "box" }, h("span", { class: "u pre" }, "+"), b, h("span", { class: "u" }, "%")),
       h("button", { type: "button", class: "ib", "aria-label": "Remove this tier", onclick: () => { list.splice(i, 1); dealsOpen = true; changed(); renderDeals(); renderSummary(); } }, "✕")));
+    const T = { mode, at: mode === "pct" ? Math.min(100, num(t.at)) : num(t.at), pct: num(t.pct), src: t };
+    if (T.at > 0 && T.pct > 0) rows.append(lblRow("btx", "+" + fmtR(T.pct) + "%  ·", () => bulkText(T), () => bulkTxt(T), v => lblSet(T.src && !t.auto ? T.src : null, bulkSig(T), v)));
   });
   $("#bulkBox .tier.th").hidden = !list.length;
   const add = $("#bulkAdd"); add.hidden = list.length >= 4;
   add.onclick = () => { list.push({ at: "", pct: "", mode: "pct" }); dealsOpen = true; renderDeals(); const ins = $$("#bulkRows .tier input"); if (ins.length) ins[ins.length - 2].focus(); };
+}
+/** The words of a deal on the picture, with ✎ to write your own (the deal itself doesn't change). */
+function lblRow(cls, pre, cur, auto, set) {
+  const row = h("div", { class: cls }), paint = () => {
+    row.textContent = "";
+    row.append(h("span", { class: "pre" }, pre), h("span", { class: "dtx" }, cur()), h("button", { type: "button", class: "dpen", "aria-label": "Write your own words for the picture", title: "Your own words on the picture", onclick: edit }, "✎"));
+  };
+  const edit = () => {
+    row.textContent = "";
+    const inp = h("input", { class: "inp", value: cur(), maxLength: 70, "aria-label": "Words on the picture", enterkeyhint: "done", oninput: e => { set(e.target.value.trim() === auto() ? "" : e.target.value); changed(); },
+      onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } }, onblur: () => setTimeout(() => { if (!row.contains(document.activeElement)) paint(); }, 120) });
+    row.append(h("span", { class: "pre" }, pre), inp, h("button", { type: "button", class: "dpen", title: "Back to the automatic words", onmousedown: e => e.preventDefault(), onclick: () => { set(""); changed(); paint(); } }, "↺"));
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  };
+  paint(); return row;
+}
+/** Your words for a deal: on its line (set by hand), or kept by what the deal is (set from the notes: they come back the same). */
+function lblSet(src, sig, v) {
+  v = String(v || "").trim();
+  if (src) { if (v) src.lbl = v; else delete src.lbl; return; }
+  const L = isObj(st.discLbl) ? st.discLbl : (st.discLbl = {}); if (v) L[sig] = v; else delete L[sig];
+}
+/** A post from before: its one discount joins the list (when you change it). */
+function discToList() {
+  if (!(num(st.disc) > 0)) return;
+  const all = st.discAtU === "all", at = num(st.discAt);
+  (Array.isArray(st.discs) ? st.discs : (st.discs = [])).unshift({ pct: String(num(st.disc)), at: all || !(at > 0) ? "" : String(at), u: all ? "all" : at > 0 ? (st.discAtU === "coins" ? "coins" : "items") : "" });
+  st.disc = ""; st.discAt = ""; st.discAtU = ""; delete st.discAuto; delete st._discMan;
+}
+const DISC_WHEN = [["items", "≥ items"], ["coins", "≥ coins"], ["all", "take all"], ["", "always"]];
+/* selling: the discounts, one card each — −[10]% [from … items ▾] [100] ✕ — and the words the picture shows under it */
+function renderDiscs() {
+  const box = $("#discRows"); if (!box) return; box.textContent = "";
+  if (!Array.isArray(st.discs)) st.discs = [];
+  const view = []; if (num(st.disc) > 0) view.push({ old: true });
+  st.discs.forEach(o => { if (isObj(o)) view.push(o); });
+  const after = () => { changed(); renderSummary(); dealsSumTxt(); };
+  view.forEach(v0 => {
+    // (a post from before: its discount is shown from its old fields, and joins the list the moment you change it)
+    let o = v0;
+    const snap = () => { if (!o.old) return o; const all = st.discAtU === "all", at = num(st.discAt); return { pct: String(num(st.disc)), at: all ? "" : at > 0 ? String(at) : "", u: all ? "all" : at > 0 ? (st.discAtU === "coins" ? "coins" : "items") : "" }; };
+    const real = () => { if (o.old) { discToList(); o = st.discs[0]; } return o; };
+    const v = snap(), auto = !!v.auto, u = DISC_U.includes(v.u) ? v.u : "";
+    const tierOf = () => { const s = snap(); return { pct: num(s.pct), at: num(s.at), u: DISC_U.includes(s.u) ? s.u : "", src: o.old ? null : o }; };
+    const card = h("div", { class: "dtier" + (auto ? " auto" : "") });
+    // set from the notes: just what it says (change the note to change it — ✎ changes only the words)
+    if (auto) { const T = tierOf(); card.append(lblRow("dt2", "📝 −" + fmtR(T.pct) + "%  ·", () => discText(T), () => discAuto(T), x => lblSet(null, discSig(T), x))); box.append(card); return; }
+    const t2 = h("div");
+    const paint2 = () => { t2.textContent = ""; const T = tierOf(); if (T.pct > 0 && (T.u === "" || T.u === "all" || T.at > 0)) t2.append(lblRow("dt2", "−" + fmtR(T.pct) + "%  ·", () => discText(T), () => discAuto(T), x => lblSet(auto || o.old ? null : o, discSig(T), x))); else if (!auto) t2.append(h("div", { class: "dt2" }, h("span", { class: "dtx", style: "color:var(--mut)" }, "Write the % and when it applies"))); };
+    const pct = h("input", { value: v.pct || "", inputMode: "decimal", placeholder: "10", "aria-label": "Discount (%)", disabled: auto, oninput: e => { real().pct = e.target.value.replace(",", "."); after(); paint2(); } });
+    const at = h("input", { value: u === "items" || u === "coins" ? v.at || "" : "", inputMode: "decimal", placeholder: u === "coins" ? "500k" : "100", "aria-label": u === "coins" ? "From how many coins" : "From how many items", disabled: auto,
+      oninput: e => { real().at = e.target.value.trim() ? String(nrNum(e.target.value) || "") : ""; after(); paint2(); } });
+    const sel = h("select", { class: "sel", "aria-label": "When it applies", disabled: auto, onchange: e => { const r = real(); r.u = e.target.value; if (r.u === "" || r.u === "all") r.at = ""; after(); renderDiscs(); } },
+      DISC_WHEN.map(([k, n]) => h("option", { value: k, selected: k === u }, n)));
+    const del = auto ? h("span", { class: "dtag", title: "Set from your notes — change or delete the note line" }, "📝") : h("button", { type: "button", class: "ib", "aria-label": "Remove this discount", onclick: () => { if (o.old) { st.disc = ""; st.discAt = ""; st.discAtU = ""; } else st.discs.splice(st.discs.indexOf(o), 1); after(); renderDiscs(); } }, "✕");
+    const hasAt = u === "items" || u === "coins";
+    card.append(h("div", { class: "dt1" + (hasAt ? "" : " noat") }, h("div", { class: "box" }, h("span", { class: "u pre" }, "−"), pct, h("span", { class: "u" }, "%")), sel,
+      hasAt ? h("div", { class: "box" }, at, h("span", { class: "u" }, u === "coins" ? "🪙" : "+")) : null, del), t2);
+    paint2(); box.append(card);
+  });
+  if (view.some(v => v.auto)) box.append(h("small", { class: "dtag" }, "📝 = written in your notes: change the note line to change it. ✎ changes only the words on the picture."));
+  const add = $("#discAdd"); add.hidden = view.length >= 8;
+  add.onclick = () => { discToList(); st.discs.push({ pct: "", at: "", u: "items" }); dealsOpen = true; renderDeals(); const ins = $$("#discRows .dtier:last-child input"); if (ins.length) ins[0].focus(); };
+}
+/* selling / buying: items left out of the deals, and the smallest partial order */
+function renderExBox() {
+  const box = $("#exBox"); if (!box) return; box.textContent = "";
+  if (st.type === "trade") { box.hidden = true; return; } box.hidden = false;
+  const buy = st.type === "achat", man = Array.isArray(st.discEx) ? st.discEx : (st.discEx = []), auto = (st.discExA || []).filter(id => !man.includes(id));
+  const upd = () => { changed(); renderSummary(); renderExBox(); dealsSumTxt(); };
+  const nm = id => (CAT.byId[id] || {}).en || id;
+  const chip = (id, a) => h("span", { class: "mchip exc" + (a ? " auto" : "") }, thumb(prodState(id), (CAT.byId[id] || {}).e || "📦", "mini"), nm(id),
+    a ? h("small", { title: "From your notes" }, "📝") : h("button", { type: "button", class: "x", "aria-label": "Put " + nm(id) + " back in the deals", onclick: () => { man.splice(man.indexOf(id), 1); upd(); } }, "×"));
+  const res = h("div", { class: "dres" });
+  const pick = id => { if (!man.includes(id)) man.push(id); q.value = ""; upd(); };
+  const fill = v => { res.textContent = "";
+    const L = v ? search(v, "all").slice(0, 8) : st.wants.filter(w => w.ref && CAT.byId[w.ref] && !man.includes(w.ref)).map(w => CAT.byId[w.ref]).filter((x, i, A) => A.indexOf(x) === i).slice(0, 12);
+    L.filter(x => !man.includes(x.id)).forEach(x => res.append(h("button", { type: "button", class: "mchip", onclick: () => pick(x.id) }, thumb(prodState(x.id), x.e, "mini"), x.parts ? giveName({ ref: x.id }) : x.en))); };
+  const q = h("input", { class: "inp", type: "search", placeholder: "＋ Leave out an item", autocapitalize: "off", onfocus: e => fill(e.target.value.trim()), oninput: e => fill(e.target.value.trim()) });
+  box.append(h("label", { class: "lbl" }, buy ? "No bulk bonus on" : "Not discounted"),
+    h("div", { class: "exchips" }, ...man.map(id => chip(id)), ...auto.map(id => chip(id, true))), h("div", { class: "dpick" }, q, res),
+    h("small", { class: "hint" }, man.length || auto.length ? "They keep their price and don’t count towards “≥ items”." : "Items that keep their price — e.g. diamond rings. A note like “Bulk doesn’t apply to diamond rings” sets it too."));
+  const pa = h("input", { value: st.minPart || "", inputMode: "numeric", placeholder: st.minPartA ? String(st.minPartA) + " (notes)" : "any", "aria-label": "Smallest partial order of an item",
+    oninput: e => { st.minPart = e.target.value.replace(/\D/g, ""); changed(); } });
+  box.append(h("div", { class: "pminrow" }, h("label", { class: "lbl" }, "Partial orders · at least"), h("div", { class: "box" }, pa, h("span", { class: "u" }, "of an item")),
+    h("small", { class: "hint" }, "Order warns you when someone asks less of an item (unless it’s all you have)" + (st.minPartA && !st.minPart ? " — " + fmt(st.minPartA) + " from your notes." : "."))));
+}
+/** The line under “Discount & total” when it's closed. */
+function dealsSumTxt() {
+  const buy = st.type === "achat", bt = bulkTiers(), D = discTiers(), x = discEx().size, mp = minPart();
+  const dz = D.length === 1 ? "−" + fmtR(D[0].pct) + "% " + (D[0].u === "all" ? "if all taken" : D[0].u === "items" ? "from " + fmt(D[0].at) + " items" : D[0].u === "coins" ? "from " + short(D[0].at) + " coins" : "")
+    : D.length ? D.length + " discounts, up to −" + fmtR(Math.max(...D.map(t => t.pct))) + "%" : "";
+  const sum = [!buy && dz ? dz.trim() : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", x ? x + " left out" : "", mp > 1 ? "partials " + fmt(mp) + "+" : "",
+    st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
+  const el = $("#dealsSum"); if (el) el.textContent = sum;
 }
 function renderDeals() {
   const trade = st.type === "trade";
@@ -6390,16 +6747,12 @@ function renderDeals() {
   $("#dealsMore").hidden = trade; $("#dealsH").textContent = "Bottom of the picture";
   $("#dealsT").textContent = buy ? "Bulk bonus & total" : "Discount & total";
   $("#discBox").hidden = buy; $("#bulkBox").hidden = !buy;
-  if (buy) renderBulk();
-  const sum = [!buy && num(st.disc) > 0 ? "−" + fmtR(num(st.disc)) + "%" + (st.discAtU === "all" ? " if all taken" : num(st.discAt) > 0 ? " from " + fmt(num(st.discAt)) + (st.discAtU === "coins" ? " coins" : " items") : "") : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
-  $("#dealsSum").textContent = sum;
-  const open = dealsOpen == null ? (buy ? bt.length > 0 : num(st.disc) > 0) : dealsOpen;
+  if (buy) renderBulk(); else if (!trade) renderDiscs();
+  renderExBox(); dealsSumTxt();
+  const open = dealsOpen == null ? (buy ? bt.length > 0 : discTiers().length > 0) : dealsOpen;
   $("#dealsBody").hidden = !open; $("#dealsTog").classList.toggle("open", open);
   $("#dealsTog").onclick = () => { dealsOpen = !open; renderDeals(); };
-  const d = $("#disc"); if (document.activeElement !== d) d.value = st.disc || ""; d.oninput = () => { st.disc = d.value; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
-  const da = $("#discAt"); if (document.activeElement !== da) da.value = st.discAtU === "all" ? "all" : st.discAt || ""; da.oninput = () => { const A = /^\s*(?:all|every\s*thing|tout)\s*$/i.test(da.value); st.discAt = A ? "" : da.value; st.discAtU = A ? "all" : ""; delete st.discAuto; delete st._discMan; changed(); renderSummary(); };
   renderNoteRules();
-  d.onchange = () => { dealsOpen = true; renderDeals(); };
   $("#showTot").checked = st.showTotal !== false; $("#showTot").onchange = e => { st.showTotal = e.target.checked; dealsOpen = true; changed(); renderDeals(); };
   [["#showR", "showR"], ["#showB", "showB"]].forEach(([sel, k]) => { const c = $(sel); c.checked = st[k] !== false; c.onchange = () => { st[k] = c.checked; dealsOpen = true; changed(); renderDeals(); renderLists(); }; });
   $$("#totSeg button").forEach(b => { b.classList.toggle("on", b.dataset.u === (st.totUnit === "rings" || st.totUnit === "blankets" ? st.totUnit : "coins")); b.onclick = () => { st.totUnit = b.dataset.u; dealsOpen = true; renderDeals(); changed(); }; });
@@ -6437,24 +6790,12 @@ function renderStyle() {
   LAYOUTS.forEach(l => { const b = h("button", { class: "lay" + (st.layout === l.id ? " on" : ""), onclick: () => { st.layout = l.id; renderStyle(); changed(); } }); b.innerHTML = l.svg; b.append(l.fr); ly.append(b); });
   renderCustom();
   $$("#sortSeg button").forEach(b => { b.classList.toggle("on", b.dataset.s === sortKey()); b.onclick = () => { st.sort = b.dataset.s; st.sortV = 1; renderStyle(); changed(); }; });
-  $("#haveTitleF").hidden = st.type !== "trade";
+  $("#haveTitleF").hidden = st.type !== "trade"; $("#titlesBox").hidden = !st.betaOff;   // (the headings: the Classic look's)
   // Paper and Layout are for the Classic look only (the New look has its colours and sort above the picture)
   $("#themes").closest(".card").hidden = !st.betaOff; $("#layouts").closest(".card").hidden = !st.betaOff;
 }
-$("#dupP").onclick = () => { const c = clone(st); c.id = uid(); c.name = (st.name || "Profile") + " (copy)"; c.wants.forEach(w => w.uid = uid()); c.have.forEach(w => w.uid = uid()); STATE.list.splice(STATE.list.indexOf(st) + 1, 0, c); c.name = freeName((st.name || "Post") + " copy"); selectProfile(c.id); renameSheet(c, "Name the copy"); };
-let delArm = 0;
-$("#delP").onclick = function () {
-  if (STATE.list.length < 2) return toast("Keep at least one profile.");
-  if (!delArm) { delArm = 1; this.textContent = "Tap again to confirm"; setTimeout(() => { delArm = 0; this.textContent = "Delete"; }, 3000); return; }
-  delArm = 0; this.textContent = "Delete";
-  deletePost(st);
-};
-let rstArm = 0;
-$("#resetP").onclick = function () {
-  if (!rstArm) { rstArm = 1; this.textContent = "Tap again to confirm"; setTimeout(() => { rstArm = 0; this.textContent = "Reset this profile"; }, 3000); return; }
-  rstArm = 0; this.textContent = "Reset this profile";
-  undoHint("Post “" + (st.name || "") + "” reset"); Object.assign(st, defaults(st.type), { id: st.id, name: st.name, user: st.user }); renderAll(); changed(); toastUndo("Post reset");
-};
+const dupPost = () => { const c = clone(st); c.id = uid(); c.name = (st.name || "Profile") + " (copy)"; c.wants.forEach(w => w.uid = uid()); c.have.forEach(w => w.uid = uid()); STATE.list.splice(STATE.list.indexOf(st) + 1, 0, c); c.name = freeName((st.name || "Post") + " copy"); selectProfile(c.id); renameSheet(c, "Name the copy"); };
+const resetPost = () => { undoHint("Post “" + (st.name || "") + "” reset"); Object.assign(st, defaults(st.type), { id: st.id, name: st.name, user: st.user }); renderAll(); changed(); toastUndo("Post reset"); };
 
 /* ---------- export ---------- */
 const fname = () => (slug(st.name || "post") || "post") + ".png";
@@ -6472,6 +6813,7 @@ function mpGate() {
 /** all the pictures of the post (a long list = several), each as a PNG file */
 async function getFiles() {
   const keep = PV_PAGE, out = [];
+  await picsReady(st.wants.concat(st.have), 3000);   // a picture still loading would leave its 📦 in the file
   draw(); const n = st.betaOff ? 1 : PV_PAGES;
   try { for (let i = 0; i < n; i++) { PV_PAGE = i; const b = await getBlob(); out.push(new File([b], n > 1 ? fname().replace(/\.png$/, "-" + (i + 1) + ".png") : fname(), { type: "image/png" })); } }
   finally { PV_PAGE = keep; draw(); }
@@ -6490,6 +6832,7 @@ async function download() {
 $("#dl").onclick = download;
 function pvShape() {
   const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
+  const tk = $("#pvTot"); if (tk) { tk.hidden = st.type === "trade"; tk.setAttribute("aria-checked", st.showTotal !== false ? "true" : "false"); }
   const gk = $("#pvGcol"); if (gk) { gk.hidden = st.betaOff || BT_GROUPS < 2; gk.setAttribute("aria-checked", st.bGroupC === "one" ? "false" : "true"); }
   // price groups: offered when the post has them (≥ 10 items at ≤ 4 prices)
   const gb = $("#pvGroup");
@@ -6500,6 +6843,7 @@ function pvShape() {
   $$("#pvShape button").forEach(b => b.classList.toggle("on", (+b.dataset.w === 1) === !!st.bWide));
   $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
 }
+$("#pvTot").onclick = () => { st.showTotal = st.showTotal === false; pvShape(); changed(); scheduleDraw(); renderDeals(); if (PVTAB === "design") betaBar(); toast(st.showTotal ? "Total shown on the picture" : "Total hidden on this post"); };
 $("#pvGroup").onclick = () => { if (st.bGroup === "off") delete st.bGroup; else st.bGroup = "off"; pvShape(); changed(); scheduleDraw(); };
 $("#pvGcol").onclick = () => { if (st.bGroupC === "one") delete st.bGroupC; else st.bGroupC = "one"; pvShape(); changed(); scheduleDraw(); };
 $("#pvLook").onclick = () => { if (st.betaOff) delete st.betaOff; else st.betaOff = true; pvShape(); changed(); scheduleDraw(); renderStyle(); };
@@ -6525,46 +6869,81 @@ $("#copy").onclick = async () => {
 /** Everything in one object: posts, settings, own pictures, History, inventory, deals. */
 function backupData() {
   const imgs = {}; USERIMG.forEach((v, k) => imgs[k] = v);
-  return { app: "hd-studio", v: 9, state: STATE, settings: SETTINGS, custom: CUSTOM, images: imgs, history: HIST, inventory: INV, scanLearn: LEARN, deals: DEALS };
+  return { app: "hd-studio", v: 10, t: Date.now(), state: STATE, settings: SETTINGS, custom: CUSTOM, images: imgs, history: HIST, inventory: INV, scanLearn: LEARN, deals: DEALS, people: PEOPLE };
 }
-$("#bkOut").onclick = () => {
-  saveBlob(new Blob([JSON.stringify(backupData())], { type: "application/json" }), "hayday-studio-backup.json");
-  toast("Backup exported ✔");
+/** What a backup holds, in a few words. */
+function bkSum(o) {
+  const posts = o.state && Array.isArray(o.state.list) ? o.state.list.length : 0, H = Array.isArray(o.history) ? o.history.length : 0, I = o.inventory || {}, farms = Array.isArray(I.farms) ? I.farms : [];
+  const items = farms.reduce((a, f) => a + (Array.isArray(f.items) ? f.items.length : 0), 0), D = Array.isArray(o.deals) ? o.deals.length : 0, Pp = Array.isArray(o.people) ? o.people.length : 0;
+  return [plural(posts, "post"), H ? plural(H, "deal") + " in History" : "", items ? plural(items, "item") + (farms.length > 1 ? " in " + farms.length + " farms" : " in the inventory") : "", D ? plural(D, "deal") + " in Deals" : "", Pp ? plural(Pp, "regular") : ""].filter(Boolean).join(" · ");
+}
+const bkName = () => { const d = new Date(), z = n => String(n).padStart(2, "0"); return "market-manager-" + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + ".json"; };
+$("#bkOut").onclick = async () => {
+  const o = backupData(), f = new File([JSON.stringify(o)], bkName(), { type: "application/json" }), say = "Backup ready ✔ — " + bkSum(o);
+  // a phone: its share sheet (AirDrop to a Mac, Files, mail, a DM to yourself on Discord…) — else a download
+  const phone = /iPhone|iPad|Android/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  try { if (phone && navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Market Manager backup" }); toast(say); return; } }
+  catch (e) { if (e && e.name === "AbortError") return; }
+  saveBlob(f, f.name); toast(say);
 };
 $("#picPack").onclick = () => openPicturePack();
 $("#bkIn").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
   try {
     if (f.size > 60e6) { toast("This file is too big to be a backup."); return; }
-    restoreData(JSON.parse(await f.text()));
+    importAsk(JSON.parse(await f.text()));
   } catch (err) { toast("Invalid backup file."); }
 };
-/** Puts a backup back. Everything is checked first: something wrong → it throws and nothing changed. */
-function restoreData(o) {
+/** Something here already: add the backup to it, or replace everything with it. */
+function importAsk(o) {
+  if (!o || o.app !== "hd-studio" || !o.state || !Array.isArray(o.state.list)) return restoreData(o);
+  const mine = STATE.list.some(p => (p.wants || []).length || (p.have || []).length) || HIST.length || invAny() || DEALS.length || PEOPLE.length;
+  if (!mine) return restoreData(o, "replace");
+  let arm = 0;
+  openSheet("Import this backup", h("div", { class: "npost" },
+    h("p", { class: "hint", style: "margin:0" }, h("b", null, "In the file: "), bkSum(o) + (o.t ? " · saved " + dayLabel(o.t) + " " + hm(o.t) : "") + "."),
+    h("p", { class: "hint", style: "margin:0" }, h("b", null, "Here now: "), bkSum(backupData()) + "."),
+    h("button", { class: "btn pri full", onclick: () => { closeSheet(); restoreData(o, "merge"); } }, "➕ Add it to what I have"),
+    h("small", { class: "hint" }, "Posts, History, deals and regulars you don’t have are added; for one you have on both, the newer one stays. The inventory: the newer one."),
+    h("button", { class: "btn danger full", onclick: e => { if (!arm) { arm = 1; e.target.textContent = "Tap again: everything here is replaced"; setTimeout(() => { arm = 0; e.target.textContent = "Replace everything with the file"; }, 3500); return; } closeSheet(); restoreData(o, "replace"); } }, "Replace everything with the file")));
+}
+/** Puts a backup back. Everything is checked first: something wrong → it throws and nothing changed.
+    mode "merge": what's in the file is added to what's here (for one thing on both, the newer one stays) · else replaced. */
+function restoreData(o, mode) {
   {
     if (o && o.app === "hd-studio" && o.state && Array.isArray(o.state.list)) {
       // everything checked first: a bad file changes nothing
       const list = o.state.list.filter(isObj); if (!list.length) throw 0;
       const S2 = Object.assign({}, o.state, { list }); S2.list.forEach(normProfile);
       const C2 = Array.isArray(o.custom) ? o.custom.filter(x => isObj(x) && x.id && x.en) : [];
-      const H2 = histClean(o.history), D2 = dealsClean(o.deals);
-      STATE = S2; CUSTOM = C2; store.set("hd5_custom", CUSTOM);
-      if (isObj(o.settings)) { SETTINGS = Object.assign(SETTINGS, o.settings); delete SETTINGS.ring; if (!Array.isArray(SETTINGS.recent)) SETTINGS.recent = []; saveSettings(); }
+      const H2 = histClean(o.history), D2 = dealsClean(o.deals), P2 = peopleClean(o.people), merge = mode === "merge";
+      const union = (A, B, key, newer) => { const m = new Map(A.map(x => [key(x), x])); B.forEach(x => { const k = key(x), y = m.get(k); if (!y || (newer && newer(x) > newer(y))) m.set(k, x); }); return [...m.values()]; };
+      if (merge) {
+        // posts: the file's ones you don't have are added; one on both: the newer (last change) stays
+        const have = new Map(STATE.list.map(p => [p.id, p]));
+        S2.list.forEach(p => { const q = have.get(p.id); if (!q) STATE.list.push(p); else if ((p.mt || 0) > (q.mt || 0)) STATE.list[STATE.list.indexOf(q)] = p; });
+        CUSTOM = union(CUSTOM, C2, x => x.id); store.set("hd5_custom", CUSTOM);
+        if (isObj(o.settings)) { for (const k in o.settings) if (SETTINGS[k] == null || SETTINGS[k] === "") SETTINGS[k] = o.settings[k]; saveSettings(); }
+      } else {
+        STATE = S2; CUSTOM = C2; store.set("hd5_custom", CUSTOM);
+        if (isObj(o.settings)) { SETTINGS = Object.assign(SETTINGS, o.settings); delete SETTINGS.ring; if (!Array.isArray(SETTINGS.recent)) SETTINGS.recent = []; saveSettings(); }
+      }
       Object.entries(isObj(o.images) ? o.images : {}).forEach(([k, v]) => { if (typeof v === "string" && /^data:image\//.test(v)) { USERIMG.set(k, v); IDB.put(k, v); } });
-      if (o.inventory && (Array.isArray(o.inventory.items) || Array.isArray(o.inventory.farms))) { INV = o.inventory; invFix(); saveInv(); }
-      if (D2.length) { const have = new Set(DEALS.map(d => d.id)); DEALS = DEALS.concat(D2.filter(d => !have.has(d.id))); saveDeals(); }
-      if (Array.isArray(o.scanLearn)) { LEARN = o.scanLearn; store.set("hd5_scanlearn", LEARN); }
-      if (H2.length) { const have = new Set(HIST.map(e => e.id)); HIST = HIST.concat(H2.filter(e => !have.has(e.id))).sort((a, b) => (b.t || 0) - (a.t || 0)); saveHist(); }
+      if (o.inventory && (Array.isArray(o.inventory.items) || Array.isArray(o.inventory.farms)) && (!merge || !invAny() || (o.inventory.t || 0) > (INV.t || 0))) { const t = o.inventory.t; INV = o.inventory; invFix(); saveInv(); if (t) { INV.t = t; store.set("hd5_inv", INV); } }
+      DEALS = merge ? union(DEALS, D2, d => d.id, d => d.closed || d.created || 0) : D2; saveDeals();
+      PEOPLE = merge ? union(PEOPLE, P2.filter(p => !PEOPLE.some(q => q.id !== p.id && whoKey(q.name) && whoKey(q.name) === whoKey(p.name))), p => p.id, p => p.last || p.t || 0) : P2; savePeople();
+      if (Array.isArray(o.scanLearn)) { LEARN = merge ? LEARN.concat(o.scanLearn).slice(-150) : o.scanLearn; store.set("hd5_scanlearn", LEARN); }
+      HIST = (merge ? union(HIST, H2, e => e.id) : H2).sort((a, b) => (b.t || 0) - (a.t || 0)); saveHist();
     } else if (Array.isArray(o.l)) { store.set("tp4", o); localStorage.removeItem("hd5_state"); loadState(); }
     else throw 0;
     STATE.list.forEach(normProfile);
     IMGS.clear(); buildCatalog();
     st = STATE.list.find(p => p.id === STATE.active) || STATE.list[0]; STATE.active = st.id;
-    renderAll(); changed(); toast("Backup restored ✔");
+    renderAll(); changed(); try { renderOngoing(); dealBadge(); } catch (e) {} toast(mode === "merge" ? "Backup added ✔" : "Backup restored ✔");
   }
 }
 /* the same backup through the clipboard: Safari → the app on the home screen (on iPhone they don't share their memory) */
-const MM_TAG = "Market Manager data — paste it in Market Manager (☰ → Style & backup → Paste)\n";
+const MM_TAG = "Market Manager data — paste it in Market Manager (☰ → Backup → Paste)\n";
 async function copyAll() {
   const t = MM_TAG + JSON.stringify(backupData());
   try { await navigator.clipboard.writeText(t); }
@@ -6574,7 +6953,7 @@ async function copyAll() {
 function pasteText(t) {
   t = String(t || ""); const i = t.indexOf("{"); if (i < 0) throw 0;
   const o = JSON.parse(t.slice(i)); if (!o || o.app !== "hd-studio") throw 0;
-  restoreData(o);
+  importAsk(o);
 }
 async function pasteAll() {
   let t = null;
@@ -7224,7 +7603,7 @@ function priceLine(L) {
   else if (mx && qq > 0) { R.mix = mixSplit(mx, qq, dealScope(), st.type === "achat");
     if (pw.pu === "xmp") { const v = R.mix.reduce((a, x) => a + x.n * maxPrice(x.id), 0); if (R.mix.every(x => !x.n || maxPrice(x.id) > 0)) u = num(pw.p) * v / qq; } }
   // buying: bulk bonus when the seller sells a big part of the item's quantity in one go
-  const wq = num(R.w.q), bulk = st.type === "achat" && ORDER.applyBulk !== false ? bulkForLine(qq, wq, ORDER.oq || 0) : 0;
+  const wq = num(R.w.q), bulk = st.type === "achat" && ORDER.applyBulk !== false && !isEx(R.w) ? bulkForLine(qq, wq, ORDER.oqx != null ? ORDER.oqx : ORDER.oq || 0) : 0;
   return Object.assign(R, { u, bulk, qq, short: L._short || 0, base: u * qq, v: u * qq * (1 + bulk / 100) });
 }
 /** Whole amounts per line that add up exactly to the rounded total of their group (largest remainder):
@@ -7331,7 +7710,7 @@ function renderOrder(force) {
   if (!ORDER.lines.length && ORDER.setPick && ORDER.intent && ORDER.intent.sets) { out.append(setPickCard(ORDER.setPick, ORDER.intent)); return; }
   if (!ORDER.lines.length) { out.append(h("div", { class: "empty card" }, (ORDER.text || "").trim() ? "No item found in this message — write e.g. “20 apple pie” or “apple pie x20”, one item per line or with commas." : "Paste the message above — one item per line. No quantity = the whole quantity in your post.")); return; }
   // stock check: how many of each item your post still has (selling) or still wants (buying); lines share it in order
-  const capOn = ORDER.capStock !== false, avail = new Map(); ORDER.oq = 0;
+  const capOn = ORDER.capStock !== false, avail = new Map(); ORDER.oq = 0; ORDER.oqx = 0;
   // no quantity given → the whole quantity of the item in your post (minus what other lines already ask for)
   const asked = new Map(), auto = L => L.qGuess && !L.qEdit;
   ORDER.lines.forEach(L => { L._auto = 0; const R = resolveLine(L); if (R.w && !auto(L)) asked.set(R.w, (asked.get(R.w) || 0) + Math.max(0, L.q || 0)); });
@@ -7349,6 +7728,7 @@ function renderOrder(force) {
     const wq = num(R.w.q), left = R.w.oos ? 0 : avail.has(R.w) ? avail.get(R.w) : wq > 0 ? wq : Infinity, c = Math.min(q, left); // out of stock → nothing left
     avail.set(R.w, left - c); L._cap = c; L._short = q - c;
     ORDER.oq += capOn ? c : q; // units in the whole order (for "items" bulk tiers)
+    if (!isEx(R.w)) ORDER.oqx += capOn ? c : q;   // … without the items the deals leave out
   });
   if (trade) tradeBulk();
   const rows = ORDER.lines.map((L, i) => Object.assign(L, { i, r: priceLine(L) }));
@@ -7396,7 +7776,9 @@ function renderOrder(force) {
       const buy = st.type === "achat", sh = r.short ? h("b", { class: "shortt" }, buy ? "you want " + fmt(L._cap) + " — " + fmt(r.short) + " extra" : L._cap ? "only " + fmt(L._cap) + " left — " + fmt(r.short) + " missing" : w.oos ? "out of stock" : "none left — " + fmt(r.short) + " missing") : null;
       const deal = L.pp && num(L.pp.p) > 0;
       const pb = h("button", { class: "opb" + (deal ? " on" : ""), title: "Another price for this order only", onclick: () => { L._edit = !L._edit; if (L._edit && !L.pp) L.pp = { p: "", pu: w.pu || "coin" }; renderOrder(); if (L._edit) setTimeout(() => { const e = $(`[data-edit="${L.i}"]`); e && e.focus(); }, 30); } }, r.mix && dealItem(w, L).pu === "xmp" && r.u ? fmtR(num(dealItem(w, L).p)) + "×MP · " + fmtP(r.u) + " ea" : deal ? priceLabel(dealItem(w, L)) : priceLabel(w), h("i", null, " ✎"));
+      const mp = minPart(), part = mp > 1 && (r.qq || 0) > 0 && r.qq < mp && !(num(w.q) > 0 && r.qq >= num(w.q));
       sub = [autoTag(L), deal ? h("s", null, priceLabel(w).split(" · ")[0]) : null, deal ? " " : null, pb, r.bulk ? h("b", { class: "bulkt" }, " · +" + fmtR(r.bulk) + "% bulk") : null, sh,
+        isEx(w) && (discTiers().length || bulkTiers().length) ? h("b", { class: "shortt" }, buy ? " · no bulk bonus" : " · not discounted") : null, part ? h("b", { class: "shortt" }, " · under your " + fmt(mp) + "+ partials") : null,
         r.mix ? h("span", { class: "omix" }, "= " + r.mix.filter(x => x.n).map(x => fmt(x.n) + " " + x.name).join(" · ")) : null];
     }
     if (L.grp && w) sub = [].concat(sub, h("span", { class: "omix" }, "from “" + L.grp + "”"));
@@ -7474,25 +7856,31 @@ function renderOrder(force) {
     // your "I have" stock: sets for a set (×89 materials)
     by.forEach(o => { const s = o.g ? Math.floor(asMat(o.g, num(o.g.q)) + 1e-9) : 0, need = giveWhole(o.n); if (s > 0 && need > s) tot.append(h("p", { class: "owarn" }, "⚠ You only have " + fmt(s) + " " + giveName(o.g) + (packOf(o.g) ? " (" + setsTxt(num(o.g.q)) + ")" : "") + " — " + fmt(need - s) + " missing")); });
   } else {
-    const sub = rows.reduce((a, L) => a + (L.r.v || 0), 0), d = st.type === "achat" ? 0 : Math.min(100, Math.max(0, num(st.disc)));
+    const sub = rows.reduce((a, L) => a + (L.r.v || 0), 0);
     const bonus = rows.reduce((a, L) => a + ((L.r.v || 0) - (L.r.base || L.r.v || 0)), 0), hasTiers = st.type === "achat" && bulkTiers().length > 0;
-    const dAll = st.discAtU === "all", TA = dAll ? orderTakesAll() : null;
-    const dAt = num(st.discAt), dHit = dAll ? TA.ok : !dAt || (st.discAtU === "coins" ? sub >= dAt : (ORDER.oq || 0) >= dAt);
-    const useD = d > 0 && ORDER.applyDisc && dHit, total = useD ? sub * (1 - d / 100) : sub;
-    if (d > 0 && !dHit && dAll) tot.append(h("p", { class: "bnext" }, "Everything taken (" + (TA.left === 1 ? "1 item" : TA.left + " items") + " short of the full quantity) → −" + fmtR(d) + "% on the whole order"));
-    else if (d > 0 && !dHit) { const miss = st.discAtU === "coins" ? Math.ceil(dAt - sub) : Math.ceil(dAt - (ORDER.oq || 0)); tot.append(h("p", { class: "bnext" }, (st.discAtU === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(d) + "% on the whole order")); }
+    // selling: the biggest discount the order reaches (never added up); the items left out keep their price
+    const D = discTiers(), subX = rows.reduce((a, L) => a + (L.r.w && !isEx(L.r.w) ? L.r.v || 0 : 0), 0), nX = ORDER.oqx || 0;
+    const TA = D.some(t => t.u === "all") ? orderTakesAll() : null, best = D.length ? discFor(nX, subX, !!(TA && TA.ok)) : null, d = best ? best.pct : 0;
+    const useD = d > 0 && ORDER.applyDisc, total = useD ? sub - subX * d / 100 : sub;
+    // the next one up, and what it takes
+    D.filter(t => t.pct > d && t.u !== "").map(t => ({ t, miss: t.u === "items" ? Math.ceil(t.at - nX) : t.u === "coins" ? Math.ceil(t.at - subX) : TA && !TA.ok ? TA.left : 0 })).filter(x => x.miss > 0)
+      .sort((a, b) => (a.t.u === "all") - (b.t.u === "all") || a.t.pct - b.t.pct).filter((x, i, A) => i === 0 || (x.t.u === "all" && A[0].t.u !== "all")).forEach(({ t, miss }) =>
+        tot.append(h("p", { class: "bnext" }, (t.u === "all" ? "Everything taken (" + (miss === 1 ? "1 item" : miss + " items") + " short of the full quantity)" : t.u === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(t.pct) + "% on the whole order")));
+    // partial orders: less than the smallest partial of an item (unless it's all the post has)
+    const mp = minPart(); if (mp > 1) { const low = rows.filter(L => L.r.w && !L.r.ignored && (L.r.qq || 0) > 0 && L.r.qq < mp && !(num(L.r.w.q) > 0 && L.r.qq >= num(L.r.w.q)));
+      if (low.length) tot.append(h("p", { class: "owarn" }, "⚠ Your partials are " + fmt(mp) + "+ of an item: " + low.map(L => pName(L.r.w) + " ×" + fmt(L.r.qq)).join(", "))); }
     // buying: bulk breakdown — subtotal, bonus with the tiers reached, and what's missing for the next "items" tier
     // tiers don't add up: each line gets the biggest tier it reaches, so only the tiers really applied are shown
     const reached = [], next = [], top = Math.max(0, ...rows.map(L => L.r.bulk || 0));
     if (hasTiers && ORDER.applyBulk !== false) bulkTiers().forEach(t => {
-      const used = rows.some(L => L.r.w && L.r.bulk === t.pct && bulkHit(t, L.r.qq != null ? L.r.qq : L.q || 0, num(L.r.w.q), ORDER.oq || 0));
+      const used = rows.some(L => L.r.w && L.r.bulk === t.pct && bulkHit(t, L.r.qq != null ? L.r.qq : L.q || 0, num(L.r.w.q), ORDER.oqx != null ? ORDER.oqx : ORDER.oq || 0));
       if (used) reached.push(t); else if (t.mode === "order" && t.pct > top) next.push(t);
     });
     if (hasTiers && ORDER.applyBulk !== false) {
       const base = sub - bonus;
       tot.append(h("div", { class: "brk" }, h("span", null, "Subtotal"), h("span", null, fmt(base))),
         h("div", { class: "brk bulkl" }, h("span", null, "Bulk bonus" + (reached.length ? " (" + reached.map(t => "+" + fmtR(t.pct) + "% " + bulkTxt(t).replace(" at once", "")).join(", ") + ")" : "")), h("span", null, bonus > 0 ? "+" + fmt(Math.round(sub) - Math.round(base)) : "—")));   // shown so that subtotal + bonus = total
-      next.slice(0, 1).forEach(t => { const miss = Math.max(0, t.at - (ORDER.oq || 0)); if (miss > 0) tot.append(h("p", { class: "bnext" }, miss + " more item" + (miss > 1 ? "s" : "") + " → +" + fmtR(t.pct) + "% on the whole order")); });
+      next.slice(0, 1).forEach(t => { const miss = Math.max(0, t.at - (ORDER.oqx != null ? ORDER.oqx : ORDER.oq || 0)); if (miss > 0) tot.append(h("p", { class: "bnext" }, miss + " more item" + (miss > 1 ? "s" : "") + " → +" + fmtR(t.pct) + "% on the whole order")); });
     }
     tot.append(h("div", { class: "k" }, st.type === "achat" ? "Total to pay" : "Total to receive"),
       h("div", { class: "v big" }, h("i", { class: "coin" }), fmt(total)),
@@ -7500,8 +7888,8 @@ function renderOrder(force) {
     tot.append(payBox(rows, total));
     if (hasTiers) tot.append(h("label", { class: "switch sm" }, "Apply the bulk bonus", h("input", { type: "checkbox", checked: ORDER.applyBulk !== false, onchange: e => { ORDER.applyBulk = e.target.checked; renderOrder(); } })));
     ORDER.bonus = bonus; ORDER.reached = reached;
-    if (d > 0) tot.append(h("label", { class: "switch sm" }, "Apply your discount (−" + fmtR(d) + "%" + (useD ? ", was " + fmt(sub) : "") + ")", h("input", { type: "checkbox", checked: ORDER.applyDisc, onchange: e => { ORDER.applyDisc = e.target.checked; renderOrder(); } })));
-    ORDER.total = total; ORDER.sub = sub; ORDER.useD = useD; ORDER.d = d;
+    if (d > 0) tot.append(h("label", { class: "switch sm" }, "Apply your discount (−" + fmtR(d) + "%" + (best.u ? " " + discText(best) : "") + (useD ? ", was " + fmt(sub) : "") + ")", h("input", { type: "checkbox", checked: ORDER.applyDisc, onchange: e => { ORDER.applyDisc = e.target.checked; renderOrder(); } })));
+    ORDER.total = total; ORDER.sub = sub; ORDER.useD = useD; ORDER.d = d; ORDER.dt = best; ORDER.dx = useD && subX < sub - 1e-9;
   }
   if (missing) tot.append(h("p", { class: "owarn" }, missing + " line" + (missing > 1 ? "s" : "") + " not counted — tap the name to pick the right item from your post."));
   // ×MP prices still coming from the wiki: the total will change — say it, so it isn't copied too early
@@ -7587,7 +7975,7 @@ function updCard(P, trade) {
   }
   if (ORDER.pay && ORDER.pay.n && !trade) card.append(h("p", { class: "hint" }, (st.type === "achat" ? "You pay " : "You get ") + fmt(ORDER.pay.n) + " " + ORDER.pay.P.en + " instead of coins" + (invLive() ? ": your inventory " + (st.type === "achat" ? "loses" : "gets") + " them too." : ".")));
   const save = h("input", { type: "checkbox", checked: SETTINGS.histOn !== false, onchange: () => { SETTINGS.histOn = save.checked; saveSettings(); } });
-  const who = h("input", { class: "inp who", placeholder: (st.type === "achat" ? "Seller" : trade ? "Trade partner" : "Buyer") + " (optional)", value: ORDER.who || "", oninput: () => { ORDER.who = who.value; orderDraftSoon(); } });
+  const who = h("input", { class: "inp who", placeholder: (st.type === "achat" ? "Seller" : trade ? "Trade partner" : "Buyer") + " (optional)", list: "peopleDL", autocapitalize: "off", value: ORDER.who || "", oninput: () => { ORDER.who = who.value; orderDraftSoon(); } });
   card.append(h("label", { class: "switch sm" }, "Save it in my History", save), who,
     h("div", { class: "two" },
       h("button", { class: "btn pri", onclick: () => applyDeal(upd ? P : [], trade, save.checked, who.value.trim()) }, "✓ Mark as done"),
@@ -7629,22 +8017,26 @@ function histEntry(who) {
     reply: replyText()
   };
 }
-function applyDeal(P, trade, keep, who) {
+function applyDeal(P, trade, keep, who, plan) {
   const sel = P.filter(p => p.on);
   if (!sel.length && !keep && !invLive()) return toast(SETTINGS.postUpd === false ? "Turn on “Save it in my History” — your post stays as it is" : "Tick a line or “Save it in my History”");
-  const reply = replyText(), notes = [];
+  // several farms: which one each item leaves / goes to, first (closing that window: nothing is done)
+  if (plan === undefined && invLive()) return farmAsk(histEntry(who), pl => applyDeal(P, trade, keep, who, pl));
+  const reply = replyText(), notes = [], ord = orderState();
   ORDER.undo = { pid: st.id, wants: clone(st.wants), have: clone(st.have), inv: invSnap() };
   let hid = null;
   const e = histEntry(who);
-  if (keep) { HIST.unshift(e); saveHist(); hid = e.id; notes.push("Saved in History" + (sel.length ? "" : " · post unchanged")); }
-  const invU = invLive(); if (invU) { invApply(e); notes.push("Inventory updated"); }
+  if (keep) { HIST.unshift(e); saveHist(); hid = e.id; notes.push("Saved in History" + (sel.length ? "" : " · post unchanged")); peopleSeen(e.who); }
+  const invU = invLive() && plan !== false; if (invU) { invApply(e, 1, plan); notes.push(plan ? "Farms updated" : "Inventory updated"); }
   const list = trade ? st.have : st.wants;
   sel.forEach(p => {
     const i = list.indexOf(p.w); if (i < 0) return;
     if (p.have && p.left > 0) { p.w.q = String(p.left); notes.push(pName(p.w) + ": " + (p.pk ? setsTxt(p.have) + " → " + setsTxt(p.left) : fmtP(p.have) + " → " + fmtP(p.left))); }
     else { list.splice(i, 1); notes.push(pName(p.w) + ": removed"); }
   });
-  ORDER.done = { text: ORDER.text, pid: st.id, reply, notes, hid, upd: sel.length > 0, invU };
+  // the order box is emptied for the next one (Undo puts this order back)
+  ORDER.done = { text: "", ord, pid: st.id, reply, notes, hid, upd: sel.length > 0, invU };
+  ORDER.text = ""; ORDER.prev = []; ORDER.lines = []; ORDER.dismissed = null; ORDER.undoEdit = null; $("#orderIn").value = "";
   if (ORDER.deal) { const d = DEALS.find(x => x.id === ORDER.deal.id); if (d) { ORDER.done.dealSnap = JSON.stringify(d); d.status = "done"; d.closed = Date.now(); d.hid = hid; saveDeals(); ORDER.done.dealId = d.id; } ORDER.deal = null; }
   ORDER.who = "";
   if (sel.length) { renderLists(); renderTarget(); renderResults(); changed(); }
@@ -7667,7 +8059,8 @@ function renderDone() {
         if (p && D.upd) { p.wants = U.wants; p.have = U.have; }
         ORDER.done = null; ORDER.undo = null;
         if (p && D.upd) { if (st.id !== p.id) selectProfile(p.id); else { renderLists(); renderTarget(); renderResults(); changed(); } }
-        renderOrder(); toast("Undone");
+        if (D.ord) orderLoad(D.ord); else renderOrder();
+        orderDraftSoon(); toast("Undone — the order is back");
       } }, "Undo"),
       h("button", { class: "btn", onclick: () => { ORDER.done = null; $("#orderIn").value = ""; ORDER.text = ""; ORDER.prev = []; renderOrder(); $("#orderIn").focus(); } }, "New order"))));
 }
@@ -7738,7 +8131,7 @@ function replyText() {
     const by = new Map(); L.forEach(x => { const R = x.r.ratio; if (!R) return; const k = R.g ? R.g.uid : "-"; const o = by.get(k) || { g: R.g, n: 0 }; o.n += R.give; by.set(k, o); });
     foot = "**You get: " + [...by.values()].map(o => { const n = giveAmt(o.g, o.n), mg = mixOf(o.g), s = splitTxt(o.g, o.n) || (mg ? mixTxt(mg, n) : ""); return (packOf(o.g) ? fmt(n) : fmtR(n)) + " " + giveName(o.g) + (s ? " (" + s + ")" : ""); }).join(" + ") + "**";
   } else {
-    foot += (ORDER.useD ? `Subtotal: ${fmt(ORDER.sub)} · −${fmtR(ORDER.d)}%\n` : "") + (ORDER.bonus > 0 ? `Subtotal: ${fmt(Math.round(ORDER.sub - ORDER.bonus))}\nBulk bonus${(ORDER.reached || []).length ? " " + ORDER.reached.map(t => "+" + fmtR(t.pct) + "% (" + bulkTxt(t).replace(" at once", "") + ")").join(" / ") : ""}: +${fmt(Math.round(ORDER.sub) - Math.round(ORDER.sub - ORDER.bonus))}\n` : "") + `**Total: ${fmt(ORDER.total)} coins` + convs().map(k => k === "ring" ? ` ≈ ${btHalf(ORDER.total / RING_RATE)} 💍` : ` ≈ ${curTxtH(k, ORDER.total / CUR[k].rate)}`).join(" ·") + "**";
+    foot += (ORDER.useD ? `Subtotal: ${fmt(ORDER.sub)} · −${fmtR(ORDER.d)}%${ORDER.dt && ORDER.dt.u ? " (" + discText(ORDER.dt) + ")" : ""}${ORDER.dx ? " · not on " + exNames() : ""}\n` : "") + (ORDER.bonus > 0 ? `Subtotal: ${fmt(Math.round(ORDER.sub - ORDER.bonus))}\nBulk bonus${(ORDER.reached || []).length ? " " + ORDER.reached.map(t => "+" + fmtR(t.pct) + "% (" + bulkTxt(t).replace(" at once", "") + ")").join(" / ") : ""}: +${fmt(Math.round(ORDER.sub) - Math.round(ORDER.sub - ORDER.bonus))}\n` : "") + `**Total: ${fmt(ORDER.total)} coins` + convs().map(k => k === "ring" ? ` ≈ ${btHalf(ORDER.total / RING_RATE)} 💍` : ` ≈ ${curTxtH(k, ORDER.total / CUR[k].rate)}`).join(" ·") + "**";
     const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: ${fmt(ORDER.total)} ÷ ${qcExact(Y.each)}${Y.fixed ? "" : " (" + (Y.mode === "custom" ? "each" : fmtRt(Y.mode === "order" ? Y.kOrder : 1) + "×MP") + ")"} = **${fmt(Y.n)} ${Y.P.en}**` + (Math.abs(Y.diff) >= .5 ? ` (${Y.diff > 0 ? "+" : "−"}${qcExact(Math.abs(Y.diff))} coins with the rounding)` : "");
   }
   const T = trade && orderTmp(), I = trade && ORDER.intent;
@@ -7815,7 +8208,7 @@ function orderPicPost() {
   const who = (ORDER.who || "").trim(), tot = ORDER.total || 0;
   return Object.assign({}, st, {
     wants: items, have: [], title: "Order · " + fmt(units) + (units > 1 ? " items" : " item"), kicker: who ? "For " + who : "",
-    cta: trade && give.size ? "You get " + [...give].map(([k, v]) => fmtR(Math.round(v * 100) / 100) + " " + k).join(" + ") : "", sub: "", betaOff: false, showTotal: true, bulk: [], disc: 0,
+    cta: trade && give.size ? "You get " + [...give].map(([k, v]) => fmtR(Math.round(v * 100) / 100) + " " + k).join(" + ") : "", sub: "", betaOff: false, showTotal: true, bulk: [], disc: 0, discs: [], discEx: [], discExA: null,
     details: "",
     _tot: trade ? null : { sub: ORDER.useD && ORDER.sub ? ORDER.sub : tot, disc: ORDER.useD ? num(ORDER.d) : 0, tot, rings: tot / RING_RATE, blankets: tot / BLANKET_RATE }
   });
@@ -7828,17 +8221,32 @@ function orderPicURL() {
   return url;
 }
 const urlBlob = u => fetch(u).then(r => r.blob());
+/** Waits until the game pictures of these items are loaded (or can't be): a picture made before shows 📦 in their place. */
+function picsReady(items, ms, onStep) {
+  const S = [...new Set((items || []).map(it => { try { return picState(it); } catch (e) { return null; } }).filter(Boolean))];
+  const left = () => S.filter(s => !s.ok && !s.fail).length;
+  return new Promise(res => {
+    const t0 = Date.now();
+    const tick = () => { const n = left(); if (onStep) onStep(S.length - n, S.length); if (!n) return res(true); if (Date.now() - t0 > (ms || 8000)) return res(false); setTimeout(tick, 150); };
+    tick();
+  });
+}
 function openOrderPic() {
-  let url = orderPicURL(); if (!url) return toast("No item in this order yet");
-  const img = h("img", { class: "opicimg", src: url, alt: "Picture of the order" });
-  // a picture still loading: drawn again a moment later
-  setTimeout(() => { const u2 = orderPicURL(); if (u2 && u2 !== url) { url = u2; img.src = u2; } }, 700);
+  const P = orderPicPost(); if (!P) return toast("No item in this order yet");
+  let url = orderPicURL(), ready = false;
+  const img = h("img", { class: "opicimg", src: url, alt: "Picture of the order" }), say = h("p", { class: "hint opicw" });
+  // the game pictures first: the picture is drawn again once they're all in (Copy / Share / Save wait for it)
+  const go = fn => async () => { if (!ready) { toast("One moment — the pictures are loading"); return; } fn(); };
+  picsReady(P.wants, 9000, (d, t) => { say.textContent = d < t ? "Loading the pictures… " + d + " / " + t : ""; }).then(ok => {
+    const u2 = orderPicURL(); if (u2) { url = u2; img.src = u2; } ready = true; say.textContent = ok ? "" : "Some pictures couldn’t load (connection?) — their emoji is shown instead.";
+    $$(".opicb2").forEach(b => b.disabled = false);
+  });
   const name = () => (slug("order " + (ORDER.who || st.name || "")) || "order") + ".png";
   openSheet("Picture of this order", [img,
     h("div", { class: "three", style: "margin-top:10px" },
-      h("button", { class: "btn pri", onclick: async () => { try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": urlBlob(url) })]); toast("Copied — paste it in Discord ✔"); } catch (e) { toast("Copy isn’t supported here: use Share or Save."); } } }, "Copy"),
-      h("button", { class: "btn", onclick: async () => { try { const f = new File([await urlBlob(url)], name(), { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else { saveBlob(f, name()); toast("Sharing unavailable: image downloaded"); } } catch (e) { if (!e || e.name !== "AbortError") toast("Couldn’t share"); } } }, "Share"),
-      h("button", { class: "btn", onclick: async () => { saveBlob(await urlBlob(url), name()); toast("Image downloaded ✔"); } }, "Save")),
+      h("button", { class: "btn pri opicb2", disabled: true, onclick: go(async () => { try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": urlBlob(url) })]); toast("Copied — paste it in Discord ✔"); } catch (e) { toast("Copy isn’t supported here: use Share or Save."); } }) }, "Copy"),
+      h("button", { class: "btn opicb2", disabled: true, onclick: go(async () => { try { const f = new File([await urlBlob(url)], name(), { type: "image/png" }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f] }); else { saveBlob(f, name()); toast("Sharing unavailable: image downloaded"); } } catch (e) { if (!e || e.name !== "AbortError") toast("Couldn’t share"); } }) }, "Share"),
+      h("button", { class: "btn opicb2", disabled: true, onclick: go(async () => { saveBlob(await urlBlob(url), name()); toast("Image downloaded ✔"); }) }, "Save")), say,
     h("p", { class: "hint" }, "Your post's look and colours, with the quantities of this order" + (st.type === "trade" ? " and what they get." : ", the total items and the total price."))]);
 }
 /* ---------- Order · tap my items: pick the items of your post by hand, no message needed ----------
@@ -8084,8 +8492,9 @@ function renderHist() {
   if (!HIST.length) { out.append(h("div", { class: "empty card" }, "No deal yet. After a deal, open the Order tab and tap “✓ Mark as done”.")); return; }
   const chips = h("div", { class: "chips", style: "margin:0" }, [["all", "All"], ["vente", "Sold"], ["achat", "Bought"], ["trade", "Trades"]].map(([v, l]) => h("button", { class: "chip" + (HV.f === v ? " on" : ""), onclick: () => { HV.f = v; renderHist(); } }, l)));
   out.append(chips);
-  const list = inPer.filter(e => HV.f === "all" || e.type === HV.f);
-  if (!list.length) out.append(h("div", { class: "empty card" }, "Nothing for this period."));
+  if (HV.who) out.append(h("div", { class: "chips", style: "margin:0" }, h("button", { class: "chip on", onclick: () => { HV.who = ""; renderHist(); } }, "With " + HV.who + "  ✕")));
+  const list = inPer.filter(e => (HV.f === "all" || e.type === HV.f) && (!HV.who || whoKey(e.who) === whoKey(HV.who)));
+  if (!list.length) out.append(h("div", { class: "empty card" }, HV.who ? "No deal with " + HV.who + " for this period." : "Nothing for this period."));
   let day = "";
   list.forEach(e => {
     const dl = dayLabel(e.t); if (dl !== day) { day = dl; out.append(h("div", { class: "hday" }, dl)); }
@@ -8636,7 +9045,8 @@ function mixSplit(p, n, scope, adding) {
   else out = evenSplit(k, n);
   return ids.map((id, i) => ({ id, n: out[i], name: (CAT.byId[id] || {}).en || id, e: (CAT.byId[id] || {}).e || "" }));
 }
-const dealScope = () => INV.deal || INV.cur;
+// (a mix — page jams… — is taken from what you have most of, in all your farms: deals ask which farm when they're done)
+const dealScope = () => "all";
 const mixTxt = (p, n, adding) => mixSplit(p, n, dealScope(), adding).filter(x => x.n).map(x => fmt(x.n) + " " + x.name).join(" · ");
 /** A mix you receive (trade "89 BEM for 35 First Page Jams"): the jams they give, as you typed them, otherwise shared evenly. */
 function mixIn(L, mx) {
@@ -8646,18 +9056,67 @@ function mixIn(L, mx) {
 }
 const mixShort = mx => mx.mix.map(id => ((CAT.byId[id] || {}).en || id).replace(/ (?:Jam|Bar)$/, "")).join(", ");
 /** A deal (History entry) applied to the inventory: sold / given → out, bought / received → in. */
-/** Deals change the farm chosen for them (Inventory → "Deals update …"). */
-function invApply(e, sign) {
-  const sg = sign || 1, L = e.lines || [], f = INV.deal;
-  // a mix with its items written in the deal ("7 Apple Jam · 7 Cherry Jam…") changes exactly those
-  const add = (x, d) => { const m = x.mix; if (Array.isArray(m) && m.length && mixOf(x) && m.reduce((a, o) => a + (o.n || 0), 0) === Math.round(Math.abs(d))) m.forEach(o => { if (o.n) invAdd({ ref: o.ref }, Math.sign(d) * o.n, true, f); }); else invAdd(x, d, true, f); };
+/** What a deal changes in your inventory: one move per item — + in, − out — in what the inventory counts (a set: its materials). */
+function invMoves(e, sign) {
+  const sg = sign || 1, L = e.lines || [], out = [], mv = (x, d) => { d = Math.round(d * 100) / 100; if (d) out.push({ x, d }); };
   // lines count sets for a set (×89 materials); what a trade gives is already in materials
-  if (e.type === "vente") L.forEach(l => add(l, -sg * asMat(l, l.q || 0)));
-  if (e.type === "achat") L.forEach(l => add(l, sg * asMat(l, l.q || 0)));
+  if (e.type === "vente") L.forEach(l => mv(l, -sg * asMat(l, l.q || 0)));
+  if (e.type === "achat") L.forEach(l => mv(l, sg * asMat(l, l.q || 0)));
   // paid in an item: it comes in when you sell, goes out when you buy
-  if (e.pay && e.pay.ref && e.pay.n) invAdd({ ref: e.pay.ref }, (e.type === "achat" ? -1 : 1) * sg * e.pay.n, true, f);
-  if (e.type === "trade") { L.forEach(l => add(l, sg * asMat(l, l.q || 0))); (e.gives || []).forEach(g => add(g, -sg * (g.n || 0))); }
+  if (e.pay && e.pay.ref && e.pay.n) mv({ ref: e.pay.ref, name: e.pay.name, e: (CAT.byId[e.pay.ref] || {}).e }, (e.type === "achat" ? -1 : 1) * sg * e.pay.n);
+  if (e.type === "trade") { L.forEach(l => mv(l, sg * asMat(l, l.q || 0))); (e.gives || []).forEach(g => mv(g, -sg * (g.n || 0))); }
+  return out;
+}
+/** A deal (History entry) applied to the inventory. plan: for each move, [[farm, how many]…] — the farms you said (several
+    farms: asked every time, see farmAsk); none: the deals' farm. */
+function invApply(e, sign, plan) {
+  const f = INV.deal;
+  // a mix with its items written in the deal ("7 Apple Jam · 7 Cherry Jam…") changes exactly those
+  const add = (x, d, fid) => { const m = x.mix; if (Array.isArray(m) && m.length && mixOf(x) && m.reduce((a, o) => a + (o.n || 0), 0) === Math.round(Math.abs(d))) m.forEach(o => { if (o.n) invAdd({ ref: o.ref }, Math.sign(d) * o.n, true, fid); }); else invAdd(x, d, true, fid); };
+  invMoves(e, sign).forEach((m, i) => { const P = plan && plan[i]; if (P) P.forEach(([fid, n]) => { if (n > 0 && INV.farms.some(F => F.id === fid)) add(m.x, Math.sign(m.d) * n, fid); }); else add(m.x, m.d, f); });
   saveInv();
+}
+/** Several farms: before deals change the inventory, which farm each item leaves (or goes to) and how many — asked every
+    time. go(plans): one plan per deal (see invApply) · go(false): the inventory stays as it is · sheet closed: nothing happens.
+    One farm (or no inventory): go(null) at once. */
+function farmAsk(es0, go) {
+  const one = !Array.isArray(es0), es = [].concat(es0).filter(Boolean);
+  const M = es.flatMap((e, k) => invMoves(e).map((m, i) => Object.assign(m, { k, i })));
+  if (INV.farms.length < 2 || !M.length || !invLive()) return go(null);
+  const F = INV.farms, val = M.map(() => F.map(() => ""));
+  const unit = m => isPackRef(m.x.ref) ? SET_N : 1, need = m => Math.round(Math.abs(m.d) / unit(m) * 100) / 100;
+  const sum = r => val[r].reduce((a, v) => a + num(v), 0), left = r => Math.round((need(M[r]) - sum(r)) * 100) / 100;
+  const nm = x => { const p = x.ref && CAT.byId[x.ref]; return p && p.parts ? giveName({ ref: p.id }) : p ? p.en : x.name || "Item"; };
+  const u = (m, n) => isPackRef(m.x.ref) ? setsTxt(n) : fmtR(n);
+  const body = h("div", { class: "fask" }), okB = h("button", { class: "btn pri full" }, "✓ Update my farms");
+  const stat = [];
+  const check = () => { let all = true;
+    M.forEach((m, r) => { const l = left(r), s = stat[r]; if (Math.abs(l) < .005) { s.textContent = "✓"; s.className = "fst ok"; } else { all = false; s.textContent = l > 0 ? u(m, l) + " to place" : u(m, -l) + " too many"; s.className = "fst " + (l > 0 ? "todo" : "over"); } });
+    okB.disabled = !all; };
+  const inputs = [];
+  const fillAll = j => { M.forEach((m, r) => { F.forEach((f, jj) => { val[r][jj] = jj === j ? String(need(m)) : ""; inputs[r][jj].value = val[r][jj]; }); }); check(); };
+  body.append(h("p", { class: "hint", style: "margin:0 0 8px" }, "You have " + F.length + " farms: say which one each item " + (M.every(m => m.d < 0) ? "leaves" : M.every(m => m.d > 0) ? "goes to" : "leaves or goes to") + "."),
+    h("div", { class: "fall" }, h("span", null, "All in one farm:"), F.map((f, j) => h("button", { type: "button", class: "chip", onclick: () => fillAll(j) }, f.name))));
+  M.forEach((m, r) => {
+    const p = m.x.ref && CAT.byId[m.x.ref], s = h("b", { class: "fst" }); stat[r] = s; inputs[r] = [];
+    const card = h("div", { class: "fitem" }, h("div", { class: "fh" }, p ? thumb(prodState(p.id), p.e, "mini") : h("span", { class: "th mini" }, m.x.e || "📦"),
+      h("span", { class: "fn" }, nm(m.x)), h("b", { class: "fd " + (m.d < 0 ? "out" : "in") }, (m.d < 0 ? "−" : "+") + u(m, need(m))), s));
+    F.forEach((f, j) => {
+      const have = invQty(m.x, f.id), hv = isPackRef(m.x.ref) ? Math.floor(have / SET_N) + " sets" : fmt(have);
+      const inp = h("input", { class: "dnum", inputMode: isPackRef(m.x.ref) ? "decimal" : "numeric", placeholder: "0", "aria-label": nm(m.x) + " — " + f.name, oninput: e => { val[r][j] = e.target.value.replace(",", "."); check(); } });
+      inputs[r][j] = inp;
+      card.append(h("div", { class: "frow" }, h("span", { class: "ff" }, f.name, h("small", null, " · has " + hv)), inp,
+        h("button", { type: "button", class: "btn sm", onclick: () => { const rest = Math.max(0, Math.round((need(m) - (sum(r) - num(val[r][j]))) * 100) / 100); val[r][j] = rest ? String(rest) : ""; inp.value = val[r][j]; check(); } }, "Rest here")));
+    });
+    body.append(card);
+  });
+  okB.onclick = () => {
+    const plans = es.map(() => []);
+    M.forEach((m, r) => { plans[m.k][m.i] = F.map((f, j) => [f.id, Math.round(num(val[r][j]) * unit(m) * 100) / 100]).filter(x => x[1] > 0); });
+    closeSheet(); go(one ? plans[0] : plans);
+  };
+  body.append(okB, h("button", { class: "btn full", style: "margin-top:8px", onclick: () => { closeSheet(); go(false); } }, "Don’t change my inventory"));
+  check(); openSheet("Which farm?", body);
 }
 const invLive = () => SETTINGS.invLive !== false && invAny();
 const invUnits = (s, scope) => invList(scope || "all").filter(i => !s || i.s === s).reduce((a, i) => a + i.q, 0);
@@ -8722,7 +9181,7 @@ function appWelcome() {
   store.set("hd5_appwelcome", 1);
   openSheet("Welcome to the app", [
     h("p", { class: "hint", style: "margin:0 0 10px" }, "On iPhone the app has its own memory, apart from Safari. To find your posts, History and inventory here:"),
-    h("ol", { class: "isteps" }, h("li", null, h("b", null, "1. "), "In Safari, on the site: ☰ → Install as an app → “📋 Copy my data” (or ☰ → Style & backup → 📋 Copy all)."), h("li", null, h("b", null, "2. "), "Come back here and tap the button below.")),
+    h("ol", { class: "isteps" }, h("li", null, h("b", null, "1. "), "In Safari, on the site: ☰ → Install as an app → “📋 Copy my data” (or ☰ → Backup → 📋 Copy all)."), h("li", null, h("b", null, "2. "), "Come back here and tap the button below.")),
     h("button", { class: "btn pri full", style: "margin-top:12px", onclick: async () => { closeSheet(); await pasteAll(); } }, "📋 Paste my data"),
     h("label", { class: "btn full filebtn", style: "margin-top:8px" }, "From a backup file", h("input", { type: "file", accept: ".json,application/json", onchange: e => { closeSheet(); $("#bkIn").onchange(e); } })),
     h("button", { class: "btn dashed full", style: "margin-top:8px", onclick: closeSheet }, "Start fresh")]);
@@ -8736,7 +9195,7 @@ function newVersion() {
 }
 if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))) {
   addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
-  navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "mm-new-version") newVersion(); });
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.type === "mm-new-version") verFound("sw"); });
   // the app can stay open for days, and a browser reopened later (Opera, Chrome on iPhone…) shows the page it kept in
   // memory without asking the site: coming back to it, a quick look whether the site changed. A HEAD request (no download):
   // its tag says which file the site has; the first time a tag is seen, the file is read once to learn its version.
@@ -8751,20 +9210,29 @@ if ("serviceWorker" in navigator && (location.protocol === "https:" || /^(localh
       const K = "mm_vertags", map = store.get(K, {}), key = location.pathname + "|" + t;
       let v = t ? map[key] : null;
       if (!v) {
-        const txt = await (await fetch(location.pathname, { cache: "no-store" })).text();
+        // (?mmv=…: the site's worker lets it through to the network — the copy kept on the phone could be the old page)
+        const r2 = await fetch(location.pathname + "?mmv=" + Date.now(), { cache: "no-store" }), t2 = r2.headers.get("etag") || r2.headers.get("last-modified");
+        const txt = await r2.text();
         const m = txt.match(new RegExp("const APP" + "_VER = \"(\\d[^\"]*)\""));   // split so this line never matches itself
         if (!m) return; v = m[1];
-        if (t) { const ks = Object.keys(map); if (ks.length > 20) ks.slice(0, ks.length - 20).forEach(k => delete map[k]); map[key] = v; store.set(K, map); }
+        // the answer isn't the file the site has now (an old kept copy answered): learn nothing from it — and if it's this
+        // very page, the site has a newer one
+        if (t && t2 && t2 !== t) { if (v === APP_VER) v = "new:" + t; }
+        else if (t) { const ks = Object.keys(map); if (ks.length > 20) ks.slice(0, ks.length - 20).forEach(k => delete map[k]); map[key] = v; store.set(K, map); }
       }
       if (v === APP_VER) return;
-      // (once: if the reload still gave the old page — a slow network, the kept copy opened — the line to tap instead)
-      let last = null; try { last = JSON.parse(sessionStorage.getItem("mm_reload") || "null"); } catch (e) {}
-      if (Date.now() - shownAt < 20e3 && !busy() && !(last && last.v === v && Date.now() - last.t < 120e3)) {
-        try { sessionStorage.setItem("mm_reload", JSON.stringify({ v, t: Date.now() })); store.set("hd5_state", STATE); } catch (e) {}
-        location.reload(); return;
-      }
-      newVersion();
+      verFound(v);
     } catch (e) {} finally { verBusy = false; }
+  };
+  // a newer version: just opened and nothing being typed → reload by itself (once: if the reload still gave the old page —
+  // a slow network, the kept copy opened — the line to tap instead); else the line to tap
+  var verFound = v => {
+    let last = null; try { last = JSON.parse(sessionStorage.getItem("mm_reload") || "null"); } catch (e) {}
+    if (Date.now() - shownAt < 25e3 && !busy() && !(last && last.v === v && Date.now() - last.t < 120e3)) {
+      try { sessionStorage.setItem("mm_reload", JSON.stringify({ v, t: Date.now() })); store.set("hd5_state", STATE); } catch (e) {}
+      location.reload(); return;
+    }
+    newVersion();
   };
   addEventListener("load", () => setTimeout(verCheck, 1500));
   // the browser shows a page it kept (back / reopened): look again
@@ -8822,7 +9290,7 @@ function renderInv() {
       h("button", { class: "btn", onclick: addInvSheet }, h("span", { class: "ui" }, "＋"), h("span", null, h("b", null, "By hand"), h("small", null, "one item")))), vidIn, shotIn,
     many ? h("p", { class: "hint", style: "margin-top:-4px" }, "Screenshots and new items go to: ", h("b", null, curFarm().name), all ? " (tap a farm to change)" : "") : null,
     h("label", { class: "switch sm" }, "Update it with my deals (Order, Search, Deals)", h("input", { type: "checkbox", checked: SETTINGS.invLive !== false, onchange: e => { SETTINGS.invLive = e.target.checked; saveSettings(); renderInv(); } })),
-    many && SETTINGS.invLive !== false ? h("div", { class: "row dfarm" }, h("span", { class: "hint" }, "Deals change"), h("select", { class: "sel", onchange: e => { INV.deal = e.target.value; saveInv(); } }, INV.farms.map(f => h("option", { value: f.id, selected: f.id === INV.deal }, f.name)))) : null));
+    many && SETTINGS.invLive !== false ? h("p", { class: "hint dfarm" }, "When a deal is done, you say which farm each item leaves or goes to.") : null));
   if (IV.scan) out.append(scanCard());
   const items = invList(scope);
   if (!items.length) { if (!IV.scan) out.append(h("div", { class: "empty card" }, (many ? "“" + F.name + "” is empty. " : "Your inventory is empty. ") + "Record your screen while you scroll your barn (then your silo) in the game, then tap “🎬 A video”. Screenshots, a pasted list or items by hand work too.")); return; }
@@ -8918,7 +9386,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "1 Dec 2026 · 23:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "2 Dec 2026 · 21:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -8937,7 +9405,7 @@ function renderMeMenu() {
       // the inventory: a round button next to the profile
       h("button", { class: "meinv", type: "button", role: "menuitem", "aria-label": "Inventory", title: invAny() ? "Inventory · " + fmt(invCount()) + " items" : "Inventory — your barn & silo", onclick: () => { closeMe(); tab("inv"); } }, h("span", null, "📦"), h("small", null, "Inventory"))),
     go("🕘", "History & stats", HIST.length ? fmt(HIST.length) + " deals" + (S ? " · " + short(Math.round(S.in)) + " coins in" : "") : "Your deals, and what they add up to", () => tab("hist")),
-    go("🎨", "Style & backup", "Texts · backup of everything", () => tab("style")),
+    go("💾", "Backup", "Everything in one file — to another phone or a computer", () => tab("style")),
     appInstalled() ? null : go("📲", "Install as an app", "On your home screen: opens at once, works without network", installApp),
     h("a", { class: "meit", role: "menuitem", href: "guide.html", target: "_blank", rel: "noopener", onclick: closeMe }, h("span", { class: "mi" }, "📖"), h("span", { class: "mt" }, h("b", null, "Guide"), h("small", null, "How everything works")), h("span", { class: "mg" }, "↗")),
     h("p", { class: "mever" }, "Version " + APP_VER + " · if this isn't the latest, reload the page"));
@@ -9095,12 +9563,39 @@ function openCalc() {
         k ? h("small", null, qcExact(sum) + (k > 0 ? " + " : " − ") + fmtR(Math.abs(k)) + "% (" + (k > 0 ? "+" : "−") + qcExact(Math.abs(fin - sum)) + ")") : null,
         h("small", null, qcConv(fin))));
     }
-    out.append(h("button", { class: "btn", onclick: () => copyText(qcText(Ls, sum, k)) }, "Copy"));
+    out.append(h("button", { class: "btn", onclick: () => copyText(qcText(Ls, sum, k)) }, "Copy"), qcSave(Ls, sum, k));
   };
   ta.oninput = debounce(paint, 120); pct.oninput = debounce(paint, 120);
   openSheet("Quick calc", h("div", { class: "stack qc" }, h("p", { class: "hint" }, "On its own: nothing here touches your posts, orders or inventory."), ta,
     h("div", { class: "qcpct" }, h("label", { class: "lbl" }, "Bonus / discount %"), pct, h("button", { class: "btn sm", onclick: () => { ta.value = ""; pct.value = ""; paint(); ta.focus(); } }, "Clear")), out));
   paint(); setTimeout(() => ta.focus(), 250);
+}
+/* a quick deal agreed in DM (no post, no order): saved in History from the calc — sold or bought, with whom, the total agreed */
+let QC = { open: false, who: "", type: "vente" };
+function qcSave(Ls, sum, k) {
+  const its = Ls.filter(L => !L.err && !L.noPrice && !L.math && L.p && L.q > 0), fin = Math.round(sum * (1 + k / 100));
+  const box = h("details", { class: "card qcsave", open: QC.open, ontoggle: e => { QC.open = e.target.open; } }, h("summary", null, "🕘 Save this deal in my History"));
+  if (!its.length) { box.append(h("p", { class: "hint" }, "Write the items with a price (e.g. “2 feta pie 3k”) to save the deal.")); return box; }
+  const seg = h("div", { class: "seg" }, [["vente", "🏷️ I sold"], ["achat", "🛒 I bought"]].map(([t, n]) => h("button", { type: "button", class: QC.type === t ? "on" : "", onclick: e => { QC.type = t; [...seg.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, n)));
+  const who = h("input", { class: "inp", placeholder: "With (optional) — e.g. a regular", list: "peopleDL", value: QC.who, autocapitalize: "off", oninput: e => { QC.who = e.target.value; } });
+  const tot = h("input", { class: "inp", inputMode: "decimal", value: String(fin), "aria-label": "Total agreed (coins)", onfocus: e => e.target.select() });
+  const inv = h("input", { type: "checkbox", checked: invAny() && SETTINGS.invLive !== false });
+  const save = () => {
+    const T = Math.max(0, Math.round(nrNum(tot.value) || 0)); if (!T) return toast("Write the total agreed");
+    // each item's share of the total agreed (12k for the lot → shared like the prices), in whole coins adding up to it
+    const base = its.reduce((a, L) => a + (L.total || 0), 0), sh = wholeShares(its.map(L => base > 0 ? (L.total || 0) * T / base : T / its.length), null, Math.round);
+    const e = { id: uid(), t: Date.now(), type: QC.type, post: "Quick calc", who: who.value.trim(), lines: its.map((L, i) => ({ ref: L.p.id, e: L.p.e || "", name: L.p.parts ? giveName({ ref: L.p.id }) : L.p.en, q: L.q, v: sh[i], bulk: 0, give: 0 })),
+      gives: [], total: T, bonus: 0, disc: 0, reply: qcText(Ls, sum, k) };
+    const done = plan => { HIST.unshift(e); saveHist(); peopleSeen(e.who); const upd = inv.checked && invLive() && plan !== false; if (upd) invApply(e, 1, plan);
+      QC.who = ""; QC.open = false; if (!$("#sheet").classList.contains("open")) openCalc(); else { box.open = false; who.value = ""; }
+      toastAct("Saved in History ✔" + (upd ? " · inventory updated" : ""), "See", () => { closeSheet(); tab("hist"); }); };
+    if (inv.checked && invLive()) farmAsk(e, done); else done(false);
+  };
+  box.append(...[seg, who, h("div", null, h("label", { class: "lbl" }, "Total agreed"), h("div", { class: "box" }, tot, h("span", { class: "u" }, "🪙"))),
+    invAny() ? h("label", { class: "switch sm" }, "Update my inventory", inv) : null,
+    h("button", { class: "btn pri full", onclick: save }, "✓ Save in History"),
+    h("small", { class: "hint" }, plural(its.length, "item") + " · the total agreed is shared between them like their prices.")].filter(Boolean));
+  return box;
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); toast("Copied ✔"); } catch (e) { openSheet("Copy", h("textarea", { class: "ta", rows: 8, value: t })); } }
 function qcText(Ls, sum, k) {
@@ -10710,9 +11205,11 @@ function srLater(live) {
   srEntries(live).forEach(e => addDeal(e, { who: SR.who.trim() }));
   srReset(); SR.who = ""; renderSearch(); toast("⏳ Saved in Deals — paste the next post");
 }
-function srDeal(live) {
-  const es = srEntries(live), before = invSnap(), upd = invLive();
-  es.forEach(e => { HIST.unshift(e); if (upd) invApply(e); }); saveHist();
+function srDeal(live, plans) {
+  const es = srEntries(live);
+  if (plans === undefined && invLive()) return farmAsk(es, pl => srDeal(live, pl));
+  const before = invSnap(), upd = invLive() && plans !== false;
+  es.forEach((e, k) => { HIST.unshift(e); if (upd) invApply(e, 1, plans && plans[k]); }); saveHist(); peopleSeen(SR.who);
   SR.done = { es, before, upd }; SR.who = ""; renderSearch(); toast(upd ? "Saved in History — inventory updated ✔" : "Saved in History ✔");
 }
 function srDone(out) {
@@ -10782,11 +11279,12 @@ function addDeal(e, o) {
   DEALS.unshift(d); DL.undo = null; saveDeals(); return d;
 }
 /** Confirm a deal (or today's part): a History entry, the inventory, and the post it came from. */
-function confirmDeal(d) {
+function confirmDeal(d, plan) {
+  if (plan === undefined && invLive()) return farmAsk(Object.assign({}, clone(d.e), { who: d.who }), pl => confirmDeal(d, pl));
   const snap = { deal: JSON.stringify(d), inv: invSnap(), post: null };
   const e = Object.assign({}, clone(d.e), { id: uid(), t: Date.now(), who: d.who, post: d.e.post || DTYPE[d.e.type].t, reply: d.e.reply || dealText(d) });
-  HIST.unshift(e); saveHist();
-  const upd = invLive(); if (upd) invApply(e);
+  HIST.unshift(e); saveHist(); peopleSeen(e.who);
+  const upd = invLive() && plan !== false; if (upd) invApply(e, 1, plan);
   // the post it came from: lower what was sold / given (like “✓ Mark as done” in Order)
   let pu = 0;
   // trades: lower your “I have” items by what this trade really gives (after any change)
@@ -10832,9 +11330,93 @@ function dealText(d) {
   return `${li(dealIn(e))} — ${fmt(e.total || 0)} coins`;
 }
 
+/* =====================================================================
+   REGULARS — the people you trade with often: their Discord name, their farm (name and #tag), what they usually want from
+   you and what they usually bring. In Deals, next to the ongoing deals.
+   ===================================================================== */
+let PEOPLE = store.get("hd5_people", []);
+const peopleClean = L => (Array.isArray(L) ? L : []).filter(isObj).map(x => ({ id: String(x.id || uid()), name: String(x.name || "").slice(0, 60), farm: String(x.farm || "").slice(0, 60), tag: String(x.tag || "").slice(0, 20),
+  wants: (Array.isArray(x.wants) ? x.wants : []).filter(id => typeof id === "string").slice(0, 40), gives: (Array.isArray(x.gives) ? x.gives : []).filter(id => typeof id === "string").slice(0, 40),
+  note: String(x.note || "").slice(0, 300), t: +x.t || Date.now(), last: +x.last || 0 })).filter(x => x.name || x.farm || x.tag);
+PEOPLE = peopleClean(PEOPLE);
+const savePeople = () => { store.set("hd5_people", PEOPLE); peopleDL(); };
+const whoKey = s => norm(String(s || "").replace(/^@/, "")).replace(/\s+/g, " ").trim();
+const personOf = who => { const k = whoKey(who); return k ? PEOPLE.find(p => whoKey(p.name) === k) || null : null; };
+/** A deal done with a regular: when it was (their card says it). */
+function peopleSeen(who) { const p = personOf(who); if (p) { p.last = Date.now(); savePeople(); } }
+/** Their names, offered as you type a name anywhere (Order, Deals, the calc). */
+function peopleDL() {
+  let dl = $("#peopleDL"); if (!dl) { dl = h("datalist", { id: "peopleDL" }); document.body.append(dl); }
+  dl.textContent = ""; PEOPLE.slice().sort((a, b) => (b.last || 0) - (a.last || 0) || a.name.localeCompare(b.name)).forEach(p => p.name && dl.append(h("option", { value: p.name }, [p.farm, p.tag].filter(Boolean).join(" · "))));
+}
+peopleDL();
+const tagFix = s => { s = String(s || "").trim().replace(/\s+/g, "").toUpperCase(); return s ? (s[0] === "#" ? s : "#" + s) : ""; };
+/** Their deals in your History. */
+const histOf = p => { const k = whoKey(p.name); return k ? HIST.filter(e => whoKey(e.who) === k) : []; };
+function personForm(P0) {
+  const P = P0 ? clone(P0) : { id: uid(), name: "", farm: "", tag: "", wants: [], gives: [], note: "", t: Date.now(), last: 0 };
+  const body = h("div", { class: "dform pform" });
+  const field = (lab, key, ph, extra) => h("div", null, h("label", { class: "lbl" }, lab), h("input", Object.assign({ class: "inp", value: P[key] || "", placeholder: ph, autocapitalize: "off", oninput: e => { P[key] = e.target.value; } }, extra || {})));
+  const items = (key, lab, hint) => {
+    const box = h("div", { class: "pitems" }), chips = h("div", { class: "exchips" }), res = h("div", { class: "dres" });
+    const paint = () => { chips.textContent = ""; P[key].forEach(id => { const x = CAT.byId[id]; chips.append(h("span", { class: "mchip exc" }, thumb(prodState(id), x ? x.e : "📦", "mini"), x ? (x.parts ? giveName({ ref: id }) : x.en) : id,
+      h("button", { type: "button", class: "x", "aria-label": "Remove", onclick: () => { P[key] = P[key].filter(y => y !== id); paint(); } }, "×"))); }); };
+    const fill = v => { res.textContent = ""; if (!v) return; search(v, "all").filter(x => !P[key].includes(x.id)).slice(0, 8).forEach(x => res.append(h("button", { type: "button", class: "mchip", onclick: () => { P[key].push(x.id); q.value = ""; res.textContent = ""; paint(); q.focus(); } }, thumb(prodState(x.id), x.e, "mini"), x.parts ? giveName({ ref: x.id }) : x.en))); };
+    const q = h("input", { class: "inp", type: "search", placeholder: "＋ Add an item", autocapitalize: "off", oninput: e => fill(e.target.value.trim()) });
+    paint(); box.append(h("label", { class: "lbl" }, lab), h("small", { class: "hint" }, hint), chips, h("div", { class: "dpick" }, q, res)); return box;
+  };
+  const save = () => {
+    P.name = P.name.trim(); P.farm = P.farm.trim(); P.tag = tagFix(P.tag); P.note = P.note.trim();
+    if (!P.name && !P.farm && !P.tag) return toast("Write at least their Discord name");
+    const same = P.name && PEOPLE.find(x => x.id !== P.id && whoKey(x.name) === whoKey(P.name)); if (same) return toast(P.name + " is already in your regulars");
+    const i = PEOPLE.findIndex(x => x.id === P.id); if (i >= 0) PEOPLE[i] = P; else PEOPLE.unshift(P);
+    savePeople(); closeSheet(); DL.view = "people"; if (document.body.dataset.tab !== "deals") tab("deals"); else renderOngoing(); toast(P0 ? "Saved ✔" : "“" + (P.name || P.farm) + "” added to your regulars ✔");
+  };
+  let delArm = 0;
+  body.append(field("Discord name", "name", "e.g. zealous_armadillo"),
+    h("div", { class: "two" }, field("Farm name", "farm", "Their farm in Hay Day"), field("Farm tag", "tag", "#YGJP2Y92P", { maxLength: 14 })),
+    items("wants", "They usually want", "What they often buy or ask from you."), items("gives", "They usually bring", "What they often sell you or give in trades."),
+    h("div", null, h("label", { class: "lbl" }, "Note"), h("textarea", { class: "ta", rows: 2, placeholder: "optional — e.g. pays in rings, online evenings", oninput: e => { P.note = e.target.value; } }, P.note)),
+    h("button", { class: "btn pri full", onclick: save }, P0 ? "Save" : "Add to my regulars"),
+    P0 ? h("button", { class: "btn danger full", style: "margin-top:8px", onclick: e => { if (!delArm) { delArm = 1; e.target.textContent = "Tap again to remove"; setTimeout(() => { delArm = 0; e.target.textContent = "Remove from my regulars"; }, 3000); return; }
+      PEOPLE = PEOPLE.filter(x => x.id !== P.id); savePeople(); closeSheet(); renderOngoing(); toast("Removed"); } }, "Remove from my regulars") : null);
+  openSheet(P0 ? (P0.name || P0.farm || "Regular") : "New regular", body);
+}
+function personCard(P) {
+  const H = histOf(P), coins = H.reduce((a, e) => a + (e.type === "trade" ? 0 : e.total || 0), 0), last = Math.max(P.last || 0, ...H.map(e => e.t || 0));
+  const chipsOf = L => h("div", { class: "dkchips" }, L.map(id => { const x = CAT.byId[id]; return h("span", { class: "dkchip" }, thumb(prodState(id), x ? x.e : "📦", "mini"), " " + (x ? (x.parts ? giveName({ ref: id }) : x.en) : id)); }));
+  const copyTag = async () => { try { await navigator.clipboard.writeText(P.tag); toast("Tag copied ✔ — paste it in Hay Day’s friend search"); } catch (e) { openSheet("Farm tag", h("input", { class: "inp", value: P.tag, readOnly: true })); } };
+  return h("div", { class: "card pcard" },
+    h("div", { class: "ph" }, h("span", { class: "pav" }, (P.name || P.farm || "?").trim()[0].toUpperCase()),
+      h("div", { class: "pid" }, h("b", null, P.name || P.farm), h("small", null, [P.name && P.farm ? "🌾 " + P.farm : "", P.tag].filter(Boolean).join(" · "))),
+      h("button", { class: "btn sm", "aria-label": "Edit " + (P.name || ""), onclick: () => personForm(P) }, "✎")),
+    P.wants.length ? h("div", { class: "prow" }, h("span", { class: "dl" }, "Wants"), chipsOf(P.wants)) : null,
+    P.gives.length ? h("div", { class: "prow" }, h("span", { class: "dl" }, "Brings"), chipsOf(P.gives)) : null,
+    P.note ? h("p", { class: "pnote" }, P.note) : null,
+    h("small", { class: "pstat" }, H.length ? plural(H.length, "deal") + (coins ? " · " + short(Math.round(coins)) + " coins" : "") + " · last " + agoTxt(last) : last ? "Last deal " + agoTxt(last) : "No deal in your History yet"),
+    h("div", { class: "pact" },
+      h("button", { class: "btn sm pri", onclick: () => { ORDER.who = P.name || P.farm; tab("order"); toast("Order for " + (P.name || P.farm) + " — paste their message"); try { orderDraftSoon(); } catch (e) {} } }, "New order"),
+      h("button", { class: "btn sm", onclick: () => dealForm(null, { who: P.name || P.farm }) }, "New deal"),
+      P.tag ? h("button", { class: "btn sm", onclick: copyTag }, "Copy tag") : null,
+      H.length ? h("button", { class: "btn sm", onclick: () => { HV.who = P.name; HV.per = "all"; tab("hist"); } }, "History") : null));
+}
+function renderPeople(out) {
+  const q = (DL.pq || "").trim(), L = PEOPLE.filter(P => !q || whoKey([P.name, P.farm, P.tag, P.note, ...P.wants.concat(P.gives).map(id => (CAT.byId[id] || {}).en || "")].join(" ")).includes(whoKey(q)))
+    .sort((a, b) => Math.max(b.last || 0, ...histOf(b).map(e => e.t || 0)) - Math.max(a.last || 0, ...histOf(a).map(e => e.t || 0)) || a.name.localeCompare(b.name));
+  out.append(h("div", { class: "card fieldset" },
+    h("div", { class: "ch dh" }, h("h2", null, "Regulars"), h("button", { class: "btn sm pri", onclick: () => personForm() }, "＋ Add someone")),
+    h("p", { class: "hint" }, PEOPLE.length ? plural(PEOPLE.length, "regular") + " — tap ✎ to change one. Their names come up as you type a name in Order, Deals and the calc." : "Save the people you trade with often: their Discord name, their farm and #tag, what they usually want and bring."),
+    PEOPLE.length > 4 ? h("input", { class: "inp", type: "search", placeholder: "Search a name, a farm, an item", value: DL.pq || "", autocapitalize: "off", oninput: debounce(e => { DL.pq = e.target.value; renderOngoing(); const i = $("#dealOut input[type=search]"); if (i) { i.focus(); const n = i.value.length; i.setSelectionRange(n, n); } }, 250) }) : null));
+  L.forEach(P => out.append(personCard(P)));
+  if (PEOPLE.length && !L.length) out.append(h("div", { class: "empty card" }, "Nobody matches."));
+}
 /* ---------- the page ---------- */
 function renderOngoing() {
   const out = $("#dealOut"); if (!out) return; out.textContent = "";
+  // two pages: the deals going on, and your regulars
+  out.append(h("div", { class: "seg dlview" }, h("button", { class: DL.view !== "people" ? "on" : "", onclick: () => { DL.view = "deals"; renderOngoing(); } }, "🤝 Deals", openDeals().length ? h("b", { class: "segn" }, String(openDeals().length)) : null),
+    h("button", { class: DL.view === "people" ? "on" : "", onclick: () => { DL.view = "people"; renderOngoing(); } }, "👥 Regulars", PEOPLE.length ? h("b", { class: "segn" }, String(PEOPLE.length)) : null)));
+  if (DL.view === "people") return renderPeople(out);
   const O = openDeals(), daily = O.filter(d => d.daily), once = O.filter(d => !d.daily);
   out.append(h("div", { class: "card fieldset" },
     h("div", { class: "ch dh" }, h("h2", null, "Ongoing deals"), h("button", { class: "btn sm pri", onclick: () => dealForm() }, "＋ New deal")),
@@ -11006,12 +11588,12 @@ function dealMenu(d) {
 }
 
 /* ---------- new / edit (by hand) ---------- */
-function dealForm(d) {
+function dealForm(d, pre) {
   /* One simple form for every deal: what THEY give you, what YOU give. Coins are just one more thing on a side.
      The type follows by itself: items ⇄ coins is a sale or a purchase (with a price each, the coins add up), items ⇄ items a trade
      (with one ratio for everything if you like: 50 : 89 BEM). */
   const COIN = { coin: 1, ref: null, e: "🪙", name: "Coins" };
-  const F = { who: d ? d.who || "" : "", note: d ? d.note || "" : "", daily: d ? !!d.daily : false, days: d && d.daily && d.daily.days ? String(d.daily.days) : "",
+  const F = { who: d ? d.who || "" : pre && pre.who || "", note: d ? d.note || "" : "", daily: d ? !!d.daily : false, days: d && d.daily && d.daily.days ? String(d.daily.days) : "",
     they: [], you: [], coinAuto: true, rat: { a: "", b: "", g: null, on: false } };
   const isCoin = l => !l.ref && /^coins?$/i.test(l.name || "");
   const fromLine = l => isCoin(l) ? Object.assign({}, COIN, { n: Math.round(l.q != null ? l.q : l.n || 0) }) : { ref: l.ref || null, e: l.e || "", name: l.name, n: l.q != null ? asMat(l, l.q) : l.n || 0, each: l.q && l.v ? String(Math.round(l.v / asMat(l, l.q) * 100) / 100) : "" };
@@ -11078,7 +11660,7 @@ function dealForm(d) {
     };
     put(body,
       h("div", { class: "dfkind" }, h("span", null, K[0]), h("div", null, h("b", null, K[1]), h("small", null, K[2]))),
-      h("div", null, h("label", { class: "lbl" }, "With"), h("input", { class: "inp", value: F.who, placeholder: "Their name (e.g. pkfaire)", autocapitalize: "off", oninput: e => { F.who = e.target.value; } })),
+      h("div", null, h("label", { class: "lbl" }, "With"), h("input", { class: "inp", value: F.who, placeholder: "Their name (e.g. pkfaire)", list: "peopleDL", autocapitalize: "off", oninput: e => { F.who = e.target.value; } })),
       side("they", "They give you"),
       h("button", { class: "dswap2", type: "button", "aria-label": "Swap the two sides", title: "Swap the two sides", onclick: () => { [F.they, F.you] = [F.you, F.they]; F.rat.on = false; draw(); } }, "⇅"),
       side("you", "You give"), ratio(),
