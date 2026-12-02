@@ -493,8 +493,7 @@ body[data-tab=prev] #editor{display:none}
 .mchip.exc{padding-right:4px}
 .mchip.exc .x{border:0;background:transparent;font:800 16px var(--sans);color:var(--mut);cursor:pointer;padding:0 6px;line-height:1}
 .mchip.exc.auto small{margin-left:4px}
-.pminrow{display:grid;gap:4px}
-.pminrow .box{max-width:260px}
+
 .bulk-rows{display:grid;gap:8px}
 .tier{display:grid;grid-template-columns:minmax(0,1.5fr) 18px minmax(0,1fr) 32px;gap:6px;align-items:center}
 .tier .box .u.mode{border:0;border-left:1px solid var(--line2);font:600 12.5px var(--sans);white-space:nowrap;cursor:pointer;color:var(--ink)}
@@ -3288,11 +3287,6 @@ function nrLine(raw, type) {
   if (pctAt) { at = nrNum(pctAt[2]); unit = "pct"; }
   if (!at && /full\s+(?:quantity|amount|stock)|everything\s+at\s+once|all\s+(?:of\s+it|at\s+once)|the\s+whole\s+(?:quantity|stock|lot)|toute?\s+la\s+(?:quantit[eé]|totalit[eé])|tout\s+(?:le\s+stock|d'un\s+coup)|la\s+totalit[eé]|en\s+entier/.test(s)) { at = 100; unit = "pct"; }
   const OFF = /\boff\b|discount|remise|r[eé]duc|rabais|cheaper|less|moins|promo|sale\b|soldes?|saving|[eé]conomi/, ON = /bonus|extra|more\s+(?:coins|money|per)|en\s+plus|suppl[eé]ment|major|top\s*up|pay\s+(?:you\s+)?more|je\s+paie\s+plus|\bplus\s+cher/;
-  // "Only partials of 20+", "partials 20+ only", "min 20 per item": the smallest quantity of one item an order can take
-  if (!pcts.length && !X.length && /\bpartials?\b|\bpartiel|\bper\s+item\b|\beach\s+item\b|\bpar\s+(?:article|objet|item|produit)\b/.test(s) && !/\bno\s+partials?\b|\bpas\s+de\s+partiel/.test(s)) {
-    const m = s.match(/(\d+)\s*\+/) || s.match(/(?:min(?:imum)?\.?|at\s+least|from|of|de|d[eè]s|[aà]\s+partir\s+de|over|above|plus\s+de)\s*(\d+)/) || s.match(/\b(\d+)\b/);
-    if (m && +m[1] > 1 && +m[1] < 1e5) return { kind: "part", n: +m[1], keep: 1 };
-  }
   // items left out of the discount / bonus: "Bulk doesn't apply to diamond rings", "no discount on rings", "−10% (except rings)"
   const NEG = s.match(/\b(?:doesn'?t|does\s+not|don'?t|do\s+not|won'?t|isn'?t|aren'?t|not|no|never|except(?:\s+for)?|excluding|excluded|exclus?|sauf|hors|pas)\b/);
   const ex = type !== "trade" && NEG ? nrItems(/exclu/.test(NEG[0]) ? s.slice(0, NEG.index) : s.slice(NEG.index + NEG[0].length)) : [];
@@ -3382,8 +3376,6 @@ function exLine(p) {
   if (noteRulesOf(p.details, p.type).some(r => r.kind === "ex")) return "";
   return (p.type === "achat" ? "No bonus on " : "No discount on ") + exNames(p);
 }
-/** Partial orders: the smallest quantity of one item ("Only partials of 20+"); 0 = any. */
-const minPart = p => { p = p || st; return Math.max(0, Math.round(num(p.minPart) || num(p.minPartA) || 0)); };
 /** Buying posts: the words of a bulk tier on the picture (yours, or what it is). */
 const bulkSig = t => "b|" + fmtR(t.pct) + "|" + t.mode + "|" + fmtR(t.at);
 function bulkText(t, p) {
@@ -3432,9 +3424,9 @@ function applyNoteRules() {
   // every post but trades: the items left out of the discount / bonus, and the smallest partial order
   if (st.type !== "trade") { const X = [...new Set(R.flatMap(r => r.ex || []))]; if (X.length) st.discExA = X; else delete st.discExA; R.forEach(r => { if (r.kind === "ex") r.ok = 1; }); }
   else delete st.discExA;
-  const PT = R.filter(r => r.kind === "part").pop(); if (PT) { st.minPartA = PT.n; PT.ok = 1; } else delete st.minPartA;
+  delete st.minPartA; delete st.minPart;   // (a test version read "Only partials of 20+": it's a note like any other)
   const ok = R.filter(r => r.ok);
-  // a deal shown in its own place leaves the notes; a rule for buyers (partials, items left out) stays written in them
+  // a deal shown in its own place leaves the notes; the items left out stay written in them
   st.nrHide = ok.filter(r => !r.keep).map(r => r.line);
   if (!st.nrHide.length) delete st.nrHide;
   return ok;
@@ -3450,19 +3442,19 @@ const discAtTxt = T => T.catU === "all" ? "if you take everything" : T.catU === 
 /** Under the notes: what was understood (and set up). */
 function renderNoteRules() {
   const box = $("#nrBox"); if (!box) return; box.textContent = "";
-  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line) || r.kind === "part" || (r.kind === "ex" && st.type !== "trade"));
+  const R = noteRulesOf(st.details, st.type).filter(r => (st.nrHide || []).includes(r.line) || (r.kind === "ex" && st.type !== "trade"));
   if (st.type === "trade") { const G = ratioGroups(st.wants).filter(g => !g.none && num(g.ra) > 0 && num(g.rb) > 0);
     R.forEach(r => { const tg = nrTarget(G, r); if (tg) { r.tr = tg; r.g = tg.g; } }); }
   if (!R.length) { box.hidden = true; return; }
   box.hidden = false;
   const nms = L => L.map(id => (CAT.byId[id] || {}).en || id).join(", ");
   box.append(h("span", { class: "nrh" }, "✓ Set up from your notes"), ...R.map(r => h("span", { class: "nrc" },
-    r.kind === "part" ? "Partial orders: " + fmt(r.n) + "+ of an item" : r.kind === "ex" ? (st.type === "achat" ? "No bulk bonus on " : "No discount on ") + nms(r.ex) :
+    r.kind === "ex" ? (st.type === "achat" ? "No bulk bonus on " : "No discount on ") + nms(r.ex) :
     r.kind === "disc" ? "−" + fmtR(r.pct) + "% " + (r.unit === "all" ? "if they take everything" : r.at ? (r.unit === "coins" ? "on orders of " + fmt(r.at) + "+ coins" : "from " + fmt(r.at) + " items") : "on everything")
     : r.kind === "bonus" ? "+" + fmtR(r.pct) + "% " + (r.unit === "pct" ? (r.at >= 100 ? "for the full quantity" : "for " + fmtR(r.at) + "% of an item") : r.at > 1 ? "from " + fmt(r.at) + " items" : "on everything")
     : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""),
     r.ex && r.kind !== "ex" ? " · not on " + nms(r.ex) : "")),
-    h("small", { class: "hint" }, "Deals show on the picture in their own place (not repeated in the notes); partials and items left out stay written in the notes. Delete a line to remove what it set."));
+    h("small", { class: "hint" }, "Deals show on the picture in their own place (not repeated in the notes); items left out stay written in the notes. Delete a line to remove what it set."));
 }
 let nrT = 0;
 const scheduleNoteRules = () => { clearTimeout(nrT); nrT = setTimeout(() => { applyNoteRules(); st.nrSrc = st.details || ""; renderNoteRules(); renderDeals(); if (st.type === "trade") renderLists(); renderSummary(); changed(); }, 350); };
@@ -3605,6 +3597,7 @@ function normProfile(p) {
   if (!p.v8) { if (p.layout === "list") p.layout = "auto"; p.v8 = 1; }
   if (!Array.isArray(p.bulk)) p.bulk = [];
   if (!Array.isArray(p.discs)) p.discs = [];
+  delete p.minPart; delete p.minPartA;
   // v16: one discount (disc / discAt / discAtU) → a list of discounts. One set from the notes comes back from the notes.
   if (!p.v16) {
     if (p.discAuto) { const m = p._discMan || {}; p.disc = m.disc || ""; p.discAt = m.discAt || ""; p.discAtU = m.discAtU || ""; delete p.discAuto; delete p._discMan; delete p.nrSrc; }
@@ -6727,17 +6720,13 @@ function renderExBox() {
   box.append(h("label", { class: "lbl" }, buy ? "No bulk bonus on" : "Not discounted"),
     h("div", { class: "exchips" }, ...man.map(id => chip(id)), ...auto.map(id => chip(id, true))), h("div", { class: "dpick" }, q, res),
     h("small", { class: "hint" }, man.length || auto.length ? "They keep their price and don’t count towards “≥ items”." : "Items that keep their price — e.g. diamond rings. A note like “Bulk doesn’t apply to diamond rings” sets it too."));
-  const pa = h("input", { value: st.minPart || "", inputMode: "numeric", placeholder: st.minPartA ? String(st.minPartA) + " (notes)" : "any", "aria-label": "Smallest partial order of an item",
-    oninput: e => { st.minPart = e.target.value.replace(/\D/g, ""); changed(); } });
-  box.append(h("div", { class: "pminrow" }, h("label", { class: "lbl" }, "Partial orders · at least"), h("div", { class: "box" }, pa, h("span", { class: "u" }, "of an item")),
-    h("small", { class: "hint" }, "Order warns you when someone asks less of an item (unless it’s all you have)" + (st.minPartA && !st.minPart ? " — " + fmt(st.minPartA) + " from your notes." : "."))));
 }
 /** The line under “Discount & total” when it's closed. */
 function dealsSumTxt() {
-  const buy = st.type === "achat", bt = bulkTiers(), D = discTiers(), x = discEx().size, mp = minPart();
+  const buy = st.type === "achat", bt = bulkTiers(), D = discTiers(), x = discEx().size;
   const dz = D.length === 1 ? "−" + fmtR(D[0].pct) + "% " + (D[0].u === "all" ? "if all taken" : D[0].u === "items" ? "from " + fmt(D[0].at) + " items" : D[0].u === "coins" ? "from " + short(D[0].at) + " coins" : "")
     : D.length ? D.length + " discounts, up to −" + fmtR(Math.max(...D.map(t => t.pct))) + "%" : "";
-  const sum = [!buy && dz ? dz.trim() : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", x ? x + " left out" : "", mp > 1 ? "partials " + fmt(mp) + "+" : "",
+  const sum = [!buy && dz ? dz.trim() : "", buy && bt.length ? "bulk up to +" + fmtR(Math.max(...bt.map(t => t.pct))) + "%" : "", x ? x + " left out" : "",
     st.showTotal === false ? "total hidden" : st.totUnit === "rings" ? "in rings" : st.totUnit === "blankets" ? "in blankets" : "", !convs().length ? "no ≈" : ""].filter(Boolean).join(" · ");
   const el = $("#dealsSum"); if (el) el.textContent = sum;
 }
@@ -7776,9 +7765,8 @@ function renderOrder(force) {
       const buy = st.type === "achat", sh = r.short ? h("b", { class: "shortt" }, buy ? "you want " + fmt(L._cap) + " — " + fmt(r.short) + " extra" : L._cap ? "only " + fmt(L._cap) + " left — " + fmt(r.short) + " missing" : w.oos ? "out of stock" : "none left — " + fmt(r.short) + " missing") : null;
       const deal = L.pp && num(L.pp.p) > 0;
       const pb = h("button", { class: "opb" + (deal ? " on" : ""), title: "Another price for this order only", onclick: () => { L._edit = !L._edit; if (L._edit && !L.pp) L.pp = { p: "", pu: w.pu || "coin" }; renderOrder(); if (L._edit) setTimeout(() => { const e = $(`[data-edit="${L.i}"]`); e && e.focus(); }, 30); } }, r.mix && dealItem(w, L).pu === "xmp" && r.u ? fmtR(num(dealItem(w, L).p)) + "×MP · " + fmtP(r.u) + " ea" : deal ? priceLabel(dealItem(w, L)) : priceLabel(w), h("i", null, " ✎"));
-      const mp = minPart(), part = mp > 1 && (r.qq || 0) > 0 && r.qq < mp && !(num(w.q) > 0 && r.qq >= num(w.q));
       sub = [autoTag(L), deal ? h("s", null, priceLabel(w).split(" · ")[0]) : null, deal ? " " : null, pb, r.bulk ? h("b", { class: "bulkt" }, " · +" + fmtR(r.bulk) + "% bulk") : null, sh,
-        isEx(w) && (discTiers().length || bulkTiers().length) ? h("b", { class: "shortt" }, buy ? " · no bulk bonus" : " · not discounted") : null, part ? h("b", { class: "shortt" }, " · under your " + fmt(mp) + "+ partials") : null,
+        isEx(w) && (discTiers().length || bulkTiers().length) ? h("b", { class: "shortt" }, buy ? " · no bulk bonus" : " · not discounted") : null,
         r.mix ? h("span", { class: "omix" }, "= " + r.mix.filter(x => x.n).map(x => fmt(x.n) + " " + x.name).join(" · ")) : null];
     }
     if (L.grp && w) sub = [].concat(sub, h("span", { class: "omix" }, "from “" + L.grp + "”"));
@@ -7866,9 +7854,6 @@ function renderOrder(force) {
     D.filter(t => t.pct > d && t.u !== "").map(t => ({ t, miss: t.u === "items" ? Math.ceil(t.at - nX) : t.u === "coins" ? Math.ceil(t.at - subX) : TA && !TA.ok ? TA.left : 0 })).filter(x => x.miss > 0)
       .sort((a, b) => (a.t.u === "all") - (b.t.u === "all") || a.t.pct - b.t.pct).filter((x, i, A) => i === 0 || (x.t.u === "all" && A[0].t.u !== "all")).forEach(({ t, miss }) =>
         tot.append(h("p", { class: "bnext" }, (t.u === "all" ? "Everything taken (" + (miss === 1 ? "1 item" : miss + " items") + " short of the full quantity)" : t.u === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(t.pct) + "% on the whole order")));
-    // partial orders: less than the smallest partial of an item (unless it's all the post has)
-    const mp = minPart(); if (mp > 1) { const low = rows.filter(L => L.r.w && !L.r.ignored && (L.r.qq || 0) > 0 && L.r.qq < mp && !(num(L.r.w.q) > 0 && L.r.qq >= num(L.r.w.q)));
-      if (low.length) tot.append(h("p", { class: "owarn" }, "⚠ Your partials are " + fmt(mp) + "+ of an item: " + low.map(L => pName(L.r.w) + " ×" + fmt(L.r.qq)).join(", "))); }
     // buying: bulk breakdown — subtotal, bonus with the tiers reached, and what's missing for the next "items" tier
     // tiers don't add up: each line gets the biggest tier it reaches, so only the tiers really applied are shown
     const reached = [], next = [], top = Math.max(0, ...rows.map(L => L.r.bulk || 0));
@@ -9386,7 +9371,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "2 Dec 2026 · 21:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "2 Dec 2026 · 21:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
