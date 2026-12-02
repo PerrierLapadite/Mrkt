@@ -4139,12 +4139,12 @@ function btPriceGroups(list) {
   if (list.length < 3 || st.bGroup === "off") return [];
   const m = new Map();
   for (const w of list) { const pr = btPrice(w); if (!pr) return []; const k = pr.t + "|" + pr.unit; if (!m.has(k)) m.set(k, { price: pr, items: [], v: unitPrice(w) || 0 }); m.get(k).items.push(w); }
-  const g = [...m.values()];
-  // grouped when it says less: 2 to 4 prices, one shared by several items, at most 2 prices alone on one item
-  // (3 items at 3.5×MP + one at 300 + one at 900 → 3 groups)
-  const solo = g.filter(x => x.items.length === 1).length;
-  if (g.length < 2 || g.length > 4 || g.length === list.length || solo > 2 || solo >= g.length) return [];
-  return g.sort((a, b) => b.items.length - a.items.length || b.v - a.v);
+  const g = [...m.values()], multi = g.filter(x => x.items.length > 1), solo = g.filter(x => x.items.length === 1);
+  // grouped when it says less: 1 to 4 prices shared by several items; an item alone at its price isn't a group — those go
+  // together at the end, each square with its own price (3 items at 3.5×MP + one at 300 + one at 900 → 1 group + 2 squares)
+  if (g.length < 2 || !multi.length || multi.length > 4 || solo.length >= multi.reduce((a, x) => a + x.items.length, 0)) return [];
+  multi.sort((a, b) => b.items.length - a.items.length || b.v - a.v);
+  return solo.length ? multi.concat([{ mix: true, items: solo.sort((a, b) => b.v - a.v).map(x => x.items[0]) }]) : multi;
 }
 /** a price, a ratio or a group's square (nothing): what the square says about what it costs */
 function btLabel(w, kind) {
@@ -4439,10 +4439,12 @@ function drawBeta0() {
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
   const grouped = trade ? GR.length <= 4 && wants.length >= GR.length * 2 && !GR.some(g => g.none && GR.length > 1) : GR.length > 0;
   if (!grouped) GR = [{ items: wants, solo: true }];
-  BT_GROUPS = grouped ? GR.length : 0;
-  BT_GLIST = grouped && GR.length > 1 ? GR.map((g, i) => { const k = btGroupKey(g, trade);
+  // (the squares alone at their price, at the end: no heading, no group colour)
+  const NG = GR.filter(g => !g.mix).length;
+  BT_GROUPS = grouped ? NG : 0;
+  BT_GLIST = grouped && NG > 1 ? GR.filter(g => !g.mix).map((g, i) => { const k = btGroupKey(g, trade);
     const lb = trade ? fmtRt(num(g.rb)) + " : " + fmtRt(num(g.ra)) + " " + giveName(giveItem(g.items[0]) || {}) : g.price ? (g.price.unit === "mp" ? g.price.t + "MP" : g.price.t + (g.price.unit === "coin" ? " coins" : g.price.unit === "ring" ? " rings" : g.price.unit === "blanket" ? " blankets" : "")) : "Group " + (i + 1);
-    return { key: k, label: lb.trim(), n: g.items.length, c: btGroupColor(T, i, k, GR.length) }; }) : [];
+    return { key: k, label: lb.trim(), n: g.items.length, c: btGroupColor(T, i, k, NG) }; }) : [];
   // columns: the fewest that keep the picture at most ~1.55× taller than wide (Discord shows it whole while scrolling)
   const rowsOf = c => GR.reduce((a, g) => a + Math.ceil(g.items.length / c), 0);
   const est = c => {
@@ -4501,7 +4503,7 @@ function drawBeta0() {
     const lay = (u, cFix) => {
       const ub = u, bwS = Math.round(Math.max(u * 2.25, 700)), gut = Math.round(Math.max(M, u * .2)), b0 = bm(ub, bwS), sd = b0.h > 0;
       const secH0 = u * .11 * 2.3, gHead0 = u * .165 * 2.3, pgHead0 = s => Math.max(u * .165 * 1.5, s * .32) * 2.05, bw = (c, s) => c * s + (c - 1) * G;
-      const wantH = (c, s) => (trade ? secH0 : 0) + GR.reduce((a, g) => a + (grouped ? (g.price ? pgHead0(s) : gHead0) : 0) + Math.ceil(g.items.length / c) * (s + G), 0) - G + (!wants.length ? s * .5 : 0);
+      const wantH = (c, s) => (trade ? secH0 : 0) + GR.reduce((a, g) => a + (grouped ? (g.mix ? gHead0 * .55 : g.price ? pgHead0(s) : gHead0) : 0) + Math.ceil(g.items.length / c) * (s + G), 0) - G + (!wants.length ? s * .5 : 0);
       const haveH = (c, s) => have.length ? secH0 + Math.ceil(have.length / c) * (s + G) - G : 0;
       // "I have": the fewest columns that keep it no taller than "I want" (and the column beside)
       const fitHave = (c, s) => { if (!have.length) return 0; for (let k = 1; k < mostH; k++) if (haveH(k, s) <= Math.max(wantH(c, s), sd ? b0.h : 0) + 1) return k; return mostH; };
@@ -4556,13 +4558,13 @@ function drawBeta0() {
   if (!wide) {
     if (have.length) H += secH + Math.ceil(have.length / C) * (S + G) + U * .06;
     if (trade) H += secH;
-    GR.forEach(g => { if (grouped) H += g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
+    GR.forEach(g => { if (grouped) H += g.mix ? gHead * .55 : g.price ? pgHead : gHead; H += Math.ceil(g.items.length / C) * (S + G); });
     H -= G;
     if (!wants.length) H += S * .5;
     B.parts.forEach(x => { if (x) H += x; });
   } else {
     const hv = have.length ? secH + Math.ceil(have.length / Ch) * (S + G) - G : 0;
-    const wt = (trade ? secH : 0) + GR.reduce((a, g) => a + (grouped ? (g.price ? pgHead : gHead) : 0) + Math.ceil(g.items.length / C) * (S + G), 0) - G + (!wants.length ? S * .5 : 0);
+    const wt = (trade ? secH : 0) + GR.reduce((a, g) => a + (grouped ? (g.mix ? gHead * .55 : g.price ? pgHead : gHead) : 0) + Math.ceil(g.items.length / C) * (S + G), 0) - G + (!wants.length ? S * .5 : 0);
     bodyH = Math.max(hv, wt, B.h); H += bodyH;
   }
   const urlS = Math.max(40, UB * .23);
@@ -4642,11 +4644,15 @@ function drawBeta0() {
   if (trade) sec("I WANT");
   if (!wants.length) { txt("Add items in the Items tab", GX + GW / 2, y + S * .25, { f: "600", s: U * .12, c: T.mut, al: "center" }); y += S * .5; }
   GR.forEach(g => {
-    if (grouped && g.price) {
+    if (grouped && g.mix) {
+      // the items alone at their price: a thin rule, then their squares, each with its own price
+      const cy = y + gHead * .55 * .5; ctx.save(); ctx.fillStyle = T.mut; ctx.globalAlpha = .3; ctx.fillRect(GX, cy - 1, GW, Math.max(2, gH * .08)); ctx.restore();
+      y += gHead * .55;
+    } else if (grouped && g.price) {
       // the price once for the group ("4×MP each"), the squares under it without their own band
       const gS = pgS, cy = y + pgHead * .46, pr = g.price, t = pr.unit === "mp" ? pr.t + "MP" : pr.t, iw = pr.unit === "mp" ? 0 : gS * 1.15;
       // the 1st group in the price colour, the next ones in other strong colours: 4×MP and 8×MP told apart at a glance
-      const gi = GR.indexOf(g), gc = btGroupColor(T, gi, btGroupKey(g, trade), GR.length), gf = gc === T.band ? T.bandFg : btFg(gc, T);
+      const gi = GR.indexOf(g), gc = btGroupColor(T, gi, btGroupKey(g, trade), NG), gf = gc === T.band ? T.bandFg : btFg(gc, T);
       const each = " each", tw = measure(t, "800", gS), ew = measure(each, "700", gS * .55), bw = tw + iw + ew + gS * 1.1, bh = gS * 1.6;
       ctx.save(); rr(GX, cy - bh / 2, bw, bh, bh * .28); ctx.fillStyle = gc; ctx.fill(); if (gc === T.band && T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
       // a rule in the group's colour across the rest of the width
@@ -4672,7 +4678,7 @@ function drawBeta0() {
       y += gHead;
     }
     let T2 = null;
-    if (grouped && GR.length > 1 && st.bGroupC !== "one") { const gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), GR.length); T2 = Object.assign({}, T, { band: gc, bandFg: gc === T.band ? T.bandFg : btFg(gc, T), bandLine: gc === T.band && T.bandLine, edge: T.border !== "none" ? gc : null }); }
+    if (grouped && NG > 1 && !g.mix && st.bGroupC !== "one") { const gc = btGroupColor(T, GR.indexOf(g), btGroupKey(g, trade), NG); T2 = Object.assign({}, T, { band: gc, bandFg: gc === T.band ? T.bandFg : btFg(gc, T), bandLine: gc === T.band && T.bandLine, edge: T.border !== "none" ? gc : null }); }
     grid(g.items, trade ? (grouped ? "tq" : "trade") : g.price ? "sq" : "sale", T2);
   });
   y -= G;
@@ -9560,7 +9566,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "2 Dec 2026 · 23:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "2 Dec 2026 · 23:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
