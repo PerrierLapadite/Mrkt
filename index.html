@@ -1041,6 +1041,19 @@ body[data-ptype=trade] .sbar .target .lbl{font:800 13px var(--sans)!important;le
 body[data-ptype=trade] .sbar .tchips .chip{min-height:46px!important;padding:0 18px!important;font:800 16px var(--sans)!important;border-width:1.5px!important}
 body[data-ptype=trade] #haveBox,body[data-ptype=trade] #wantBox{background:var(--surface);border:1px solid var(--line2);border-radius:20px;padding:14px 12px 12px;margin-bottom:14px}
 body[data-ptype=trade] #haveBox .sec-h,body[data-ptype=trade] #wantBox .sec-h{margin-top:0}
+.chip.rsel{display:inline-flex;align-items:center;gap:8px}
+.chip.rsel .rsv{font:800 14px var(--sans);padding:3px 9px;border-radius:999px;background:color-mix(in srgb,currentColor 14%,transparent)}
+.chip.rsel .rsc{font-style:normal;font-size:12px;opacity:.75}
+.rpop .rprow{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.rpop .rprow b{flex:1;font:800 17px var(--sans)}
+.rpop .rprow b small{font:700 12px var(--sans);color:var(--mut)}
+.rpop .rprow > small{font:600 12.5px var(--sans);color:var(--mut)}
+.rpop .rprow.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rpop .rprow.on small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.rpop .rpt{display:flex;gap:2px}
+.rselrow{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:600 13.5px var(--sans);color:var(--mut)}
+.rsel2{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);border-radius:999px;background:var(--bg);color:var(--ink);padding:6px 12px;font:800 15px var(--sans);cursor:pointer}
+.rsel2 i{font-style:normal;font-size:11px;opacity:.7}
 .adders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
 .adder{display:grid;justify-items:center;align-content:center;gap:5px;min-height:66px;padding:8px 4px;border:1px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--ink);font:700 13px var(--sans);cursor:pointer}
 .adder .ae{font-size:22px;line-height:1}
@@ -1799,6 +1812,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 <body data-tab="items">
 <div id="meMenu" class="mepop" hidden role="menu" aria-label="Menu"></div>
 <div id="postsPop" class="mepop ppop" hidden role="menu" aria-label="My posts"></div>
+<div id="ratioPop" class="mepop ppop rpop" hidden role="menu" aria-label="Ratios"></div>
 <header class="top">
   <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.5 7.4 6h17.2l2.4 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 12.5a2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 16.5V26h17v-9.5M13 26v-5.5h6V26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span><div class="btxt"><h1 id="brandT">Market Manager</h1><span class="undog" hidden><button class="ulink" id="undoBtn" type="button" title="Undo" disabled><span class="ul">Undo last action</span><span class="us">Undo</span></button><button class="ulink redo" id="redoBtn" type="button" title="Redo" hidden>Redo</button></span></div><span class="tools"><button class="hbtn" id="helpBtn" hidden aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.2-1.5 2.2v.4"/><path d="M12 18h.01"/></svg></button><button class="hbtn" id="impBtn" hidden aria-label="Import an old post" title="Import an old post (screenshot or text)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button><span class="sr" id="undoSay" aria-live="polite"></span><button class="hbtn" id="calcBtn" aria-label="Quick calc" title="Quick calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5v2"/></svg></button><button class="hbtn me" id="meBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></span></div>
   <div class="profiles" id="profiles"></div>
@@ -6078,17 +6092,12 @@ function renderTarget() {
   if (hd) hd.textContent = !trade ? "Add items" : SETTINGS.to === "have" ? "Add to · I have" : "Add to · I want" + (curAddKey() === "none" || !st.addR ? "" : " · " + ratioLabel(st.addR.ra, st.addR.rb));
   $("#target").hidden = !trade; if (!trade) return;
   const tc = $("#tchips"); tc.textContent = "";
-  const groups = ratioGroups(st.wants.filter(w => (w.name || "").trim() || w.ref)), k = curAddKey(), toHave = SETTINGS.to === "have";
-  const multi = st.have.filter(x => (x.name || "").trim() || x.ref).length > 1;
-  tc.append(h("button", { class: "chip" + (toHave ? " on" : ""), onclick: () => { SETTINGS.to = "have"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } }, "I have"));
-  const seen = new Set();
-  groups.forEach(g => {
-    seen.add(g.key);
-    const gi = multi && !g.none ? giveItem({ give: g.give }) : null;
-    tc.append(h("button", { class: "chip r" + (!toHave && k === g.key ? " on" : ""), onclick: () => setAddR(g.none ? null : g) }, gi ? giveParts(gi).slice(0, 3).map(x => thumb(itemState(x), x.e)) : null, g.none ? "No ratio" : ratioLabel(g.ra, g.rb), g.bulk ? h("small", { class: "cbulk" }, " · " + fmtR(num(g.bulk.rb)) + " bulk") : null));
-  });
-  if (!toHave && !seen.has(k)) tc.append(h("button", { class: "chip r on" }, k === "none" ? "No ratio" : ratioLabel(st.addR.ra, st.addR.rb)));
-  tc.append(h("button", { class: "chip plus", onclick: newRatioSheet }, "+ Ratio"));
+  // two tabs: "I have", and "I want" with the ratio its new items go in — tap it for the list of ratios (and a new one)
+  const k = curAddKey(), toHave = SETTINGS.to === "have", lbl = ratioCurLbl();
+  tc.append(h("button", { type: "button", class: "chip big" + (toHave ? " on" : ""), onclick: () => { closeRatioPop(); SETTINGS.to = "have"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } }, "I have"));
+  tc.append(h("button", { type: "button", class: "chip big rsel" + (!toHave ? " on" : ""), "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } ratioPop(r); } },
+    "I want", h("span", { class: "rsv" }, lbl), h("i", { class: "rsc", "aria-hidden": "true" }, "▾")));
+  $$(".rsel2 .rsv").forEach(x => x.textContent = lbl);
   // keep the selected chip visible without cutting the first ones
   // the chosen chip in view, and the row starting on a whole chip (never a chip cut in half at the left)
   const on = tc.querySelector(".on"); if (on) requestAnimationFrame(() => { const a = tc.getBoundingClientRect(), b = on.getBoundingClientRect(); let sl = tc.scrollLeft;
@@ -6096,6 +6105,30 @@ function renderTarget() {
     if (sl > 0) { const ks = [...tc.children].map(c => c.offsetLeft - tc.firstElementChild.offsetLeft); const k = ks.find(x => x >= sl - 1); sl = k != null ? k : sl; }
     tc.scrollLeft = Math.max(0, sl); });
 }
+const ratioCurLbl = () => curAddKey() === "none" || !st.addR ? "No ratio" : ratioLabel(st.addR.ra, st.addR.rb);
+/** The ratios of this trade post, in a small menu under the button you tapped: pick the one new "I want" items go in, or make a new one. */
+function ratioPop(r) {
+  const pop = $("#ratioPop"); if (!pop.hidden) return closeRatioPop();
+  const groups = ratioGroups(st.wants.filter(w => (w.name || "").trim() || w.ref)), k = curAddKey();
+  const multi = st.have.filter(x => (x.name || "").trim() || x.ref).length > 1;
+  const row = (g, n) => { const gi = multi && !g.none ? giveItem({ give: g.give }) : null;
+    return h("button", { type: "button", class: "rprow" + (SETTINGS.to !== "have" && k === g.key ? " on" : ""), onclick: () => { closeRatioPop(); setAddR(g.none ? null : g); renderLists(); } },
+      gi ? h("span", { class: "rpt" }, giveParts(gi).slice(0, 3).map(x => thumb(itemState(x), x.e))) : null,
+      h("b", null, g.none ? "No ratio" : ratioLabel(g.ra, g.rb), g.bulk ? h("small", null, " · " + fmtR(num(g.bulk.rb)) + " bulk") : null),
+      h("small", null, n ? plural(n, "item") : "empty")); };
+  pop.textContent = "";
+  put(pop, h("div", { class: "pphead" }, h("b", null, "Add to · I want"), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closeRatioPop }, "×")),
+    ...groups.map(g => row(g, g.items.length)),
+    !groups.some(g => g.key === k) && k !== "none" && st.addR ? row(Object.assign({ key: k }, st.addR), 0) : null,
+    !groups.length && k === "none" ? h("p", { class: "dhint" }, "No ratio yet — make one, then add what you want in it.") : null,
+    h("button", { class: "btn full", type: "button", onclick: () => { closeRatioPop(); newRatioSheet(); } }, "＋ New ratio"));
+  const w = Math.min(340, innerWidth - 24);
+  pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + "px"; pop.style.top = Math.round(r.bottom + 8) + "px"; pop.style.bottom = "auto";
+  pop.classList.remove("up"); pop.hidden = false;
+}
+function closeRatioPop() { const p = $("#ratioPop"); if (p) p.hidden = true; }
+document.addEventListener("pointerdown", e => { const p = $("#ratioPop"); if (p && !p.hidden && !e.target.closest("#ratioPop, .rsel, .rsel2")) closeRatioPop(); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeRatioPop(); });
 function newRatioSheet(it) {
   const a = h("input", { inputMode: "decimal", placeholder: "89", class: "b", "aria-label": "You give" }), b = h("input", { inputMode: "decimal", placeholder: "60", "aria-label": "You get" });
   const hv = st.have.filter(x => (x.name || "").trim() || x.ref); let give = normGive("");
@@ -6512,7 +6545,9 @@ function renderLists() {
     else if (st.wants.length) wl.append(h("div", { class: "lbar" }, h("span"), mode));
     st.wants.forEach(it => wl.append(itemCard(it)));
   }
-  if (trade) { const ad = addersRow("want"); wl.prepend(ad); if (!st.wants.length) ad.after(h("div", { class: "empty card" }, "What you want: choose its ratio in “Add to” on top, then add with a button above.")); }
+  if (trade) { const ad = addersRow("want"); wl.prepend(ad);
+    // where new items go: the ratio, one tap to change it
+    ad.before(h("div", { class: "rselrow" }, h("span", null, "New items go in"), h("button", { type: "button", class: "rsel2", "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } ratioPop(r); } }, h("span", { class: "rsv" }, ratioCurLbl()), h("i", { "aria-hidden": "true" }, "▾")))); if (!st.wants.length) ad.after(h("div", { class: "empty card" }, "What you want: choose its ratio in “Add to” on top, then add with a button above.")); }
   // an empty post: the quickest ways to fill it
   if (!st.wants.length && !trade) {
     const q = (t, f) => { $("#q").value = t; openDrop(); $("#q").focus(); f && f(); resLimit = baseLimit(); renderResults(); };
@@ -9871,7 +9906,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 23:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 23:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
