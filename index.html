@@ -1071,6 +1071,13 @@ body[data-ptype=trade] #haveBox .sec-h,body[data-ptype=trade] #wantBox .sec-h{ma
 .ppop .pphead .x{width:32px;height:32px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:600 18px/1 var(--sans)}
 .ppop .allposts .apost{min-height:50px;padding:6px 12px}
 .ppop .btn.full{min-height:44px}
+.hbtn.dealsb{width:auto!important;border-radius:999px!important;padding:0 12px 0 10px!important;display:inline-flex!important;align-items:center;gap:6px;position:relative;font:800 13px var(--sans)!important;white-space:nowrap}
+.hbtn.dealsb svg{width:19px;height:19px;flex:none}
+.hbtn.dealsb.on{background:var(--ink)!important;color:var(--bg)!important;border-color:var(--ink)!important}
+.hbtn.dealsb .tbdg{position:absolute;top:-5px;right:-5px}
+@media (max-width:999px){.hbtn.dealsb{height:44px!important;padding:0 14px 0 12px!important;font-size:14px!important}}
+/* phone: the logo says what app it is; the room goes to Ongoing deals, the calculator and the menu */
+@media (max-width:520px){#brandT{display:none}.btxt{align-self:center}}
 .profiles.many{-webkit-mask-image:none!important;mask-image:none!important}
 .pchip.all.solo{flex:0 1 auto;position:static;justify-content:flex-start;gap:10px!important;height:52px!important;padding:0 12px 0 14px!important;box-shadow:var(--sh1)!important;font:800 16px var(--sans)!important;max-width:min(78vw,360px)}
 .pchip.all.solo .ptn{display:grid;min-width:0;max-width:none;text-align:left;line-height:1.15}
@@ -1869,7 +1876,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 <div id="postsPop" class="mepop ppop" hidden role="menu" aria-label="My posts"></div>
 <div id="ratioPop" class="mepop ppop rpop" hidden role="menu" aria-label="Ratios"></div>
 <header class="top">
-  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.5 7.4 6h17.2l2.4 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 12.5a2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 16.5V26h17v-9.5M13 26v-5.5h6V26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span><div class="btxt"><h1 id="brandT">Market Manager</h1><span class="undog" hidden><button class="ulink" id="undoBtn" type="button" title="Undo" disabled><span class="ul">Undo last action</span><span class="us">Undo</span></button><button class="ulink redo" id="redoBtn" type="button" title="Redo" hidden>Redo</button></span></div><span class="tools"><button class="hbtn" id="helpBtn" hidden aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.2-1.5 2.2v.4"/><path d="M12 18h.01"/></svg></button><button class="hbtn" id="impBtn" hidden aria-label="Import an old post" title="Import an old post (screenshot or text)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button><span class="sr" id="undoSay" aria-live="polite"></span><button class="hbtn" id="calcBtn" aria-label="Quick calc" title="Quick calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5v2"/></svg></button><button class="hbtn me" id="meBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></span></div>
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 12.5 7.4 6h17.2l2.4 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M5 12.5a2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0 2.75 2.75 0 0 0 5.5 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.5 16.5V26h17v-9.5M13 26v-5.5h6V26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></span><div class="btxt"><h1 id="brandT">Market Manager</h1><span class="undog" hidden><button class="ulink" id="undoBtn" type="button" title="Undo" disabled><span class="ul">Undo last action</span><span class="us">Undo</span></button><button class="ulink redo" id="redoBtn" type="button" title="Redo" hidden>Redo</button></span></div><span class="tools"><button class="hbtn" id="helpBtn" hidden aria-label="How it works" title="How it works"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.5c-.9.5-1.5 1.2-1.5 2.2v.4"/><path d="M12 18h.01"/></svg></button><button class="hbtn" id="impBtn" hidden aria-label="Import an old post" title="Import an old post (screenshot or text)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4 14v4.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V14"/></svg></button><span class="sr" id="undoSay" aria-live="polite"></span><button class="hbtn dealsb" id="dealsBtn" type="button" aria-label="Ongoing deals" title="Ongoing deals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5h13.5"/><path d="m14.5 5 3.5 3.5-3.5 3.5"/><path d="M19.5 15.5H6"/><path d="M9.5 12 6 15.5 9.5 19"/></svg><span class="dbl">Ongoing deals</span></button><button class="hbtn" id="calcBtn" aria-label="Quick calc" title="Quick calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5v2"/></svg></button><button class="hbtn me" id="meBtn" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></span></div>
   <div class="profiles" id="profiles"></div>
 </header>
 
@@ -1877,7 +1884,6 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
   <nav class="tabbar" id="tabbar" aria-label="Sections">
     <button data-t="items"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5h17l-1.7 9.1a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="m8 9.5 3-5.5M16 9.5 13 4"/><path d="M9.5 13.5v3M14.5 13.5v3"/></svg><span class="tbl">Items</span></button>
     <button data-t="order"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9.2 8.5h5.6M9.2 12h5.6M9.2 15.5h3"/></svg><span class="tbl">Order</span></button>
-    <button data-t="deals"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 8.5h13.5"/><path d="m14.5 5 3.5 3.5-3.5 3.5"/><path d="M19.5 15.5H6"/><path d="M9.5 12 6 15.5 9.5 19"/></svg><span class="tbl">Deals</span></button>
     <button data-t="prev"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m20.5 15.5-4.6-4.6L6 20"/></svg><span class="tbl">Preview</span></button>
   </nav>
   <div id="editor">
@@ -5954,6 +5960,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  { const db = $("#dealsBtn"); if (db) db.classList.toggle("on", t === "deals"); }
   if (typeof pvFit === "function") { pvFit(); if (t === "prev") requestAnimationFrame(pvCvFit); }
   if (t === "prev") draw();
   if (t === "order") renderOrder();
@@ -5971,6 +5978,8 @@ function tab(t) {
 }
 /* bottom bar: each tab remembers where you were; tap the open tab again to go back to the top */
 const TABY = {};
+// Ongoing deals: its own button on top, next to the calculator — a page apart from the post you're editing
+$("#dealsBtn").onclick = () => tab("deals");
 $$("#tabbar [data-t]").forEach(b => b.onclick = () => {
   const t = b.dataset.t, cur = document.body.dataset.tab;
   if (t === cur && t !== "me") { scrollTo({ top: 0, behavior: "smooth" }); if (t === "items" && !$("#sdrop").hidden) closeDrop(); return; }
@@ -10043,7 +10052,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 01:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 01:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -11952,7 +11961,7 @@ const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + d.ge
 const doneToday = d => !!(d.daily && d.daily.log.some(x => dayKey(x.t) === dayKey(Date.now())));
 /** The Order tab shows how many items the order in progress has (you see it from Items). */
 function orderBadge() { const b = $("#tabbar [data-t=order]"); if (!b) return; let i = b.querySelector(".tbdg"); const n = (ORDER.lines || []).filter(L => L.r && L.r.w && !L.r.ignored).length; if (!i) { i = h("b", { class: "tbdg" }); b.append(i); } i.textContent = n || ""; i.hidden = !n; }
-function dealBadge() { const b = $("#tabbar [data-t=deals]"); if (!b) return; let i = b.querySelector(".tbdg"); const n = openDeals().length; if (!i) { i = h("b", { class: "tbdg" }); b.append(i); } i.textContent = n || ""; i.hidden = !n; }
+function dealBadge() { const b = $("#dealsBtn"); if (!b) return; let i = b.querySelector(".tbdg"); const n = openDeals().length; if (!i) { i = h("b", { class: "tbdg" }); b.append(i); } i.textContent = n || ""; i.hidden = !n; }
 /** What you hand over in one delivery (or one day): sold items, items given in a trade. */
 // amounts in what the inventory counts: materials for a set (a sale of "BEM Set ×2" = 178)
 function dealOut(e) { return e.type === "vente" ? (e.lines || []).map(l => ({ ref: l.ref, e: l.e, name: l.name, n: asMat(l, l.q || 0) })) : e.type === "trade" ? (e.gives || []).map(g => ({ ref: g.ref, e: g.e, name: g.name, n: g.n || 0 })) : []; }
