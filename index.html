@@ -1071,6 +1071,12 @@ body[data-ptype=trade] #haveBox .sec-h,body[data-ptype=trade] #wantBox .sec-h{ma
 .ppop .pphead .x{width:32px;height:32px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:600 18px/1 var(--sans)}
 .ppop .allposts .apost{min-height:50px;padding:6px 12px}
 .ppop .btn.full{min-height:44px}
+.profiles.many{-webkit-mask-image:none!important;mask-image:none!important}
+.pchip.all.solo{flex:1 1 auto;position:static;justify-content:flex-start;gap:10px!important;padding:0 14px!important;box-shadow:var(--sh1)!important;font:800 16px var(--sans)!important;max-width:520px}
+.pchip.all.solo .ptn{flex:1;min-width:0;max-width:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip.all.solo .pti{font-size:18px;line-height:1}
+.pchip.all.solo .pcar{font-style:normal;font-size:12px;opacity:.6}
+body.postsopen #profiles .pchip.all.solo .ptn,body.postsopen #profiles .pchip.all.solo .pti,body.postsopen #profiles .pchip.all.solo .pcar{visibility:visible}
 body.postsopen #profiles .pchip:not(.all){visibility:hidden}
 .allposts .apost{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s var(--ease),box-shadow .15s}
 .allposts .apost.held{transform:scale(1.02);box-shadow:0 10px 24px -8px rgba(0,0,0,.45);border-color:var(--acc)}
@@ -1103,6 +1109,38 @@ body.postsopen #profiles .pchip:not(.all){visibility:hidden}
 .allposts .apost .apt small{color:var(--mut);font:600 12.5px var(--sans)}
 .allposts .apost.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .allposts .apost.on .apt small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
+/* the Profiles menu */
+.mepop.ppop{width:min(360px,calc(100vw - 24px))!important;padding:10px!important;border-radius:22px!important;gap:4px!important}
+.ppop .pphead{padding:4px 4px 6px 10px!important}
+.ppop .pphead b{display:flex;align-items:center;gap:8px;font:800 19px var(--slab)!important}
+.ppop .pphead b em,.ppop .apsec em{font:800 11.5px var(--sans);font-style:normal;letter-spacing:0;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--mut)}
+.ppop .allposts{gap:2px!important}
+.ppop .allposts .apsec{display:flex;align-items:center;gap:8px;margin:12px 10px 4px!important;font:800 11.5px var(--sans)!important;letter-spacing:.09em}
+.ppop .allposts .apsec:first-child{margin-top:4px!important}
+.ppop .allposts .apsec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--sc,var(--mut))}
+.ppop [data-type=trade]{--sc:var(--t-trade);--tc:var(--t-trade)}
+.ppop [data-type=vente]{--sc:var(--t-vente);--tc:var(--t-vente)}
+.ppop [data-type=achat]{--sc:var(--t-achat);--tc:var(--t-achat)}
+.ppop .allposts .apost{min-height:58px!important;padding:8px 12px 8px 8px!important;gap:12px!important;border:0!important;border-radius:16px!important;background:transparent!important;box-shadow:none!important;transition:background .15s,transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s!important;touch-action:pan-y}
+.ppop .allposts .apost:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
+.ppop .allposts .apost:active:not(.drag){transform:scale(.985)}
+.ppop .allposts .apost .api{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px!important;background:color-mix(in srgb,var(--tc,var(--mut)) 18%,transparent)}
+.ppop .allposts .apost .apt b{font:800 16px var(--sans)!important}
+.ppop .allposts .apost.on{background:var(--ink)!important;color:var(--bg)}
+.ppop .allposts .apost.on .api{background:color-mix(in srgb,var(--bg) 16%,transparent)}
+.ppop .allposts .apost.acting{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+.ppop .allposts .apost .agrip{width:12px;height:18px;flex:none;opacity:.32;background:radial-gradient(circle,currentColor 1.5px,transparent 2px) 0 0/6px 6px}
+.ppop .allposts .apost.held{background:var(--surface)!important;box-shadow:0 0 0 2px var(--acc),0 16px 32px -14px rgba(0,0,0,.6)!important;transform:scale(1.02)}
+.ppop .allposts .apost.on.held{background:var(--ink)!important}
+.ppop .allposts .apost.drag{position:relative;z-index:5;transition:box-shadow .2s,background .15s!important;cursor:grabbing;will-change:transform}
+.ppop .allposts .apost.drag.drop{transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s!important}
+.ppop .allposts .apost.shift{will-change:transform}
+.ppop .apact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 4px 8px!important;animation:apIn .18s cubic-bezier(.2,.8,.2,1)}
+@keyframes apIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.ppop .apact button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:42px;border-radius:12px!important;border:1px solid var(--line2);background:var(--surface);color:var(--ink);font:700 13px var(--sans)}
+.ppop .apact button i{font-style:normal;opacity:.7}
+.ppop .ppnew{margin-top:8px;min-height:48px;border:1.5px dashed var(--line2);border-radius:16px;background:transparent;color:var(--ink);font:800 14.5px var(--sans);cursor:pointer}
+.ppop .pphint{text-align:center;margin:6px 8px 2px!important;font:500 11.5px var(--sans)!important;color:var(--mut)}
 .allposts .apost .apon{font:700 12px var(--sans);color:var(--mut);flex:none}
 .pchip.add{width:36px;padding:0;justify-content:center;border-style:dashed;background:transparent;box-shadow:none;font:500 22px/1 var(--sans);color:var(--mut)}
 .pchip.on.fresh{animation:freshRing 1.1s ease 2}
@@ -5963,9 +6001,17 @@ function convEls(v) { const out = []; convs().forEach((k, i) => out.push(h("smal
 /* ---------- profiles ---------- */
 function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
-  // many posts: one button, always in sight on the left, opens the list of all of them by name
-  f.classList.toggle("many", STATE.list.length >= 4);
-  if (STATE.list.length >= 4) f.append(h("button", { class: "pchip all" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
+  // more than 4 profiles: the bar is one button only — the open profile's name, and the menu of all of them
+  const many = STATE.list.length > 4;
+  f.classList.toggle("many", many);
+  if (many) {
+    const T = TYPES[st.type] || {};
+    f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Profiles", "aria-label": "Profiles (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
+      (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })),
+      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, st.name || "Post"), h("i", { class: "pcar", "aria-hidden": "true" }, "▾"), h("b", null, STATE.list.length)));
+    return;
+  }
+  if (false) f.append(h("button", { class: "pchip all" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
     (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })), h("b", null, STATE.list.length)));
   postsByType().forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); goPostView(); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
   f.append(h("button", { class: "pchip add", title: "New post", "aria-label": "New post", onclick: newProfileSheet }, h("span", null, "＋"), h("span", { class: "pal" }, "New post")));
@@ -5985,25 +6031,49 @@ function allPostsSheet() {
   const list = h("div", { class: "menu allposts" }), head = h("b");
   /* hold a profile: its actions (duplicate, rename, delete); hold and drag: move it, within its kind */
   const holdRow = (row, p) => {
-    let t = 0, held = false, drag = false, swallow = false, sy = 0, sx = 0;
-    // once held, the finger is followed on the whole page (moving the row in the list would lose a capture)
+    let t = 0, held = false, drag = false, swallow = false, sx = 0, sy = 0, sib = [], i0 = 0, slot = 0, step = 0, sc0 = 0, lo = 0, hi = 0, raf = 0, ly = 0;
+    // dragging: the row follows the finger; the others of its kind slide aside to make room; on release it glides into place
+    const begin = () => {
+      drag = true; const b0 = row.getBoundingClientRect().top;
+      act = null; list.querySelectorAll(".apact").forEach(x => x.remove()); list.querySelectorAll(".apost.acting").forEach(x => x.classList.remove("acting"));
+      sy += row.getBoundingClientRect().top - b0;                       // the actions closing moved the row: keep it under the finger
+      sib = [...list.querySelectorAll('.apost[data-type="' + p.type + '"]')]; i0 = slot = sib.indexOf(row);
+      step = sib.length > 1 ? sib[1].getBoundingClientRect().top - sib[0].getBoundingClientRect().top : row.offsetHeight + 4;
+      lo = -i0 * step; hi = (sib.length - 1 - i0) * step; sc0 = pop.scrollTop;
+      row.classList.add("drag"); sib.forEach(o => { if (o !== row) o.classList.add("shift"); });
+    };
+    const place = () => {
+      raf = 0; const pr = pop.getBoundingClientRect();
+      if (ly < pr.top + 56) pop.scrollTop -= 6; else if (ly > pr.bottom - 56) pop.scrollTop += 6;
+      const dy = Math.max(lo - 6, Math.min(hi + 6, ly - sy + pop.scrollTop - sc0));
+      row.style.transform = "translate3d(0," + dy + "px,0) scale(1.03)";
+      const ns = Math.max(0, Math.min(sib.length - 1, i0 + Math.round(dy / step)));
+      if (ns !== slot) { slot = ns; sib.forEach((o, k) => { if (o === row) return; const sh = k > i0 && k <= slot ? -step : k < i0 && k >= slot ? step : 0; o.style.transform = sh ? "translate3d(0," + sh + "px,0)" : ""; }); try { navigator.vibrate && navigator.vibrate(5); } catch (x) {} }
+      if (ly < pr.top + 56 || ly > pr.bottom - 56) raf = requestAnimationFrame(place);   // keeps scrolling while the finger rests at an edge
+    };
     const mv = e => {
       if (!held || q0) return;                          // no moving while the list is filtered
-      if (!drag && Math.abs(e.clientY - sy) > 6) { drag = true; row.classList.add("drag"); act = null; list.querySelectorAll(".apact").forEach(x => x.remove()); }
-      if (!drag) return; e.preventDefault();
-      const sib = [...list.querySelectorAll('.apost[data-type="' + p.type + '"]')].filter(o => o !== row);
-      const k = sib.filter(o => { const r = o.getBoundingClientRect(); return r.top + r.height / 2 < e.clientY; }).length;
-      if (k < sib.length) { if (sib[k].previousElementSibling !== row) sib[k].before(row); } else if (sib.length && sib[sib.length - 1].nextElementSibling !== row) sib[sib.length - 1].after(row);
-      const pr = pop.getBoundingClientRect(); if (e.clientY < pr.top + 48) pop.scrollTop -= 10; else if (e.clientY > pr.bottom - 48) pop.scrollTop += 10;
+      if (!drag && Math.abs(e.clientY - sy) > 6) begin();
+      if (!drag) return; e.preventDefault(); ly = e.clientY;
+      if (!raf) raf = requestAnimationFrame(place);
+    };
+    const settle = () => {
+      cancelAnimationFrame(raf); raf = 0;
+      row.classList.add("drop"); row.style.transform = "translate3d(0," + (slot - i0) * step + "px,0)";
+      setTimeout(() => {
+        sib.forEach(o => { o.style.transition = "none"; o.style.transform = ""; o.classList.remove("shift", "drag", "drop", "held"); });
+        if (slot !== i0) { const ref = sib[slot]; if (slot > i0) ref.after(row); else ref.before(row); commit(p.type); }
+        void list.offsetHeight; sib.forEach(o => { o.style.transition = ""; });
+      }, 200);
     };
     const off = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel); };
-    const reset = () => { clearTimeout(t); off(); held = drag = false; row.classList.remove("held", "drag"); };
-    const up = () => { const d = drag; if (held) { if (d) commit(p.type); else { act = act === p.id ? null : p.id; reset(); paint(); return; } } reset(); };
-    const cancel = () => { if (drag) commit(p.type); reset(); };
+    const reset = () => { clearTimeout(t); off(); held = drag = false; row.classList.remove("held"); };
+    const up = () => { if (!held) return reset(); if (drag) { settle(); reset(); return; } act = act === p.id ? null : p.id; reset(); paint(); };
+    const cancel = () => { if (drag) settle(); reset(); };
     row.addEventListener("contextmenu", e => e.preventDefault());
     row.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; held = drag = swallow = false; clearTimeout(t);
       t = setTimeout(() => { held = true; swallow = true; row.classList.add("held"); addEventListener("pointermove", mv, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", cancel);
-        try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, 420); });
+        try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, 380); });
     row.addEventListener("pointermove", e => { if (!held && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) clearTimeout(t); });
     row.addEventListener("pointerup", () => { if (!held) clearTimeout(t); });
     row.addEventListener("touchmove", e => { if (held) e.preventDefault(); }, { passive: false });
@@ -6017,20 +6087,20 @@ function allPostsSheet() {
   };
   const paint = () => {
     list.textContent = ""; const qq = norm(q0);
-    head.textContent = "Profiles · " + STATE.list.length;
+    head.textContent = ""; head.append("Profiles", h("em", null, STATE.list.length));
     const L = postsByType().filter(p => !qq || norm(p.name || "").includes(qq) || norm((TYPES[p.type] || {}).name || "").includes(qq));
     let sec = null;
     L.forEach(p => {
-      if (p.type !== sec) { sec = p.type; list.append(h("div", { class: "apsec" }, ((TYPES[p.type] || {}).icon || "") + " " + ((TYPES[p.type] || {}).name || "Other") + " · " + L.filter(x => x.type === p.type).length)); }
+      if (p.type !== sec) { sec = p.type; list.append(h("div", { class: "apsec", "data-type": p.type }, h("span", null, (TYPES[p.type] || {}).name || "Other"), h("em", null, L.filter(x => x.type === p.type).length))); }
       const row = h("button", { type: "button", class: "apost" + (p.id === st.id ? " on" : "") + (act === p.id ? " acting" : ""), "data-type": p.type, "data-id": p.id },
         h("span", { class: "api", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""),
         h("span", { class: "apt" }, h("b", null, p.name || "Post"), h("small", null, n(p) ? plural(n(p), "item") : "empty")),
-        h("span", { class: "agrip", "aria-hidden": "true" }, "⠿"));
+        h("span", { class: "agrip", "aria-hidden": "true" }));
       holdRow(row, p); list.append(row);
       if (act === p.id) list.append(h("div", { class: "apact" },
-        h("button", { type: "button", onclick: () => { closePosts(); dupPostOf(p); } }, "⧉ Duplicate"),
-        h("button", { type: "button", onclick: () => { closePosts(); postSheet(p); } }, "✎ Rename"),
-        h("button", { type: "button", class: "danger", onclick: () => { act = null; deletePost(p); paint(); } }, "Delete")));
+        h("button", { type: "button", onclick: () => { closePosts(); dupPostOf(p); } }, h("i", null, "⧉"), "Duplicate"),
+        h("button", { type: "button", onclick: () => { closePosts(); postSheet(p); } }, h("i", null, "✎"), "Rename"),
+        h("button", { type: "button", class: "danger", onclick: () => { act = null; deletePost(p); paint(); } }, h("i", null, "✕"), "Delete")));
     });
     if (!L.length) list.append(h("p", { class: "dhint" }, "No profile by that name."));
   };
@@ -6038,8 +6108,8 @@ function allPostsSheet() {
   const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a profile…", autocapitalize: "off", oninput: e => { q0 = e.target.value; act = null; paint(); } }) : null;
   pop.textContent = "";
   put(pop, h("div", { class: "pphead" }, head, h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closePosts }, "×")),
-    find, list, h("p", { class: "pphint" }, "Hold a profile to duplicate, rename or delete it — hold and drag to move it."),
-    h("button", { class: "btn full", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New profile"));
+    find, list, h("button", { class: "ppnew", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New profile"),
+    h("p", { class: "pphint" }, "Hold a profile for its options · hold and drag to move it"));
   const r = (btn || document.body).getBoundingClientRect(), up = r.top > innerHeight / 2;
   pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(340, innerWidth - 24) - 12))) + "px";
   pop.style.top = up ? "auto" : Math.round(r.bottom + 10) + "px"; pop.style.bottom = up ? Math.round(innerHeight - r.top + 10) + "px" : "auto";
@@ -9966,7 +10036,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 00:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 01:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
