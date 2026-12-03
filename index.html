@@ -6157,7 +6157,7 @@ function loadLevels(onProg) {
 /** words for a group of goods ("pies", "jus", "soupes"…) → the building(s) that make them */
 const LVL_CATW = { "crop": "crops", "crops": "crops", "culture": "crops", "cultures": "crops", "field": "crops", "fields": "crops", "tree": "trees", "trees": "trees", "bush": "trees", "bushes": "trees", "fruit": "trees", "fruits": "trees", "arbre": "trees", "arbres": "trees", "buisson": "trees", "buissons": "trees", "animal": "animal", "animals": "animal", "animaux": "animal", "feed": "feed", "feeds": "feed", "nourriture": "feed", "bakery": "bakery", "bread": "bakery", "breads": "bakery", "boulangerie": "bakery", "pain": "bakery", "pains": "bakery", "pizza": "bakery", "pizzas": "bakery", "muffin": "bakery", "muffins": "bakery", "cookie": "bakery", "cookies": "bakery", "dairy": "dairy", "laiterie": "dairy", "sugar": "sugar-mill", "sucre": "sugar-mill", "sucrerie": "sugar-mill", "popcorn": "popcorn-pot", "popcorns": "popcorn-pot", "bbq": "bbq-grill", "barbecue": "bbq-grill", "grill": "bbq-grill", "grilled": "bbq-grill", "pie": "pie-oven", "pies": "pie-oven", "tarte": "pie-oven", "tartes": "pie-oven", "cake": "cake-oven", "cakes": "cake-oven", "gateau": "cake-oven", "gateaux": "cake-oven", "loom": "loom", "sewing": "sewing-machine", "couture": "sewing-machine", "mine": "mine", "ore": "mine", "ores": "mine", "minerai": "mine", "minerais": "mine", "bars": "smelter", "lingots": "smelter", "smelter": "smelter", "fonderie": "smelter", "juice": "juice-press", "juices": "juice-press", "jus": "juice-press", "fish": ["lure-workbench", "net-maker"], "fishing": ["lure-workbench", "net-maker"], "peche": ["lure-workbench", "net-maker"], "lure": "lure-workbench", "lures": "lure-workbench", "leurre": "lure-workbench", "leurres": "lure-workbench", "net": "net-maker", "nets": "net-maker", "trap": "net-maker", "traps": "net-maker", "ice": "ice-cream-maker", "glace": "ice-cream-maker", "glaces": "ice-cream-maker", "icecream": "ice-cream-maker", "icecreams": "ice-cream-maker", "sorbet": "ice-cream-maker", "sorbets": "ice-cream-maker", "doner": "doner-kebab-stand", "doners": "doner-kebab-stand", "kebab": "doner-kebab-stand", "kebabs": "doner-kebab-stand", "jam": "jam-maker", "jams": "jam-maker", "confiture": "jam-maker", "confitures": "jam-maker", "jewelry": "jeweler", "jewellery": "jeweler", "jewels": "jeweler", "bijoux": "jeweler", "jeweler": "jeweler", "honey": "honey-extractor", "miel": "honey-extractor", "coffee": "coffee-kiosk", "coffees": "coffee-kiosk", "cafe": "coffee-kiosk", "cafes": "coffee-kiosk", "latte": "coffee-kiosk", "soup": "soup-kitchen", "soups": "soup-kitchen", "soupe": "soup-kitchen", "soupes": "soup-kitchen", "candle": "candle-maker", "candles": "candle-maker", "bougie": "candle-maker", "bougies": "candle-maker", "flower": "flower-shop", "flowers": "flower-shop", "fleur": "flower-shop", "fleurs": "flower-shop", "bouquet": "flower-shop", "bouquets": "flower-shop", "candy": "candy-machine", "candies": "candy-machine", "sweets": "candy-machine", "bonbon": "candy-machine", "bonbons": "candy-machine", "sauce": "sauce-maker", "sauces": "sauce-maker", "dip": "sauce-maker", "dips": "sauce-maker", "sushi": "sushi-bar", "sushis": "sushi-bar", "salad": "salad-bar", "salads": "salad-bar", "salade": "salad-bar", "salades": "salad-bar", "sandwich": "sandwich-bar", "sandwiches": "sandwich-bar", "sandwichs": "sandwich-bar", "toast": "sandwich-bar", "toasts": "sandwich-bar", "smoothie": "smoothie-mixer", "smoothies": "smoothie-mixer", "essential": "essential-oils-lab", "wok": "wok-kitchen", "hat": "hat-maker", "hats": "hat-maker", "chapeau": "hat-maker", "chapeaux": "hat-maker", "pasta": "pasta-kitchen", "pastas": "pasta-kitchen", "pates": "pasta-kitchen", "hotdog": "hot-dog-stand", "hotdogs": "hot-dog-stand", "donut": "donut-maker", "donuts": "donut-maker", "beignet": "donut-maker", "beignets": "donut-maker", "taco": "taco-kitchen", "tacos": "taco-kitchen", "omelet": "omelet-station", "omelets": "omelet-station", "omelette": "omelet-station", "omelettes": "omelet-station", "tea": "tea-stand", "teas": "tea-stand", "the": "tea-stand", "fondue": "fondue-pot", "fondues": "fondue-pot", "soap": "bath-kiosk", "soaps": "bath-kiosk", "savon": "bath-kiosk", "savons": "bath-kiosk", "bath": "bath-kiosk", "fried": "deep-fryer", "fryer": "deep-fryer", "frit": "deep-fryer", "frits": "deep-fryer", "preserved": "preservation-station", "conserve": "preservation-station", "conserves": "preservation-station", "pottery": "pottery-studio", "poterie": "pottery-studio", "fudge": "fudge-shop", "fudges": "fudge-shop", "yogurt": "yogurt-maker", "yogurts": "yogurt-maker", "yaourt": "yogurt-maker", "yaourts": "yogurt-maker", "stew": "stew-pot", "stews": "stew-pot", "ragout": "stew-pot", "cupcake": "cupcake-maker", "cupcakes": "cupcake-maker", "perfume": "perfumerie", "perfumes": "perfumerie", "parfum": "perfumerie", "parfums": "perfumerie", "waffle": "waffle-maker", "waffles": "waffle-maker", "gaufre": "waffle-maker", "gaufres": "waffle-maker", "porridge": "porridge-bar", "porridges": "porridge-bar", "milkshake": "milkshake-bar", "milkshakes": "milkshake-bar", "tools": "ext", "materials": "ext", "outils": "ext", "materiaux": "ext", "clothes": ["loom", "sewing-machine"], "textile": ["loom", "sewing-machine"], "textiles": ["loom", "sewing-machine"], "vetements": ["loom", "sewing-machine"], "drinks": ["juice-press", "coffee-kiosk", "tea-stand", "smoothie-mixer", "milkshake-bar"], "drink": ["juice-press", "coffee-kiosk", "tea-stand", "smoothie-mixer", "milkshake-bar"], "boissons": ["juice-press", "coffee-kiosk", "tea-stand", "smoothie-mixer", "milkshake-bar"], "pastries": ["bakery", "cake-oven", "pie-oven"] };
 const catsOf = w => [].concat(LVL_CATW[w] || []);
-const LVL_FILL = new Set("level levels lvl lvls lv lev lvs niveau niveaux niv nv all every everything any the a an of at to i me my we want need give show add get list products product items item things thing stuff unlocked unlock unlocks unlocking les le la l des de du d tous tout toute toutes produits produit objets objet items debloques debloque debloquer au aux en for with please pls inclusive included inclus compris".split(" "));
+const LVL_FILL = new Set("level levels lvl lvls lv lev lvs through thru niveau niveaux niv nv all every everything any the a an of at to i me my we want need give show add get list products product items item things thing stuff unlocked unlock unlocks unlocking les le la l des de du d tous tout toute toutes produits produit objets objet items debloques debloque debloquer au aux en for with please pls inclusive included inclus compris".split(" "));
 function lvlQuery(q) {
   let s = norm(q).replace(/≤|=</g, "<=").replace(/≥|=>/g, ">=").replace(/[–—−~→]|\.{2,}/g, "-").replace(/\bjusqu\w*/g, " upto ").replace(/\bjusque\b/g, " upto ");
   // "lv69", "lvl.30", "niv80", "l69": the number stuck to the word
@@ -9207,8 +9207,33 @@ function typoMatch(name) {
   const b = res[0], s2 = res[1], ok = cq.length >= 6 && b.d <= (cq.length >= 10 ? 2 : 1);   // a short word one letter off is only a guess
   return { p: b.p, d: b.d, sure: b.d === 0 || (ok && (!s2 || s2.d >= b.d + 2)) };
 }
+/** A pasted line that asks for every product of some levels: "all items from level 50 to 70", "lvl 50-70", "lv50+",
+ *  "niveau 50 à 70", "have: level 30-40 x20", "level 80+ 3.5xmp", "1. lvl 1-20, 50+ 50:89" → { R, q, p, pu, ra, rb, have }; else null.
+ *  The price, the ratio and the quantity are taken out first (a level is never "x20", "3.5xmp", "50:89", "1500" or "12k"). */
+function pasteLvl(raw, sec) {
+  const t = norm(raw);
+  if (!/\b(?:levels?|lvls?|lv|lev|niveaux?|niv)\b|\b(?:levels?|lvls?|lv|lev|niveaux?|niv)\.?\d/.test(t)) return null;
+  let lv = " " + raw.replace(/[*_`~>#]/g, " ").replace(/^\s*(?:[-–—+•·]|\d+[.)])\s+/, " ") + " ", have = sec === "have", deal = [];
+  lv = lv.replace(/^\s*(?:i\s*have|have|offer(?:ing)?|giving)\s*[:\-–]\s*/i, () => { have = true; return " "; }).replace(/^\s*(?:i\s*want|want|wtb|looking\s*for|buying|selling|wts)\s*[:\-–]?\s*/i, () => { have = false; return " "; });
+  const cut = re => { lv = lv.replace(re, m => { deal.push(m); return " "; }); };
+  cut(/\d+(?:[.,]\d+)?\s*:\s*\d+(?:[.,]\d+)?/g);                                  // 50:89
+  cut(/\d+(?:[.,]\d+)?\s*(?:[x×]\s*)?mp\b/gi);                                    // 3.5xmp, 4 mp
+  cut(/(?:@|\bfor\b|\bprice\b|\bat\b)\s*\d+(?:[.,]\d+)?\s*k?/gi);                  // @ 1500, for 12k
+  cut(/(?:^|\s)[x×]\s*\d+(?:[.,]\d+)?\s*k?(?=\s|$|[,.;])/gi);                       // x20
+  cut(/\d+(?:[.,]\d+)?\s*(?:[x×]|pcs?|k|r|rings?|dr|bl|blankets?|c|coins?|ea|each)(?=\s|$|[,.;])/gi);   // 20x, 3.5x, 12k, 2r
+  cut(/\b\d{4,}\b/g);                                                                   // 1500: a price, never a level
+  const R = lvlQuery(lv); if (!R) return null;
+  const o = parseListLine("item " + deal.join(" "), have ? "have" : "want");
+  return { R, q: o.q, p: o.p, pu: o.pu, ra: o.ra, rb: o.rb, have: have || o.have };
+}
+const pasteLvlReady = R => ((R.ranges || [R]).length === 1 && R.lo <= 1 && R.hi >= 999) || lvlCandidates().every(p => p.id in LVL);
 function pasteLines() {
-  return parseList(PASTE.text).map((L, i) => Object.assign(L, { i, m: matchProduct(L.name, PASTE.picks[i + "|" + L.raw]) }));
+  return parseList(PASTE.text).map((L, i) => {
+    const pick = PASTE.picks[i + "|" + L.raw], lv = pick ? null : pasteLvl(L.raw, L.have ? "have" : "want");
+    if (lv) { const ready = pasteLvlReady(lv.R); if (!ready && !LVL_ST.loading) loadLevels(debounce(() => renderPaste(), 200));
+      return Object.assign(L, { i, q: lv.q, p: lv.p, pu: lv.pu, ra: lv.ra, rb: lv.rb, have: lv.have, lvl: lv.R, lvP: ready ? lvlProducts(lv.R) : null, m: { lvl: true } }); }
+    return Object.assign(L, { i, m: matchProduct(L.name, pick) });
+  });
 }
 /* "From a text" lives in the Items search panel: type or paste a list, check it, add it to this post — you stay here. */
 function renderPaste() {
@@ -9233,6 +9258,16 @@ function renderPaste() {
     const s2 = trade && (x.have || (toHaveDef && !x.ra)) ? "have" : "want";
     if (trade && s2 !== sec) { sec = s2; list.append(h("div", { class: "psec" }, s2 === "have" ? "I have" : "I want")); }
     const m = x.m, p = m.p;
+    if (m.lvl) {
+      const n = x.lvP ? x.lvP.length : 0, lab = lvlRangeTxt(x.lvl);
+      const sub = !x.lvP ? (LVL_ST.fail && !LVL_ST.loading ? "The wiki can't be reached — try again in a moment" : "Reading the levels… " + LVL_ST.done + " / " + (LVL_ST.total || "…")) : n ? plural(n, "product") + (n > 150 ? " · 150 max per post" : "") + " · " + x.lvP.slice(0, 6).map(q => q.e).join(" ") + (n > 6 ? " …" : "") : "No product at these levels";
+      let val; if (trade) val = s2 === "have" ? (x.q ? "×" + fmt(num(x.q)) : "") : x.ra ? fmtR(num(x.rb)) + " : " + fmtR(num(x.ra)) : h("small", null, "no ratio");
+      else val = [x.q ? "×" + fmt(num(x.q)) : h("small", null, "no qty"), x.p ? h("small", null, x.pu === "xmp" ? fmtR(num(x.p)) + "×MP" : x.pu === "ring" ? curTxt("ring", num(x.p)) : x.pu === "blanket" ? curTxt("blanket", num(x.p)) : fmt(num(x.p)) + " ea") : h("small", null, "no price")];
+      list.append(h("div", { class: "pline" + (x.lvP && !n ? " bad" : "") }, thumb(null, "🎚️", "oth"),
+        h("div", { class: "omid" }, h("button", { class: "oname", onclick: () => pastePick(x) }, "All items · " + lab.charAt(0).toLowerCase() + lab.slice(1)), h("small", null, sub)),
+        h("div", { class: "pv" }, ...[].concat(val))));
+      return;
+    }
     const nameBtn = h("button", { class: "oname", onclick: () => pastePick(x) }, m.custom ? x.name : p ? p.en : x.name, !m.ignored && !m.custom && (!p || !m.sure) ? h("span", { class: "flag" }, p ? "?" : "!") : null);
     const sub = m.ignored ? "Ignored — tap to pick" : m.custom ? "Custom item" : !p ? "Not found — tap to pick" : x.name.toLowerCase() !== p.en.toLowerCase() ? "from “" + x.name + "”" : "";
     let val;
@@ -9243,10 +9278,10 @@ function renderPaste() {
       h("div", { class: "omid" }, nameBtn, sub ? h("small", null, sub) : null),
       h("div", { class: "pv" }, ...[].concat(val))));
   });
-  const ok = L.filter(x => !x.m.ignored && (x.m.p || x.m.custom)).length, bad = L.filter(x => !x.m.ignored && !x.m.p && !x.m.custom).length;
+  const ok = L.reduce((a, x) => a + (x.m.lvl ? (x.lvP ? x.lvP.length : 0) : !x.m.ignored && (x.m.p || x.m.custom) ? 1 : 0), 0), bad = L.filter(x => !x.m.lvl && !x.m.ignored && !x.m.p && !x.m.custom).length;
   put(out, list,
     bad ? h("p", { class: "owarn", style: "margin:0" }, bad + " line" + (bad > 1 ? "s" : "") + " not found — tap the name to pick the item, or they’ll be skipped.") : null,
-    h("button", { class: "btn gold full", disabled: !ok, onclick: () => applyPaste(L) }, "Add " + plural(ok, "item")));
+    h("button", { class: "btn gold full", disabled: !ok || L.some(x => x.m.lvl && !x.lvP), onclick: () => applyPaste(L) }, L.some(x => x.m.lvl && !x.lvP) ? "Reading the levels…" : "Add " + plural(Math.min(ok, 150), "item")));
 }
 function pastePick(x) {
   const key = x.i + "|" + x.raw, r = search(x.name, "all").slice(0, 6);
@@ -9260,6 +9295,8 @@ function pastePick(x) {
 function applyPaste(L) {
   const P = st, trade = P.type === "trade", toHaveDef = trade && targetList() === P.have;
   let n = 0;
+  // a level line ("level 50-70"): every product of those levels, each with the line's ratio / price / quantity
+  L = L.flatMap(x => x.m.lvl ? (x.lvP || []).map(p => Object.assign({}, x, { m: { p, sure: true } })) : [x]);
   L.forEach(x => {
     const m = x.m; if (m.ignored || (!m.p && !m.custom)) return;
     const toHave = trade && (x.have || (toHaveDef && !x.ra)), list = toHave ? P.have : P.wants;
@@ -9722,7 +9759,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 05:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 19:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
