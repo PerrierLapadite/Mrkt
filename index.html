@@ -374,6 +374,8 @@ body[data-tab=prev] #editor{display:none}
 .sec-h>span{font:500 14px var(--sans);color:var(--mut)}
 .sec-h .sum{margin-left:auto;display:flex;align-items:center;gap:6px;font:700 18px var(--slab);white-space:nowrap}
 .sec-h .sum:empty{display:none}
+.sec-h .sum{flex-wrap:wrap;justify-content:flex-end;max-width:100%;min-width:0;row-gap:2px}
+.sec-h .sum small{white-space:nowrap}
 .sec-h .sum small{font:500 13.5px var(--sans);color:var(--mut)}
 .sec-h .sum .tag{font:700 12px var(--slab);color:var(--acc);border:1px solid currentColor;border-radius:5px;padding:0 4px;align-self:center}
 .list{gap:8px}
@@ -1077,7 +1079,7 @@ body[data-ptype=trade] #haveBox .sec-h,body[data-ptype=trade] #wantBox .sec-h{ma
 .hbtn.dealsb .tbdg{position:absolute;top:-5px;right:-5px}
 @media (max-width:999px){.hbtn.dealsb{height:44px!important;padding:0 14px 0 12px!important;font-size:14px!important}}
 /* phone: the logo says what app it is; the room goes to Ongoing deals, the calculator and the menu */
-@media (max-width:520px){#brandT{display:none}.btxt{align-self:center}}
+@media (max-width:520px){#brandT{display:none}.btxt{align-self:center;min-width:0}.undog{margin-top:0}.ulink .ul{display:none}.ulink .us{display:inline}.ulink{font-size:13.5px;padding:6px 0}}
 .profiles.many{-webkit-mask-image:none!important;mask-image:none!important}
 .pchip.all.solo{flex:0 1 auto;position:static;justify-content:flex-start;gap:10px!important;height:52px!important;padding:0 12px 0 14px!important;box-shadow:var(--sh1)!important;font:800 16px var(--sans)!important;max-width:min(78vw,360px)}
 .pchip.all.solo .ptn{display:grid;min-width:0;max-width:none;text-align:left;line-height:1.15}
@@ -1108,6 +1110,9 @@ body.postsopen #profiles .pchip:not(.all){visibility:hidden}
   body.nav-dock .tabbar button.on{background:var(--ink)!important;color:var(--bg)!important}
   body.nav-dock .tabbar button.on .tbi{color:var(--bg)!important}
   body.nav-dock header.top{padding-bottom:10px!important}
+  body.nav-dock .tabbar .tbdg{position:static!important;margin-left:2px;box-shadow:none!important}
+  .addbtn{white-space:nowrap}
+  @media (max-width:420px){.addbtn{font-size:15px!important;gap:6px!important;padding:0 10px}}
 }
 .allposts .apsec{font:800 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 4px 0}
 .allposts .apsec:first-child{margin-top:0}
@@ -1267,7 +1272,8 @@ body.postsopen #profiles .pchip:not(.all){visibility:hidden}
 .mepop .x{top:4px;right:4px;width:32px;height:32px;padding:0;border-radius:50%;display:grid;place-items:center}
 
 /* ---------- inventory: update it from… ---------- */
-.upsrc{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.upsrc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.upsrc .btn > span:last-child{min-width:0}
 .upsrc .btn{justify-content:flex-start;gap:10px;min-height:58px;padding:8px 12px;text-align:left}
 .upsrc .ui{font-size:22px;line-height:1;flex:none}
 .upsrc b{display:block;font:700 15px var(--sans)}
@@ -5955,6 +5961,7 @@ document.addEventListener("touchstart", () => {}, { passive: true });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
 
 function tab(t) {
+  if (t === "prev" && innerWidth >= 1000) t = "items";   // a computer: the picture is always beside — no empty page
   if (t === "me") { openMe(); return; }   // the profile is a menu that drops from its button
   if (t === "paste") { tab("items"); openDrop(); setSrc("text"); return; }   // "From a text" is in the Items search panel
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
@@ -6166,7 +6173,7 @@ function newProfileSheet() {
     h("div", { class: "npor" }, h("span", null, "or")),
     h("div", { class: "menu" },
       h("button", { onclick: () => { closeSheet(); tab("imp"); } }, h("i", null, "📥"), "From an old post (screenshot or text)"),
-      st && (st.wants.length || st.have.length) ? h("button", { onclick: () => { closeSheet(); $("#dupP").click(); } }, h("i", null, "⧉"), "A copy of “" + (st.name || "this post") + "” (same items and prices)") : null)));
+      st && (st.wants.length || st.have.length) ? h("button", { onclick: () => { closeSheet(); dupPostOf(st); } }, h("i", null, "⧉"), "A copy of “" + (st.name || "this post") + "” (same items and prices)") : null)));
   setTimeout(() => { inp.focus(); inp.select(); }, 120);
 }
 /** Rename a post: tap its tab again (or after a copy). */
@@ -6198,7 +6205,8 @@ function postSheet(p) {
 /* switching post from the bar on top: straight to its picture (an empty post opens on Items, to fill it) */
 function goPostView() {
   const full = (st.wants || []).some(w => w.ref || (w.name || "").trim()) || (st.have || []).some(w => w.ref || (w.name || "").trim());
-  closeDrop(); tab(full ? "prev" : "items");
+  // a computer shows the picture beside the post at all times: the post opens on Items there
+  closeDrop(); tab(full && innerWidth < 1000 ? "prev" : "items");
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
 function renderAll() { if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
@@ -6449,7 +6457,7 @@ function lvlQuery(q) {
   const KEYW = ["lower", "below", "under", "higher", "above", "over", "less", "more", "until", "between", "starting", "since", "maximum", "minimum", "moins", "plus", "dessous", "dessus", "partir", "entre", "depuis", "jusqu", "onwards", "upwards", "downwards", "level", "levels", "niveau", "niveaux"];
   rest.forEach(w => { if (w.length < 4 || OPW.test(w) || LVL_FILL.has(w) || LVL_CATW[w]) return; const k = KEYW.find(k => Math.abs(k.length - w.length) <= 2 && editDist(w, k, 1) <= 1 || (w.length >= 4 && k.startsWith(w))); if (k) { s = s.replace(new RegExp("\\b" + w + "\\b"), k); rest[rest.indexOf(w)] = k; } });
   const names = rest.filter(w => !OPW.test(w) && !LVL_FILL.has(w));
-  if (!hasK && names.length) return null;
+  if (!hasK && names.some(w => !catsOf(w).length)) return null;   // a group alone is fine: "pies 30-60", "crops 1-30"
   if (!hasK && nums.length < 2 && !/[-+<>]|\b(?:up|upto|until|till|from|since|above|over|under|below|lower|higher|less|more|plus|moins|between|entre|max|min|dessous|dessus|partir|depuis)\b/.test(s)) return null;
   const ranges = [];
   // one range per piece: "1-20, 50+", "30 to 40 / 60 to 70"
@@ -8491,7 +8499,7 @@ function renderOrder(force) {
     // the next one up, and what it takes
     D.filter(t => t.pct > d && t.u !== "").map(t => ({ t, miss: t.u === "items" ? Math.ceil(t.at - nX) : t.u === "coins" ? Math.ceil(t.at - subT) : TA && !TA.ok ? TA.left : 0 })).filter(x => x.miss > 0)
       .sort((a, b) => (a.t.u === "all") - (b.t.u === "all") || a.t.pct - b.t.pct).filter((x, i, A) => i === 0 || (x.t.u === "all" && A[0].t.u !== "all")).forEach(({ t, miss }) =>
-        tot.append(h("p", { class: "bnext" }, (t.u === "all" ? "Everything taken (" + (miss === 1 ? "1 item" : miss + " items") + " short of the full quantity)" : t.u === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(t.pct) + "% on the whole order")));
+        tot.append(h("p", { class: "bnext" }, (t.u === "all" ? "Everything taken (" + (miss === 1 ? "1 product isn't" : miss + " products aren't") + " taken in full)" : t.u === "coins" ? fmt(miss) + " more coins" : miss + " more item" + (miss > 1 ? "s" : "")) + " → −" + fmtR(t.pct) + "% on the whole order")));
     // price tiers: the next one up for each line that has some ("60 more → 2,000 each")
     rows.filter(L => L.r.w && !L.r.ignored && ptiersOf(L.r.w).length).slice(0, 3).forEach(L => {
       const w = L.r.w, n = L.r.qq || 0, cur = L.r.pt ? (L.r.pt.all ? Infinity : num(L.r.pt.at)) : 0, full = num(w.q);
@@ -9413,6 +9421,8 @@ function parseListLine(raw, sec) {
     take(new RegExp("\\s" + NUM + "\\s*(?:c|coins?|ea|each|/u|/ea|per\\s*unit)(?=\\s|$|[,.;])", "i"), m => { o.p = m[1]; });
   // "honey 4x" alone on its line (a seller's list): a small "Nx" with no other number is the price in ×MP
   if (!o.p && !o.ra && !/(?:^|\s)(?:x|×)\s*\d/i.test(s) && (s.match(/\d+(?:[.,]\d+)?/g) || []).length === 1) take(/\s(\d{1,2}(?:[.,]\d+)?)\s*(?:x|×)(?=\s|$|[,.;])/i, m => { if (num(m[1].replace(",", ".")) <= 20) { o.p = m[1]; o.pu = "xmp"; } else s = s.replace(" ", " " + m[0]); });
+  // "apple pie 20 5x": a small "Nx" after a plain number is the price in ×MP, the number the quantity ("20x apple pie 5000" stays a quantity)
+  if (!o.p && !o.ra && !/(?:^|\s)(?:x|×)\s*\d/i.test(s)) { const m2 = s.match(/(?:^|\s)\d+(?:[.,]\d+)?\s*k?\s+(?:[^\d\s]+\s+)*?(\d{1,2}(?:[.,]\d+)?)\s*(?:x|×)(?=\s|$|[,.;])/i); if (m2 && num(m2[1].replace(",", ".")) <= 20) { const i2 = s.lastIndexOf(m2[1]); s = s.slice(0, i2) + " " + s.slice(i2).replace(/^\d+(?:[.,]\d+)?\s*(?:x|×)/i, " "); o.p = m2[1]; o.pu = "xmp"; } }
   take(new RegExp("(?:\\s|^)(?:x|×)\\s*" + NUM + "(?=\\s|$|[,.;])", "i"), m => { o.q = m[1]; }) ||
     take(new RegExp("\\s" + NUM + "\\s*(?:x|×|pcs?|pieces?)(?=\\s|$|[,.;])", "i"), m => { o.q = m[1]; });
   // the quantity is there ("x120", "120"): a "5x" left is the price in ×MP
@@ -10052,7 +10062,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 01:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 02:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
