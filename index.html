@@ -1035,7 +1035,8 @@ body{padding-bottom:calc(var(--tabh) + 22px + var(--safe-b));-webkit-font-smooth
 .allposts{gap:6px}
 /* trade: no "Add items to my post" — each section adds to itself; "Add to" (which ratio) bigger */
 body[data-ptype=trade] #addBtn{display:none!important}
-body[data-ptype=trade]:not(.dropopen) .sbrow .updq{flex:1;justify-content:center}
+body[data-ptype=trade] #updBtn{display:none!important}
+@media (max-width:999px){body[data-ptype=trade]:not(.dropopen) .sbar .sbrow{display:none!important}}
 body[data-ptype=trade] .sbar .target .lbl{font:800 13px var(--sans)!important;letter-spacing:.06em;color:var(--ink)!important}
 body[data-ptype=trade] .sbar .tchips .chip{min-height:46px!important;padding:0 18px!important;font:800 16px var(--sans)!important;border-width:1.5px!important}
 body[data-ptype=trade] #haveBox,body[data-ptype=trade] #wantBox{background:var(--surface);border:1px solid var(--line2);border-radius:20px;padding:14px 12px 12px;margin-bottom:14px}
@@ -9870,7 +9871,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 23:25";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 23:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
