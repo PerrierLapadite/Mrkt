@@ -4630,7 +4630,10 @@ function drawBeta0() {
   const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
   // (total hidden: the discounts it would carry — "−5% on everything", "−15% if you take everything" — are deal lines too)
   const totOff = st.showTotal === false || !(TT.sub > 0);
-  const BT = trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").map(t => discLine(t)), ptiers().map(t => ptText(t))));
+  const BT = trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").flatMap(t => {
+    // total hidden: a discount everyone gets (on everything / taking everything) says what the whole post comes to with it
+    const tot = totOff && TT.sub > 0 ? (t.u === "all" && TT.allD === t.pct ? TT.dtot : t.u === "" && TT.disc === t.pct ? TT.tot : 0) : 0;
+    return tot && Math.round(tot) < Math.round(TT.sub) ? [discLine(t), "→ " + fmt(Math.round(tot)) + " coins instead of " + fmt(Math.round(TT.sub))] : [discLine(t)]; }), ptiers().map(t => ptText(t))));
   const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
@@ -10062,7 +10065,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 02:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 02:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
