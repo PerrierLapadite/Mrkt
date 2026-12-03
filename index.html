@@ -1071,6 +1071,16 @@ body[data-ptype=trade] #haveBox .sec-h,body[data-ptype=trade] #wantBox .sec-h{ma
 .ppop .pphead .x{width:32px;height:32px;border-radius:50%;border:0;background:var(--line);color:var(--ink);font:600 18px/1 var(--sans)}
 .ppop .allposts .apost{min-height:50px;padding:6px 12px}
 .ppop .btn.full{min-height:44px}
+body.postsopen #profiles .pchip:not(.all){visibility:hidden}
+.allposts .apost{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;transition:transform .15s var(--ease),box-shadow .15s}
+.allposts .apost.held{transform:scale(1.02);box-shadow:0 10px 24px -8px rgba(0,0,0,.45);border-color:var(--acc)}
+.allposts .apost.drag{position:relative;z-index:2;transform:scale(1.03)}
+.allposts .apost .agrip{flex:none;font-size:16px;opacity:.3;margin-left:4px}
+.allposts .apost.on .agrip{opacity:.5}
+.apact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:-2px 0 4px}
+.apact button{min-height:42px;border:1px solid var(--line2);border-radius:10px;background:var(--bg);color:var(--ink);font:700 13px var(--sans);cursor:pointer}
+.apact .danger{color:#e0533f;border-color:color-mix(in srgb,#e0533f 45%,transparent)}
+.ppop .pphint{margin:0 6px;font:500 12px/1.35 var(--sans);color:var(--mut)}
 .pchip.all.open{background:var(--ink)!important;color:var(--bg)!important}
 .pchip.all.open b{background:var(--bg);color:var(--ink)}
 @media (max-width:999px){
@@ -5955,7 +5965,7 @@ function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
   // many posts: one button, always in sight on the left, opens the list of all of them by name
   f.classList.toggle("many", STATE.list.length >= 4);
-  if (STATE.list.length >= 4) f.append(h("button", { class: "pchip all", type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
+  if (STATE.list.length >= 4) f.append(h("button", { class: "pchip all" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
     (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })), h("b", null, STATE.list.length)));
   postsByType().forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); goPostView(); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
   f.append(h("button", { class: "pchip add", title: "New post", "aria-label": "New post", onclick: newProfileSheet }, h("span", null, "＋"), h("span", { class: "pal" }, "New post")));
@@ -5966,36 +5976,79 @@ function renderProfiles() {
 const postsByType = (L = STATE.list) => Object.keys(TYPES).flatMap(t => L.filter(p => p.type === t)).concat(L.filter(p => !TYPES[p.type]));
 /** All the posts at once, by name: a tap opens one (its picture, or Items when it's empty). */
 function allPostsSheet() {
-  const n = p => (p.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (p.have || []).filter(w => w.ref || (w.name || "").trim()).length;
   // a small menu that opens from the ☰ button (upwards from the bar at the bottom), like the profile menu — not a full-width sheet
   const pop = $("#postsPop"), btn = document.querySelector(".pchip.all");
   if (!pop.hidden) return closePosts();
+  const n = p => (p.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (p.have || []).filter(w => w.ref || (w.name || "").trim()).length;
   const go = p => { closePosts(); if (p.id !== st.id) selectProfile(p.id); goPostView(); };
-  const list = h("div", { class: "menu allposts" });
-  const paint = q => {
-    list.textContent = ""; const qq = norm(q || "");
+  let q0 = "", act = null;
+  const list = h("div", { class: "menu allposts" }), head = h("b");
+  /* hold a profile: its actions (duplicate, rename, delete); hold and drag: move it, within its kind */
+  const holdRow = (row, p) => {
+    let t = 0, held = false, drag = false, swallow = false, sy = 0, sx = 0;
+    // once held, the finger is followed on the whole page (moving the row in the list would lose a capture)
+    const mv = e => {
+      if (!held || q0) return;                          // no moving while the list is filtered
+      if (!drag && Math.abs(e.clientY - sy) > 6) { drag = true; row.classList.add("drag"); act = null; list.querySelectorAll(".apact").forEach(x => x.remove()); }
+      if (!drag) return; e.preventDefault();
+      const sib = [...list.querySelectorAll('.apost[data-type="' + p.type + '"]')].filter(o => o !== row);
+      const k = sib.filter(o => { const r = o.getBoundingClientRect(); return r.top + r.height / 2 < e.clientY; }).length;
+      if (k < sib.length) { if (sib[k].previousElementSibling !== row) sib[k].before(row); } else if (sib.length && sib[sib.length - 1].nextElementSibling !== row) sib[sib.length - 1].after(row);
+      const pr = pop.getBoundingClientRect(); if (e.clientY < pr.top + 48) pop.scrollTop -= 10; else if (e.clientY > pr.bottom - 48) pop.scrollTop += 10;
+    };
+    const off = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); removeEventListener("pointercancel", cancel); };
+    const reset = () => { clearTimeout(t); off(); held = drag = false; row.classList.remove("held", "drag"); };
+    const up = () => { const d = drag; if (held) { if (d) commit(p.type); else { act = act === p.id ? null : p.id; reset(); paint(); return; } } reset(); };
+    const cancel = () => { if (drag) commit(p.type); reset(); };
+    row.addEventListener("contextmenu", e => e.preventDefault());
+    row.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; held = drag = swallow = false; clearTimeout(t);
+      t = setTimeout(() => { held = true; swallow = true; row.classList.add("held"); addEventListener("pointermove", mv, { passive: false }); addEventListener("pointerup", up); addEventListener("pointercancel", cancel);
+        try { navigator.vibrate && navigator.vibrate(12); } catch (x) {} }, 420); });
+    row.addEventListener("pointermove", e => { if (!held && Math.hypot(e.clientX - sx, e.clientY - sy) > 8) clearTimeout(t); });
+    row.addEventListener("pointerup", () => { if (!held) clearTimeout(t); });
+    row.addEventListener("touchmove", e => { if (held) e.preventDefault(); }, { passive: false });
+    row.addEventListener("click", e => { if (swallow) { swallow = false; e.preventDefault(); return; } go(p); });
+  };
+  const commit = type => {
+    const ids = [...list.querySelectorAll('.apost[data-type="' + type + '"]')].map(x => x.dataset.id), slots = STATE.list.map((p, i) => p.type === type ? i : -1).filter(i => i >= 0);
+    if (ids.length !== slots.length || slots.every((i, k) => STATE.list[i].id === ids[k])) return;
+    const byId = Object.fromEntries(STATE.list.map(p => [p.id, p]));
+    undoHint("Profiles moved"); slots.forEach((i, k) => { STATE.list[i] = byId[ids[k]]; }); changed(); renderProfiles();
+  };
+  const paint = () => {
+    list.textContent = ""; const qq = norm(q0);
+    head.textContent = "Profiles · " + STATE.list.length;
     const L = postsByType().filter(p => !qq || norm(p.name || "").includes(qq) || norm((TYPES[p.type] || {}).name || "").includes(qq));
     let sec = null;
     L.forEach(p => {
       if (p.type !== sec) { sec = p.type; list.append(h("div", { class: "apsec" }, ((TYPES[p.type] || {}).icon || "") + " " + ((TYPES[p.type] || {}).name || "Other") + " · " + L.filter(x => x.type === p.type).length)); }
-      list.append(h("button", { type: "button", class: "apost" + (p.id === st.id ? " on" : ""), "data-type": p.type, onclick: () => go(p) },
+      const row = h("button", { type: "button", class: "apost" + (p.id === st.id ? " on" : "") + (act === p.id ? " acting" : ""), "data-type": p.type, "data-id": p.id },
         h("span", { class: "api", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""),
-        h("span", { class: "apt" }, h("b", null, p.name || "Post"), h("small", null, n(p) ? plural(n(p), "item") : "empty"))));
+        h("span", { class: "apt" }, h("b", null, p.name || "Post"), h("small", null, n(p) ? plural(n(p), "item") : "empty")),
+        h("span", { class: "agrip", "aria-hidden": "true" }, "⠿"));
+      holdRow(row, p); list.append(row);
+      if (act === p.id) list.append(h("div", { class: "apact" },
+        h("button", { type: "button", onclick: () => { closePosts(); dupPostOf(p); } }, "⧉ Duplicate"),
+        h("button", { type: "button", onclick: () => { closePosts(); postSheet(p); } }, "✎ Rename"),
+        h("button", { type: "button", class: "danger", onclick: () => { act = null; deletePost(p); paint(); } }, "Delete")));
     });
-    if (!L.length) list.append(h("p", { class: "dhint" }, "No post by that name."));
+    if (!L.length) list.append(h("p", { class: "dhint" }, "No profile by that name."));
   };
-  paint("");
-  const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a post…", autocapitalize: "off", oninput: e => paint(e.target.value) }) : null;
+  paint();
+  const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a profile…", autocapitalize: "off", oninput: e => { q0 = e.target.value; act = null; paint(); } }) : null;
   pop.textContent = "";
-  put(pop, h("div", { class: "pphead" }, h("b", null, "My posts · " + STATE.list.length), h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closePosts }, "×")),
-    find, list, h("button", { class: "btn full", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New post"));
+  put(pop, h("div", { class: "pphead" }, head, h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closePosts }, "×")),
+    find, list, h("p", { class: "pphint" }, "Hold a profile to duplicate, rename or delete it — hold and drag to move it."),
+    h("button", { class: "btn full", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New profile"));
   const r = (btn || document.body).getBoundingClientRect(), up = r.top > innerHeight / 2;
   pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(340, innerWidth - 24) - 12))) + "px";
   pop.style.top = up ? "auto" : Math.round(r.bottom + 10) + "px"; pop.style.bottom = up ? Math.round(innerHeight - r.top + 10) + "px" : "auto";
-  pop.classList.toggle("up", up); pop.hidden = false; if (btn) btn.classList.add("open");
+  pop.classList.toggle("up", up); pop.hidden = false; if (btn) btn.classList.add("open"); document.body.classList.add("postsopen");
   requestAnimationFrame(() => { const on = pop.querySelector(".apost.on"); if (on) on.scrollIntoView({ block: "nearest" }); });
 }
-function closePosts() { const pop = $("#postsPop"); if (!pop || pop.hidden) return; pop.hidden = true; const b = document.querySelector(".pchip.all"); if (b) b.classList.remove("open"); }
+/** A copy of a profile, right after it; you name it at once. */
+function dupPostOf(p) { const c = clone(p); c.id = uid(); c.wants.forEach(w => w.uid = uid()); c.have.forEach(w => w.uid = uid()); STATE.list.splice(STATE.list.indexOf(p) + 1, 0, c); c.name = freeName((p.name || "Post") + " copy"); selectProfile(c.id); renameSheet(c, "Name the copy"); }
+function closePosts() { const pop = $("#postsPop"); if (!pop || pop.hidden) return; pop.hidden = true; document.body.classList.remove("postsopen"); const b = document.querySelector(".pchip.all"); if (b) b.classList.remove("open"); }
 // closes when you tap outside it, or press Esc
 document.addEventListener("pointerdown", e => { const pop = $("#postsPop"); if (pop && !pop.hidden && !e.target.closest("#postsPop, .pchip.all")) closePosts(); }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closePosts(); });
@@ -9913,7 +9966,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 00:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 00:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
