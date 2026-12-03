@@ -5886,7 +5886,7 @@ function convEls(v) { const out = []; convs().forEach((k, i) => out.push(h("smal
 /* ---------- profiles ---------- */
 function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
-  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
+  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); goPostView(); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
   f.append(h("button", { class: "pchip add", title: "New post", "aria-label": "New post", onclick: newProfileSheet }, h("span", null, "＋"), h("span", { class: "pal" }, "New post")));
   // the open post is always in sight (a new or imported post is at the end of the list)
   requestAnimationFrame(() => { const on = f.querySelector(".pchip.on"); if (on && (on.offsetLeft < f.scrollLeft || on.offsetLeft + on.offsetWidth > f.scrollLeft + f.clientWidth)) f.scrollLeft = Math.max(0, on.offsetLeft - (f.clientWidth - on.offsetWidth) / 2); });
@@ -5910,7 +5910,7 @@ function newProfileSheet() {
     oninput: () => { typed = true; }, onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); make(); } } });
   const seg = h("div", { class: "seg nptype" });
   const paint = () => { seg.textContent = ""; Object.keys(TYPES).forEach(t => seg.append(h("button", { type: "button", class: type === t ? "on" : "", onclick: () => { type = t; if (!typed || !inp.value.trim()) { inp.value = freeName(TYPES[t].name); typed = false; } paint(); } }, TYPES[t].icon + " " + TYPES[t].name))); };
-  const make = () => { const p = mkProfile(type, inp.value.trim() || freeName(TYPES[type].name)); STATE.list.push(p); closeSheet(); selectProfile(p.id); toast("“" + p.name + "” created"); };
+  const make = () => { const p = mkProfile(type, inp.value.trim() || freeName(TYPES[type].name)); STATE.list.push(p); closeSheet(); selectProfile(p.id); goPostView(); toast("“" + p.name + "” created"); };
   paint();
   openSheet("New post", h("div", { class: "npost" },
     h("label", { class: "lbl" }, "Type"), seg,
@@ -5947,6 +5947,11 @@ function postSheet(p) {
     h("button", { class: "btn pri full", onclick: save }, "Save"),
     h("div", { class: "two" }, h("button", { class: "btn", onclick: () => { closeSheet(); dupPost(); } }, "⧉ Duplicate"), armed("reset", "↺ Start again", resetPost)),
     STATE.list.length > 1 ? armed("del", "Delete this post", () => deletePost(p)) : null));
+}
+/* switching post from the bar on top: straight to its picture (an empty post opens on Items, to fill it) */
+function goPostView() {
+  const full = (st.wants || []).some(w => w.ref || (w.name || "").trim()) || (st.have || []).some(w => w.ref || (w.name || "").trim());
+  closeDrop(); tab(full ? "prev" : "items");
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
 function renderAll() { if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
@@ -9759,7 +9764,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 19:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 21:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
