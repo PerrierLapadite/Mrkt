@@ -1033,12 +1033,15 @@ body{padding-bottom:calc(var(--tabh) + 22px + var(--safe-b));-webkit-font-smooth
 .pchip.all .pall{display:inline-grid}.pchip.all svg{width:20px;height:20px}
 .pchip.all b{font:800 13px var(--sans);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center}
 .allposts{gap:6px}
+.allposts .apsec{font:800 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 4px 0}
+.allposts .apsec:first-child{margin-top:0}
 .allposts .apost{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;text-align:left}
 .allposts .apost .api{font-size:22px;line-height:1;flex:none}
 .allposts .apost .apt{display:grid;min-width:0;flex:1}
 .allposts .apost .apt b{font:750 16px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .allposts .apost .apt small{color:var(--mut);font:600 12.5px var(--sans)}
-.allposts .apost.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.allposts .apost.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.allposts .apost.on .apt small{color:color-mix(in srgb,var(--bg) 70%,transparent)}
 .allposts .apost .apon{font:700 12px var(--sans);color:var(--mut);flex:none}
 .pchip.add{width:36px;padding:0;justify-content:center;border-style:dashed;background:transparent;box-shadow:none;font:500 22px/1 var(--sans);color:var(--mut)}
 .pchip.on.fresh{animation:freshRing 1.1s ease 2}
@@ -5901,11 +5904,13 @@ function renderProfiles() {
   f.classList.toggle("many", STATE.list.length >= 4);
   if (STATE.list.length >= 4) f.append(h("button", { class: "pchip all", type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
     (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })), h("b", null, STATE.list.length)));
-  STATE.list.forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); goPostView(); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null, STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
+  postsByType().forEach(p => f.append(h("button", { class: "pchip" + (p.id === st.id ? " on" : ""), "data-type": p.type, title: (TYPES[p.type] || {}).name + " post", onclick: e => { if (e.target.closest(".pdel")) return; if (p.id === st.id) return postSheet(p); selectProfile(p.id); goPostView(); } }, h("span", { class: "ptd", "aria-hidden": "true" }), h("span", { class: "pti", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""), h("span", { class: "ptn" }, p.name || "Profile"), STATE.list.length > 1 ? h("span", { class: "pdel", role: "button", tabindex: 0, "aria-label": "Delete this post", title: "Delete this post", onclick: e => { e.stopPropagation(); deletePost(p); } }, "×") : null)));
   f.append(h("button", { class: "pchip add", title: "New post", "aria-label": "New post", onclick: newProfileSheet }, h("span", null, "＋"), h("span", { class: "pal" }, "New post")));
   // the open post is always in sight (a new or imported post is at the end of the list)
   requestAnimationFrame(() => { const on = f.querySelector(".pchip.on"); if (on && (on.offsetLeft < f.scrollLeft || on.offsetLeft + on.offsetWidth > f.scrollLeft + f.clientWidth)) f.scrollLeft = Math.max(0, on.offsetLeft - (f.clientWidth - on.offsetWidth) / 2); });
 }
+/** the posts by kind — Trade, then Selling, then Buying — each kind in the order the posts were made */
+const postsByType = (L = STATE.list) => Object.keys(TYPES).flatMap(t => L.filter(p => p.type === t)).concat(L.filter(p => !TYPES[p.type]));
 /** All the posts at once, by name: a tap opens one (its picture, or Items when it's empty). */
 function allPostsSheet() {
   const n = p => (p.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (p.have || []).filter(w => w.ref || (w.name || "").trim()).length;
@@ -5913,12 +5918,14 @@ function allPostsSheet() {
   const list = h("div", { class: "menu allposts" });
   const paint = q => {
     list.textContent = ""; const qq = norm(q || "");
-    const L = STATE.list.filter(p => !qq || norm(p.name || "").includes(qq) || norm((TYPES[p.type] || {}).name || "").includes(qq));
-    L.forEach(p => list.append(h("button", { type: "button", class: "apost" + (p.id === st.id ? " on" : ""), "data-type": p.type, onclick: () => go(p) },
-      h("span", { class: "api", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""),
-      h("span", { class: "apt" }, h("b", null, p.name || "Post"), h("small", null, ((TYPES[p.type] || {}).name || "") + " · " + (n(p) ? plural(n(p), "item") : "empty"))),
-      typeof postShort === "function" && postShort(p) ? h("i", { class: "pdot", title: "Some items are short in your inventory" }) : null,
-      p.id === st.id ? h("span", { class: "apon" }, "Open") : null)));
+    const L = postsByType().filter(p => !qq || norm(p.name || "").includes(qq) || norm((TYPES[p.type] || {}).name || "").includes(qq));
+    let sec = null;
+    L.forEach(p => {
+      if (p.type !== sec) { sec = p.type; list.append(h("div", { class: "apsec" }, ((TYPES[p.type] || {}).icon || "") + " " + ((TYPES[p.type] || {}).name || "Other") + " · " + L.filter(x => x.type === p.type).length)); }
+      list.append(h("button", { type: "button", class: "apost" + (p.id === st.id ? " on" : ""), "data-type": p.type, onclick: () => go(p) },
+        h("span", { class: "api", "aria-hidden": "true" }, (TYPES[p.type] || {}).icon || ""),
+        h("span", { class: "apt" }, h("b", null, p.name || "Post"), h("small", null, n(p) ? plural(n(p), "item") : "empty"))));
+    });
     if (!L.length) list.append(h("p", { class: "dhint" }, "No post by that name."));
   };
   paint("");
@@ -9798,7 +9805,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 22:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 22:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
