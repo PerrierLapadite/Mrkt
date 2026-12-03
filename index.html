@@ -1036,6 +1036,11 @@ body{padding-bottom:calc(var(--tabh) + 22px + var(--safe-b));-webkit-font-smooth
 /* trade: no "Add items to my post" — each section adds to itself; "Add to" (which ratio) bigger */
 body[data-ptype=trade] #addBtn{display:none!important}
 body[data-ptype=trade] #updBtn{display:none!important}
+/* trade: no bar on top — each section adds to itself; the bar shows only while you add (the search field) */
+body[data-ptype=trade]:not(.dropopen) #sbar{display:none!important}
+body[data-ptype=trade] #target{display:none!important}
+body[data-ptype=trade] #sdrop .sdhead b.rpick{cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+body[data-ptype=trade] #sdrop .sdhead b.rpick::after{content:"▾";font-size:12px;opacity:.7}
 @media (max-width:999px){body[data-ptype=trade]:not(.dropopen) .sbar .sbrow{display:none!important}}
 body[data-ptype=trade] .sbar .target .lbl{font:800 13px var(--sans)!important;letter-spacing:.06em;color:var(--ink)!important}
 body[data-ptype=trade] .sbar .tchips .chip{min-height:46px!important;padding:0 18px!important;font:800 16px var(--sans)!important;border-width:1.5px!important}
@@ -6089,7 +6094,9 @@ function setAddR(r) { const b = r && (r.bulk || (r.bat ? { at: r.bat, ra: r.bra,
 function renderTarget() {
   const trade = st.type === "trade", hd = $("#sdrop .sdhead b");
   // the panel says where the items go
-  if (hd) hd.textContent = !trade ? "Add items" : SETTINGS.to === "have" ? "Add to · I have" : "Add to · I want" + (curAddKey() === "none" || !st.addR ? "" : " · " + ratioLabel(st.addR.ra, st.addR.rb));
+  if (hd) { hd.textContent = !trade ? "Add items" : SETTINGS.to === "have" ? "Add to · I have" : "Add to · I want · " + ratioCurLbl();
+    // adding to "I want": the title is also where you change the ratio
+    const rp = trade && SETTINGS.to !== "have"; hd.classList.toggle("rpick", rp); hd.onclick = rp ? e => ratioPop(e.currentTarget.getBoundingClientRect()) : null; }
   $("#target").hidden = !trade; if (!trade) return;
   const tc = $("#tchips"); tc.textContent = "";
   // two tabs: "I have", and "I want" with the ratio its new items go in — tap it for the list of ratios (and a new one)
@@ -6127,7 +6134,7 @@ function ratioPop(r) {
   pop.classList.remove("up"); pop.hidden = false;
 }
 function closeRatioPop() { const p = $("#ratioPop"); if (p) p.hidden = true; }
-document.addEventListener("pointerdown", e => { const p = $("#ratioPop"); if (p && !p.hidden && !e.target.closest("#ratioPop, .rsel, .rsel2")) closeRatioPop(); }, true);
+document.addEventListener("pointerdown", e => { const p = $("#ratioPop"); if (p && !p.hidden && !e.target.closest("#ratioPop, .rsel, .rsel2, .rpick")) closeRatioPop(); }, true);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeRatioPop(); });
 function newRatioSheet(it) {
   const a = h("input", { inputMode: "decimal", placeholder: "89", class: "b", "aria-label": "You give" }), b = h("input", { inputMode: "decimal", placeholder: "60", "aria-label": "You get" });
@@ -6547,7 +6554,7 @@ function renderLists() {
   }
   if (trade) { const ad = addersRow("want"); wl.prepend(ad);
     // where new items go: the ratio, one tap to change it
-    ad.before(h("div", { class: "rselrow" }, h("span", null, "New items go in"), h("button", { type: "button", class: "rsel2", "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } ratioPop(r); } }, h("span", { class: "rsv" }, ratioCurLbl()), h("i", { "aria-hidden": "true" }, "▾")))); if (!st.wants.length) ad.after(h("div", { class: "empty card" }, "What you want: choose its ratio in “Add to” on top, then add with a button above.")); }
+    ad.before(h("div", { class: "rselrow" }, h("span", null, "New items go in"), h("button", { type: "button", class: "rsel2", "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } ratioPop(r); } }, h("span", { class: "rsv" }, ratioCurLbl()), h("i", { "aria-hidden": "true" }, "▾")))); if (!st.wants.length) ad.after(h("div", { class: "empty card" }, "What you want: pick its ratio above, then add it with one of the buttons.")); }
   // an empty post: the quickest ways to fill it
   if (!st.wants.length && !trade) {
     const q = (t, f) => { $("#q").value = t; openDrop(); $("#q").focus(); f && f(); resLimit = baseLimit(); renderResults(); };
@@ -9906,7 +9913,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 23:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 00:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
