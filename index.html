@@ -4168,7 +4168,8 @@ function btPriceGroups(list) {
   const g = [...m.values()], multi = g.filter(x => x.items.length > 1), solo = g.filter(x => x.items.length === 1);
   // grouped when it says less: 1 to 4 prices shared by several items; an item alone at its price isn't a group — those go
   // together at the end, each square with its own price (3 items at 3.5×MP + one at 300 + one at 900 → 1 group + 2 squares)
-  if (g.length < 2 || !multi.length || multi.length > 4 || solo.length >= multi.reduce((a, x) => a + x.items.length, 0)) return [];
+  // everything at one price (45 items at 3.5×MP): one group — the price said once, on top, not on each of the 45 squares
+  if (!multi.length || multi.length > 4 || solo.length >= multi.reduce((a, x) => a + x.items.length, 0)) return [];
   multi.sort((a, b) => b.items.length - a.items.length || b.v - a.v);
   return solo.length ? multi.concat([{ mix: true, items: solo.sort((a, b) => b.v - a.v).map(x => x.items[0]) }]) : multi;
 }
@@ -9721,7 +9722,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 00:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 05:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
