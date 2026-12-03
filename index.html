@@ -1033,6 +1033,17 @@ body{padding-bottom:calc(var(--tabh) + 22px + var(--safe-b));-webkit-font-smooth
 .pchip.all .pall{display:inline-grid}.pchip.all svg{width:20px;height:20px}
 .pchip.all b{font:800 13px var(--sans);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center}
 .allposts{gap:6px}
+@media (max-width:999px){
+  body.nav-dock #profiles{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0!important;padding:9px 12px calc(9px + var(--safe-b))!important;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 24px -18px rgba(0,0,0,.45);scroll-padding:0 12px;-webkit-mask-image:none;mask-image:none}
+  body.nav-dock{padding-bottom:calc(84px + var(--safe-b))!important}
+  html.pvlock body.nav-dock #profiles{visibility:hidden}
+  body.nav-dock .tabbar{gap:4px!important}
+  body.nav-dock .tabbar button{flex-direction:row!important;gap:6px!important;min-height:40px!important;font-size:13px!important;border-radius:10px!important}
+  body.nav-dock .tabbar .tbi{width:18px!important;height:18px!important;padding:0!important;background:none!important}
+  body.nav-dock .tabbar button.on{background:var(--ink)!important;color:var(--bg)!important}
+  body.nav-dock .tabbar button.on .tbi{color:var(--bg)!important}
+  body.nav-dock header.top{padding-bottom:10px!important}
+}
 .allposts .apsec{font:800 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 4px 0}
 .allposts .apsec:first-child{margin-top:0}
 .allposts .apost{display:flex;align-items:center;gap:12px;min-height:58px;padding:8px 14px;text-align:left}
@@ -9805,14 +9816,24 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "3 Dec 2026 · 22:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "3 Dec 2026 · 22:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
-const tabsTop = () => !appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent);   // by itself: top where the browser's bar would hide them; installed: no bar
+const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
   document.body.classList.toggle("tabtop", tabsTop());
   const b = $("#tabbar"); if (b && tabsTop()) requestAnimationFrame(() => document.documentElement.style.setProperty("--ttop", Math.round(b.getBoundingClientRect().height) + "px"));
 }
 tabsApply();
+/* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
+   the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
+function navApply() {
+  const B = document.body, pr = $("#profiles"), top = $("header.top"), dock = innerWidth < 1000;
+  B.classList.toggle("nav-dock", dock);
+  if (pr && top) { if (dock) { if (pr.parentNode !== B) B.append(pr); } else if (pr.parentNode !== top) top.append(pr); }
+  tabsApply();
+}
+navApply();
+addEventListener("resize", debounce(navApply, 200));
 function renderMeMenu() {
   const m = $("#meMenu"); if (m.hidden) return; m.textContent = "";
   const go = (icon, title, sub, fn) => h("button", { class: "meit", role: "menuitem", onclick: () => { closeMe(); fn(); } }, h("span", { class: "mi" }, icon), h("span", { class: "mt" }, h("b", null, title), h("small", null, sub)), h("span", { class: "mg" }, "›"));
