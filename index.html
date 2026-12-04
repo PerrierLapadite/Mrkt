@@ -10124,7 +10124,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 04:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 04:35";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -13528,6 +13528,7 @@ function impParse(lines, tiles, picNotes, text) {
       const nx = L.toks[i + 1], sp = w.match(/^(and|or|&|\+)(\d.*)$/i); if (sp) { out.push(Object.assign({}, t, { w: sp[1] })); w = sp[2]; }
       if (nx && !nx.w && /^\d+[oO]$/.test(w)) w = w.slice(0, -1);
       const nm = w.match(/^[(\[]?(\d+(?:[.,]\d+)?k?)[,;.)\]]*$/i); if (nm) w = nm[1];
+      w = w.replace(/^\(?(\d+(?:[.,]\d+)?)\/(89|178|267)\)?$/, "$1:$2").replace(/^\(?(89|178|267)\/(\d+(?:[.,]\d+)?)\)?$/, "$1:$2");   // "40/89": a ratio
       out.push(Object.assign({}, t, { w }));
     });
     return Object.assign({}, L, { toks: out });
@@ -13549,6 +13550,13 @@ function impParse(lines, tiles, picNotes, text) {
       L.haveL = HAVE_RE.test(s); acc.push(L); return acc;
     }, []);
   }
+  // a sentence that the screen wrapped onto the next line ("… pm for" / "list"): one line again — never a line that names an item
+  { const KW2 = x => HAVE_RE.test(x) || NEED_RE.test(x) || RAT.test(x) || BUY_RE.test(x) || SELL_RE.test(x);
+    lines = lines.reduce((acc, L) => {
+      const P = acc[acc.length - 1], s2 = txt(L).trim(), ps = P ? txt(P).trim() : "";
+      if (P && !L.gap && !L.head && !P.head && /^[a-z]/.test(s2) && !/\d/.test(s2) && !L.toks.some(t => !t.w) && !KW2(s2) && /[a-z]{2}/i.test(ps) && !/[.!?]\s*$/.test(ps) && !P.toks.slice(-1).some(t => !t.w) && !namedItems(s2.split(/\s+/)).some(x => x.ref)) {
+        const x0 = P.toks.length; P.toks.push(...L.toks.map((t, i) => Object.assign({}, t, { x: (typeof t.x === "number" ? t.x : 0) + 2e5 + x0 + i }))); if (L.y1 != null) P.y1 = L.y1; return acc; }
+      acc.push(L); return acc; }, []); }
   lines.forEach(L => { const f = L.toks.find(t => t.w); L.bullet = !!(f && BUL.test(f.w)); });
   if (lines.filter(L => L.bullet).length >= 3) lines = lines.reduce((acc, L) => { const pv = acc[acc.length - 1];
     if (pv && pv.bullet && !L.bullet && L.toks.length && !L.toks.some(t => t.emo !== undefined) && !/(\d\s*k|each|ea|\d{3,})\s*\.?$/i.test(txt(pv)) && !/^(buying|selling|have|need|i have)\b/i.test(txt(L))) { pv.toks.push(...L.toks.map(t => Object.assign({}, t, { x: t.x + 1e5 }))); return acc; }
@@ -13575,7 +13583,7 @@ function impParse(lines, tiles, picNotes, text) {
       for (const x of w) { if (!keep.length && !/[a-z]/.test(x) && w.some(y => /[a-z]{3}/.test(y))) continue; if (keep.length && (x.length <= 2 || !/[a-z]/.test(x))) break; if (/[a-z0-9]/i.test(x)) keep.push(x); if (keep.length === 3) break; }
       R.author = keep.join(" "); return;
     }
-    s = s.replace(/^(?:[^\w\s(]+|[eo¢©®])\s+/i, "").replace(/^[•*\-–—·>|\s]+/, "");
+    s = s.replace(/^(?:[^\w\s(]+|[eo¢©®])\s+/i, "").replace(/^[•*\-–—·>|\s]+/, "").replace(/^(?:also|plus|and|\+)\s+(?=(?:i\s+)?(?:need|want|have|looking)\b)/i, "");
     if (BUY_RE.test(s)) buying = true; if (SELL_RE.test(s)) selling = true;
     // "10% off everything", "+10% for 100+ items": discounts and bonuses → notes (read when the post is made)
     if (!RAT.test(s) && /\d\s*%/.test(s) && /off|discount|disc\b|bonus|extra|bulk|r[ée]duc|\+\s*\d+(?:[.,]\d+)?\s*%/i.test(s)) { R.notes.push(cleanNote(s)); lastNote = null; return; }
@@ -13621,6 +13629,10 @@ function impParse(lines, tiles, picNotes, text) {
       } else { const it = namedItems(s.split(/\s+/)); pend.push(...it); lastNote = { s: "", li, need: true, txt: s, n: it.length }; }
       return;
     }
+    // a ratio said as a range: "40~45:89", "40-45:89", "40 45:89" (the ~ lost), "4045:89" (read as one number) → 40:89, the range kept in the note
+    let rangeHi = null;
+    s = s.replace(/(^|[^\d.,])(\d{1,3})\s*([~\-–]|\s)\s*(\d{1,3})\s*([:：]\s*\d)/, (m, p0, a, sep, b, c) => +b > +a && +b - +a <= (sep.trim() ? 60 : 25) ? (rangeHi = b, p0 + a + c) : m);
+    if (!rangeHi) s = s.replace(/(^|\s)(\d{2})(\d{2})\s*([:：])\s*(89|178|267)\b/, (m, p0, a, b, c, d) => +b > +a && +b - +a <= 15 ? (rangeHi = b, p0 + a + c + d) : m);
     const rm = s.match(RAT);
     // a set named before any "Want" or ratio while nothing is given yet ("Bem sets 🩹🪵🔩" under a "Have" the reader missed): what is given
     if (!rm && !needSeen && !R.groups.length && !pend.length && R.have.every(x => !x.ref && !x.name)) {
@@ -13628,7 +13640,7 @@ function impParse(lines, tiles, picNotes, text) {
       if (pk) { R.have = []; giveIdx = 0; giveCnt = 1; R.have.push(...nm.filter(x => x.ref && (x === pk || !CAT.byId[pk.ref].parts.includes(x.ref)))); sec = "have"; haveOpen = true; lastNote = null; return; }
     }
     if (rm && (sec || R.have.length || emos.length)) {
-      const before = s.slice(0, rm.index).replace(NEED_RE, "").replace(/\b(?:ratios?|rate|rates)\b\s*[:=]?/gi, " "), ratioTok = L.toks.find(t => t.w && RAT.test(t.w)) || L.toks.find(t => t.w && /\d/.test(t.w));
+      const before = s.slice(0, rm.index).replace(NEED_RE, "").replace(/\b(?:ratios?|rate|rates)\b\s*[:=]?/gi, " ").replace(/\b(?:pm|dm|ping|msg|message)\b.*$/i, " "), ratioTok = L.toks.find(t => t.w && RAT.test(t.w)) || L.toks.find(t => t.w && /\d/.test(t.w));
       // "Bulk 10+ sets 55:89" on its own line → the better ratio of the group just above
       if (!emos.length && !pend.length && R.groups.length && /^[\s\w:+()\-–]*$/.test(before) && /bulk|\d\s*\+|or more|\bsets?\b/i.test(before) && !/[a-z]{3}/i.test(before.replace(/\b(?:bulk|for|from|over|sets?|or|more|if|you|take|bem|sem|lem|tem)\b/gi, ""))) {
         const B2 = bulkOf(s); if (B2.bulk) { const pg = R.groups[R.groups.length - 1]; pg.bulk = B2.bulk; lastNote = null; return; }
@@ -13641,19 +13653,36 @@ function impParse(lines, tiles, picNotes, text) {
       lastNote = null;
       const B = bulkOf(s.slice(rm.index + rm[0].length).replace(/~+/g, " "));
       if (B.bulk) { const k = (B.bulk.need / B.bulk.have) / (+rm[1].replace(",", ".") / +rm[2].replace(",", ".")); if (!(k > .5 && k < 1.6)) { B.note = s.slice(rm.index + rm[0].length); B.bulk = null; } }
-      const rest0 = cleanNote(B.note), rest = rest0.replace(/\(?\s*\b(?:me|my|mine|i|you|u|yours?|them|they|their)\s*[:\/]\s*(?:me|my|mine|i|you|u|yours?|them|they|their)\b\s*\)?/gi, " ").trim();
+      const rest0 = cleanNote(B.note), rest1 = rest0.replace(/\(?\s*\b(?:me|my|mine|i|you|u|yours?|them|they|their)\s*[:\/]\s*(?:me|my|mine|i|you|u|yours?|them|they|their)\b\s*\)?/gi, " ").trim();
+      // no item named: "33:89 for the items in list" → the group is those items (a name to pick or keep); a range goes in the note
+      let rest = rest1;
+      if (!items.length && /\b(?:items?|food|foods|stuff|things?|list)\b/i.test(rest) && !/\b(?:pm|dm|ping)\b/i.test(rest.replace(/\b(?:pm|dm|ping)\b.*$/i, "") + "x")) {
+        const nm = rest.replace(/[()]/g, " ").replace(/\b(?:pm|dm|ping|msg)\b.*$/i, "").replace(/^\s*(?:for|of|on|=)\s+(?:the\s+|all\s+(?:the\s+)?)?/i, "").replace(/\s+/g, " ").trim();
+        if (nm && nm.split(" ").length <= 6) { items = [{ name: nm[0].toUpperCase() + nm.slice(1) }]; rest = ""; } }
+      if (rangeHi) rest = rm[1] + "–" + rangeHi + ":" + rm[2] + (rest ? " · " + rest : "");
+      items = items.map(x => x && !x.ref && x.name && /^[a-z]/.test(x.name) ? Object.assign({}, x, { name: x.name[0].toUpperCase() + x.name.slice(1) }) : x);
       let need = +rm[1].replace(",", "."), hv = +rm[2].replace(",", ".");
       // "1:1.25 (me:you)": the first number is what the poster gives
       if (/\b(?:me|my|mine|i)\s*[:\/]\s*(?:you|u|yours?|them|they|their)\b/i.test(s)) [need, hv] = [hv, need];
       // the 89 (or 178…) goes with the set, whichever side it's written on
       const isPk = x => x && x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts, m89 = n => n > 0 && n % SET_N === 0;
-      const wantPk = items.some(isPk), givePk = isPk(R.have[giveIdx]);
+      // the same item twice (its picture and its name: "Lemon Curd 🍋"): once
+      items = items.filter((x, i, A) => !x.ref || A.findIndex(y => y.ref === x.ref) === i);
+      // "Have Bem / Sem / Lem · Need 🧱 · Bem 110:89 · Sem 150:89": a line naming one of the items given says which one, for what is wanted
+      let gI = giveIdx, gN = giveCnt;
+      { const HV = R.have.map(x => x.ref).filter(Boolean), mine = items.filter(x => x.ref && HV.includes(x.ref));
+        if (HV.length > 1 && mine.length === 1 && (items.length > 1 || R.groups.length)) {
+          gI = R.have.findIndex(x => x.ref === mine[0].ref); gN = 1; items = items.filter(x => x !== mine[0]);
+          if (!items.length) items = R.groups[R.groups.length - 1].items.slice(); } }
+      const wantPk = items.some(isPk), givePk = isPk(R.have[gI]);
       if ((wantPk && !givePk && m89(hv) && !m89(need)) || (givePk && !wantPk && m89(need) && !m89(hv))) [need, hv] = [hv, need];
-      R.groups.push({ give: giveIdx, giveN: giveCnt, need, have: hv, items, oos: !!(ratioTok && ratioTok.strike) || L.toks.filter(t => t.w).every(t => t.strike), note: rest && /[a-z]{3}/i.test(rest) ? rest.replace(/[()]/g, "").trim() : "", bulk: B.bulk || null });
+      R.groups.push({ give: gI, giveN: gN, need, have: hv, items, oos: !!(ratioTok && ratioTok.strike) || L.toks.filter(t => t.w).every(t => t.strike), note: rest && /[a-z]{3}/i.test(rest) ? rest.replace(/[()]/g, "").trim() : "", bulk: B.bulk || null });
       return;
     }
     if (!rm && emos.length && /\b(?:ping|dm|pm|msg|message|dms|tag)\b/i.test(s) && !namedItems(s.split(/\s+/)).some(x => x.ref)) { const n = s.replace(/[~]+/g, "").trim(); if (/[a-z]{2}/i.test(n)) R.notes.push(n); return; }
     // emojis after the post's last words ("u can mix all items" / 🐥): a sticker, not an item for the last ratio
+    // under "Want": a line that only names items ("First Page Jams") — they wait for their ratio too
+    if (!rm && !emos.length && sec === "need" && !/\d/.test(s) && s.split(/\s+/).length <= 5) { const nm = namedItems(s.split(/\s+/)); if (nm.length && nm.every(x => x.ref)) { pend.push(...nm); lastNote = null; return; } }
     if (!rm && emos.length && !/\d+\s*k\b|\d{3,}/i.test(s)) { if (R.groups.length && lastNote && !pend.length) pendAfterNote = true; pend.push(...emos.map(eItem), ...namedItems(s.split(/\s+/))); return; }
     // "70 Honey 🍯", "1000 Help 🪧": the name already written before its picture → once
     const sE = emos.length ? L.toks.map((t, i) => { if (t.w != null) return t.w; const P = t.emo && CAT.byId[t.emo]; if (!P) return ""; const before = norm(L.toks.slice(0, i).map(x => x.w || "").join(" ")); return before.endsWith(norm(P.en)) || before.endsWith(norm(P.en) + "s") ? "," : P.en + ","; }).join(" ").replace(/^(?:[^\w\s(]+|[eo¢©®])\s+/i, "").replace(/^[•*\-–—·>|\s]+/, "") : s;
@@ -13665,7 +13694,11 @@ function impParse(lines, tiles, picNotes, text) {
   cand.forEach(s => { if (!R.groups.length || parseBuyList(s).items.some(it => { const m = matchProduct(it.name); return m.p && m.sure; })) R.priced.push(s); else R.notes.push(s); });
   // and the screen around a Discord message ("Slow mode is enabled", "New messages", the message box)
   R.notes = R.notes.filter(n => !/\.(com|io|net)\b|github|\(\d+\s*items?\)/i.test(n) && !/^(buying|selling|have|need|i have)\s*$/i.test(n) && !/\b(?:mode lent|slow ?mode|nouveaux messages|new messages|envoyer un message|send a message|message (?:@|#)|jump to present|aller au présent)/i.test(n));
-  (picNotes || []).forEach(n => { const t = n.replace(/[^\w ,.+%:/'-]/g, " ").replace(/\s+/g, " ").trim(); if (/[a-z]{4}/i.test(t) && !/\.(com|io|net)\b|github|items?\)?$/i.test(t)) R.notes.push(t); });
+  // what the screen reader made of a row of pictures ("160 LO ) Yes [ > 155 Salsa, SAY wi © 50 Rah LE od ho Ba 0"): not a note
+  const junkOCR = n => { const T = n.split(/\s+/).filter(Boolean), sym = T.filter(t => !/[a-z0-9]/i.test(t)).length, nums = T.filter(t => /^\d+(?:[.,]\d+)?[k%]?[,.]?$/i.test(t)).length, shortW = T.filter(t => /^[a-z]{1,2}[,.]?$/i.test(t)).length;
+    return T.length >= 6 && (sym + shortW) >= 5 && (sym + shortW) / T.length >= .4 && (sym >= 2 || nums >= 2); };
+  R.notes = R.notes.filter(n => !junkOCR(n));
+  (picNotes || []).forEach(n => { const t = n.replace(/[^\w ,.+%:/'-]/g, " ").replace(/\s+/g, " ").trim(); if (/[a-z]{4}/i.test(t) && !junkOCR(t) && !/\.(com|io|net)\b|github|items?\)?$/i.test(t)) R.notes.push(t); });
   // what the post is: ratios → a trade; "buying / need / looking for / wtb" with prices → buying; else selling
   R.kind = R.groups.length ? "trade" : (buying || BUY_RE.test(text || "") || (needSeen && !selling)) ? "achat" : "vente";
   return R;
