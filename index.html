@@ -2792,7 +2792,12 @@ const MIXES = [
   { en: "First Page Juices", fr: "Jus page 1 · fp juices · 1st page juices · page 1", e: "🧃", cat: "juice-press", badge: "1", mix: ["carrot-juice", "apple-juice", "cherry-juice", "tomato-juice", "berry-juice"] },
   { en: "Second Page Juices", fr: "Jus page 2 · sp juices · 2nd page juices · page 2", e: "🧃", cat: "juice-press", badge: "2", mix: ["grape-juice", "passion-fruit-juice", "pineapple-juice", "watermelon-juice", "orange-juice"] },
   { en: "Third Page Juices", fr: "Jus page 3 · tp juices · 3rd page juices · page 3", e: "🧃", cat: "juice-press", badge: "3", mix: ["guava-juice", "mango-juice"] },
-  { en: "All Bars", fr: "Tous les lingots · mixed bars · lingots mélangés", e: "🧱", cat: "smelter", badge: "ALL", mix: ["refined-coal", "iron-bar", "silver-bar", "gold-bar", "platinum-bar"] }
+  { en: "All Bars", fr: "Tous les lingots · mixed bars · lingots mélangés", e: "🧱", cat: "smelter", badge: "ALL", mix: ["refined-coal", "iron-bar", "silver-bar", "gold-bar", "platinum-bar"] },
+  // the groups the trade channels name in one word ("Jams 2.5k ea", "buying 4k sauces", "also have dairy"): everything that machine makes
+  { en: "All Jams", fr: "Toutes les confitures · any jam · jams mix · mixed jams", e: "🫙", cat: "jam-maker", badge: "ALL", fromCat: "jam-maker" },
+  { en: "All Juices", fr: "Tous les jus · any juice · juices mix · mixed juices", e: "🧃", cat: "juice-press", badge: "ALL", fromCat: "juice-press" },
+  { en: "All Sauces", fr: "Toutes les sauces · any sauce · sauces mix · mixed sauces", e: "🥫", cat: "sauce-maker", badge: "ALL", fromCat: "sauce-maker" },
+  { en: "All Dairy", fr: "Tous les produits laitiers · dairy · any dairy · dairy products", e: "🧀", cat: "dairy", badge: "ALL", fromCat: "dairy" }
 ];
 const mixOf = x => { const p = x && (typeof x === "string" ? CAT.byId[x] : x.mix ? x : x.ref ? CAT.byId[x.ref] : null); return p && p.mix ? p : null; };
 const isVirt = p => !!(p && (p.parts || p.mix));            // a set or a mix: not an item of the barn itself
@@ -2806,8 +2811,12 @@ function mixFromText(s) {
       : / (?:fp|1st|first|frst|p ?1|pg ?1|page ?1|page one|premiere|1ere) /.test(n) ? 1
       : / (?:sp|2nd|second|scnd|p ?2|pg ?2|page ?2|page two|deuxieme|2eme) /.test(n) ? 2
       : / (?:tp|3rd|third|p ?3|pg ?3|page ?3|page three|last page|troisieme|3eme) /.test(n) ? 3 : 0;
-    return pg ? CAT.byId[["first", "second", "third"][pg - 1] + "-page-" + (juice && !jam && !short ? "juices" : "jams")] || null : null;
+    if (pg) return CAT.byId[["first", "second", "third"][pg - 1] + "-page-" + (juice && !jam && !short ? "juices" : "jams")] || null;
   }
+  // the group alone ("jams", "any sauce", "dairy", "mixed juices"): all it makes — never "strawberry jam"
+  { const core = n.replace(/ (?:all|any|mix|mixed|every|assorted|random|the|of|kinds?|types?|sorts?|ready|good|products?|items?|stuff|tous|toutes|les|des) /g, " ").replace(/ (?:all|any|mix|mixed|every|assorted|random|the|of|kinds?|types?|sorts?|ready|good|products?|items?|stuff|tous|toutes|les|des) /g, " ").trim();
+    const G = { "all-jams": /^(?:jams?|confitures?|confs?)$/, "all-juices": /^(?:juices?|jus)$/, "all-sauces": /^(?:sauces?)$/, "all-dairy": /^(?:dairy|dairies|laitiers?|produits laitiers)$/ };
+    for (const id in G) if (G[id].test(core)) return CAT.byId[id] || null; }
   if (/ (?:all|mix|mixed|any|every|assorted|random|tous les|toutes les) (?:the |of |kinds? of |types? of )?(?:bars?|lingots?) | bars? (?:mix|mixed) |^ (?:bars|lingots) $/.test(n)) return CAT.byId["all-bars"] || null;
   return null;
 }
@@ -2983,7 +2992,7 @@ function buildCatalog() {
   CAT.list.forEach(p => { if (p.cat === "packs" || p.cat === "ext") return; const c = goodCat(p.en); p.cat = c || (guessCat(p.en, true) !== "other" ? guessCat(p.en, true) : OLD_CAT[p.cat] || p.cat); });
   (store.get("hd5_wiki", { names: [] }).names || []).forEach(addWikiName);
   CUSTOM.forEach(c => addProduct({ id: c.id, en: c.en, fr: c.fr || "", e: c.e || "⭐", cat: "perso", custom: true }));
-  MIXES.forEach(m => { const ids = m.mix.filter(id => CAT.byId[id]); if (ids.length) addProduct({ id: slug(m.en), en: m.en, fr: m.fr, e: m.e, cat: m.cat, mix: ids, badge: m.badge }); });
+  MIXES.forEach(m => { const ids = m.fromCat ? CAT.list.filter(p => p.cat === m.fromCat && !p.mix && !p.parts && !p.custom).map(p => p.id) : m.mix.filter(id => CAT.byId[id]); if (ids.length) addProduct({ id: slug(m.en), en: m.en, fr: m.fr, e: m.e, cat: m.cat, mix: ids, badge: m.badge }); });
 }
 function addWikiName(n) {
   if (!n || WIKI_BLACKLIST.has(n) || /\b(tree|bush|icon|field|coins?|experience|voucher|level|building|machine|pearls?|closed mussels?|diamonds?|reputation|supplies)\b/i.test(n)) return;
@@ -4921,9 +4930,10 @@ function drawBeta0() {
       let x = GX + gS * .55; x += txt(t, x, cy + 1, { f: "800", s: gS, c: gf });
       if (pr.unit === "coin") coin(x + iw * .5, cy, gS * .4); else if (pr.unit === "ring") ringIcon(x + iw * .5, cy, gS * .46); else if (pr.unit === "blanket") blanketIcon(x + iw * .5, cy, gS * .44);
       x += iw; ctx.save(); ctx.globalAlpha = .85; txt(each, x, cy + gS * .08, { f: "700", s: gS * .55, c: gf }); ctx.restore();
+      // the count on the right — only when it fits beside the price (a narrow picture: the price alone)
       { const nt = plural(g.items.length, "item"), ns = gS * .5, nw = measure(nt, "700", ns), nx = GX + GW - nw - gS * .2;
-        ctx.save(); rr(nx - gS * .3, cy - ns * .85, nw + gS * .6, ns * 1.7, ns * .5); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore();
-        txt(nt, nx, cy + 1, { f: "700", s: ns, c: T.mut }); }
+        if (nx - gS * .3 > GX + bw + gS * .25) { ctx.save(); rr(nx - gS * .3, cy - ns * .85, nw + gS * .6, ns * 1.7, ns * .5); ctx.fillStyle = T.bg; ctx.fill(); ctx.restore();
+        txt(nt, nx, cy + 1, { f: "700", s: ns, c: T.mut }); } }
       y += pgHead;
     } else if (grouped) {
       // "60 : 89 [BEM]" once for the whole row(s), and the bigger deal ratio next to it
@@ -9408,8 +9418,12 @@ const NUM = "(\\d+(?:[.,]\\d+)?\\s*k?)";
 /** One line → { name, q, p, pu, ra, rb, have } — prices: 1500 · @1500 · 1.5k · 1r / 1 ring / 💍 · 2b / 2 blankets · 5xmp; qty: x20 · 20x · 20 pcs; ratio: 50:89. */
 function parseListLine(raw, sec) {
   let s = " " + raw.replace(/[(\[][ \t]*[x×]?[ \t]*(\d{1,6})[ \t]*(?:[x×]|pcs?)?[ \t]*[)\]]/gi, " x$1 ").replace(/💍/g, " r ").replace(/[*_`~>#]/g, " ").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ").replace(/^\s*(?:[-–—+•·]|\d+[.)])\s+/, " ").replace(/\s+/g, " ") + " ";
-  const o = { raw: raw.trim(), q: "", p: "", pu: "coin", ra: "", rb: "", have: sec === "have", oos: /~~[^~]+~~/.test(raw) };
-  s = s.replace(/~~/g, " ");
+  const o = { raw: raw.trim(), q: "", p: "", pu: "coin", ra: "", rb: "", have: sec === "have", oos: /~~[^~]+~~/.test(raw) || DONE_RE.test(raw) };
+  // a remark in brackets, without a number: "(stock available again)", "(i have axes)", "(dont need mussels)"
+  s = s.replace(/\(\s*[a-z][^()\d]*\)/gi, " ");
+  s = s.replace(/~~/g, " ").replace(DONE_G, " ").replace(/\(?\s*\b(?:or|and)\s+(?:less|more|fewer|lower|higher)\b\s*\)?/gi, " ");
+  // a ratio said as a range ("40~45:89", "40-45:89"): the first one
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s*[~\-–]\s*\d+(?:[.,]\d+)?\s*(:\s*\d)/, "$1$2");
   const take = (re, fn) => { const m = s.match(re); if (m) { fn(m); s = s.replace(m[0], " "); return true; } return false; };
   s = s.replace(/^\s*(?:selling|buying|wts|wtb|lf|looking\s+for|for\s+sale)\b\s*[:\-–]?\s*/i, " ");
   take(new RegExp("(?:@|\\bfor\\b|\\bat\\b)\\s*" + NUM + "\\s*(?:x|×)(?![a-z0-9])", "i"), m => { o.p = m[1]; o.pu = "xmp"; });
@@ -9418,10 +9432,13 @@ function parseListLine(raw, sec) {
   take(/\s(?:i\s*want|want|wtb|looking\s*for)\s*[:\-–]\s*/i, () => { o.have = false; });
   take(/(\d+(?:[.,]\d+)?)\s*[:/]\s*(\d+(?:[.,]\d+)?)/, m => { o.rb = m[1]; o.ra = m[2]; });     // "50:89" = 50 of it for 89 of yours
   take(new RegExp("\\s" + NUM + "\\s*(?:x|×)?\\s*mp\\b", "i"), m => { o.p = m[1]; o.pu = "xmp"; });
-  take(new RegExp("\\s" + NUM + "\\s*(?:r|rings?|dr|diamond\\s*rings?)(?=\\s|$|[,.;])", "i"), m => { o.p = m[1]; o.pu = "ring"; });
-  take(new RegExp("\\s" + NUM + "\\s*(?:b|bl|blankets?)(?=\\s|$|[,.;])", "i"), m => { o.p = m[1]; o.pu = "blanket"; });
-  if (!o.p) take(new RegExp("(?:@|\\bfor\\b|\\bprice\\b|\\bat\\b)\\s*" + NUM, "i"), m => { o.p = m[1]; }) ||
-    take(new RegExp("\\s" + NUM + "\\s*(?:c|coins?|ea|each|/u|/ea|per\\s*unit)(?=\\s|$|[,.;])", "i"), m => { o.p = m[1]; });
+  // "100 Rings 2.6k ea": with a price each on the line, the rings (or blankets) are the item, not the price
+  const eachP = new RegExp("\\s" + NUM + "\\s*(?:c|coins?|ea|each)(?=\\s|$|[,.;!])", "i").test(s);
+  if (!eachP) take(new RegExp("\\s" + NUM + "\\s*(?:r|rings?|dr|diamond\\s*rings?)(?=\\s|$|[,.;])", "i"), m => { o.p = m[1]; o.pu = "ring"; });
+  if (!eachP) take(new RegExp("\\s" + NUM + "\\s*(?:b|bl|blankets?)(?=\\s|$|[,.;])", "i"), m => { o.p = m[1]; o.pu = "blanket"; });
+  // "4 Iron Bars for 10k, 2.5k each": the price each wins, the "for 10k" is the whole (dropped)
+  if (!o.p && take(new RegExp("\\s" + NUM + "\\s*(?:c|coins?|ea|each|/u|/ea|per\\s*unit)(?=\\s|$|[,.;!])", "i"), m => { o.p = m[1]; })) s = s.replace(new RegExp("\\b(?:for|total|=)\\s*" + NUM + "(?=\\s|$|[,.;])", "i"), " ");
+  if (!o.p) take(new RegExp("(?:@|\\bfor\\b|\\bprice\\b|\\bat\\b)\\s*" + NUM, "i"), m => { o.p = m[1]; });
   // "honey 4x" alone on its line (a seller's list): a small "Nx" with no other number is the price in ×MP
   if (!o.p && !o.ra && !/(?:^|\s)(?:x|×)\s*\d/i.test(s) && (s.match(/\d+(?:[.,]\d+)?/g) || []).length === 1) take(/\s(\d{1,2}(?:[.,]\d+)?)\s*(?:x|×)(?=\s|$|[,.;])/i, m => { if (num(m[1].replace(",", ".")) <= 20) { o.p = m[1]; o.pu = "xmp"; } else s = s.replace(" ", " " + m[0]); });
   // "apple pie 20 5x": a small "Nx" after a plain number is the price in ×MP, the number the quantity ("20x apple pie 5000" stays a quantity)
@@ -9441,15 +9458,35 @@ function parseListLine(raw, sec) {
   o.p = o.p ? String(num(o.p.replace(/\s/g, ""))) : "";
   return o;
 }
+// "(DONE)", "!!DONE!!", "(done)", "SOLD", "sold out" written on a line: that item is gone
+const DONE_RE = /(?:^|[\s(\[!-])(?:done|sold(?:\s*out)?|gone|out of stock)(?:[\s)\]!.]|$)/i, DONE_G = /[(\[]?\s*!*\s*\b(?:done|sold(?:\s*out)?|gone|out of stock)\b\s*!*\s*[)\]]?/gi;
 function parseList(text) {
-  const out = []; let sec = "want";
-  discordClean(text).split(/\r?\n|;/).forEach(raw => {
+  const out = []; let sec = "want", hdr = null, blk = [], lastBlk = [], pendR = null;
+  // a ratio said once, alone on its line ("1:2", "(60:89)", "350:5"): for the items of the block above that have none — or the next ones
+  const giveR = (o, r) => { if (!o.ra && !o.have) { o.ra = r.ra; o.rb = r.rb; } };
+  const push = o => { if (hdr && !o.p && !o.ra) { o.p = hdr.p; o.pu = hdr.pu; } if (pendR) giveR(o, pendR); out.push(o); blk.push(o); };
+  discordClean(text).split(/\r?\n|;/).forEach(raw0 => {
+    let raw = raw0;
     const t = raw.replace(/[*_`~>#:]/g, " ").replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, " ").replace(/\s+/g, " ").trim().toLowerCase();
-    if (!t) return;
-    if (/^(i have|have|offering|offer|my stock|giving)$/.test(t)) { sec = "have"; return; }
-    if (/^(i want|want|wanted|what i want|looking for|wtb|wts|selling|buying|for sale|shop|items?)$/.test(t)) { sec = "want"; return; }
+    if (!t) { if (blk.length) lastBlk = blk; blk = []; pendR = null; return; }       // a blank line closes a block
+    // talk, not items: "dm and ping", "thanks", "negotiable", "partials accepted", "have to have all of them"
+    if (/^(?:dm|pm|ping|thanks?|thank you|thx|ty|negotiable|partials?|any partials?|no partials?|partial accepted|please|pls|plz|have to|must|only dm|need these worth|can lower|any mix|rate changing|always)\b/i.test(t) && !/\d\s*[:/]\s*\d/.test(t)) return;
+    if (/^[\s!(\[]*(?:done|sold out|all sold|gone)[\s!)\].]*$/.test(t)) return;
+    if (/^(i have|have|offering|offer|my stock|giving)$/.test(t)) { sec = "have"; hdr = pendR = null; return; }
+    if (/^(i want|want|wanted|what i want|looking for|wtb|wts|selling|buying|for sale|shop|items?|i need|need|needed|need list|buying list)$/.test(t)) { sec = "want"; hdr = pendR = null; return; }
+    // "Have 60 necklace", "Need 175 butter (175:89)", "Want 5 SEM Sets": the section, and the rest of the line
+    // "Have blankets need cheese": both on one line
+    { const m2 = raw.match(/^\s*(?:i\s+)?(?:have|offering|giving)\b\s*[:\-–]?\s*(.+?)\s+(?:i\s+)?(?:need|want)s?\b\s*[:\-–]?\s*(.+)$/i);
+      if (m2) { const a = parseListLine(m2[1], "have"); a.have = true; if (a.name && /[a-z]/i.test(a.name)) push(a); sec = "want"; raw = m2[2]; } }
+    { const m = raw.match(/^\s*(?:i\s+)?(have|need|needs|want|wants|offering|giving)\b\s*[:\-–]?\s*(.*)$/i);
+      if (m && m[2].trim() && !/^(?:to|a|an|the|these|this|it|them|all|any|ping|dm)\b/i.test(m[2].trim())) { sec = /^(have|offering|giving)$/i.test(m[1]) ? "have" : "want"; raw = m[2]; } }
     // several items on one line: "apple pie x20, cheesecake x10" · "20 apple pie + 10 bread" · "macaroon, fudge, lemon pie 10xmp" (one price for all)
-    const parts = raw.split(/\s*(?:,(?!\d{3}\b)|\s\+\s)\s*/), named = x => /[a-z]{3,}/i.test(x.replace(/\b(?:x|mp|xmp|k|each|ea|rings?|blankets?|coins?|dr|bl)\b|\d+[a-z]{0,3}\b/gi, ""));
+    // · "coal/silver bars 750 each" · "Bem / Sem / Lem"
+    // "BEM SET - :plank: :duct_tape: :bolt:": the emojis only show what the set is
+    raw = raw.replace(/^(.*?\b(?:bem|sem|lem|tem)\s*sets?)\s*[-–—:]?\s*((?::\w+:\s*)+)/i, "$1 ");
+    // two or more emojis in a row (":strawberry_jam: :raspberry_jam: 40/89"): one item each
+    if ((raw.match(/:\w+:/g) || []).length >= 2) raw = raw.replace(/:(\w+):/g, ", $1 ,").replace(/,\s*,/g, ",").replace(/^\s*,|,\s*$/g, "").replace(/,(\s*\d+(?:[.,]\d+)?\s*[:/]\s*\d)/, " $1");
+    const parts = raw.split(/\s*(?:,(?!\d{3}\b)|\s\+\s|(?<!\d)\s*\/\s*(?!\d))\s*/), named = x => /[a-z]{3,}/i.test(x.replace(/\b(?:x|mp|xmp|k|each|ea|rings?|blankets?|coins?|dr|bl|for|at|ping|dm)\b|\d+[a-z]{0,3}\b/gi, ""));
     const ratios = (raw.match(/\d\s*[:/]\s*\d/g) || []).length;
     if (parts.length >= 2 && parts.filter(named).length >= 2 && (!ratios || ratios === parts.filter(named).length || parts.filter(x => /\d\s*[:/]\s*\d/.test(x)).length === 1 && /\d\s*[:/]\s*\d/.test(parts[parts.length - 1]))) {
       const os = parts.filter(x => x.trim()).map(x => parseListLine(x, sec)), last = os[os.length - 1];
@@ -9458,17 +9495,35 @@ function parseList(text) {
         os.forEach(o => { o.p = last.p; o.pu = last.pu; });
       }
       if (last && last.ra && os.slice(0, -1).every(o => !o.ra)) os.forEach(o => { o.ra = last.ra; o.rb = last.rb; });   // one ratio for the list
-      os.forEach(o => { if (o.name && /[a-z]/i.test(o.name)) out.push(o); });
+      if (os[0] && os[0].q && os.slice(1).every(o => !o.q)) os.forEach(o => { o.q = os[0].q; });                         // "100 coal/silver bars": 100 of each
+      os.forEach(o => { if (o.name && /[a-z]/i.test(o.name)) push(o); });
       return;
     }
     const o = parseListLine(raw, sec);
-    if (!o.name || !/[a-z]/i.test(o.name)) return;
-    out.push(o);
+    if (!o.name || !/[a-z]/i.test(o.name)) {
+      // no item: a price said once for the list under it ("Buying 2.5k each") — or a ratio for the block ("1:2", "(60:89)")
+      if (o.p && !o.ra) hdr = { p: o.p, pu: o.pu };
+      else if (o.ra) { const r = { ra: o.ra, rb: o.rb }, open = (blk.length ? blk : lastBlk).filter(x => !x.ra && !x.have); if (open.length) open.forEach(x => giveR(x, r)); else pendR = r; }
+      return;
+    }
+    push(o);
   });
+  // "BEM SET - plank duct tape bolt": a name found before a dash, the rest only showing it
+  out.forEach(o => { if (/\s[-–—]\s/.test(o.name) && !matchProduct(o.name).p) { const a = o.name.split(/\s[-–—]\s/)[0]; if (matchProduct(a).p) o.name = a; } });
+  // "Selling LEMS - 2k each" then "26 Marker Stakes / 23 Land deeds / 21 Mallets": the set's parts take its price, the set line goes
+  for (let i = 0; i < out.length; i++) {
+    const m = matchProduct(out[i].name), P = m && m.p && m.p.parts; if (!P || !out[i].p || out[i].q) continue;
+    let k = i + 1; while (k < out.length && !out[k].p && P.includes((matchProduct(out[k].name).p || {}).id)) k++;
+    if (k > i + 1) { for (let j = i + 1; j < k; j++) { out[j].p = out[i].p; out[j].pu = out[i].pu; } out.splice(i, 1); i = k - 2; }
+  }
   return out;
 }
 /** Library match for a pasted name (plurals, short names, French names). */
+// the slips seen most on the trade channels, put right before the search
+const SLIPS = { staemed: "steamed", steamd: "steamed", mussles: "mussels", musles: "mussels", muscles: "mussels", lobs: "lobster", lobsters: "lobster", choclate: "chocolate", chocolat: "chocolate", mayo: "mayonnaise", mayonaise: "mayonnaise", brocoli: "broccoli", strawbery: "strawberry", rasberry: "raspberry", ketchup: "ketchup", bouqet: "bouquet", boquet: "bouquet", neckless: "necklace", braclet: "bracelet", diamon: "diamond" };
+const unslip = s => String(s || "").replace(/[a-z]+/gi, w => SLIPS[w.toLowerCase()] || w);
 function matchProduct(name, pick) {
+  name = unslip(name);
   if (pick === "-") return { ignored: true };
   if (pick === "+") return { custom: true };
   if (pick && CAT.byId[pick]) return { p: CAT.byId[pick], sure: true };
@@ -9477,6 +9532,10 @@ function matchProduct(name, pick) {
   // the names that have every word written ("milkshake": the milkshakes, not Milk) come before the ones that only start the same
   let fam = false;
   { const qt = toks(name), full = r.filter(x => x.sc >= 50 || qt.every(t => toks(x.x.en).some(w => same(t, w)))); if (full.length && full.length < r.length) r = full; fam = full.length > 1 && full.length === r.length && r[0].sc < 50; }
+  // one word that is only part of several names ("fish": Fish Fillet, Fish Burger, Fish Pie…), none of them that word alone: a guess to confirm
+  { const qt = toks(name);
+    if (qt.length === 1 && !/^(?:rings?|feathers?|lobsters?|lobs|bems?|sems?|lems?|tems?|helps?)$/.test(qt[0]) && r.length > 1 && !r.some(x => toks(x.x.en).length === 1 && same(qt[0], toks(x.x.en)[0]))) {
+      const al = r.filter(x => toks(x.x.en).some(w => same(qt[0], w))); if (al.length > 1) return { p: al[0].x, sure: false, alts: al.map(x => x.x) }; } }
   if (ty && ty.d === 0) return { p: ty.p, sure: true };                     // "eggsushi", "fish n chips", "Bem-set"
   // the words found the item, each one whole ("coconut bars", "lemon pie") — unless they only found part of it and a
   // name a letter or two away fits the whole ("sugarcaane": not Brown Sugar but Sugarcane)
@@ -10065,7 +10124,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 02:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 04:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -11417,6 +11476,8 @@ function discordClean(t) {
     .replace(/<(?:@[!&]?|#)\d+>/g, " ").replace(/\bhttps?:\/\/\S+/gi, " ").replace(/\|\|/g, " ")
     .replace(/(\d[\d.,]*\s*k?)\s*<a?:\w*?(ring|blanket|coin)s?\w*:\d+>/gi, (m, n, u) => n + " " + u.toLowerCase() + "s")
     .replace(/<a?:\w*?(?:ring|blanket|coin)s?\w*:\d+>\s*(?=\d[\d.,]*\s*(?:k\b|rings?|blankets?|coins?|r\b|b\b|bl\b|dr\b))/gi, " ")
+    // a custom emoji as Discord copies it raw: <:HD_lobster_tail:123…> → the item's name ("lobster tail")
+    .replace(/<a?:(?:hd|hayday|hay_?day|hdi?)?_*(\w+?):\d+>/gi, " :$1: ")
     .replace(/\r\n?/g, "\n");
 }
 function emoNames(s) {
