@@ -1035,6 +1035,23 @@ body{padding-bottom:calc(var(--tabh) + 22px + var(--safe-b));-webkit-font-smooth
 .pchip.all .pall{display:inline-grid}.pchip.all svg{width:20px;height:20px}
 .pchip.all b{font:800 13px var(--sans);min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--ink);color:var(--bg);display:inline-grid;place-items:center}
 .allposts{gap:6px}
+.hnotch{margin:6px 0 2px}
+.hnotch .hn{display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--line2);background:transparent;color:var(--mut);border-radius:999px;padding:4px 11px;font:700 12.5px var(--sans);cursor:pointer}
+.hnotch .hn.on{border-style:solid;border-color:color-mix(in srgb,var(--acc) 45%,transparent);background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--ink)}
+.hnotch .hn.on::after{content:"✓";color:var(--acc);font-weight:900}
+.gi .hnotch{margin:2px 0 4px 44px}
+.hnotch .hn i{font-style:normal;font-size:10px;opacity:.7}
+.hmenu{display:grid;margin-top:6px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface);max-width:340px;animation:apIn .16s ease}
+.hmenu button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 10px;padding:8px 12px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
+.hmenu button:first-child{border-top:0}
+.hmenu button span{font:700 13.5px var(--sans)}
+.hmenu button b{font:800 14px var(--sans);text-align:right}
+.hmenu button small{grid-column:1/-1;font:600 11.5px var(--sans);color:var(--mut)}
+.hmenu button.on{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.sphist{align-items:center;margin:2px 0 8px}
+.sphist .sphl{font:700 12.5px var(--sans);color:var(--mut);margin-right:2px}
+.mchip.dim{opacity:.55}
+.phist{color:var(--acc)!important}
 /* trade: no "Add items to my post" — each section adds to itself; "Add to" (which ratio) bigger */
 body[data-ptype=trade] #addBtn{display:none!important}
 body[data-ptype=trade] #updBtn{display:none!important}
@@ -3936,7 +3953,90 @@ let HIST = store.get("hd5_hist", []); if (!Array.isArray(HIST)) HIST = [];
 function histClean(a) { return (Array.isArray(a) ? a : []).filter(isObj).map(e => { if (!Array.isArray(e.lines)) e.lines = []; e.lines = e.lines.filter(isObj); if (e.gives != null) e.gives = Array.isArray(e.gives) ? e.gives.filter(isObj) : []; if (!(num(e.t) > 0)) e.t = 0; return e; }); }
 function dealsClean(a) { return (Array.isArray(a) ? a : []).filter(d => isObj(d) && isObj(d.e) && ["trade", "vente", "achat"].includes(d.e.type)).map(d => { if (!Array.isArray(d.e.lines)) d.e.lines = []; d.e.lines = d.e.lines.filter(isObj); if (d.daily && !Array.isArray(d.daily.log)) d.daily.log = []; return d; }); }
 HIST = histClean(HIST);
-const saveHist = () => { if (HIST.length > 1000) HIST.length = 1000; store.set("hd5_hist", HIST); };
+const saveHist = () => { if (HIST.length > 1000) HIST.length = 1000; store.set("hd5_hist", HIST); HPC = null; };
+/* ---------- your History's prices: for each item, the cheapest, the average and the highest you sold (bought / traded) it at ----------
+   Selling posts read your sales, buying posts your purchases, trade posts your trades (as ratios, for the item you gave).
+   The average is the one to trust: odd deals (under ⅖ or over 2½× the usual) are left out, and a big deal counts more than a
+   small one without drowning the rest (weight √quantity). The game's max price stays the reference for ×MP — never changed here. */
+let HPC = null;
+// "max" / "min" alone mean the game's max price or a level in Hay Day posts → for History only after "history"
+const HIST_RE = "(?:hist(?:ory|orique)?\\s*(?:price\\s*)?[:\\-]?\\s*(?:avg|average|moyenne|cheapest|lowest|min(?:imum)?|highest|max(?:imum)?)|(?:avg|average|moyenne|cheapest|lowest|highest|moins\\s*cher|plus\\s*cher|plus\\s*haut)(?:\\s*hist(?:ory|orique)?)?|hist(?:ory|orique)?)";
+const NOP_RE = "(?:no\\s*(?:price|ratio)|noprice|noratio|without\\s*(?:a\\s*)?(?:price|ratio)|sans\\s*prix|pas\\s*de\\s*prix)";
+const histWord = w => /cheap|low|min|moins/i.test(w) ? "min" : /high|max|plus/i.test(w) ? "max" : "avg";
+function histStats(type) {
+  const key = type + ":" + HIST.length + ":" + (HIST[0] && HIST[0].id);
+  if (HPC && HPC[type] && HPC[type].key === key) return HPC[type].m;
+  const m = new Map(), put = (k, d) => (m.get(k) || m.set(k, []).get(k)).push(d);
+  HIST.forEach(e => {
+    if (!e || e.type !== type || !Array.isArray(e.lines)) return;
+    if (type === "trade") {
+      const g1 = (e.gives || []).length === 1 ? e.gives[0].ref : null;
+      e.lines.forEach(l => { const gr = l.gref !== undefined ? l.gref : g1; if (l.ref && gr && l.q > 0 && l.give > 0) put(l.ref + "|" + gr, { r: l.q / l.give, q: l.q, t: e.t }); });
+    } else {
+      const sv = e.lines.reduce((a, l) => a + (l.v || 0), 0), fx = type === "vente" && e.total > 0 && sv > 0 ? e.total / sv : 1;
+      e.lines.forEach(l => { if (l.ref && l.q > 0 && l.v > 0) put(l.ref, { r: l.v * fx / l.q, q: l.q, t: e.t }); });
+    }
+  });
+  const out = new Map();
+  m.forEach((D, k) => {
+    const s = D.map(d => d.r).sort((a, b) => a - b), med = s[Math.floor((s.length - 1) / 2)];
+    const K = D.filter(d => d.r >= med * .4 && d.r <= med * 2.5), W = K.reduce((a, d) => a + Math.sqrt(d.q), 0);
+    const lo = K.reduce((a, d) => d.r < a.r ? d : a, K[0]), hi = K.reduce((a, d) => d.r > a.r ? d : a, K[0]);
+    out.set(k, { min: lo.r, avg: K.reduce((a, d) => a + d.r * Math.sqrt(d.q), 0) / W, max: hi.r, n: D.length, tMin: lo.t, tMax: hi.t });
+  });
+  (HPC = HPC || {})[type] = { key, m: out };
+  return out;
+}
+const HIST_W = { min: "Cheapest", avg: "Average", max: "Highest" };
+/** The History of this item, in the post on screen (trade: for the item you give it for) — or null. */
+function itemHist(w, type) {
+  type = type || st.type; if (!w || !w.ref) return null;
+  if (type === "trade") { const g = giveItem(w) || st.have.find(x => (x.name || "").trim() || x.ref); return g && g.ref ? histStats("trade").get(w.ref + "|" + g.ref) || null : null; }
+  return histStats(type).get(w.ref) || null;
+}
+const niceCoins = c => c >= 10000 ? Math.round(c / 100) * 100 : c >= 1000 ? Math.round(c / 10) * 10 : c >= 100 ? Math.round(c / 5) * 5 : Math.max(1, Math.round(c));
+/** A History value as a price of this item, in its unit (×MP when the item — or, for a new one, the post — is priced so). */
+function histPrice(w, which) {
+  const H = itemHist(w); if (!H) return null; const c = H[which]; if (!(c > 0)) return null;
+  let pu = w.pu || "coin";
+  if (!num(w.p)) { const pr = st.wants.filter(x => x !== w && num(x.p) > 0); if (pr.length) pu = pr.filter(x => x.pu === "xmp").length * 2 >= pr.length ? "xmp" : pr.filter(x => x.pu === "coin").length * 2 >= pr.length ? "coin" : pu; }
+  if (pu === "xmp") { const mx = itemMax(w); if (mx) return { p: String(Math.max(.1, Math.round(c / mx * 10) / 10)), pu }; pu = "coin"; }
+  if (isCur(pu)) return { p: String(Math.round(c / CUR[pu].rate * 100) / 100), pu };
+  return { p: String(niceCoins(c)), pu: "coin" };
+}
+/** A History value as a ratio of this item (trade): "how many of theirs for what you give". */
+function histRatio(w, which) {
+  const H = itemHist(w, "trade"); if (!H) return null; const r = H[which]; if (!(r > 0)) return null;
+  const g = giveItem(w) || st.have.find(x => (x.name || "").trim() || x.ref), pk = g && g.ref && CAT.byId[g.ref] && CAT.byId[g.ref].parts, ra = num(w.ra) || (pk ? 89 : 1);
+  return { ra: String(ra), rb: String(ra >= 10 ? Math.max(1, Math.round(r * ra)) : Math.round(r * ra * 100) / 100) };   // "55:89" as on Discord
+}
+const histLbl = (w, which) => { if (st.type === "trade") { const r = histRatio(w, which); return r ? fmtR(num(r.rb)) + ":" + fmtR(num(r.ra)) : ""; }
+  const P = histPrice(w, which); return !P ? "" : P.pu === "xmp" ? fmtR(num(P.p)) + "×MP" : isCur(P.pu) ? curTxt(P.pu, num(P.p)) : fmt(num(P.p)); };
+/** A new item (or a line saying "avg" / "highest"…): its price — or ratio — from your History. Returns true when set. */
+function histFill(w, which, force) {
+  which = which || "avg";
+  if (st.type === "trade") { if (!force && hasRatio(w)) return false; const r = histRatio(w, which); if (!r) return false; w.ra = r.ra; w.rb = r.rb; return true; }
+  if (!force && num(w.p) > 0) return false;
+  const P = histPrice(w, which); if (!P) return false; w.p = P.p; w.pu = P.pu; return true;
+}
+/** Under an item's price: "🕘 History · avg 4.6×MP ▾" → cheapest / average / highest, one tap sets it. */
+function histNotch(it, after) {
+  const H = itemHist(it); if (!H) return null;
+  const wrap = h("div", { class: "hnotch" }), trade = st.type === "trade";
+  const cur = () => { const P = trade ? histRatio(it, "avg") : histPrice(it, "avg"); return P && (trade ? num(it.ra) === num(P.ra) && num(it.rb) === num(P.rb) : num(it.p) === num(P.p) && it.pu === P.pu); };
+  let open = false;
+  const paint = () => {
+    wrap.textContent = "";
+    wrap.append(h("button", { type: "button", class: "hn" + (cur() ? " on" : ""), "aria-expanded": open ? "true" : "false", onclick: () => { open = !open; paint(); } },
+      h("span", { "aria-hidden": "true" }, "🕘"), "History · avg " + histLbl(it, "avg"), h("i", { "aria-hidden": "true" }, open ? "▴" : "▾")));
+    if (open) wrap.append(h("div", { class: "hmenu" }, ["min", "avg", "max"].map(k => {
+      const on = trade ? (r => r && num(it.ra) === num(r.ra) && num(it.rb) === num(r.rb))(histRatio(it, k)) : (P => P && num(it.p) === num(P.p) && it.pu === P.pu)(histPrice(it, k));
+      const when = k === "avg" ? plural(H.n, "deal") : new Date(k === "min" ? H.tMin : H.tMax).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      return h("button", { type: "button", class: on ? "on" : "", onclick: () => { undoHint(HIST_W[k] + " price of your history"); histFill(it, k, true); open = false; changed(); renderLists(); if (trade) renderTarget(); toast(pName(it) + " → " + histLbl(it, k) + " (" + HIST_W[k].toLowerCase() + " of your history)"); } },
+        h("span", null, HIST_W[k]), h("b", null, histLbl(it, k)), h("small", null, when)); })));
+  };
+  paint(); return wrap;
+}
 function changed() { if (st) st.mt = Date.now(); scheduleDraw(); saveSoon(); renderSummary(); }
 function pushRecent(id) { if (!id) return; SETTINGS.recent = [id, ...(SETTINGS.recent || []).filter(x => x !== id)].slice(0, 18); saveSettings(); }
 
@@ -6542,7 +6642,7 @@ function renderLvlResults(R, box) {
     h("button", { class: "btn pri", disabled: !ready || !add.length, onclick: () => {
       const room = 150 - list.length, take = add.slice(0, Math.max(0, room));
       const like = st.type !== "trade" && list === st.wants ? [...list].reverse().find(x => x.pu === "xmp" && num(x.p) > 0) : null;
-      take.forEach(p => { list.push(mkItem(p.id, st.type === "trade" && list === st.wants && st.addR ? addRF() : like ? { p: like.p, pu: "xmp" } : null)); });
+      take.forEach(p => { const w = mkItem(p.id, st.type === "trade" && list === st.wants && st.addR ? addRF() : like ? { p: like.p, pu: "xmp" } : null); list.push(w); if (list === st.wants && (st.type !== "trade" || !st.addR)) histFill(w, "avg", true); });
       renderLists(); renderResults(); changed();
       toast("✓ " + take.length + " products added (" + lvlRangeTxt(R) + ")" + (take.length < add.length ? " · " + (add.length - take.length) + " left out: 150 items max per post" : ""));
     } }, !ready ? "Loading…" : add.length ? "Add all " + add.length : L.length ? "All added" : "Nothing found"));
@@ -6624,6 +6724,7 @@ function addFromInv(i, quiet) {
   if (ex) { if (withQ) ex.q = String(i.q); if (!quiet) { flashItem(ex.uid); toast(p.en + (withQ ? ": " + fmt(i.q) : " is already in the list")); } return 0; }
   if (list.length >= 150) { if (!quiet) toast("150 items max per post."); return 0; }
   list.push(mkItem(i.ref, Object.assign(withQ ? { q: String(i.q) } : {}, st.type === "trade" && list === st.wants && st.addR ? addRF() : {})));
+  if (list === st.wants && (st.type !== "trade" || !st.addR)) histFill(list[list.length - 1], "avg");
   pushRecent(i.ref); if (!quiet) { renderLists(); renderInvPick(); changed(); toast("✓ " + p.en + " added" + (withQ ? " ×" + fmt(i.q) : "")); }
   return 1;
 }
@@ -6649,13 +6750,15 @@ function addFromCatalog(p) {
   const lastQ = st.type === "achat" && list === st.wants && list.length ? list[list.length - 1].q : "";
   const nw = mkItem(p.id, st.type === "trade" && list === st.wants && st.addR ? addRF() : like ? Object.assign({ p: like.p, pu: "xmp" }, lastQ ? { q: lastQ } : {}) : lastQ ? { q: lastQ } : null);
   list.push(nw); pushRecent(p.id);
+  // sold (bought, traded) before: the average of your History, rather than the last item's price
+  const fromH = list === st.wants && (st.type !== "trade" || !st.addR) && histFill(nw, "avg", true);
   renderLists(); renderResults(); changed();
   // the new item, shown under the add panel: its price is right there to change
   // an item picked from a typed search → the panel closes and the search clears (it covered the new item): you're on its price
   if ($("#q").value.trim()) { $("#q").value = ""; closeDrop(); resLimit = 16; renderResults(); const phone = matchMedia("(max-width:999px)").matches; if (phone && document.activeElement) document.activeElement.blur();   // phone: the keyboard closes, you just see the item
     requestAnimationFrame(() => { flashItem(nw.uid); const pi = !phone && document.querySelector(`[data-uid="${nw.uid}"] input[aria-label="Price each"]`); if (pi && st.type !== "trade") pi.focus({ preventScroll: true }); }); }
   else if (dropSmall()) requestAnimationFrame(() => flashItem(nw.uid));
-  toast("✓ " + p.en + " added" + (st.type === "trade" && list === st.wants ? (st.addR ? " at " + ratioLabel(st.addR.ra, st.addR.rb) : " (no ratio)") : like ? " at " + fmtR(num(like.p)) + "×MP, like the last one" : ""));
+  toast("✓ " + p.en + " added" + (fromH ? " at " + histLbl(nw, "avg") + " — your history's average" : st.type === "trade" && list === st.wants ? (st.addR ? " at " + ratioLabel(st.addR.ra, st.addR.rb) : " (no ratio)") : like ? " at " + fmtR(num(like.p)) + "×MP, like the last one" : ""));
 }
 $("#freeAdd").onclick = () => {
   const it = mkItem(null, Object.assign({ name: $("#q").value.trim(), e: "📦" }, st.type === "trade" && targetList() === st.wants && st.addR ? addRF() : {}));
@@ -6779,6 +6882,10 @@ function spPrice(line, trade) {
     if (l) return { q: Math.round(num(l[1].replace(/\s/g, ""))), rest: s.slice(l[0].length).replace(/^(?:for|on|of|=|:)\s+/i, "").trim() };
     return null;
   }
+  { const W = "(" + NOP_RE + "|" + HIST_RE + ")";
+    const tail = s.match(new RegExp("(?:^|\\s|[:=@→-])\\s*" + W + "(?:\\s*(?:price|ratio))?\\s*$", "i")), lead = !tail && s.match(new RegExp("^" + W + "\\b\\s*(?:price|ratio)?\\s*(?:for|on|=|:)?\\s+", "i")), hm = tail || lead;
+    if (hm) { const w = hm[1], rest = tail ? s.slice(0, hm.index).replace(/[\s:=@→-]+$/, "").trim() : s.slice(hm[0].length).trim();
+      return new RegExp("^" + NOP_RE + "$", "i").test(w) ? { none: true, rest } : { hist: histWord(w), rest }; } }
   const tries = trade
     ? [[new RegExp("(?:^|\\s|[:=@→-])\\s*" + N + "\\s*[:/]\\s*" + N + "\\s*$"), m => ({ rb: num(m[1]), ra: num(m[2]) })]]
     : [[new RegExp("(?:^|\\s|[:=@→-])\\s*" + N + "\\s*(?:x|×)\\s*(?:mp|max(?:\\s*price)?)?\\s*(?:each|ea)?\\s*$", "i"), m => ({ p: num(m[1]), pu: "xmp" })],
@@ -6860,7 +6967,7 @@ function spRules(text, items, trade) {
   joined.forEach((J, i) => {
     const line = J.line, P = spPrice(line, trade), R = { i, line, price: P, items: [], err: "", n: J.n };
     if (!P) R.err = trade === "qty" ? "no quantity — write it like 20" : J.n > 1 ? "no price at the end of this list — e.g. “… all 10x”" : trade ? "no ratio — write it like 45:89" : "no price — write it like 5x, 6k, 800, 2r";
-    else if (trade === "qty" ? !(P.q >= 0 && P.q <= 1e6) : trade ? !(P.ra > 0 && P.rb > 0 && P.ra <= 1e6 && P.rb <= 1e6) : !(P.p > 0 && P.p <= (P.pu === "coin" ? 1e9 : 1e5))) R.err = "the price isn't valid";
+    else if (!P.hist && !P.none && (trade === "qty" ? !(P.q >= 0 && P.q <= 1e6) : trade ? !(P.ra > 0 && P.rb > 0 && P.ra <= 1e6 && P.rb <= 1e6) : !(P.p > 0 && P.p <= (P.pu === "coin" ? 1e9 : 1e5)))) R.err = "the price isn't valid";
     else {
       const parts = spSplit(P.rest);
       if (parts.length <= 1) {
@@ -6883,7 +6990,11 @@ function spRules(text, items, trade) {
   out.forEach(R => { R.used = R.err ? [] : R.items.filter(w => last.get(w.uid) === R); });
   return { rules: out, last };
 }
-const spLabel = (P, trade) => trade === "qty" ? (P.q ? "×" + fmt(P.q) : "no quantity") : trade ? fmtR(P.rb) + " : " + fmtR(P.ra) : P.pu === "xmp" ? fmtR(P.p) + "×MP" : P.pu === "ring" ? fmtR(P.p) + " ring" + (P.p === 1 ? "" : "s") : P.pu === "blanket" ? fmtR(P.p) + " blanket" + (P.p === 1 ? "" : "s") : fmt(P.p) + " coins";
+// what a rule sets on one item: its price / ratio — from your History, none, or the one written (null: left as it is)
+const spFor = (R, w, trade) => R.price.none ? (trade ? { ra: "", rb: "" } : { p: "", pu: w.pu || "coin" }) : R.price.hist ? (trade ? histRatio(w, R.price.hist) : histPrice(w, R.price.hist))
+  : trade ? { ra: String(R.price.ra), rb: String(R.price.rb) } : { p: String(R.price.p), pu: R.price.pu };
+const spSame = (w, T, trade) => !T || (trade ? num(w.ra) === num(T.ra) && num(w.rb) === num(T.rb) && (w.ra || "") !== "" === (T.ra !== "") : num(w.p) === num(T.p) && (w.pu || "coin") === T.pu && (w.p || "") !== "" === (T.p !== ""));
+const spLabel = (P, trade) => P.none ? (trade ? "no ratio" : "no price") : P.hist ? "🕘 " + HIST_W[P.hist].toLowerCase() + " of your history" : trade === "qty" ? (P.q ? "×" + fmt(P.q) : "no quantity") : trade ? fmtR(P.rb) + " : " + fmtR(P.ra) : P.pu === "xmp" ? fmtR(P.p) + "×MP" : P.pu === "ring" ? fmtR(P.p) + " ring" + (P.p === 1 ? "" : "s") : P.pu === "blanket" ? fmtR(P.p) + " blanket" + (P.p === 1 ? "" : "s") : fmt(P.p) + " coins";
 /** Groups of your post to start a rule from: pages, families, shared words ("all mussel (4)"). */
 function spSuggest(items) {
   // one chip per different set of items (no "all bar" next to "all bars")
@@ -6922,8 +7033,9 @@ function samePriceBar() {
     st.spText = ta.value.slice(0, SP_MAX_LEN); saveSoon();
     cur = spRules(st.spText, items, trade); prev.textContent = "";
     cur.rules.forEach(R => {
-      const ch = R.err ? null : R.used.map(w => { const after = trade ? null : unitPrice({ ref: w.ref, p: String(R.price.p), pu: R.price.pu });
-        return h("span", { class: "mchip" + (R.used.length < R.items.length ? "" : "") }, thumb(itemState(w), w.e, "mini"), pName(w), !trade && R.price.pu !== "coin" && after ? h("small", null, " " + fmtP(after) + " ea") : null); });
+      const ch = R.err ? null : R.used.map(w => { const after = trade || R.price.hist || R.price.none ? null : unitPrice({ ref: w.ref, p: String(R.price.p), pu: R.price.pu });
+        const hv = R.price.hist ? (itemHist(w) ? histLbl(w, R.price.hist) : "no history · kept") : "";
+        return h("span", { class: "mchip" + (R.price.hist && !itemHist(w) ? " dim" : "") }, thumb(itemState(w), w.e, "mini"), pName(w), hv ? h("small", null, " " + hv) : !trade && R.price.pu !== "coin" && after ? h("small", null, " " + fmtP(after) + " ea") : null); });
       const over = R.err ? 0 : R.items.length - R.used.length, list = R.list && R.list.length > 1;
       const fix = (R.miss || []).map(E => h("div", { class: "spfix" }, h("span", null, "“" + E.el + "”" + (E.game && (!E.near || E.game !== pName(E.near)) ? " — " + E.game + " isn't in your post" : " — not found")),
         E.near ? h("button", { type: "button", class: "btn sm", onclick: () => spEdit(E.el, pName(E.near)) }, "Use “" + pName(E.near) + "”") : null,
@@ -6937,7 +7049,7 @@ function samePriceBar() {
           R.err ? h("small", null, R.miss && R.miss.length ? (R.items.length ? plural(R.items.length, "item") + " found · " : "") + plural(R.miss.length, "name") + " to fix ↓" : R.err) : h("small", null, plural(R.used.length, "item") + (R.how && R.how !== "every item" && !list ? " · " + R.how : "") + (over ? " · " + over + " set by a later line" : ""))),
         ch && ch.length ? h("div", { class: "mchips" }, ch) : null, ...fix, ...guess));
     });
-    const n = cur.last.size, same = [...cur.last].filter(([uid, R]) => { const w = items.find(x => x.uid === uid); return w && (trade ? num(w.ra) === R.price.ra && num(w.rb) === R.price.rb : num(w.p) === R.price.p && (w.pu || "coin") === R.price.pu); }).length;
+    const n = cur.last.size, same = [...cur.last].filter(([uid, R]) => { const w = items.find(x => x.uid === uid); return w && spSame(w, spFor(R, w, trade), trade); }).length;
     const bad = cur.rules.filter(R => R.err).length, keep = items.length - n;
     msg.textContent = !cur.rules.length ? "" : (n ? plural(n - same, "item") + " will change" + (same ? " · " + same + " already at that price" : "") + (keep ? " · " + plural(keep, "item") + " keep their " + (trade ? "ratio" : "price") : "") : "No item to change yet") + (bad ? " · " + plural(bad, "line") + " to fix ⚠" : "");
     apply.disabled = !(n - same > 0) || bad > 0;
@@ -6949,10 +7061,11 @@ function samePriceBar() {
     let k = 0, bulkOff = 0; const g0 = (st.have.find(x => (x.name || "").trim() || x.ref) || {}).uid || "";
     cur.last.forEach((R, uid) => {
       const w = items.find(x => x.uid === uid); if (!w) return;
-      if (trade) { const ra = String(R.price.ra), rb = String(R.price.rb); if (num(w.ra) === R.price.ra && num(w.rb) === R.price.rb) return;
+      const T = spFor(R, w, trade); if (spSame(w, T, trade)) return;
+      if (trade) {
         if (w.bat) { delete w.bat; delete w.bra; delete w.brb; bulkOff++; }   // a bulk ratio belonged to the old ratio
-        w.ra = ra; w.rb = rb; if (!w.give) w.give = g0; k++; }
-      else { if (num(w.p) === R.price.p && (w.pu || "coin") === R.price.pu) return; w.p = String(R.price.p); w.pu = R.price.pu; k++; }
+        w.ra = T.ra; w.rb = T.rb; if (!w.give && T.ra) w.give = g0; k++; }
+      else { w.p = T.p; w.pu = T.pu; k++; }
     });
     spUndo = { pid: st.id, snap, n: k }; spOpen = false; renderLists(); if (trade) renderTarget(); changed();
     toast((trade ? "Ratios" : "Prices") + " set on " + plural(k, "item") + (bulkOff ? " · " + bulkOff + " bulk ratio" + (bulkOff > 1 ? "s" : "") + " removed" : "") + " — Undo below");
@@ -6966,8 +7079,11 @@ function samePriceBar() {
   ta.addEventListener("input", grow); requestAnimationFrame(grow);
   const card = h("div", { class: "card ratiobar spcard" },
     h("div", { class: "rb-t" }, h("b", null, trade ? "Ratios by group" : "Prices by group"), h("button", { type: "button", "aria-label": "Close", onclick: () => { spOpen = false; renderLists(); } }, "✕")),
-    h("p", { class: "hint" }, trade ? "One rule a line: a group of your items, then the ratio as on Discord (45:89 = 45 of them for 89 of yours). Later lines win." : "One rule a line: a group of your items, then the price — 5x (×MP), 6k, 800. Later lines win."),
-    sug.length ? chips : null, ta, prev, msg, apply);
+    h("p", { class: "hint" }, trade ? "One rule a line: a group of your items, then the ratio as on Discord (45:89 = 45 of them for 89 of yours) — or avg / cheapest / highest (from your history), no ratio. Later lines win." : "One rule a line: a group of your items, then the price — 5x (×MP), 6k, 800 — or avg / cheapest / highest (from your history), no price. Later lines win."),
+    sug.length ? chips : null,
+    h("div", { class: "mchips sphist" }, h("span", { class: "sphl" }, "🕘 Everything at:"), [["cheapest", "Cheapest"], ["avg", "Average"], ["highest", "Highest"], [trade ? "no ratio" : "no price", trade ? "No ratio" : "No price"]].map(([k, n]) =>
+      h("button", { type: "button", class: "mchip", onclick: () => { const v = ta.value.replace(/\s+$/, ""); ta.value = (v ? v + "\n" : "") + "everything " + k; show(); grow(); } }, n))),
+    ta, prev, msg, apply);
   show();
   return card;
 }
@@ -7122,6 +7238,7 @@ function groupRow(it) {
   const gq = h("input", { class: "inp gq", value: it.q || "", inputMode: "numeric", placeholder: "qty", title: "How many you want (optional)", "aria-label": "Quantity wanted", oninput: () => { it.q = gq.value.trim(); changed(); } });
   row.append(h("div", { class: "gi1" }, thumbEl(it), name, it.oos ? h("button", { class: "oostag", title: "Out of stock — tap to put it back", onclick: () => { it.oos = 0; renderLists(); changed(); } }, "out of stock") : null, gq, starB,
     h("button", { class: "ib", "aria-label": "More actions", onclick: () => itemMenu(it, st.wants) }, "⋯"), delBtn(it, st.wants)));
+  { const hn = histNotch(it); if (hn) row.append(hn); }   // traded before: its ratio from your History (another ratio → it moves to that group)
   if ((it.note || "").trim() || it._noteOpen) { const n = noteArea(it, "Note (optional)"); row.append(n); if (it._noteOpen) { delete it._noteOpen; requestAnimationFrame(() => { const ta = n.querySelector("textarea") || n.querySelector("button"); ta && (ta.click ? (ta.tagName === "BUTTON" ? ta.click() : ta.focus()) : 0); }); } }
   return row;
 }
@@ -7180,7 +7297,7 @@ function itemCard(it) {
     card.append(h("div", { class: "rbox" },
       h("div", { class: "side get" }, h("span", null, "I get"), h("div", { class: "rin" }, b, h("span", { class: "ti" }, thumb(itemState(it), it.e)))),
       h("div", { class: "colon" }, ":"),
-      h("div", { class: "side" }, h("span", null, "I give"), h("div", { class: "rin" }, a, giveBtn))), hn,
+      h("div", { class: "side" }, h("span", null, "I give"), h("div", { class: "rin" }, a, giveBtn))), hn, histNotch(it) || "",
       noteArea(it, "Note (optional)"));
     return card;
   }
@@ -7219,11 +7336,12 @@ function itemCard(it) {
     const more = [...head.querySelectorAll(".ib")].find(b => b.getAttribute("aria-label") === "More actions");
     head.insertBefore(val, more || null);
     card.append(h("div", { class: "i2" }, h("div", { class: "box" }, p, ub), h("span", { class: "x", "aria-hidden": "true" }, "×"), stepper(it, upd)));
+    { const hn = histNotch(it); if (hn) card.append(hn); }
     if ((it.note || "").trim() || it._noteOpen) { const n = noteArea(it, "Note (optional)"); card.append(n); if (it._noteOpen) { delete it._noteOpen; requestAnimationFrame(() => { const b = n.querySelector("button"); b && b.click(); }); } }
     upd();
     return card;
   }
-  card.append(h("div", { class: "i2" }, h("div", { class: "box" }, p, ub), h("span", { class: "x", "aria-hidden": "true" }, "×"), stepper(it, upd)), mp,
+  card.append(h("div", { class: "i2" }, h("div", { class: "box" }, p, ub), h("span", { class: "x", "aria-hidden": "true" }, "×"), stepper(it, upd)), mp, histNotch(it) || "",
     h("div", { class: "i3" }, noteArea(it, "Note (optional)"), val));
   upd();
   return card;
@@ -8668,7 +8786,7 @@ function histEntry(who) {
     id: uid(), t: Date.now(), type: st.type, post: st.name || TYPES[st.type].name, who: who || "",
     lines: L.filter(x => trade || (ORDER.capStock !== false && x._cap != null ? x._cap : x.q) > 0).map(x => { const mx = mixOf(x.r.w), q = !trade && ORDER.capStock !== false && x._cap != null ? x._cap : x.q || 0;
       const ml = mx ? (trade ? mixIn(x, mx).list : x.r.mix || mixSplit(mx, q, dealScope(), st.type === "achat")) : null;
-      return { ref: x.r.w.ref || null, e: x.r.w.e || "", name: pName(x.r.w), q, v: x.r.vs != null ? x.r.vs : Math.round(x.r.v || 0), bulk: x.r.bulk || 0, give: trade && x.r.ratio ? Math.round(x.r.ratio.give * 100) / 100 : 0,
+      return { ref: x.r.w.ref || null, e: x.r.w.e || "", name: pName(x.r.w), q, v: x.r.vs != null ? x.r.vs : Math.round(x.r.v || 0), bulk: x.r.bulk || 0, give: trade && x.r.ratio ? Math.round(x.r.ratio.give * 100) / 100 : 0, gref: trade && x.r.ratio ? (x.r.ratio.g && x.r.ratio.g.ref) || null : undefined,
         mix: ml ? ml.filter(o => o.n).map(o => ({ ref: o.id, name: o.name, n: o.n })) : undefined }; }),
     gives: [...gives.values()].map(({ g, ...o }) => { const n = giveWhole(o.n), mg = mixOf(g), ms = mg ? mixSplit(mg, n, dealScope()) : null;
       return { ...o, n, split: splitTxt(g, o.n) || (ms ? ms.filter(x => x.n).map(x => fmt(x.n) + " " + x.name).join(" · ") : undefined), mix: ms ? ms.filter(x => x.n).map(x => ({ ref: x.id, name: x.name, n: x.n })) : undefined }; }),
@@ -9436,6 +9554,9 @@ function parseListLine(raw, sec) {
   s = s.replace(/(\d+(?:[.,]\d+)?)\s*[~\-–]\s*\d+(?:[.,]\d+)?\s*(:\s*\d)/, "$1$2");
   const take = (re, fn) => { const m = s.match(re); if (m) { fn(m); s = s.replace(m[0], " "); return true; } return false; };
   s = s.replace(/^\s*(?:selling|buying|wts|wtb|lf|looking\s+for|for\s+sale)\b\s*[:\-–]?\s*/i, " ");
+  // the price from your History ("apple pie x120 avg", "cheesecake highest") — or none at all ("bread no price")
+  s = s.replace(new RegExp("\\b" + NOP_RE + "\\b", "i"), () => { o.noP = 1; return " "; })
+    .replace(new RegExp("\\b" + HIST_RE + "\\b(?:\\s*price)?", "i"), w => { o.hist = histWord(w); return " "; });
   take(new RegExp("(?:@|\\bfor\\b|\\bat\\b)\\s*" + NUM + "\\s*(?:x|×)(?![a-z0-9])", "i"), m => { o.p = m[1]; o.pu = "xmp"; });
   if (!o.p) take(/\s(\d+[.,]\d+)\s*(?:x|×)(?![a-z0-9])/i, m => { o.p = m[1]; o.pu = "xmp"; });
   take(/^\s*(?:i\s*have|have|offer(?:ing)?|giving)\s*[:\-–]\s*/i, () => { o.have = true; });
@@ -9647,7 +9768,7 @@ function renderPaste() {
     const sub = m.ignored ? "Ignored — tap to pick" : m.custom ? "Custom item" : !p ? "Not found — tap to pick" : x.name.toLowerCase() !== p.en.toLowerCase() ? "from “" + x.name + "”" : "";
     let val;
     if (trade) val = s2 === "have" ? (x.q ? "×" + fmt(num(x.q)) : "") : x.ra ? fmtR(num(x.rb)) + " : " + fmtR(num(x.ra)) : h("small", null, "no ratio");
-    else val = [x.q ? "×" + fmt(num(x.q)) : h("small", null, "no qty"), x.p ? h("small", null, x.pu === "xmp" ? fmtR(num(x.p)) + "×MP" : x.pu === "ring" ? curTxt("ring", num(x.p)) : x.pu === "blanket" ? curTxt("blanket", num(x.p)) : fmt(num(x.p)) + " ea") : h("small", null, "no price")];
+    else val = [x.q ? "×" + fmt(num(x.q)) : h("small", null, "no qty"), x.noP ? h("small", null, "no price") : x.hist ? h("small", { class: "phist" }, "🕘 " + (p && itemHist({ ref: p.id }) ? histLbl(mkItem(p.id, {}), x.hist) : HIST_W[x.hist].toLowerCase() + " · no history")) : x.p ? h("small", null, x.pu === "xmp" ? fmtR(num(x.p)) + "×MP" : x.pu === "ring" ? curTxt("ring", num(x.p)) : x.pu === "blanket" ? curTxt("blanket", num(x.p)) : fmt(num(x.p)) + " ea") : p && itemHist({ ref: p.id }) ? h("small", { class: "phist" }, "🕘 avg " + histLbl(mkItem(p.id, {}), "avg")) : h("small", null, "no price")];
     list.append(h("div", { class: "pline" + (m.ignored ? " ign" : !p && !m.custom ? " bad" : "") },
       thumb(p ? prodState(p.id) : null, p ? p.e : m.custom ? "📦" : "❔", "oth"),
       h("div", { class: "omid" }, nameBtn, sub ? h("small", null, sub) : null),
@@ -9680,9 +9801,13 @@ function applyPaste(L) {
     if (x.oos) f.oos = 1;
     Object.keys(f).forEach(k => { if (f[k] === "" && k !== "pu") delete f[k]; });
     if (!x.p) delete f.pu;
+    if (x.noP && !toHave) { if (trade) { f.ra = ""; f.rb = ""; } else f.p = ""; }
     const ex = m.p ? list.find(w => w.ref === m.p.id) : null;
+    let w0 = ex;
     if (ex) Object.assign(ex, f);
-    else list.push(m.p ? mkItem(m.p.id, f) : mkItem(null, Object.assign({ name: x.name, e: "📦" }, f)));
+    else list.push(w0 = m.p ? mkItem(m.p.id, f) : mkItem(null, Object.assign({ name: x.name, e: "📦" }, f)));
+    // "avg" / "highest" written → that value of your History; a new item with no price → its average
+    if (!toHave && !x.noP) histFill(w0, x.hist || "avg", !!x.hist);
     if (m.p) pushRecent(m.p.id);
     n++;
   });
@@ -10134,7 +10259,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 05:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "4 Dec 2026 · 19:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
