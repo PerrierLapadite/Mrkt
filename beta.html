@@ -1930,38 +1930,116 @@ body.nav3 .tools{margin-left:0}
 .npt small{font:500 12.5px/1.3 var(--sans);color:var(--mut)}
 .npt i{font-style:normal;font-weight:900;color:var(--acc);width:16px}
 .npt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surface))}
-/* ===== layout 3: the open post on top (a tap: all your posts), Ongoing deals · calc · menu on the right, the post's tabs at the bottom ===== */
-body.nav3 header.top .brand{gap:10px}
-body.nav3 #profiles{flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important;display:flex}
-body.nav3 .pchip.all.solo{flex:1 1 auto;width:100%;max-width:420px;height:48px!important;padding:0 12px!important;gap:9px!important;border-radius:14px!important}
-body.nav3 .pchip.all.solo .pall{display:none}
-body.nav3 .pchip.all.solo .ptn{flex:1}
-body.nav3 .pchip.all.solo .ptn small em{font-style:normal}
-body.nav3 .pchip.all.solo .ptn small{font:800 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.65}
-body.nav3 .pchip.all.solo .ptn span{font:800 16px var(--sans)}
-body.nav3 .pchip.all.solo .pcar{font-size:13px;opacity:.7}
-body.nav3 .pchip.all.solo[data-type=vente]{box-shadow:inset 4px 0 0 #e0803a,var(--sh1)!important}
-body.nav3 .pchip.all.solo[data-type=achat]{box-shadow:inset 4px 0 0 #3a8fe0,var(--sh1)!important}
-body.nav3 .pchip.all.solo[data-type=trade]{box-shadow:inset 4px 0 0 #3aa86b,var(--sh1)!important}
-body.nav3 .pchip.all.solo.open{box-shadow:none!important}
+/* phone · Picture: one screen, nothing to scroll — tabs, the picture (as big as fits), Share · Copy ▾ · ⚙ */
 @media (max-width:999px){
-  body.nav3 .logo,body.nav3 #brandT{display:none!important}
-  body.nav3 .btxt{flex:none;min-width:0}
-  body.nav3 header.top{padding-bottom:12px!important}
-  body.nav3 .undog:not([hidden]){position:fixed;left:12px;bottom:calc(78px + var(--safe-b));z-index:45;display:inline-flex;gap:6px;margin:0;padding:4px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--sh1),0 0 0 1px var(--line2)}
-  body.nav3 .undog .ulink{padding:6px 10px!important;font:800 13px var(--sans)!important}
-  body.nav3{padding-bottom:calc(76px + var(--safe-b))!important}
+  html:not(.pvlock) body.nav3[data-tab=prev]{overflow:hidden;height:100dvh}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap{display:flex;flex-direction:column;gap:8px;height:var(--pvh,70vh);padding:8px!important;box-sizing:border-box}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvtabs{flex:none;min-height:0;margin:0!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvtabs button{min-height:34px!important;font-size:13.5px!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .cvbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin:0!important;padding:6px!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #cv{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>#pvShape,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>.pv-meta,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>.pvlinks,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>#pvGcs,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>#pvTexts{display:none!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvpager{flex:none;margin:0!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-actions{flex:none;margin:0!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .botnote{flex:none;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
 }
-@media (max-width:520px){
-  body.nav3 .hbtn.dealsb .dbl{font-size:0}
-  body.nav3 .hbtn.dealsb .dbl::after{content:"Deals";font-size:14px}
-  body.nav3 .hbtn.dealsb{padding:0 12px 0 10px!important}
+.pv-actions{grid-template-columns:1fr 1fr 48px!important}
+@media (min-width:1000px){.pv-actions{grid-template-columns:1fr 1fr!important}.pvopt{display:none!important}}
+.pv-actions .btn{min-height:46px}
+.pvopt{font-size:18px!important;padding:0!important}
+.cpwrap{position:relative;display:grid}
+.cpwrap>.btn i{font-style:normal;font-size:11px;opacity:.6;margin-left:4px}
+.cpmenu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;display:grid;padding:4px;border-radius:14px;background:var(--surface);box-shadow:var(--sh2,0 12px 30px -8px rgba(0,0,0,.45)),0 0 0 1px var(--line2);animation:cpIn .14s ease-out;transform-origin:bottom center}
+.cpmenu button{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 12px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer;text-align:left}
+.cpmenu button:active{background:var(--surface2)}
+.cpmenu b{font:800 14.5px var(--sans)}
+.cpmenu small{font:600 12px var(--sans);color:var(--mut)}
+@keyframes cpIn{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+.pvoptsh{display:grid;gap:14px}
+.pvoptsh #pvTexts{display:block}
+/* ===== phone, compact: smaller cards and controls, more items in sight ===== */
+@media (max-width:999px){
+  body.nav3 .sec-h{padding-bottom:6px!important;margin-bottom:8px!important;min-height:0!important}
+  body.nav3 .sec-h h3{font-size:18px!important}
+  body.nav3 .sec-h span{font-size:12.5px!important}
+  body.nav3 .qsrc,body.nav3 .adders{gap:6px!important;margin-bottom:10px!important}
+  body.nav3 .qsrc button,body.nav3 .adders button{min-height:46px!important;padding:5px 2px!important;gap:2px!important;font-size:11.5px!important;border-radius:11px!important}
+  body.nav3 .qsrc button b,body.nav3 .adders button>span:first-child,body.nav3 .adders button>i:first-child{font-size:16px!important}
+  body.nav3 .addbtn,body.nav3 .updq{min-height:44px!important;font-size:15px!important}
+  body.nav3 .list{gap:6px!important}
+  body.nav3 .item{padding:7px 9px!important;border-radius:14px!important}
+  body.nav3 .item .i1{gap:8px!important;min-height:0!important}
+  body.nav3 .item .thumbbtn,body.nav3 .gi .thumbbtn{width:34px!important;height:34px!important;flex:none}
+  body.nav3 .item .th,body.nav3 .gi .th{width:34px!important;height:34px!important;font-size:19px!important;border-radius:9px!important}
+  body.nav3 .item .name{font-size:14.5px!important}
+  body.nav3 .item .mpline{font-size:11px!important}
+  body.nav3 .item .val{font-size:13.5px!important}
+  body.nav3 .item .ib,body.nav3 .gi .ib{width:30px!important;height:30px!important;font-size:17px!important}
+  body.nav3 .item .i2{margin-top:6px!important;gap:6px!important}
+  body.nav3 .item .box,body.nav3 .gi .box{min-height:38px!important;height:38px!important;border-radius:10px!important}
+  body.nav3 .item .box input,body.nav3 .gi input{height:36px!important;min-height:0!important}
+  body.nav3 .item .box button{min-height:36px!important;height:36px!important}
+  body.nav3 .item .box.step{max-width:132px}
+  body.nav3 .haveitem .addnote,body.nav3 .item .addnote{font-size:12px!important;padding:2px 0 0!important}
+  body.nav3 .gi{padding:6px 10px!important;min-height:0!important}
+  body.nav3 .gi .gi1{gap:8px!important;min-height:0!important}
+  body.nav3 .gi .name{font-size:14.5px!important}
+  body.nav3 .gi .gq{height:34px!important;min-height:0!important;width:64px!important}
+  body.nav3 .grp-h{padding:8px 10px!important}
+  body.nav3 .grp-h .rin{min-height:42px!important}
+  body.nav3 .grp-f{padding:6px 10px 8px!important}
+  body.nav3 .lfilter{min-height:40px!important;margin-bottom:8px!important}
+  body.nav3 .lfilter input{height:38px!important}
+  body.nav3 .card{padding:12px!important}
+  body.nav3 .sum{font-size:15px!important}
+}
+/* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
+body.nav3 header.top{padding-bottom:10px!important}
+body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
+body.nav3 .pchip.all.solo{flex:1 1 auto;width:100%;max-width:none;height:50px!important;padding:0 14px 0 8px!important;gap:10px!important;border-radius:14px!important;border:1px solid var(--line2)!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;transition:border-color .15s,background .15s}
+body.nav3 .pchip.all.solo .pall{display:none}
+body.nav3 .pchip.all.solo .pti{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;background:color-mix(in srgb,var(--tc,#888) 18%,transparent)}
+body.nav3 .pchip.all.solo[data-type=vente]{--tc:var(--t-vente)}
+body.nav3 .pchip.all.solo[data-type=achat]{--tc:var(--t-achat)}
+body.nav3 .pchip.all.solo[data-type=trade]{--tc:var(--t-trade)}
+body.nav3 .pchip.all.solo .ptn{flex:1;display:grid;gap:1px;min-width:0;text-align:left;line-height:1.15}
+body.nav3 .pchip.all.solo .ptn span{font:800 15.5px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nav3 .pchip.all.solo .ptn small{font:600 12px var(--sans);letter-spacing:0;text-transform:none;opacity:1;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nav3 .pchip.all.solo .pcount{flex:none;font:700 11.5px var(--sans);color:var(--mut);background:var(--surface2);padding:3px 8px;border-radius:999px}
+body.nav3 .pchip.all.solo .pcar{flex:none;font-style:normal;font-size:12px;opacity:.6;transition:transform .2s var(--ease)}
+body.nav3 .pchip.all.solo.open{border-color:var(--ink)!important;background:var(--surface)!important;color:var(--ink)!important}
+body.nav3 .pchip.all.solo.open .pcar{transform:rotate(180deg)}
+body.nav3 .pchip.all.solo:active{transform:scale(.99)}
+body.nav3 #postsPop:not([hidden]){animation:ppIn .17s cubic-bezier(.2,.8,.2,1);transform-origin:top center}
+@keyframes ppIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+body.nav3 #postsPop .apost{min-height:48px!important;padding:6px 10px!important;gap:10px!important;border-radius:12px!important}
+body.nav3 #postsPop .apost .api{width:30px!important;height:30px!important;font-size:16px!important;border-radius:9px!important}
+body.nav3 #postsPop .apost b{font-size:14.5px!important}
+body.nav3 #postsPop .apost small{font-size:12px!important}
+body.nav3 #postsPop .apost.on{background:color-mix(in srgb,var(--acc) 12%,var(--surface))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--acc)!important}
+body.nav3 #postsPop .apost.on .api{background:var(--surface)!important}
+body.nav3 #postsPop .apost.on small{color:var(--mut)!important}
+body.nav3 header.top .brand .tools{margin-left:auto}
+body.nav3 #postsPop .apsec{font-size:11px!important;margin:6px 4px 2px!important}
+body.nav3 #postsPop .pphead b{font-size:17px!important}
+@media (max-width:999px){
+  body.nav3 .undog:not([hidden]){position:fixed;left:12px;bottom:calc(70px + var(--safe-b));z-index:45;display:inline-flex;gap:6px;margin:0;padding:4px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--sh1),0 0 0 1px var(--line2)}
+  body.nav3 .undog .ulink{padding:6px 10px!important;font:800 13px var(--sans)!important}
+  body.nav3{padding-bottom:calc(70px + var(--safe-b))!important}
+  body.nav3 header.top{padding-top:calc(var(--safe-t) + 8px)!important}
+  body.nav3 .hbtn{width:40px!important;height:40px!important}
+  body.nav3 .hbtn.dealsb{width:auto!important;height:40px!important;font-size:13.5px!important;padding:0 12px 0 10px!important}
+  body.nav3 .logo{width:32px!important;height:32px!important}
+  body.nav3 #brandT{font-size:19px}
+  /* the post's tabs: a slimmer bar */
+  body.nav3 .tabbar{padding-top:4px!important}
+  body.nav3 .tabbar button{min-height:46px!important;gap:2px!important;font-size:11px!important}
+  body.nav3 .tabbar .tbi{width:22px!important;height:22px!important;padding:2px 0!important}
 }
 @media (max-width:380px){
   body.nav3 .hbtn.dealsb .dbl{display:none}
-  body.nav3 .hbtn.dealsb{width:44px!important;padding:0!important;justify-content:center}
-  body.nav3 .pchip.all.solo .ptn span{font-size:15px}
-  body.nav3 .pchip.all.solo .ptn small em{display:none}
+  body.nav3 .hbtn.dealsb{width:40px!important;padding:0!important;justify-content:center}
+  body.nav3 .pchip.all.solo .pcount{display:none}
 }
 </style>
 </head>
@@ -2103,7 +2181,7 @@ body.nav3 .pchip.all.solo.open{box-shadow:none!important}
     <!-- ===== ORDER ===== -->
     <section class="panel" id="p-order">
       <div class="card fieldset">
-        <div class="ch"><h2>Order calculator</h2></div>
+        <div class="ch"><h2>Order</h2></div>
         <p class="hint" id="orderFor"></p>
         <div class="seg omodes" id="oModeSeg"><button data-om="text" class="on">✍️ Their message</button><button data-om="pick">👆 Tap my items</button></div>
         <div id="oPick" hidden></div>
@@ -2154,10 +2232,10 @@ body.nav3 .pchip.all.solo.open{box-shadow:none!important}
       <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvTot" role="switch"><span>Total</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
       <div class="pvgcs" id="pvGcs" hidden></div>
       <div class="pv-actions">
-        <button class="btn gold" id="dl">Download</button>
-        <button class="btn" id="share">Share</button>
-        <button class="btn" id="copy">Copy</button>
-        <button class="btn botb" id="botCopy" title="Copy the hidden line for the server's bot"><span>For bot</span><small id="botTag">||xmp||</small></button>
+        <button class="btn gold" id="share">Share</button>
+        <div class="cpwrap"><button class="btn" id="copyMenu" aria-haspopup="menu" aria-expanded="false">Copy <i aria-hidden="true">▾</i></button>
+          <div class="cpmenu" id="cpMenu" role="menu" hidden><button type="button" role="menuitem" id="copy"><b>Image</b></button><button type="button" role="menuitem" id="botCopy"><b>For bot</b><small id="botTag">||xmp||</small></button></div></div>
+        <button type="button" class="btn pvopt" id="pvOpt" aria-label="Picture options" title="Layout, texts…">⚙</button>
       </div>
       <p class="botnote" id="botNote">ⓘ Make sure to have set prices / ratios for your items before posting</p>
       <div id="pvDesign" class="pvdesign"></div>
@@ -6139,12 +6217,14 @@ function drawClassic() {
 /* =====================================================================
    6. INTERFACE
    ===================================================================== */
+let SHEET_BACK = null;   // what a sheet borrowed from the page, put back when it closes
 function openSheet(title, body) {
+  if (SHEET_BACK) { const f = SHEET_BACK; SHEET_BACK = null; f(); }
   $("#sheetT").textContent = title;
   const b = $("#sheetB"); b.textContent = ""; b.append(...[].concat(body).filter(Boolean)); b.scrollTop = 0;
   $("#scrim").classList.add("open"); $("#sheet").classList.add("open");
 }
-function closeSheet() { $("#scrim").classList.remove("open"); $("#sheet").classList.remove("open"); }
+function closeSheet() { $("#scrim").classList.remove("open"); $("#sheet").classList.remove("open"); if (SHEET_BACK) { const f = SHEET_BACK; SHEET_BACK = null; setTimeout(f, 260); } }
 $("#scrim").onclick = closeSheet; $("#sheetX").onclick = closeSheet;
 /* swipe the sheet down (from its title bar) to close it */
 (() => {
@@ -6164,6 +6244,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "prev") requestAnimationFrame(pvFit);
   { const db = $("#dealsBtn"); if (db) db.classList.toggle("on", t === "deals"); }
   if (typeof pvFit === "function") { pvFit(); if (t === "prev") requestAnimationFrame(pvCvFit); }
   if (t === "prev") draw();
@@ -6224,7 +6305,8 @@ function renderProfiles() {
     const T = TYPES[st.type] || {};
     f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Your posts", "aria-label": "Your posts (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
       (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })),
-      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("small", null, T.name || "Post", h("em", null, " post")), h("span", null, st.name || "Post")), h("i", { class: "pcar", "aria-hidden": "true" }, "▾")));
+      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("span", null, st.name || "Post"), h("small", null, (T.name || "Post") + " post · " + (n => n ? plural(n, "item") : "empty")((st.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (st.type === "trade" ? (st.have || []).filter(w => w.ref || (w.name || "").trim()).length : 0)))),
+      STATE.list.length > 1 ? h("small", { class: "pcount" }, plural(STATE.list.length, "post")) : null, h("i", { class: "pcar", "aria-hidden": "true" }, "▾")));
     return;
   }
   if (false) f.append(h("button", { class: "pchip all" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
@@ -6332,7 +6414,8 @@ function allPostsSheet() {
     find, list, h("button", { class: "ppnew", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New post"),
     h("p", { class: "pphint" }, "Hold a post for its options · hold and drag to move it"));
   const r = (btn || document.body).getBoundingClientRect(), up = r.top > innerHeight / 2;
-  pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(340, innerWidth - 24) - 12))) + "px";
+  pop.style.width = document.body.classList.contains("nav3") && btn ? Math.round(Math.min(r.width, innerWidth - 24)) + "px" : "";
+  pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - (pop.style.width ? parseFloat(pop.style.width) : Math.min(340, innerWidth - 24)) - 12))) + "px";
   pop.style.top = up ? "auto" : Math.round(r.bottom + 10) + "px"; pop.style.bottom = up ? Math.round(innerHeight - r.top + 10) + "px" : "auto";
   pop.classList.toggle("up", up); pop.hidden = false; if (btn) btn.classList.add("open"); document.body.classList.add("postsopen");
   requestAnimationFrame(() => { const on = pop.querySelector(".apost.on"); if (on) on.scrollIntoView({ block: "nearest" }); });
@@ -7661,7 +7744,18 @@ async function download() {
     toast(fs.length > 1 ? fs.length + " pictures downloaded ✔" : "Image downloaded ✔");
   } catch (e) { if (!e || e.name !== "AbortError") toast("Export failed — reload the page and try again."); }
 }
-$("#dl").onclick = download;
+// Copy ▾: a small menu — the picture, or the hidden line for the bot
+{ const m = $("#cpMenu"), b = $("#copyMenu"), close = () => { m.hidden = true; b.setAttribute("aria-expanded", "false"); };
+  b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute("aria-expanded", m.hidden ? "false" : "true"); };
+  m.addEventListener("click", () => setTimeout(close, 0));
+  document.addEventListener("pointerdown", e => { if (!m.hidden && !e.target.closest(".cpwrap")) close(); }, true); }
+/* phone: the picture fills the screen — its options (layout, texts) in a sheet, put back after */
+$("#pvOpt").onclick = () => {
+  const parts = ["#pvShape", ".pvlinks", "#pvGcs", "#pvTexts"].map(q => $("#preview " + q) || $(q)).filter(Boolean), home = parts.map(e => [e, e.parentNode, e.nextSibling]);
+  const box = h("div", { class: "pvoptsh" }); parts.forEach(e => box.append(e));
+  openSheet("Picture options", box);
+  SHEET_BACK = () => home.slice().reverse().forEach(([e, p, n]) => p.insertBefore(e, n && n.parentNode === p ? n : null));
+};
 /* Picture → the groups' colours under the picture: tap a group, pick its colour */
 let PVGC = "";
 function pvGcs() {
@@ -8565,7 +8659,7 @@ function renderOrder(force) {
   const trade = st.type === "trade";
   const adv = () => { if (typeof advSync === "function") advSync(); };
   if (ORDER.done && ORDER.done.text === ORDER.text) { adv(); return renderDone(); }
-  $("#orderFor").textContent = "Prices from your post “" + (st.name || TYPES[st.type].name) + "” (" + TYPES[st.type].name.toLowerCase() + ")" + (trade ? " — ratios" : "");
+  $("#orderFor").textContent = (trade ? "Ratios" : "Prices") + " from “" + (st.name || TYPES[st.type].name) + "”";
   // paid in an item ("food for lobs"): read from the message; your choices stay while the message is the same
   if (ORDER.payText !== ORDER.text) { ORDER.payText = ORDER.text; ORDER.payAuto = st.type !== "trade" ? orderPay(ORDER.text) : null; if (ORDER.payRef !== undefined && !(ORDER.text || "").trim()) ORDER.payRef = null; ORDER.payMode = null; ORDER.payRound = null; ORDER.payEach = ""; if (ORDER.payAuto) ORDER.payRef = null; }
   ORDER.lines = orderLines(ORDER.text).map((L, i) => Object.assign(L, (ORDER.prev || [])[i] && ORDER.prev[i].raw === L.raw ? { pick: ORDER.prev[i].pick, q: ORDER.prev[i].qEdit ? ORDER.prev[i].q : L.q, qEdit: ORDER.prev[i].qEdit, pp: ORDER.prev[i].pp, _edit: ORDER.prev[i]._edit, extra: ORDER.prev[i].extra, noExtra: ORDER.prev[i].noExtra, mixIn: ORDER.prev[i].mixIn, _mix: ORDER.prev[i]._mix } : {}));
@@ -9274,7 +9368,7 @@ function advBuild(box) {
   const A = advSt(), trade = st.type === "trade";
   box.textContent = "";
   box.append(h("label", { class: "switch sm oadvt" },
-    h("span", null, "Advanced", h("small", null, " · add items by " + (trade ? "quantity or category" : "price, quantity…"))),
+    h("span", null, "Advanced", h("small", null, " · by " + (trade ? "quantity or category" : "price or quantity"))),
     h("input", { type: "checkbox", checked: !!A.on, onchange: e => { A.on = e.target.checked; saveSettings(); advSync(true); } })));
   if (!A.on) return;
   const cats = [...new Set(advPost().map(advCat))];
@@ -10369,7 +10463,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 09:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 10:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10379,11 +10473,18 @@ function tabsApply() {
 tabsApply();
 /* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
+/* phone, Picture: the page is the screen — no scrolling; the picture takes what the buttons leave */
+function pvFit() {
+  const pv = $("#preview"); if (!pv) return;
+  const tb = $("#tabbar"), top = pv.getBoundingClientRect().top + scrollY, tbh = tb ? tb.getBoundingClientRect().height : 0;
+  document.documentElement.style.setProperty("--pvh", Math.max(320, Math.round(innerHeight - top - tbh - 10)) + "px");
+}
+addEventListener("resize", debounce(pvFit, 120));
 function navApply() {
   // the open post on top (left: what you work on), the tools for all posts on the right, the post's tabs at the bottom
-  const B = document.body, pr = $("#profiles"), br = $("header.top .brand"), tools = br && br.querySelector(".tools");
+  const B = document.body, pr = $("#profiles"), top = $("header.top");
   B.classList.remove("nav-dock"); B.classList.add("nav3");
-  if (pr && br && tools && pr.parentNode !== br) br.insertBefore(pr, tools);
+  if (pr && top && pr.parentNode !== top) top.append(pr);   // its own row, under the app's name and tools
   tabsApply();
 }
 navApply();
@@ -12447,7 +12548,7 @@ function renderOngoing() {
   const O = openDeals(), daily = O.filter(d => d.daily), once = O.filter(d => !d.daily);
   out.append(h("div", { class: "card fieldset" },
     h("div", { class: "ch dh" }, h("h2", null, "Ongoing deals"), h("button", { class: "btn sm pri", onclick: () => dealForm() }, "＋ New deal")),
-    h("p", { class: "hint" }, O.length ? plural(once.length, "deal") + " to finish · " + plural(daily.length, "every-day trade") : "Keep several deals going at once: save one from Order or Check a post (⏳ Save for later) or add one here. Confirm it when it's done — your History, Stats and inventory follow.")));
+    h("p", { class: "hint" }, O.length ? plural(once.length, "deal") + " to finish · " + plural(daily.length, "every-day trade") : "Your deals in progress, from all your posts. Confirm one when it’s done: History and inventory follow.")));
   if (DL.undo) out.append(h("div", { class: "card oundo dund" }, h("span", null, DL.undo.what), h("button", { class: "btn sm", onclick: undoDeal }, "Undo")));
   const res = reserved();
   if (daily.length) { out.append(h("h3", { class: "dsec" }, "Every day")); daily.forEach(d => out.append(dealCard(d, res))); }
