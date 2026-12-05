@@ -1363,7 +1363,8 @@ details summary{-webkit-tap-highlight-color:transparent}
 #pvCount::before{content:none!important}
 .pv-meta span+span::before{content:"·";margin-right:8px}
 #preview:not([data-pv=design]) #pvDesign{display:none}
-#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta{display:none}
+#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta,#preview[data-pv=design] .botnote{display:none}
+.botnote{margin:6px 2px 0;text-align:right;font:600 12.5px/1.35 var(--sans);color:var(--mut)}
 #preview[data-pv=design] .pv-wrap{height:var(--pvH,auto);display:flex;flex-direction:column;overflow:hidden;padding:10px}
 #preview[data-pv=design] .pvtabs{flex:none;margin-bottom:10px}
 #preview[data-pv=design] .cvbox{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
@@ -2099,6 +2100,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <button class="btn" id="copy">Copy</button>
         <button class="btn botb" id="botCopy" title="Copy the hidden line for the server's bot"><span>For bot</span><small id="botTag">||xmp||</small></button>
       </div>
+      <p class="botnote">ⓘ Make sure to have set prices / ratios for your items before posting</p>
       <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
         <summary>✎ Texts on the picture <small>title, your name, stamp, notes</small></summary>
@@ -10289,7 +10291,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 07:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 07:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
