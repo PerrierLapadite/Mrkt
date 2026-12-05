@@ -2088,9 +2088,15 @@ body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-dec
 /* phone · Picture fits one screen: the page itself is held still too (iPhone ignores the body's overflow) */
 @media (max-width:999px){html.pvfit,html.pvfit body{overflow:hidden!important;overscroll-behavior:none;height:100%}}
 /* Select items: a button by the list's heading, then a sheet — the items grouped by price with ticks, a search, a bar at the bottom */
-.msbtn{margin-left:auto;align-self:center;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 13px var(--sans);cursor:pointer}
-.msbtn svg{width:16px;height:16px}
-.msbtn:active{transform:scale(.97)}
+.ltools{gap:8px;margin:4px 0 6px!important}
+.ltl{display:flex;align-items:center;gap:8px;min-width:0}
+.ltool{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 13.5px var(--sans);white-space:nowrap;cursor:pointer}
+.ltool svg{width:16px;height:16px}
+.ltool i{font-style:normal;font-size:10px;opacity:.6}
+.ltool.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ltool:active{transform:scale(.97)}
+.ltools .cmode{height:38px;padding:0 11px!important;border-radius:10px!important;border:1.5px solid var(--line2)!important}
+@media (max-width:360px){.ltool{padding:0 10px;font-size:12.5px}}
 .msel{display:grid;gap:10px;min-width:0}
 .mshint{margin:0;font:500 13px/1.35 var(--sans);color:var(--mut)}
 .msbar{display:flex;align-items:center;gap:6px;position:sticky;top:-16px;z-index:2;background:var(--surface);padding:4px 0 6px;margin-top:-4px}
@@ -2275,7 +2281,7 @@ body.nav3:not([data-tab=items]):not([data-tab=prev]):not([data-tab=order]) main.
         <div class="list" id="haveList"></div>
       </div>
       <div class="stack" id="wantBox">
-        <div class="sec-h"><div class="ic" id="wantI"></div><h3 id="wantH">I want</h3><span id="wantN"></span><div class="sum" id="summary"></div><button class="cmode" id="cardMode" type="button" title="Small cards / detailed cards" aria-label="Small cards or detailed cards"></button><button class="msbtn" id="mselBtn" type="button" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14.5 17.5 2 2 4-4.5"/></svg>Select items</button></div>
+        <div class="sec-h"><div class="ic" id="wantI"></div><h3 id="wantH">I want</h3><span id="wantN"></span><div class="sum" id="summary"></div><button class="cmode" id="cardMode" type="button" title="Small cards / detailed cards" aria-label="Small cards or detailed cards"></button></div>
         <div class="lfilter" id="lfilter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg><input class="inp" id="lf" type="search" placeholder="Search in my items" aria-label="Search in my items" autocomplete="off" autocapitalize="off"></div>
         <div class="list" id="wantList"></div>
       </div>
@@ -7983,7 +7989,6 @@ function renderLists() {
   if (typeof renderImpNote === "function") renderImpNote();
   $("#cardMode").hidden = true;
   const trade = st.type === "trade";
-  $("#mselBtn").hidden = st.wants.filter(w => w.ref || (w.name || "").trim()).length < 2;   // Select items: from 2 items
   document.body.dataset.ptype = st.type;
   $("#haveBox").hidden = !trade;
   $("#wantH").textContent = TYPES[st.type].list; $("#wantI").textContent = TYPES[st.type].li;
@@ -7997,14 +8002,14 @@ function renderLists() {
   const rl = $("#ratioList"), rb = $("#ratioBox"); rl.textContent = ""; rb.hidden = !trade || !st.wants.length;
   const spu = spUndoBar(); if (spu) (trade ? rl : wl).append(spu);
   if (trade) {
-    if (st.wants.length > 1) rl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar())));
+    if (st.wants.length > 1) rl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : listTools());
     const GR = ratioGroups(st.wants); GR.forEach(g => rl.append(groupCard(g)));
     $("#ratioN").textContent = GR.length ? plural(GR.length, "group") : "";
     rl.append(h("button", { class: "btn dashed newgrp", onclick: () => newRatioSheet() }, "+ New ratio group"));
     markTargetGroup();
   } else {
     const mode = h("button", { type: "button", class: "cmode", title: "Small cards / detailed cards", onclick: () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); } }, cardsSmall() ? h("span", null, "▤", h("span", { class: "cml" }, " Detailed")) : h("span", null, "☰", h("span", { class: "cml" }, " Small")));
-    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar()), mode));
+    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : listTools(mode));
     else if (st.wants.length) wl.append(h("div", { class: "lbar" }, h("span"), mode));
     st.wants.forEach(it => wl.append(itemCard(it)));
   }
@@ -8262,6 +8267,16 @@ function samePriceBar() {
     ta, prev, msg, apply);
   show();
   return card;
+}
+/** the tools above the list, on one row: Select items (tick several, one price) · By group ▾ (prices / quantities by group, as text) · the cards' size */
+function listTools(mode) {
+  const trade = st.type === "trade", n = st.wants.filter(w => w.ref || (w.name || "").trim()).length;
+  const sel = n > 1 ? h("button", { type: "button", class: "ltool pri", onclick: openMultiSel, innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14.5 17.5 2 2 4-4.5"/></svg>Select items' }) : null;
+  const grp = h("button", { type: "button", class: "ltool", id: "grpBtn", "aria-haspopup": "menu", onclick: () => ddMenu(grp, [
+    { i: "＝", t: trade ? "Ratios by group" : "Prices by group", s: trade ? "all jams 50:89 · bread 5:15" : "everything 4x · all jams 5x", go: () => { spOpen = true; sqOpen = false; renderLists(); setTimeout(() => { const i = $("#spIn"); i && i.focus(); }, 30); } },
+    { i: "＝", t: "Quantities by group", s: "all jams 20 · everything 100", go: () => { sqOpen = true; spOpen = false; renderLists(); setTimeout(() => { const i = $("#sqIn"); i && i.focus(); }, 30); } }]) },
+    "By group", h("i", { "aria-hidden": "true" }, "▾"));
+  return h("div", { class: "lbar ltools" }, h("div", { class: "ltl" }, sel, n > 1 ? grp : null), mode || h("span"));
 }
 /** Quantities by group: the same box as for prices — "all jams 20", "mussel products 50", "everything 100". */
 function sameQtyBar() {
@@ -11494,7 +11509,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 23:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 23:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -15503,7 +15518,6 @@ function mselSet() {
     h("p", { class: "mshint" }, trade ? "Empty = each item keeps its own." : "Leave a box empty to keep what each item has."),
     h("button", { type: "button", class: "btn pri full", onclick: apply }, "Apply to " + plural(n, "item"))));
 }
-$("#mselBtn").onclick = openMultiSel;
 function ddMenu(btn, rows) {
   const was = $("#ddPop"), same = was && was.dataset.for === btn.id; ddClose(); if (same) return;
   const m = h("div", { id: "ddPop", class: "ddpop", role: "menu", "data-for": btn.id });
