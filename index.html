@@ -2038,7 +2038,7 @@ body.pempty #updBtn{display:none!important}
 #ratioPop .rprow.rpnew b{color:var(--acc)}
 #ratioPop .rpt .th{width:22px;height:22px;font-size:14px}
 #ratioPop .dhint{margin:4px 8px;font-size:12px}
-/* trades: no "Filter my items" (few items) */
+/* trades: no "Search in my items" (few items) */
 body[data-ptype=trade] #lfilter{display:none!important}
 @media (max-width:999px){body.nav3 .haveitem .box.step{max-width:118px}body.nav3 .haveitem .box.step input{min-width:0}}
 body[data-ptype=trade] #ratioBox{padding:2px 2px 0;margin:4px 0 14px}   /* no box around: each group is its own card */
@@ -2216,7 +2216,7 @@ body.nav3:not([data-tab=items]):not([data-tab=prev]):not([data-tab=order]) main.
       </div>
       <div class="stack" id="wantBox">
         <div class="sec-h"><div class="ic" id="wantI"></div><h3 id="wantH">I want</h3><span id="wantN"></span><div class="sum" id="summary"></div><button class="cmode" id="cardMode" type="button" title="Small cards / detailed cards" aria-label="Small cards or detailed cards"></button></div>
-        <div class="lfilter" id="lfilter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg><input class="inp" id="lf" type="search" placeholder="Filter my items" autocomplete="off" autocapitalize="off"></div>
+        <div class="lfilter" id="lfilter" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 5h18M6 12h12M10 19h4"/></svg><input class="inp" id="lf" type="search" placeholder="Search in my items" aria-label="Search in my items" autocomplete="off" autocapitalize="off"></div>
         <div class="list" id="wantList"></div>
       </div>
       <div class="stack" id="ratioBox" hidden>
@@ -11080,7 +11080,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 19:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 19:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
