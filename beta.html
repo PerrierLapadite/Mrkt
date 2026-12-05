@@ -818,6 +818,13 @@ body[data-tab=prev] #editor{display:none}
 .payh{display:flex;align-items:center;gap:10px}.payh>div{flex:1;min-width:0;display:grid;line-height:1.25}.payh small{color:var(--mut)}
 .payv{display:grid;gap:2px;font-size:14px;color:var(--mut)}
 .payv b{font:800 20px/1.2 var(--sans);color:var(--ink)}
+.payin{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.payin .payl{font:700 12.5px var(--sans);color:var(--mut);margin-right:2px}
+.payin .mchip{display:inline-flex;align-items:center;gap:5px}
+.payin .mchip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}
+.payin .mchip.add{border-style:dashed;color:var(--mut)}
+.payin .payq{flex:1 1 160px;min-height:34px;padding:6px 10px}
+.payalt{justify-self:start;border:0;background:none;padding:0;color:var(--acc);font:700 13px var(--sans);text-decoration:underline;cursor:pointer}
 .hsw{margin-bottom:2px}
 .gi1 .gq{width:58px;height:34px;padding:0 6px;text-align:center;font-size:14px}
 .ti.multi{display:inline-flex;align-items:center}
@@ -1356,7 +1363,8 @@ details summary{-webkit-tap-highlight-color:transparent}
 #pvCount::before{content:none!important}
 .pv-meta span+span::before{content:"·";margin-right:8px}
 #preview:not([data-pv=design]) #pvDesign{display:none}
-#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta{display:none}
+#preview[data-pv=design] .pv-actions,#preview[data-pv=design] .pv-meta,#preview[data-pv=design] .botnote{display:none}
+.botnote{margin:6px 2px 0;text-align:right;font:600 12.5px/1.35 var(--sans);color:var(--mut)}
 #preview[data-pv=design] .pv-wrap{height:var(--pvH,auto);display:flex;flex-direction:column;overflow:hidden;padding:10px}
 #preview[data-pv=design] .pvtabs{flex:none;margin-bottom:10px}
 #preview[data-pv=design] .cvbox{flex:1 1 auto;min-height:120px;display:flex;align-items:center;justify-content:center;padding:10px;overflow:hidden}
@@ -1898,6 +1906,63 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dtot.t-receipt b{background:#fffdf6;border-radius:0;clip-path:polygon(0 3px,5% 0,10% 3px,15% 0,20% 3px,25% 0,30% 3px,35% 0,40% 3px,45% 0,50% 3px,55% 0,60% 3px,65% 0,70% 3px,75% 0,80% 3px,85% 0,90% 3px,95% 0,100% 3px,100% calc(100% - 3px),95% 100%,90% calc(100% - 3px),85% 100%,80% calc(100% - 3px),75% 100%,70% calc(100% - 3px),65% 100%,60% calc(100% - 3px),55% 100%,50% calc(100% - 3px),45% 100%,40% calc(100% - 3px),35% 100%,30% calc(100% - 3px),25% 100%,20% calc(100% - 3px),15% 100%,10% calc(100% - 3px),5% 100%,0 calc(100% - 3px))}
 .dtot.t-ticket b{background:var(--a);-webkit-mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;box-shadow:none}
 .dtot.t-bar b{width:100%;border-radius:0;background:var(--k);box-shadow:inset 0 3px 0 var(--a)}
+.qsrc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.qsrc button{display:grid;justify-items:center;gap:3px;min-height:58px;padding:7px 2px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);font:700 12px/1.1 var(--sans);cursor:pointer}
+.qsrc button b{font-size:19px;line-height:1}
+.qsrc button:active{transform:scale(.97)}
+body.dropopen .qsrc,body[data-ptype=trade] .qsrc{display:none}
+@media (min-width:1000px){.qsrc{grid-template-columns:repeat(3,minmax(0,1fr))}.qsrc [data-q=cat]{display:none}}
+@media (max-width:370px){.qsrc,.adders{gap:5px!important}.qsrc button,.adders button{font-size:10.5px!important;letter-spacing:-.02em;padding-left:0!important;padding-right:0!important}}
+body.nav3 .btxt{flex:0 0 auto;width:auto}
+body.nav3 .tools{margin-left:0}
+.nextpic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:4px 0 10px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:800 15px var(--sans);cursor:pointer}
+.nextpic span{font-size:18px}
+@media (min-width:1000px){.nextpic{display:none}}
+.botnote.warn{color:#c2552f;text-align:center}
+.botnote.warn button{border:0;background:none;padding:0;color:inherit;font:800 12.5px var(--sans);text-decoration:underline;cursor:pointer}
+[data-uid].flash{animation:flashc 1.3s ease}
+@keyframes flashc{0%,60%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:none}}
+.nptypes{display:grid;gap:8px}
+.npt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.npt .npi{font-size:24px;line-height:1}
+.npt span:nth-child(2){flex:1;display:grid;gap:2px}
+.npt b{font:800 15.5px var(--sans)}
+.npt small{font:500 12.5px/1.3 var(--sans);color:var(--mut)}
+.npt i{font-style:normal;font-weight:900;color:var(--acc);width:16px}
+.npt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surface))}
+/* ===== layout 3: the open post on top (a tap: all your posts), Ongoing deals · calc · menu on the right, the post's tabs at the bottom ===== */
+body.nav3 header.top .brand{gap:10px}
+body.nav3 #profiles{flex:1 1 auto;min-width:0;margin:0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important;display:flex}
+body.nav3 .pchip.all.solo{flex:1 1 auto;width:100%;max-width:420px;height:48px!important;padding:0 12px!important;gap:9px!important;border-radius:14px!important}
+body.nav3 .pchip.all.solo .pall{display:none}
+body.nav3 .pchip.all.solo .ptn{flex:1}
+body.nav3 .pchip.all.solo .ptn small em{font-style:normal}
+body.nav3 .pchip.all.solo .ptn small{font:800 10.5px var(--sans);letter-spacing:.06em;text-transform:uppercase;opacity:.65}
+body.nav3 .pchip.all.solo .ptn span{font:800 16px var(--sans)}
+body.nav3 .pchip.all.solo .pcar{font-size:13px;opacity:.7}
+body.nav3 .pchip.all.solo[data-type=vente]{box-shadow:inset 4px 0 0 #e0803a,var(--sh1)!important}
+body.nav3 .pchip.all.solo[data-type=achat]{box-shadow:inset 4px 0 0 #3a8fe0,var(--sh1)!important}
+body.nav3 .pchip.all.solo[data-type=trade]{box-shadow:inset 4px 0 0 #3aa86b,var(--sh1)!important}
+body.nav3 .pchip.all.solo.open{box-shadow:none!important}
+@media (max-width:999px){
+  body.nav3 .logo,body.nav3 #brandT{display:none!important}
+  body.nav3 .btxt{flex:none;min-width:0}
+  body.nav3 header.top{padding-bottom:12px!important}
+  body.nav3 .undog:not([hidden]){position:fixed;left:12px;bottom:calc(78px + var(--safe-b));z-index:45;display:inline-flex;gap:6px;margin:0;padding:4px 6px;border-radius:999px;background:var(--surface);box-shadow:var(--sh1),0 0 0 1px var(--line2)}
+  body.nav3 .undog .ulink{padding:6px 10px!important;font:800 13px var(--sans)!important}
+  body.nav3{padding-bottom:calc(76px + var(--safe-b))!important}
+}
+@media (max-width:520px){
+  body.nav3 .hbtn.dealsb .dbl{font-size:0}
+  body.nav3 .hbtn.dealsb .dbl::after{content:"Deals";font-size:14px}
+  body.nav3 .hbtn.dealsb{padding:0 12px 0 10px!important}
+}
+@media (max-width:380px){
+  body.nav3 .hbtn.dealsb .dbl{display:none}
+  body.nav3 .hbtn.dealsb{width:44px!important;padding:0!important;justify-content:center}
+  body.nav3 .pchip.all.solo .ptn span{font-size:15px}
+  body.nav3 .pchip.all.solo .ptn small em{display:none}
+}
 </style>
 </head>
 <body data-tab="items">
@@ -1912,22 +1977,23 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 <main class="app">
   <nav class="tabbar" id="tabbar" aria-label="Sections">
     <button data-t="items"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5h17l-1.7 9.1a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="m8 9.5 3-5.5M16 9.5 13 4"/><path d="M9.5 13.5v3M14.5 13.5v3"/></svg><span class="tbl">Items</span></button>
+    <button data-t="prev"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m20.5 15.5-4.6-4.6L6 20"/></svg><span class="tbl">Picture</span></button>
     <button data-t="order"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9.2 8.5h5.6M9.2 12h5.6M9.2 15.5h3"/></svg><span class="tbl">Order</span></button>
-    <button data-t="prev"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m20.5 15.5-4.6-4.6L6 20"/></svg><span class="tbl">Preview</span></button>
   </nav>
   <div id="editor">
     <!-- ===== ITEMS ===== -->
     <section class="panel" id="p-items">
       <div class="sbar" id="sbar">
         <div class="sbrow">
-        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items to my post</button>
+        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items</button>
         <div class="sbox" id="sbox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input class="inp" id="q" type="search" placeholder="Search a product to add" autocomplete="off" autocapitalize="off" enterkeyhint="done">
           <button class="clr" id="qclr" aria-label="Clear">✕</button>
         </div>
-        <button class="updq" id="updBtn" type="button" aria-label="Update the quantities of your items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Update items</span></button>
+        <button class="updq" id="updBtn" type="button" aria-label="Update the quantities of your items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Quantities</span></button>
         </div>
+        <div class="qsrc" id="qsrc" aria-label="Add items from"><button type="button" data-q="cat"><b>🔍</b>Search</button><button type="button" data-q="pic"><b>📷</b>Screenshot</button><button type="button" data-q="text"><b>📝</b>Paste list</button><button type="button" data-q="inv"><b>📦</b>Inventory</button></div>
         <div class="target" id="target"><span class="lbl">Add to</span><div class="tchips" id="tchips"></div></div>
         <div class="sdrop card compact" id="sdrop" hidden>
           <div class="sdhead"><b>Add items</b><span class="sdh-r"><button class="sdbtn ok" id="sdone2" type="button">Done</button></span></div>
@@ -2093,6 +2159,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <button class="btn" id="copy">Copy</button>
         <button class="btn botb" id="botCopy" title="Copy the hidden line for the server's bot"><span>For bot</span><small id="botTag">||xmp||</small></button>
       </div>
+      <p class="botnote" id="botNote">ⓘ Make sure to have set prices / ratios for your items before posting</p>
       <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
         <summary>✎ Texts on the picture <small>title, your name, stamp, notes</small></summary>
@@ -6131,11 +6198,12 @@ function fitBrand() {
 fitBrand(); addEventListener("resize", debounce(fitBrand, 100)); if (document.fonts) { document.fonts.ready.then(fitBrand); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitBrand); }
 $("#helpBtn").onclick = () => openSheet("How it works", h("div", { class: "help" },
   h("ol", null,
-    h("li", null, h("b", null, "Pick a post"), " at the top, or ＋ to make one (trade, selling or buying)."),
-    h("li", null, h("b", null, "Add items to my post"), ": type a few letters, tap the item."),
+    h("li", null, h("b", null, "Your post"), " is at the top: tap it to switch, or ＋ New post (sell, buy or trade)."),
+    h("li", null, h("b", null, "Items"), ": add them by search, screenshot, pasted list or your inventory."),
     h("li", null, h("b", null, "Set prices"), " (coins or ×MP) or, for a trade, ratios like 50 : 89."),
-    h("li", null, h("b", null, "Preview"), ": download, share or copy the picture for Discord."),
-    h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready.")),
+    h("li", null, h("b", null, "Picture"), ": copy, share or download it for Discord."),
+    h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready."),
+    h("li", null, h("b", null, "Ongoing deals"), " (top right): your deals in progress, from all your posts.")),
   h("a", { class: "btn full guide", href: "guide.html", target: "_blank", rel: "noopener" }, "📖 The full guide, with pictures"),
   h("p", { class: "hint" }, "Everything is saved on this device only. ☰ → Backup moves it to another one.")));
 
@@ -6150,13 +6218,13 @@ function convEls(v) { const out = []; convs().forEach((k, i) => out.push(h("smal
 function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
   // more than 4 profiles: the bar is one button only — the open profile's name, and the menu of all of them
-  const many = STATE.list.length > 4;
+  const many = true;   // one button, whatever the number of posts: the open post (its type, its name) — a tap opens them all
   f.classList.toggle("many", many);
   if (many) {
     const T = TYPES[st.type] || {};
-    f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Profiles", "aria-label": "Profiles (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
+    f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Your posts", "aria-label": "Your posts (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
       (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })),
-      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("small", null, "Selected profile"), h("span", null, st.name || "Post")), h("i", { class: "pcar", "aria-hidden": "true" }, "▾"), h("b", null, STATE.list.length)));
+      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("small", null, T.name || "Post", h("em", null, " post")), h("span", null, st.name || "Post")), h("i", { class: "pcar", "aria-hidden": "true" }, "▾")));
     return;
   }
   if (false) f.append(h("button", { class: "pchip all" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
@@ -6243,7 +6311,7 @@ function allPostsSheet() {
   };
   const paint = () => {
     list.textContent = ""; const qq = norm(q0);
-    head.textContent = ""; head.append("Profiles", h("em", null, STATE.list.length));
+    head.textContent = ""; head.append("Your posts", h("em", null, STATE.list.length));
     const L = postsByType().filter(p => !qq || norm(p.name || "").includes(qq) || norm((TYPES[p.type] || {}).name || "").includes(qq));
     let sec = null;
     L.forEach(p => {
@@ -6255,14 +6323,14 @@ function allPostsSheet() {
       holdRow(row, p); list.append(row);
       if (act === p.id) list.append(actsFor(p));
     });
-    if (!L.length) list.append(h("p", { class: "dhint" }, "No profile by that name."));
+    if (!L.length) list.append(h("p", { class: "dhint" }, "No post by that name."));
   };
   paint();
-  const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a profile…", autocapitalize: "off", oninput: e => { q0 = e.target.value; act = null; paint(); } }) : null;
+  const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a post…", autocapitalize: "off", oninput: e => { q0 = e.target.value; act = null; paint(); } }) : null;
   pop.textContent = "";
   put(pop, h("div", { class: "pphead" }, head, h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closePosts }, "×")),
-    find, list, h("button", { class: "ppnew", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New profile"),
-    h("p", { class: "pphint" }, "Hold a profile for its options · hold and drag to move it"));
+    find, list, h("button", { class: "ppnew", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New post"),
+    h("p", { class: "pphint" }, "Hold a post for its options · hold and drag to move it"));
   const r = (btn || document.body).getBoundingClientRect(), up = r.top > innerHeight / 2;
   pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(340, innerWidth - 24) - 12))) + "px";
   pop.style.top = up ? "auto" : Math.round(r.bottom + 10) + "px"; pop.style.bottom = up ? Math.round(innerHeight - r.top + 10) + "px" : "auto";
@@ -6292,12 +6360,15 @@ function newProfileSheet() {
   let type = st && TYPES[st.type] ? st.type : "vente", typed = false;
   const inp = h("input", { class: "inp npname", value: freeName(TYPES[type].name), maxLength: 40, autocapitalize: "sentences", enterkeyhint: "done", "aria-label": "Name of the post",
     oninput: () => { typed = true; }, onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); make(); } } });
-  const seg = h("div", { class: "seg nptype" });
-  const paint = () => { seg.textContent = ""; Object.keys(TYPES).forEach(t => seg.append(h("button", { type: "button", class: type === t ? "on" : "", onclick: () => { type = t; if (!typed || !inp.value.trim()) { inp.value = freeName(TYPES[t].name); typed = false; } paint(); } }, TYPES[t].icon + " " + TYPES[t].name))); };
+  // what you want to post: three cards, each said in a line
+  const seg = h("div", { class: "nptypes", role: "radiogroup", "aria-label": "Type of post" });
+  const TSAY = { vente: ["Sell items", "Your items with a price, for coins"], achat: ["Buy items", "What you need, and what you pay"], trade: ["Trade", "What you have for what you want, with ratios"] };
+  const paint = () => { seg.textContent = ""; ["vente", "achat", "trade"].filter(t => TYPES[t]).forEach(t => seg.append(h("button", { type: "button", role: "radio", "aria-checked": type === t ? "true" : "false", class: "npt" + (type === t ? " on" : ""), "data-type": t, onclick: () => { type = t; if (!typed || !inp.value.trim()) { inp.value = freeName(TYPES[t].name); typed = false; } paint(); } },
+    h("span", { class: "npi", "aria-hidden": "true" }, TYPES[t].icon), h("span", null, h("b", null, TSAY[t][0]), h("small", null, TSAY[t][1])), h("i", { "aria-hidden": "true" }, type === t ? "✓" : "")))); };
   const make = () => { const p = mkProfile(type, inp.value.trim() || freeName(TYPES[type].name)); STATE.list.push(p); closeSheet(); selectProfile(p.id); goPostView(); toast("“" + p.name + "” created"); };
   paint();
   openSheet("New post", h("div", { class: "npost" },
-    h("label", { class: "lbl" }, "Type"), seg,
+    h("label", { class: "lbl" }, "What do you want to post?"), seg,
     h("label", { class: "lbl" }, "Name"), inp, h("small", { class: "hint" }, "Only for you, to find it among your posts — e.g. Shop open, Jams for BEM, Event."),
     h("button", { class: "btn pri full", onclick: make }, "Create the post"),
     h("div", { class: "npor" }, h("span", null, "or")),
@@ -6676,6 +6747,9 @@ function openDrop() { if (!$("#sdrop").hidden) return; document.body.classList.a
 function closeDrop() { $("#sdrop").hidden = true; document.body.classList.remove("dropopen"); $("#q").blur(); }
 // on a phone the bar is a button: it opens the panel without the keyboard — tap the search field inside to type
 $("#addBtn").onclick = () => openDrop();
+// Search · Screenshot · Paste list · Barn: straight to that way of adding (under the bar that stays on top: they scroll away with the page)
+{ const q = $("#qsrc"), sb = $("#sbar"); if (q && sb) sb.after(q); }
+$$("#qsrc [data-q]").forEach(b => b.onclick = () => { const v = b.dataset.q; openDrop(); if (SRC.v !== v) setSrc(v); if (v === "cat") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 60); });
 $("#q").addEventListener("focus", openDrop);
 $("#sdone").onclick = closeDrop;
 $("#cardMode").onclick = () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); };
@@ -6847,6 +6921,7 @@ function renderLists() {
         h("button", { class: "btn", onclick: () => tab("imp") }, "📥 Import a post")),
       h("small", null, "Import: a screenshot of a post (yours or another seller's) or its text — the items, quantities and prices come in at once.")));
   }
+  if (st.wants.some(w => w.ref || (w.name || "").trim())) wl.append(h("button", { type: "button", class: "nextpic", onclick: () => tab("prev") }, "See the picture", h("span", { "aria-hidden": "true" }, "→")));
   if (st.wants.length > 1) wl.append(clearAllBtn());
   $("#lfilter").hidden = st.wants.length + st.have.length < 7;
   if ($("#lfilter").hidden) $("#lf").value = ""; else applyListFilter();
@@ -6854,7 +6929,7 @@ function renderLists() {
 }
 /** Trade: the four ways to add, in the section they add to ("I have" or "I want" — in the ratio chosen in "Add to"). */
 function addersRow(to) {
-  return h("div", { class: "adders" }, [["cat", "🔍", "Items"], ["pic", "📷", "Picture"], ["text", "📝", "Text"], ["inv", "📦", "Inventory"]].map(([v, e, n]) =>
+  return h("div", { class: "adders" }, [["cat", "🔍", "Search"], ["pic", "📷", "Screenshot"], ["text", "📝", "Paste list"], ["inv", "📦", "Inventory"]].map(([v, e, n]) =>
     h("button", { type: "button", class: "adder", "aria-label": "Add to " + (to === "have" ? "I have" : "I want") + ": " + n, onclick: () => addTo(to, v) }, h("span", { class: "ae", "aria-hidden": "true" }, e), h("span", null, n))));
 }
 function addTo(to, v) {
@@ -7535,7 +7610,7 @@ function renderCustom() {
     seg("Text size", "size", [[.85, "Small"], [1, "Normal"], [1.15, "Big"], [1.3, "Huge"]]),
     trade ? null : seg("Quantity", "qty", [[1, "Shown"], [0, "Hidden"]]),
     trade ? null : seg("“1,500 ea” under ×MP prices", "ea", [[1, "Shown"], [0, "Hidden"]]),
-    h("p", { class: "hint" }, "Changes show right away in Preview. “Auto” columns keep the picture about twice as tall as wide, the size Discord shows best.")].filter(Boolean));
+    h("p", { class: "hint" }, "Changes show right away in Picture. “Auto” columns keep the picture about twice as tall as wide, the size Discord shows best.")].filter(Boolean));
 }
 function renderStyle() {
   // the same text can be in two places (Style and under the picture): both follow
@@ -7648,7 +7723,16 @@ $("#copy").onclick = async () => {
   catch (e) { toast("Copy isn’t supported here: use Download."); }
 };
 /* "For bot": the hidden line the server's bot wants, to paste in the same message as the picture */
-function botBtnPaint() { const t = $("#botTag"); if (t) t.textContent = botTag(); }
+function botBtnPaint() {
+  const t = $("#botTag"); if (t) t.textContent = botTag();
+  // under the buttons: the items still without a price (ratio) — one tap to fix them; else the reminder
+  const nb = $("#botNote"); if (!nb || !st) return;
+  const trade = st.type === "trade", miss = st.wants.filter(w => (w.ref || (w.name || "").trim()) && !w.oos && (trade ? !hasRatio(w) : !(num(w.p) > 0)));
+  nb.textContent = ""; nb.classList.toggle("warn", miss.length > 0);
+  if (!miss.length) { nb.append("ⓘ Make sure to have set prices / ratios for your items before posting"); return; }
+  nb.append("⚠ " + (miss.length === 1 ? pName(miss[0]) + " has" : plural(miss.length, "item") + " have") + " no " + (trade ? "ratio" : "price") + " yet · ",
+    h("button", { type: "button", onclick: () => { tab("items"); setTimeout(() => { const c = document.querySelector('[data-uid="' + miss[0].uid + '"]'); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1400); const i = c.querySelector("input"); if (i) setTimeout(() => i.focus({ preventScroll: true }), 400); } }, 120); } }, "Fix it"));
+}
 $("#botCopy").onclick = async () => {
   const tag = botTag();
   try { await navigator.clipboard.writeText(tag); toast(tag + " copied — paste it with the picture ✔"); } catch (e) { toast("Couldn’t copy the text"); }
@@ -8702,42 +8786,50 @@ function renderOrder(force) {
   // keep typing in the deal-price box after the refresh
   if (ORDER.editFocus != null) { const e = out.querySelector(`[data-edit="${ORDER.editFocus}"]`); ORDER.editFocus = null; if (e) { e.focus(); const n = e.value.length; try { e.setSelectionRange(n, n); } catch (er) {} } }
 }
-/* ---------- paid in an item instead of coins ("some food for lobs"): this order only, the post doesn't change ----------
-   value of one = its max price × the ×MP of the order (same ×MP on both sides) — or 1×MP, or what you type; rings / blankets at their fixed rate */
+/* ---------- the total in another item ("can I pay in necklaces?"): this order only, the post doesn't change ----------
+   1 item = its max price in the game (rings / blankets: their fixed rate). The post's picture keeps coins, rings and blankets. */
+const payEach = ref => ref === "diamond-ring" ? RING_RATE : ref === "blanket" ? BLANKET_RATE : maxPrice(ref);
+const payAmt = (ref, n, f) => ref === "diamond-ring" ? curTxt("ring", n) : ref === "blanket" ? curTxt("blanket", n) : (f || fmtR)(n) + " " + ((CAT.byId[ref] || {}).en || "");
 function payInfo(rows, total) {
   const ref = ORDER.payRef === "coin" ? null : ORDER.payRef || (ORDER.payAuto && ORDER.payAuto.ref);
   if (!ref || !CAT.byId[ref]) return null;
-  const P = CAT.byId[ref], fixed = ref === "diamond-ring" ? RING_RATE : ref === "blanket" ? BLANKET_RATE : 0, mp = fixed ? 0 : maxPrice(ref);
-  // the order's ×MP: Σ value ÷ Σ (quantity × max price), when every line is priced in ×MP
-  const xl = rows.filter(L => L.r.w && L.r.qq > 0), allX = xl.length && xl.every(L => L.r.w.pu === "xmp");
-  const mpSum = allX ? xl.reduce((a, L) => a + L.r.qq * maxPrice(L.r.w.ref), 0) : 0, kOrder = allX && mpSum > 0 ? Math.round(xl.reduce((a, L) => a + L.r.base, 0) / mpSum * 100) / 100 : 0;
-  const mode = ORDER.payMode || (fixed ? "fixed" : kOrder ? "order" : "mp1");
-  const k = mode === "order" ? kOrder : mode === "mp1" ? 1 : 0;
-  const each = fixed ? fixed : mode === "custom" ? num(ORDER.payEach) : k * mp;
-  if (!(each > 0)) return { P, ref, fixed, mp, kOrder, mode, each: 0, wait: !fixed && !(mp > 0) };
+  const P = CAT.byId[ref], fixed = ref === "diamond-ring" || ref === "blanket", each = payEach(ref);
+  if (!(each > 0)) return { P, ref, fixed, each: 0, wait: true };
   const exact = total / each, lo = Math.floor(exact + 1e-9), hi = Math.ceil(exact - 1e-9);
   const n = ORDER.payRound === "up" ? hi : ORDER.payRound === "down" ? lo : Math.round(exact);
-  return { P, ref, fixed, mp, kOrder, mode, k, each, exact, lo, hi, n, diff: n * each - total };
+  return { P, ref, fixed, each, exact, lo, hi, n, diff: n * each - total };
+}
+/** "Total in: 🪙 Coins · 💍 Rings · 🛏️ Blankets · [your last items] · ＋ Other item" — one tap. cur: the item's id, "" = coins. */
+function payPicker(cur, pick) {
+  const rec = (SETTINGS.payRecent || []).filter(r => CAT.byId[r] && r !== "diamond-ring" && r !== "blanket");
+  const ids = ["", "diamond-ring", "blanket", ...rec]; if (cur && !ids.includes(cur)) ids.push(cur);
+  const choose = ref => { if (ref && ref !== "diamond-ring" && ref !== "blanket") { SETTINGS.payRecent = [ref, ...rec.filter(r => r !== ref)].slice(0, 4); saveSettings(); } pick(ref); };
+  const row = h("div", { class: "payin" }, h("span", { class: "payl" }, "Total in"));
+  ids.forEach(id => { const P = id && CAT.byId[id];
+    row.append(h("button", { type: "button", class: "mchip" + (id === cur ? " on" : ""), "aria-pressed": id === cur ? "true" : "false", onclick: () => choose(id) },
+      P ? thumb(prodState(id), P.e, "mini") : h("span", { "aria-hidden": "true" }, "🪙"), !P ? "Coins" : id === "diamond-ring" ? "Rings" : id === "blanket" ? "Blankets" : P.en)); });
+  const other = h("button", { type: "button", class: "mchip add", onclick: () => {
+    const inp = h("input", { class: "inp payq", placeholder: "Item — e.g. necklace", autocapitalize: "off", enterkeyhint: "done", onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } },
+      onchange: () => { const v = inp.value.trim(); if (!v) return; const R = matchProduct(v); if (R && R.p && !R.p.mix && !R.p.custom) choose(R.p.id); else toast("“" + v + "”: item not found"); } });
+    other.replaceWith(inp); inp.focus(); } }, "＋ Other item");
+  row.append(other);
+  return row;
 }
 function payBox(rows, total) {
   const I = payInfo(rows, total); ORDER.pay = I && I.each > 0 ? I : null;
-  const pick = h("input", { class: "inp", placeholder: "Item they pay with (e.g. lobster)", value: "", onchange: e => { const R = matchProduct(e.target.value.trim()); if (R && R.p && R.sure) { ORDER.payRef = R.p.id; ORDER.payMode = null; ORDER.payRound = null; renderOrder(); } else if (e.target.value.trim()) toast("Item not found"); } });
-  if (!I) return h("details", { class: "paybox" }, h("summary", null, "💱 Paid in an item instead of coins?"), pick);
-  const box = h("div", { class: "paybox on" });
-  box.append(h("div", { class: "payh" }, thumb(prodState(I.ref), I.P.e, "mini"), h("div", null, h("b", null, "Paid in " + I.P.en), ORDER.payAuto && ORDER.payAuto.ref === I.ref && !ORDER.payRef ? h("small", null, "from their message (“" + ORDER.payAuto.said + "”)") : null),
-    h("button", { class: "ib", "aria-label": "Back to coins", title: "Back to coins", onclick: () => { ORDER.payRef = "coin"; renderOrder(); } }, "×")));
+  const box = h("div", { class: "paybox" + (I ? " on" : "") });
+  box.append(payPicker(I ? I.ref : "", ref => { ORDER.payRef = ref || "coin"; ORDER.payRound = null; renderOrder(); }));
+  if (!I) return box;
+  if (ORDER.payAuto && ORDER.payAuto.ref === I.ref && !ORDER.payRef) box.append(h("small", { class: "hint" }, "From their message: “" + ORDER.payAuto.said + "”"));
   if (I.wait) { box.append(h("p", { class: "hint" }, "⏳ " + I.P.en + ": max price loading…")); return box; }
-  if (!I.fixed) {
-    const seg = h("div", { class: "seg" }, [["mp1", "1×MP · " + fmt(I.mp)], ...(I.kOrder ? [["order", fmtRt(I.kOrder) + "×MP · " + fmt(I.kOrder * I.mp)]] : []), ["custom", "Custom"]].map(([m, t]) => h("button", { class: I.mode === m ? "on" : "", onclick: () => { ORDER.payMode = m; if (m === "custom" && !num(ORDER.payEach)) ORDER.payEach = String(Math.round(I.each)); renderOrder(); } }, t)));
-    box.append(h("label", { class: "lbl" }, "1 " + I.P.en + " ="), seg);
-    if (I.mode === "custom") box.append(h("input", { class: "inp", inputMode: "decimal", value: ORDER.payEach || "", placeholder: "coins for 1", "data-edit": "payEach", oninput: e => { ORDER.payEach = e.target.value; renderOrderSoon(); } }));
-    if (I.kOrder && I.mode === "order") box.append(h("p", { class: "hint" }, "Your items are at " + fmtRt(I.kOrder) + "×MP in this order, so " + I.P.en + " counts at " + fmtRt(I.kOrder) + "×MP too: max price for max price."));
-  } else box.append(h("p", { class: "hint" }, "1 " + I.P.en + " = " + fmtR(I.each) + " coins (fixed rate)."));
-  if (I.each > 0) {
-    box.append(h("div", { class: "payv" }, h("b", null, fmt(I.n) + " " + I.P.en), h("span", null, qcExact(total) + " ÷ " + qcExact(I.each) + " = " + fmtRt(I.exact))));
-    if (I.lo !== I.hi) box.append(h("div", { class: "seg" }, [["down", fmt(I.lo) + " (" + (I.lo * I.each - total >= 0 ? "+" : "−") + qcExact(Math.abs(I.lo * I.each - total)) + ")"], ["up", fmt(I.hi) + " (+" + qcExact(I.hi * I.each - total) + ")"]].map(([r, t]) => h("button", { class: (ORDER.payRound || (I.n === I.hi ? "up" : "down")) === r ? "on" : "", onclick: () => { ORDER.payRound = r; renderOrder(); } }, t))),
-      h("p", { class: "hint" }, "In coins, the difference: what rounding to a whole " + I.P.en + " gives or takes."));
-  }
+  // the result, and the coins rounding to a whole item gives or takes — a tap on the other number to round the other way
+  // "469 Necklace / 727 each (max price) · 353 coins more than the total / Make it 468 (374 coins less)" — whole coins
+  const alt = I.lo !== I.hi ? (I.n === I.hi ? I.lo : I.hi) : null, c = v => fmt(Math.round(Math.abs(v)));
+  const gap = v => Math.round(Math.abs(v)) < 1 ? "exact" : c(v) + " coins " + (v > 0 ? "more" : "less") + " than the total";
+  box.append(h("div", { class: "payv" },
+    h("b", null, payAmt(I.ref, I.n, fmt)),
+    h("span", null, (I.each >= 100 ? fmt(Math.round(I.each)) : qcExact(I.each)) + " each" + (I.fixed ? " (fixed rate)" : " (max price)") + " · " + gap(I.diff)),
+    alt != null && alt > 0 ? h("button", { type: "button", class: "payalt", onclick: () => { ORDER.payRound = alt === I.hi ? "up" : "down"; renderOrder(); } }, "Make it " + fmt(alt) + " (" + c(alt * I.each - total) + " coins " + (alt * I.each - total > 0 ? "more" : "less") + ")") : null));
   return box;
 }
 /* ---------- optional: update the post after the deal (exact quantities) ---------- */
@@ -8928,7 +9020,7 @@ function replyText() {
     foot = "**You get: " + [...by.values()].map(o => { const n = giveAmt(o.g, o.n), mg = mixOf(o.g), s = splitTxt(o.g, o.n) || (mg ? mixTxt(mg, n) : ""); return (packOf(o.g) ? fmt(n) : fmtR(n)) + " " + giveName(o.g) + (s ? " (" + s + ")" : ""); }).join(" + ") + "**";
   } else {
     foot += (ORDER.useD ? `Subtotal: ${fmt(ORDER.sub)} · −${fmtR(ORDER.d)}%${ORDER.dt && ORDER.dt.u ? " (" + discText(ORDER.dt) + ")" : ""}${ORDER.dx ? " · not on " + exNames() : ""}\n` : "") + (ORDER.bonus > 0 ? `Subtotal: ${fmt(Math.round(ORDER.sub - ORDER.bonus))}\nBulk bonus${(ORDER.reached || []).length ? " " + ORDER.reached.map(t => "+" + fmtR(t.pct) + "% (" + bulkTxt(t).replace(" at once", "") + ")").join(" / ") : ""}: +${fmt(Math.round(ORDER.sub) - Math.round(ORDER.sub - ORDER.bonus))}\n` : "") + `**Total: ${fmt(ORDER.total)} coins` + convs().map(k => k === "ring" ? ` ≈ ${btHalf(ORDER.total / RING_RATE)} 💍` : ` ≈ ${curTxtH(k, ORDER.total / CUR[k].rate)}`).join(" ·") + "**";
-    const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: ${fmt(ORDER.total)} ÷ ${qcExact(Y.each)}${Y.fixed ? "" : " (" + (Y.mode === "custom" ? "each" : fmtRt(Y.mode === "order" ? Y.kOrder : 1) + "×MP") + ")"} = **${fmt(Y.n)} ${Y.P.en}**` + (Math.abs(Y.diff) >= .5 ? ` (${Y.diff > 0 ? "+" : "−"}${qcExact(Math.abs(Y.diff))} coins with the rounding)` : "");
+    const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: **${payAmt(Y.ref, Y.n, fmt)}** (${Y.each >= 100 ? fmt(Math.round(Y.each)) : qcExact(Y.each)} each${Y.fixed ? "" : ", max price"})`;
   }
   const T = trade && orderTmp(), I = trade && ORDER.intent;
   const head = T ? "Ratio " + fmtR(T.rb) + ":" + fmtR(T.ra) + (I && I.sets ? " for " + setsTxt(I.sets) : "") + "\n" : "";
@@ -10277,9 +10369,9 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 07:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 09:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
-const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
+const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
   document.body.classList.toggle("tabtop", tabsTop());
   const b = $("#tabbar"); if (b && tabsTop()) requestAnimationFrame(() => document.documentElement.style.setProperty("--ttop", Math.round(b.getBoundingClientRect().height) + "px"));
@@ -10288,9 +10380,10 @@ tabsApply();
 /* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
 function navApply() {
-  const B = document.body, pr = $("#profiles"), top = $("header.top"), dock = innerWidth < 1000;
-  B.classList.toggle("nav-dock", dock);
-  if (pr && top) { if (dock) { if (pr.parentNode !== B) B.append(pr); } else if (pr.parentNode !== top) top.append(pr); }
+  // the open post on top (left: what you work on), the tools for all posts on the right, the post's tabs at the bottom
+  const B = document.body, pr = $("#profiles"), br = $("header.top .brand"), tools = br && br.querySelector(".tools");
+  B.classList.remove("nav-dock"); B.classList.add("nav3");
+  if (pr && br && tools && pr.parentNode !== br) br.insertBefore(pr, tools);
   tabsApply();
 }
 navApply();
@@ -10428,12 +10521,19 @@ function qcMix(L, P, one) {
   return L;
 }
 const qcUnitTxt = L => L.unit === "ring" ? fmtR(L.price) + " " + (L.price === 1 ? "ring" : "rings") : L.unit === "blanket" ? fmtR(L.price) + " " + (L.price === 1 ? "blanket" : "blankets") : L.unit === "xmp" ? fmtR(L.price) + "×MP" : fmt(L.price) === String(L.price) || Number.isInteger(L.price) ? fmt(L.price) : fmtR(L.price);
-const qcConv = v => "≈ " + fmtR(v / RING_RATE) + " rings · ≈ " + fmtR(v / BLANKET_RATE) + " blankets";
+// the totals in rings and blankets — or in the item chosen under "Total in" (its max price in the game)
+const qcIn = () => { const r = SETTINGS.calcIn; return r && CAT.byId[r] && payEach(r) > 0 ? { ref: r, P: CAT.byId[r], each: payEach(r), fixed: r === "diamond-ring" || r === "blanket" } : null; };
+const qcConv = v => { const I = qcIn(); return I ? "≈ " + payAmt(I.ref, v / I.each) : "≈ " + fmtR(v / RING_RATE) + " rings · ≈ " + fmtR(v / BLANKET_RATE) + " blankets"; };
 const qcExact = v => Number.isInteger(Math.round(v * 100) / 100) ? fmt(v) : (Math.round(v * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function openCalc() {
   const ta = h("textarea", { class: "ta", rows: 4, value: SETTINGS.calc || "", placeholder: "One calculation a line, e.g.\n10 bem set 150k ea\n200 olive oil 2.5k\n50 diamond rings 3xmp\n12 bem sets for 1.5m\n150k*10", autocapitalize: "off", spellcheck: false });
   const pct = h("input", { class: "inp", inputMode: "decimal", value: SETTINGS.calcPct || "", placeholder: "0", "aria-label": "Bonus or discount in %" });
-  const out = h("div", { class: "qcout" });
+  const out = h("div", { class: "qcout" }), inBox = h("div");
+  const paintIn = () => { inBox.replaceChildren(payPicker(SETTINGS.calcIn && CAT.byId[SETTINGS.calcIn] ? SETTINGS.calcIn : "", ref => { SETTINGS.calcIn = ref; saveSettings(); paintIn(); paint(); }));
+    const I = qcIn(), r = SETTINGS.calcIn;
+    if (I) inBox.append(h("small", { class: "hint" }, "1 " + I.P.en + " = " + qcExact(I.each) + (I.fixed ? " (fixed rate)" : " (max price)")));
+    else if (r && CAT.byId[r]) { inBox.append(h("small", { class: "hint" }, "⏳ " + CAT.byId[r].en + ": max price loading…"));   // back here once it's in
+      if ((paintIn.n = (paintIn.n || 0) + 1) < 12) setTimeout(() => { if (inBox.isConnected) { paintIn(); paint(); } }, 1500); } };
   const paint = () => {
     SETTINGS.calc = ta.value; SETTINGS.calcPct = pct.value; saveSettings();
     out.textContent = "";
@@ -10468,8 +10568,8 @@ function openCalc() {
   };
   ta.oninput = debounce(paint, 120); pct.oninput = debounce(paint, 120);
   openSheet("Quick calc", h("div", { class: "stack qc" }, h("p", { class: "hint" }, "On its own: nothing here touches your posts, orders or inventory."), ta,
-    h("div", { class: "qcpct" }, h("label", { class: "lbl" }, "Bonus / discount %"), pct, h("button", { class: "btn sm", onclick: () => { ta.value = ""; pct.value = ""; paint(); ta.focus(); } }, "Clear")), out));
-  paint(); setTimeout(() => ta.focus(), 250);
+    h("div", { class: "qcpct" }, h("label", { class: "lbl" }, "Bonus / discount %"), pct, h("button", { class: "btn sm", onclick: () => { ta.value = ""; pct.value = ""; paint(); ta.focus(); } }, "Clear")), inBox, out));
+  paintIn(); paint(); setTimeout(() => ta.focus(), 250);
 }
 /* a quick deal agreed in DM (no post, no order): saved in History from the calc — sold or bought, with whom, the total agreed */
 let QC = { open: false, who: "", type: "vente" };
@@ -10503,7 +10603,7 @@ function qcText(Ls, sum, k) {
   const lines = Ls.filter(L => !L.err).map(L => L.noPrice ? fmt(L.q) + "× " + L.p.en + " — no price" : L.math ? L.txt + " = " + qcExact(L.total) : fmt(L.q) + "× " + (L.p ? L.p.en : L.name || "item") + " — " + (L.q > 1 && !L.mixed ? qcExact(L.each) + " ea = " : "") + qcExact(L.total) + (L.parts ? " (" + L.parts.map(x => fmt(x.n) + " " + x.name).join(" + ") + ")" : ""));
   const fin = Math.round(sum * (1 + k / 100) * 100) / 100;
   // the total in rings and blankets too (rounded to the nearest, an exact half kept)
-  const conv = fin > 0 ? " ≈ " + btHalf(fin / RING_RATE) + " 💍 · ≈ " + btHalf(fin / BLANKET_RATE) + " blankets" : "";
+  const I = qcIn(), conv = fin > 0 ? (I ? " ≈ " + payAmt(I.ref, fin / I.each, btHalf) : " ≈ " + btHalf(fin / RING_RATE) + " 💍 · ≈ " + btHalf(fin / BLANKET_RATE) + " blankets") : "";
   const priced = Ls.filter(L => !L.err && !L.noPrice).length;
   if (!priced) return lines.join("\n");
   if (lines.length > 1 || k) lines.push("**" + (k ? "With " + (k > 0 ? "+" : "−") + fmtR(Math.abs(k)) + "%: " : "Total: ") + qcExact(fin) + " coins" + conv + "**");
