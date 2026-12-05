@@ -2086,6 +2086,104 @@ body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-dec
 @media (min-width:1000px){body #toast{bottom:24px}}
 /* phone · Picture fits one screen: the page itself is held still too (iPhone ignores the body's overflow) */
 @media (max-width:999px){html.pvfit,html.pvfit body{overflow:hidden!important;overscroll-behavior:none;height:100%}}
+/* Bulk edit: a button above the list, then one sheet — the items grouped by price with ticks, a search, a bar at the bottom */
+.ltools{gap:8px;margin:4px 0 6px!important}
+.ltl{display:flex;align-items:center;gap:8px;min-width:0}
+.ltool{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 13.5px var(--sans);white-space:nowrap;cursor:pointer}
+.ltool svg{width:16px;height:16px}
+.ltool i{font-style:normal;font-size:10px;opacity:.6}
+.ltool.pri{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ltool:active{transform:scale(.97)}
+.ltools .cmode{height:38px;padding:0 11px!important;border-radius:10px!important;border:1.5px solid var(--line2)!important}
+.lsort .lsi{display:flex}.lsort svg{width:16px;height:16px}
+@media (max-width:380px){.lsort .lst{display:none}}
+@media (max-width:360px){.ltool{padding:0 10px;font-size:12.5px}}
+.msel{display:grid;gap:10px;min-width:0}
+.mshint{margin:0;font:500 13px/1.35 var(--sans);color:var(--mut)}
+.msbar{display:flex;align-items:center;gap:6px;position:sticky;top:-16px;z-index:2;background:var(--surface);padding:4px 0 6px;margin-top:-4px}
+.mss{flex:1;min-width:0;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line2);background:var(--bg);cursor:text}
+.mss .mssi{display:flex;color:var(--mut)}.mss svg{width:16px;height:16px}
+.mss .inp{flex:1;min-width:0;border:0!important;background:transparent!important;padding:0!important;min-height:0!important;height:100%;box-shadow:none!important;font-size:16px}
+.mslink{flex:none;height:40px;padding:0 10px;border:0;background:none;color:var(--acc);font:800 13.5px var(--sans);cursor:pointer;border-radius:8px}
+.mslink:active{background:color-mix(in srgb,var(--acc) 10%,transparent)}
+.mslist{display:grid;gap:12px}
+.msg{display:grid;border:1.5px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--surface)}
+.msg[hidden]{display:none}
+.msgh{display:flex;align-items:center;gap:9px;padding:9px 12px;border:0;border-bottom:1px solid var(--line2);background:color-mix(in srgb,var(--ink) 4%,var(--surface));color:var(--ink);text-align:left;cursor:pointer;font:inherit}
+.msgh b{font:800 15px var(--sans);display:inline-flex;align-items:center;gap:4px}
+.msgh b .coin{width:15px;height:15px}.msgh .ringi{width:16px;height:16px}
+.msgh small{font:600 12px var(--sans);color:var(--mut)}
+.msgh .msall{margin-left:auto;font:700 12px var(--sans);color:var(--acc)}
+.msgh.on .msall{color:var(--mut)}
+.msnone{color:var(--mut);font-weight:700}
+.msrow{display:flex;align-items:center;gap:10px;padding:7px 12px;border:0;border-top:1px solid color-mix(in srgb,var(--line2) 60%,transparent);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit;min-height:50px}
+.msrow:first-of-type{border-top:0}
+.msrow[hidden]{display:none}
+.msrow .thumb{flex:none}
+.msn{flex:1;min-width:0;display:grid;gap:1px}
+.msn b{font:700 14.5px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msn small{font:500 12px var(--sans);color:var(--mut)}
+.msrow.on{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+/* the tick: an empty circle, filled with the accent when picked (a dash when part of a group is) */
+.mschk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;transition:background .12s,border-color .12s}
+.msrow.on .mschk,.msgh.on .mschk{background:var(--acc);border-color:var(--acc)}
+.msrow.on .mschk::after,.msgh.on .mschk::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.msgh.some .mschk{border-color:var(--acc)}.msgh.some .mschk::after{content:"";width:9px;height:2.5px;border-radius:2px;background:var(--acc)}
+/* Bulk edit: the items as tiles — the picture big, the name, its price · quantity; the tick in the corner */
+.msg:has(> .msrow:first-child){display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;border:0;border-radius:0;background:none;overflow:visible}
+.msg:has(> .msrow:first-child) .msrow{position:relative;flex-direction:column;justify-content:flex-start;gap:4px;min-height:0;padding:10px 6px 8px;border:1.5px solid var(--line2);border-radius:12px;background:var(--surface);text-align:center}
+.msg:has(> .msrow:first-child) .msrow .th.mini{width:46px;height:46px;font-size:32px}
+.msg:has(> .msrow:first-child) .msn{width:100%;justify-items:center}
+.msg:has(> .msrow:first-child) .msn b{font:700 12px/1.2 var(--sans);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
+.msg:has(> .msrow:first-child) .msn small{font:600 10.5px/1.2 var(--sans);text-align:center}
+.msg:has(> .msrow:first-child) .mschk{position:absolute;top:5px;right:5px;width:19px;height:19px;background:var(--surface)}
+.msg:has(> .msrow:first-child) .msrow.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--surface));box-shadow:0 0 0 1px var(--acc)}
+.msg:has(> .msrow:first-child) .msrow:not(.on) .mschk{opacity:.7}
+.msg:has(> .msrow:first-child) .msrow.on .mschk{background:var(--acc);border-color:var(--acc)}
+/* Bulk edit · your groups: a row of chips on top (like the posts), the one picked in the accent; ＋ Save as group at the end */
+.msgbar{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-2px -16px 0;padding:2px 16px 4px;-webkit-overflow-scrolling:touch}
+.msgbar::-webkit-scrollbar{display:none}
+.msgc{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:700 13.5px var(--sans);white-space:nowrap;cursor:pointer}
+.msgc small{font:800 11px var(--sans);min-width:18px;height:18px;padding:0 5px;border-radius:9px;display:inline-grid;place-items:center;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--mut)}
+.msgc i{font-style:normal;font-size:9px;opacity:.7}
+.msgc.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.msgc.on small{background:rgba(255,255,255,.25);color:#fff}
+.msgc.new{border-style:dashed;color:var(--mut);font-weight:800}
+.msgin{flex:none;width:150px;height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--acc);background:var(--surface);color:var(--ink);font:700 16px var(--sans);outline:0}
+.mslist{min-height:38vh;align-content:start}   /* (the sheet keeps its height while the box filters) */
+/* a sheet open: the messages show at the top, never over its buttons */
+body:has(#sheet.open) #toast{bottom:auto;top:calc(var(--safe-t,0px) + 12px)}
+/* what the box understood: "✓ 6 items · jams → 5×MP" */
+.mssaid{min-height:0;margin-top:-4px;font:600 12.5px/1.35 var(--sans);color:var(--mut)}
+.mssaid:empty{display:none}
+/* editing a group: a soft accent band under the groups */
+.msedit{display:flex;align-items:center;gap:8px;margin-top:-4px;padding:7px 6px 7px 10px;border-radius:10px;background:color-mix(in srgb,var(--acc) 10%,var(--surface));font:500 12.5px/1.35 var(--sans);color:var(--ink)}
+.msedit[hidden]{display:none}
+.msedit>span:nth-child(2){flex:1;min-width:0}
+.msedit .msei{flex:none;color:var(--acc);font-weight:900}
+.msedit .mslink{height:30px}
+.mssaid .msok{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:6px;border-radius:50%;background:var(--acc);color:#fff;font:900 10px var(--sans);vertical-align:-3px}
+/* the bar at the bottom: the new price / quantity, how many are ticked, Apply */
+.msfoot{position:sticky;bottom:-22px;z-index:2;display:grid;gap:8px;margin:2px -16px -22px;padding:10px 16px calc(12px + var(--safe-b,0px));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
+.mscnt{flex:1;min-width:0;font:600 13px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.msfb{display:flex;align-items:center;gap:10px}
+.msnote{font:500 11.5px var(--sans);color:var(--mut);margin-top:-2px}
+.msrow2{display:flex;align-items:center;gap:8px}
+.msrow2>label{flex:none;font:800 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.msrow2 .msin{flex:1;min-width:0}.msrow2>.inp{flex:0 0 104px;min-width:0;text-align:center}
+.msrow2 .msrat{flex:1}
+.msx{flex:none;font:800 16px var(--sans);color:var(--mut)}
+.msfoot .inp{min-height:44px;font-size:16px}
+.msfoot .msin .u{min-height:44px}
+.msend{flex:none;width:auto!important;min-height:44px;padding:0 26px!important}
+.msend:disabled{opacity:.45}
+/* page 2 */
+.msf{display:grid;gap:6px}
+.msf label{font:800 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.msf small{font:500 12.5px var(--sans);color:var(--mut)}
+.msin{display:flex;gap:8px}.msin .inp{flex:1;min-width:0}
+.msin .u{flex:none;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 13px var(--sans);display:flex;align-items:center;gap:6px;cursor:pointer}
+.msrat{display:flex;align-items:center;gap:8px}.msrat .inp{flex:1;min-width:0;text-align:center}.msrat b{font:800 20px var(--sans);color:var(--mut)}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -2142,7 +2240,7 @@ body.nav3 .pchip.all.solo{height:64px!important;padding:0 14px 0 12px!important;
 body.nav3 .pchip.all.solo .pti{width:40px!important;height:40px!important;border-radius:12px!important;font-size:21px!important;background:color-mix(in srgb,var(--pt) 13%,var(--surface))!important}
 body.nav3 .pchip.all.solo .ptn span{font:800 17.5px var(--sans)!important}
 body.nav3 .pchip.all.solo .ptn small{font:600 12px var(--sans)!important;color:var(--mut)!important}
-body.nav3 .pchip.all.solo .ptn small::first-letter{color:var(--pt)}
+body.nav3 .pchip.all.solo .ptn small .ptk{all:unset;color:var(--pt);font:inherit}   /* "Buying post" in the post type's colour */
 body.nav3 .pchip.all.solo .pcount{background:var(--surface)!important;box-shadow:0 0 0 1px var(--ptl);color:var(--mut)!important;font-size:11.5px!important}
 body.nav3 .pchip.all.solo.open{background:color-mix(in srgb,var(--pt) 9%,var(--bg))!important}
 @media (max-width:999px){
@@ -7262,7 +7360,7 @@ function renderProfiles() {
     const T = TYPES[st.type] || {};
     f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Your posts", "aria-label": "Your posts (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
       (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })),
-      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("span", null, st.name || "Post"), h("small", null, (T.name || "Post") + " post · " + (n => n ? plural(n, "item") : "empty")((st.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (st.type === "trade" ? (st.have || []).filter(w => w.ref || (w.name || "").trim()).length : 0)))),
+      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("span", null, st.name || "Post"), h("small", null, h("b", { class: "ptk" }, (T.name || "Post") + " post"), " · " + (n => n ? plural(n, "item") : "empty")((st.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (st.type === "trade" ? (st.have || []).filter(w => w.ref || (w.name || "").trim()).length : 0)))),
       STATE.list.length > 1 ? h("small", { class: "pcount" }, plural(STATE.list.length, "post")) : null, h("i", { class: "pcar", "aria-hidden": "true" }, "▾")));
     return;
   }
@@ -7938,16 +8036,16 @@ function renderLists() {
   const rl = $("#ratioList"), rb = $("#ratioBox"); rl.textContent = ""; rb.hidden = !trade || !st.wants.length;
   const spu = spUndoBar(); if (spu) (trade ? rl : wl).append(spu);
   if (trade) {
-    if (st.wants.length > 1) rl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar())));
+    if (st.wants.length > 1) rl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : listTools());
     const GR = ratioGroups(st.wants); GR.forEach(g => rl.append(groupCard(g)));
     $("#ratioN").textContent = GR.length ? plural(GR.length, "group") : "";
     rl.append(h("button", { class: "btn dashed newgrp", onclick: () => newRatioSheet() }, "+ New ratio group"));
     markTargetGroup();
   } else {
     const mode = h("button", { type: "button", class: "cmode", title: "Small cards / detailed cards", onclick: () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); } }, cardsSmall() ? h("span", null, "▤", h("span", { class: "cml" }, " Detailed")) : h("span", null, "☰", h("span", { class: "cml" }, " Small")));
-    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : h("div", { class: "lbar" }, h("div", { class: "spbtns" }, samePriceBar(), sameQtyBar()), mode));
-    else if (st.wants.length) wl.append(h("div", { class: "lbar" }, h("span"), mode));
-    st.wants.forEach(it => wl.append(itemCard(it)));
+    if (st.wants.length > 1) wl.append(sqOpen ? sameQtyBar() : spOpen ? samePriceBar() : listTools(mode));
+    else if (st.wants.length) wl.append(h("div", { class: "lbar" }, h("span"), mode));   // one item: nothing to sort
+    listSorted().forEach(it => wl.append(itemCard(it)));
   }
   if (trade) { const ad = addersRow("want"); wl.prepend(ad);
     // where new items go: the ratio, one tap to change it
@@ -8203,6 +8301,30 @@ function samePriceBar() {
     ta, prev, msg, apply);
   show();
   return card;
+}
+/** the Items list's order (only how it's shown — the picture has its own): as added, by price or by quantity, highest first */
+const LSORT = { "": "Order added", price: "Price", qty: "Quantity" };
+function listSorted() {
+  const k = SETTINGS.listSort || "", a = st.wants.slice();
+  if (k === "price") return a.sort((x, y) => (unitPrice(y) || -1) - (unitPrice(x) || -1));
+  if (k === "qty") return a.sort((x, y) => (num(y.q) || -1) - (num(x.q) || -1));
+  return a;
+}
+function sortTool() {
+  const k = SETTINGS.listSort || "", set = v => { SETTINGS.listSort = v; saveSettings(); renderLists(); };
+  const b = h("button", { type: "button", class: "ltool lsort", id: "sortBtn", "aria-haspopup": "menu", title: "Sort the items", onclick: () => ddMenu(b, [
+    ...Object.entries(LSORT).map(([v, t]) => ({ i: v === k ? "✓" : "", t, s: { "": "the newest at the bottom", price: "highest first", qty: "highest first" }[v], go: () => set(v) })),
+    st.type !== "trade" ? { i: cardsSmall() ? "▤" : "☰", t: cardsSmall() ? "Detailed cards" : "Small cards", go: () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); } } : null]) },
+    h("span", { class: "lsi", "aria-hidden": "true", innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>' }),
+    h("span", { class: "lst" }, k ? LSORT[k] : "Sort"), h("i", { "aria-hidden": "true" }, "▾"));
+  return b;
+}
+/** the tools above the list, on one row: Bulk edit (groups, a box that understands "all jams 5x", tiles to tick) · the cards' size */
+function listTools(mode) {
+  const trade = st.type === "trade", n = st.wants.filter(w => w.ref || (w.name || "").trim()).length;
+  const sel = n > 1 ? h("button", { type: "button", class: "ltool pri", onclick: openMultiSel, innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14.5 17.5 2 2 4-4.5"/></svg>Bulk edit' }) : null;
+  // (prices / quantities by group, as text, are in Bulk edit's box: "all jams 5x")
+  return h("div", { class: "lbar ltools" }, h("div", { class: "ltl" }, sel), trade ? h("span") : sortTool());
 }
 /** Quantities by group: the same box as for prices — "all jams 20", "mussel products 50", "everything 100". */
 function sameQtyBar() {
@@ -11435,7 +11557,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 22:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "6 Dec 2026 · 01:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -15343,6 +15465,158 @@ function impUpdate(posts) {
 /** Items → ↻ Update: the quantities of the items already in this post, from your barn / silo, a post's picture, or a text. */
 /* ---------- small menus under a button: Add items ▾ (the four ways) · Update post ▾ (text, barn, inventory) ---------- */
 function ddClose() { const m = $("#ddPop"); if (m) { m.remove(); document.querySelectorAll("[aria-expanded=true][data-dd]").forEach(b => b.setAttribute("aria-expanded", "false")); } }
+/* ---------- Bulk edit: one sheet to give several items one price / quantity (or one ratio):
+   · your groups on top (saved with the post: tap one to pick its items again, tap it again to rename or delete it)
+   · one box that searches — and understands groups and prices: "all jams 5x", "mussel, fudge 6k", "everything x20"
+   · the items as tiles to tick · at the bottom the price, the quantity, Apply ---------- */
+const MSEL = { on: new Set(), q: "", g: "" };
+function openMultiSel() { MSEL.on = new Set(); MSEL.q = ""; MSEL.g = ""; mselSaved(true); mselPick(); }
+const mselItems = () => st.wants.filter(w => w.ref || (w.name || "").trim());
+/** the post's saved groups, without items that left the post */
+function mselSaved(prune) {
+  const ids = new Set(st.wants.map(w => w.uid));
+  st.bulkG = (st.bulkG || []).map(g => Object.assign(g, { uids: (g.uids || []).filter(u => ids.has(u)) })).filter(g => !prune || g.uids.length);   // (emptied: gone when the sheet opens next)
+  return st.bulkG;
+}
+/** what the box says: the items it means, a price or a ratio, a quantity ("x20") — or just a search */
+function mselRead(t, items, trade) {
+  let s = String(t || "").trim(), q = "";
+  if (!s) return { items: null };
+  if (!trade) { const m = s.match(/(?:^|\s)(?:×|x|qty\s*)\s*(\d[\d,]*)(?=\s|$)/i); if (m) { q = String(Math.round(num(m[1].replace(/,/g, "")))); s = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).trim(); } }
+  const P = s ? spPrice(s, trade) : null, rest = P ? P.rest : s;
+  const price = P && !P.hist && !P.none && (trade ? P.ra > 0 && P.rb > 0 : P.p > 0) ? P : null;
+  let found = null, how = "";
+  if (rest) {
+    const parts = spSplit(rest), E = parts.length ? parts.map(e => spEl(e, items)) : [Object.assign(spTarget(rest, items), { el: rest })], hit = E.filter(e => e.items.length);   // ("everything", "all": a word spSplit drops)
+    if (hit.length) { found = [...new Set(hit.flatMap(e => e.items))]; how = E.length > 1 ? plural(E.length, "name") : E[0].how || ""; }
+  }
+  const sure = !!(price || q) || parts2(rest) || /^(?:all|every|each|any|everything)\b/i.test(rest) || /family|category|every item/.test(how) || (found && CAT.list.some(p => p.mix && norm(p.en) === norm(rest)));
+  if (!rest) found = null;   // only a price: for the items ticked
+  const words = norm(rest), sub = rest ? items.filter(w => norm(pName(w)).includes(words)) : null;
+  return { items: found && sure ? found : null, shown: rest ? [...new Set([...(found || []), ...(sub || [])])] : null, price, q, how, rest };
+}
+const parts2 = r => spSplit(r).length > 1;
+/** a name for a group from what was typed ("all jams" → "Jams") or its items */
+function mselName(rest, sel) {
+  const r = String(rest || "").replace(/^(?:all|every|each|any)\s+/i, "").trim();
+  if (r && r.length <= 24 && !parts2(rest)) return r.charAt(0).toUpperCase() + r.slice(1);
+  const n = (st.bulkG || []).length + 1; return sel.length === 1 ? pName(sel[0]) : "Group " + n;
+}
+function mselPick() {
+  const trade = st.type === "trade", items = mselItems();
+  const list = h("div", { class: "mslist" }), grid = h("div", { class: "msg" }), cnt = h("span", { class: "mscnt" }), said = h("div", { class: "mssaid" });
+  const rows = new Map(), gbar = h("div", { class: "msgbar", role: "tablist", "aria-label": "Your groups" }), gedit = h("div", { class: "msedit", hidden: true });
+  const curG = () => (st.bulkG || []).find(g => g.id === MSEL.g);
+  list.append(grid);
+  // the new values, at the bottom (a box left empty keeps what each item has)
+  const inp = (ph, mode, lab) => h("input", { class: "inp", placeholder: ph, inputMode: mode, autocomplete: "off", "aria-label": lab });
+  const tmp = { pu: "coin" };
+  let fields, read, fill, put;
+  if (trade) {
+    const rb = inp("50", "numeric", "They give"), ra = inp("89", "numeric", "You give");
+    fields = h("div", { class: "msrow2" }, h("label", null, "Ratio"), h("div", { class: "msrat" }, rb, h("b", null, ":"), ra));
+    read = () => ({ rb: num(rb.value) > 0 ? String(num(rb.value)) : "", ra: num(ra.value) > 0 ? String(num(ra.value)) : "" });
+    fill = same => { if (!rb.dataset.d) rb.value = same(w => w.rb); if (!ra.dataset.d) ra.value = same(w => w.ra); };
+    put = v => { if (v.rb) { rb.value = v.rb; rb.dataset.d = 1; } if (v.ra) { ra.value = v.ra; ra.dataset.d = 1; } };
+    [rb, ra].forEach(e => e.addEventListener("input", () => { e.dataset.d = 1; }));
+  } else {
+    const ub = unitBtn(tmp, "pu", ["coin", "xmp", "ring", "blanket"], () => {});
+    const p = inp("Price", "decimal", "Price each"), q = inp("Qty", "numeric", "Quantity");
+    p.addEventListener("input", () => { p.dataset.d = 1; const m = p.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i); if (m) { tmp.pu = "xmp"; p.value = m[1]; ub.repaint(); } });
+    q.addEventListener("input", () => { q.dataset.d = 1; });
+    fields = h("div", { class: "msrow2" }, h("div", { class: "msin" }, p, ub), h("span", { class: "msx" }, "×"), q);
+    read = () => ({ p: num(p.value.replace(",", ".")) > 0 ? String(num(p.value.replace(",", "."))) : "", pu: tmp.pu, q: num(q.value) > 0 ? String(Math.round(num(q.value))) : "" });
+    fill = same => {   // all the ticked items already share a value: shown, until you type
+      if (!p.dataset.d) { const pu = same(w => num(w.p) > 0 ? w.pu || "coin" : ""), pv = same(w => num(w.p) > 0 ? w.p : ""); p.value = pv && pu ? pv : ""; if (pv && pu) { tmp.pu = pu; ub.repaint(); } }
+      if (!q.dataset.d) q.value = same(w => num(w.q) > 0 ? w.q : "");
+    };
+    put = v => { if (v.p) { p.value = v.p; p.dataset.d = 1; tmp.pu = v.pu || "coin"; ub.repaint(); } if (v.q) { q.value = v.q; q.dataset.d = 1; } };
+  }
+  const clearDirty = () => fields.querySelectorAll("input").forEach(e => { delete e.dataset.d; });
+  const apply = h("button", { type: "button", class: "btn pri msend", onclick: () => {
+    const sel = st.wants.filter(w => MSEL.on.has(w.uid)), n = sel.length, v = read();
+    if (!n) return toast("Tick the items first");
+    if (trade ? !v.rb && !v.ra : !v.p && !v.q) return toast(trade ? "Enter the ratio" : "Enter a price or a quantity");
+    undoHint((trade ? "Ratio" : v.p ? "Price" : "Quantity") + " for " + plural(n, "item"));
+    sel.forEach(w => {
+      if (trade) { if (v.rb) w.rb = v.rb; if (v.ra) w.ra = v.ra; }
+      else { if (v.p) { w.p = v.p; w.pu = v.pu; delete w.pAuto; } if (v.q) w.q = v.q; }
+    });
+    // the group picked on top keeps these items and these values
+    const G = (st.bulkG || []).find(g => g.id === MSEL.g); if (G) Object.assign(G, { uids: sel.map(w => w.uid) }, v);
+    MSEL.on.clear(); closeSheet(); renderLists(); changed();
+    toast((trade ? "Ratio" : [v.p ? "price" : "", v.q ? "quantity" : ""].filter(Boolean).join(" & ").replace(/^./, c => c.toUpperCase())) + " set for " + plural(n, "item") + (G ? " · " + G.name : ""));
+  } }, "Apply");
+  // ----- the groups bar
+  const renameIn = G => {
+    const chip = gbar.querySelector('[data-g="' + G.id + '"]'); if (!chip) return;
+    const i = h("input", { class: "msgin", value: G.name, maxLength: 24, "aria-label": "Group name", enterkeyhint: "done" });
+    const done = () => { const v = i.value.trim(); if (v) { G.name = v; changed(); } paintBar(); };
+    i.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); i.blur(); } if (e.key === "Escape") { i.value = G.name; i.blur(); } });
+    i.addEventListener("blur", done, { once: true });
+    chip.replaceWith(i); i.focus(); i.select();
+  };
+  const pickGroup = G => {
+    if (MSEL.g === G.id) return ddMenu(gbar.querySelector('[data-g="' + G.id + '"]'), [
+      { i: "✏️", t: "Rename", go: () => renameIn(G) },
+      { i: "🗑", t: "Delete this group", s: "the items keep their prices", go: () => { undoHint("Group “" + G.name + "” deleted"); st.bulkG = st.bulkG.filter(g => g !== G); MSEL.g = ""; MSEL.on.clear(); changed(); paintBar(); paint(); } }]);
+    MSEL.g = G.id; MSEL.on = new Set(G.uids); MSEL.q = ""; sIn.value = ""; said.textContent = ""; clearDirty(); put(G); filter(); paintBar();
+  };
+  const paintBar = () => {
+    const S = mselSaved(); gbar.textContent = "";
+    const G0 = curG();
+    gedit.hidden = !G0; gedit.textContent = "";
+    if (G0) gedit.append(h("span", { class: "msei", "aria-hidden": "true" }, "✎"), h("span", null, MSEL.on.size ? h("b", null, "“" + G0.name + "”") : h("b", null, "Empty"), MSEL.on.size ? " · tick or untick its items. Apply also keeps its price." : " · tick its items, or delete it (tap its name)."),
+      h("button", { type: "button", class: "mslink", onclick: () => { MSEL.g = ""; MSEL.on.clear(); clearDirty(); paintBar(); paint(); } }, "Done"));
+    S.forEach(G => gbar.append(h("button", { type: "button", role: "tab", class: "msgc" + (MSEL.g === G.id ? " on" : ""), "data-g": G.id, "aria-selected": MSEL.g === G.id ? "true" : "false", onclick: () => pickGroup(G) },
+      h("b", null, G.name), h("small", null, String(G.uids.length)), MSEL.g === G.id ? h("i", { "aria-hidden": "true" }, "▾") : null)));
+    gbar.append(G0 ? h("button", { type: "button", class: "msgc new", onclick: () => { MSEL.g = ""; MSEL.on.clear(); clearDirty(); paintBar(); paint(); } }, "＋ New group") : h("button", { type: "button", class: "msgc new", onclick: () => {
+      const sel = st.wants.filter(w => MSEL.on.has(w.uid)); if (!sel.length) return toast("Tick the items of the group first");
+      const G = { id: uid(), name: mselName(MSEL.q && mselRead(MSEL.q, items, trade).rest, sel), uids: sel.map(w => w.uid) };
+      Object.assign(G, read()); undoHint("Group “" + G.name + "” saved"); st.bulkG = [...(st.bulkG || []), G]; MSEL.g = G.id; changed();
+      MSEL.q = ""; sIn.value = ""; said.textContent = ""; rows.forEach(r => { r.hidden = false; }); paintBar(); paint();   // (all the tiles again: to add or remove some)
+      toast("Group “" + G.name + "” saved · tap it again to rename it"); } }, "＋ Save as group"));
+    gbar.hidden = false;
+  };
+  // ----- the tiles
+  // a tick while a group is picked: the group follows (never emptied — its last items stay until you tick others or delete it)
+  const tickG = () => { const G = curG(); if (!G) return; if (MSEL.on.size) { const u = st.wants.filter(w => MSEL.on.has(w.uid)).map(w => w.uid); if (u.join() !== G.uids.join()) { undoHint("Group “" + G.name + "” edited"); G.uids = u; changed(); } } paintBar(); };
+  const paint = () => {
+    rows.forEach((r, u) => r.classList.toggle("on", MSEL.on.has(u)));
+    const sel = st.wants.filter(w => MSEL.on.has(w.uid));
+    cnt.textContent = sel.length ? plural(sel.length, "item") + " selected" : "Tick the items above";
+    const same = f => { if (!sel.length) return ""; const v = sel.map(f); return v.every(x => x === v[0]) ? v[0] || "" : ""; };
+    fill(same); apply.disabled = !sel.length;
+  };
+  const filter = () => {
+    const R = mselRead(MSEL.q, items, trade), show = R.shown ? new Set(R.shown.map(w => w.uid)) : null;
+    rows.forEach((r, u) => { r.hidden = !!show && !show.has(u); });
+    // understood as a group (or with a price): those items are ticked, the price / quantity go below
+    said.textContent = "";
+    if (R.items) { MSEL.on = new Set(R.items.map(w => w.uid)); MSEL.g = ""; paintBar(); }
+    if (R.price || R.q) { clearDirty(); put(trade ? { rb: R.price && String(R.price.rb), ra: R.price && String(R.price.ra) } : { p: R.price && String(R.price.p), pu: R.price && R.price.pu, q: R.q }); }
+    if (R.items || R.price || R.q) said.append(h("span", { class: "msok" }, "✓"), (R.items ? plural(R.items.length, "item") + (R.how && !/^this item/.test(R.how) ? " · " + R.how : "") : "the ticked items") + (R.price ? " → " + (trade ? fmtR(R.price.rb) + " : " + fmtR(R.price.ra) : spLabel(R.price, false)) : "") + (R.q ? " · ×" + fmt(num(R.q)) : ""));
+    else if (MSEL.q.trim() && show && !show.size) said.append("No item of your post matches");
+    paint();
+  };
+  items.forEach(w => {
+    const pt = trade ? (hasRatio(w) ? fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) : "") : num(w.p) > 0 ? (w.pu === "xmp" ? fmtR(num(w.p)) + "×MP" : (num(w.p) >= 1e4 ? fmtR(num(w.p) / 1000) + "k" : fmt(num(w.p))) + (w.pu === "ring" ? " 💍" : w.pu === "blanket" ? " 🛏" : "🪙")) : "no price";
+    const q = [pt, num(w.q) > 0 ? "×" + fmt(num(w.q)) : ""].filter(Boolean).join(" · ");
+    const r = h("button", { type: "button", class: "msrow", "aria-label": pName(w), onclick: () => { MSEL.on.has(w.uid) ? MSEL.on.delete(w.uid) : MSEL.on.add(w.uid); paint(); tickG(); } },
+      thumb(itemState(w), w.e, "mini"), h("span", { class: "msn" }, h("b", null, pName(w)), q || w.oos ? h("small", null, [q, w.oos ? "sold out" : ""].filter(Boolean).join(" · ")) : null), h("i", { class: "mschk", "aria-hidden": "true" }));
+    rows.set(w.uid, r); grid.append(r);
+  });
+  const sIn = h("input", { class: "inp", type: "search", value: MSEL.q, placeholder: trade ? "Search, or “all jams 50:89”" : "Search, or “all jams 5x”", "aria-label": "Search the items, or write a group and its price", autocomplete: "off", autocapitalize: "off", spellcheck: false, enterkeyhint: "done",
+    oninput: debounce(e => { MSEL.q = sIn.value; filter(); }, 180) });
+  const bar = h("div", { class: "msbar" },
+    h("label", { class: "mss" }, h("span", { class: "mssi", "aria-hidden": "true", innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }), sIn),
+    h("button", { type: "button", class: "mslink", onclick: () => { rows.forEach((r, u) => { if (!r.hidden) MSEL.on.add(u); }); paint(); tickG(); } }, "All"),
+    h("button", { type: "button", class: "mslink", onclick: () => { MSEL.on.clear(); paint(); tickG(); } }, "None"));
+  const foot = h("div", { class: "msfoot" }, fields, h("div", { class: "msfb" }, cnt, apply),
+    h("small", { class: "msnote" }, trade ? "Every ticked item gets this ratio." : "An empty box keeps what each item has."));
+  openSheet("Bulk edit", h("div", { class: "msel" }, gbar, gedit, bar, said, list, foot));
+  paintBar(); filter();
+}
 function ddMenu(btn, rows) {
   const was = $("#ddPop"), same = was && was.dataset.for === btn.id; ddClose(); if (same) return;
   const m = h("div", { id: "ddPop", class: "ddpop", role: "menu", "data-for": btn.id });
