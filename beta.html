@@ -2087,7 +2087,7 @@ body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-dec
 @media (min-width:1000px){body #toast{bottom:24px}}
 /* phone · Picture fits one screen: the page itself is held still too (iPhone ignores the body's overflow) */
 @media (max-width:999px){html.pvfit,html.pvfit body{overflow:hidden!important;overscroll-behavior:none;height:100%}}
-/* Select items: a button by the list's heading, then a sheet — the items grouped by price with ticks, a search, a bar at the bottom */
+/* Bulk edit: a button above the list, then one sheet — the items grouped by price with ticks, a search, a bar at the bottom */
 .ltools{gap:8px;margin:4px 0 6px!important}
 .ltl{display:flex;align-items:center;gap:8px;min-width:0}
 .ltool{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 13.5px var(--sans);white-space:nowrap;cursor:pointer}
@@ -2118,7 +2118,7 @@ body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-dec
 .msrow{display:flex;align-items:center;gap:10px;padding:7px 12px;border:0;border-top:1px solid color-mix(in srgb,var(--line2) 60%,transparent);background:none;color:var(--ink);text-align:left;cursor:pointer;font:inherit;min-height:50px}
 .msrow:first-of-type{border-top:0}
 .msrow[hidden]{display:none}
-.msrow .thumb,.msstack .thumb,.msstrip .thumb{flex:none}
+.msrow .thumb{flex:none}
 .msn{flex:1;min-width:0;display:grid;gap:1px}
 .msn b{font:700 14.5px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .msn small{font:500 12px var(--sans);color:var(--mut)}
@@ -2128,28 +2128,27 @@ body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-dec
 .msrow.on .mschk,.msgh.on .mschk{background:var(--acc);border-color:var(--acc)}
 .msrow.on .mschk::after,.msgh.on .mschk::after{content:"";width:9px;height:5px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .msgh.some .mschk{border-color:var(--acc)}.msgh.some .mschk::after{content:"";width:9px;height:2.5px;border-radius:2px;background:var(--acc)}
-/* the bar at the bottom: who's picked, how many, End select */
-.msfoot{position:sticky;bottom:-22px;z-index:2;display:flex;align-items:center;gap:10px;margin:2px -16px -22px;padding:10px 16px calc(12px + var(--safe-b,0px));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
-.msstack{display:flex;flex:none}
-.msstack:empty{display:none}
-.msstack .thumb{width:30px!important;height:30px!important;margin-left:-10px;border-radius:9px;background:var(--surface);box-shadow:0 0 0 2px var(--surface)}
-.msstack .thumb:first-child{margin-left:0}
+/* the bar at the bottom: the new price / quantity, how many are ticked, Apply */
+.msfoot{position:sticky;bottom:-22px;z-index:2;display:grid;gap:8px;margin:2px -16px -22px;padding:10px 16px calc(12px + var(--safe-b,0px));background:var(--surface);border-top:1px solid var(--line2);box-shadow:0 -6px 16px rgba(0,0,0,.06)}
 .mscnt{flex:1;min-width:0;font:600 13px var(--sans);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mscnt b{font-weight:800;color:var(--ink)}
-.msend{flex:none;width:auto!important;min-height:44px;padding:0 18px!important}
+.msfb{display:flex;align-items:center;gap:10px}
+.msnote{font:500 11.5px var(--sans);color:var(--mut);margin-top:-2px}
+.msrow2{display:flex;align-items:center;gap:8px}
+.msrow2>label{flex:none;font:800 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.msrow2 .msin{flex:1;min-width:0}.msrow2>.inp{flex:0 0 104px;min-width:0;text-align:center}
+.msrow2 .msrat{flex:1}
+.msx{flex:none;font:800 16px var(--sans);color:var(--mut)}
+.msfoot .inp{min-height:44px;font-size:16px}
+.msfoot .msin .u{min-height:44px}
+.msend{flex:none;width:auto!important;min-height:44px;padding:0 26px!important}
 .msend:disabled{opacity:.45}
 /* page 2 */
-.msback{justify-self:start;border:0;background:none;padding:4px 0;color:var(--acc);font:800 13.5px var(--sans);cursor:pointer}
-.msstrip{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border:1.5px dashed var(--line2);border-radius:12px}
-.msstrip .thumb{width:36px!important;height:36px!important}
-.msmore{align-self:center;font:800 13px var(--sans);color:var(--mut);padding:0 4px}
 .msf{display:grid;gap:6px}
 .msf label{font:800 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
 .msf small{font:500 12.5px var(--sans);color:var(--mut)}
 .msin{display:flex;gap:8px}.msin .inp{flex:1;min-width:0}
 .msin .u{flex:none;min-height:46px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line2);background:var(--surface);color:var(--ink);font:800 13px var(--sans);display:flex;align-items:center;gap:6px;cursor:pointer}
 .msrat{display:flex;align-items:center;gap:8px}.msrat .inp{flex:1;min-width:0;text-align:center}.msrat b{font:800 20px var(--sans);color:var(--mut)}
-.msset .inp{min-height:46px;font-size:16px}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -8268,10 +8267,10 @@ function samePriceBar() {
   show();
   return card;
 }
-/** the tools above the list, on one row: Select items (tick several, one price) · By group ▾ (prices / quantities by group, as text) · the cards' size */
+/** the tools above the list, on one row: Bulk edit (tick several, one price) · By group ▾ (prices / quantities by group, as text) · the cards' size */
 function listTools(mode) {
   const trade = st.type === "trade", n = st.wants.filter(w => w.ref || (w.name || "").trim()).length;
-  const sel = n > 1 ? h("button", { type: "button", class: "ltool pri", onclick: openMultiSel, innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14.5 17.5 2 2 4-4.5"/></svg>Select items' }) : null;
+  const sel = n > 1 ? h("button", { type: "button", class: "ltool pri", onclick: openMultiSel, innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14.5 17.5 2 2 4-4.5"/></svg>Bulk edit' }) : null;
   const grp = h("button", { type: "button", class: "ltool", id: "grpBtn", "aria-haspopup": "menu", onclick: () => ddMenu(grp, [
     { i: "＝", t: trade ? "Ratios by group" : "Prices by group", s: trade ? "all jams 50:89 · bread 5:15" : "everything 4x · all jams 5x", go: () => { spOpen = true; sqOpen = false; renderLists(); setTimeout(() => { const i = $("#spIn"); i && i.focus(); }, 30); } },
     { i: "＝", t: "Quantities by group", s: "all jams 20 · everything 100", go: () => { sqOpen = true; spOpen = false; renderLists(); setTimeout(() => { const i = $("#sqIn"); i && i.focus(); }, 30); } }]) },
@@ -11509,7 +11508,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 23:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 23:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -15417,8 +15416,8 @@ function impUpdate(posts) {
 /** Items → ↻ Update: the quantities of the items already in this post, from your barn / silo, a post's picture, or a text. */
 /* ---------- small menus under a button: Add items ▾ (the four ways) · Update post ▾ (text, barn, inventory) ---------- */
 function ddClose() { const m = $("#ddPop"); if (m) { m.remove(); document.querySelectorAll("[aria-expanded=true][data-dd]").forEach(b => b.setAttribute("aria-expanded", "false")); } }
-/* ---------- Select items: tick several items of the post (grouped by their current price or ratio, with a search), then
-   give them all one price, one quantity — or one ratio on a trade — in one go ---------- */
+/* ---------- Bulk edit: tick several items of the post (grouped by their current price or ratio, with a search) and give
+   them one price and / or one quantity — or one ratio on a trade — all in the same sheet ---------- */
 const MSEL = { on: new Set(), q: "" };
 function openMultiSel() { MSEL.on = new Set(); MSEL.q = ""; mselPick(); }
 /** the post's items in groups: same price (or ratio) together, the biggest group first, "no price yet" last */
@@ -15439,19 +15438,52 @@ function mselLabel(g) {
   if (w.pu === "xmp") return h("span", null, fmtR(num(w.p)) + "×MP");
   return h("span", null, fmt(num(w.p)) + " ", w.pu === "ring" ? ringEl() : w.pu === "blanket" ? blanketEl() : h("i", { class: "coin" }));
 }
-/** page 1: the items to tick */
 function mselPick() {
   const trade = st.type === "trade", groups = mselGroups();
-  const list = h("div", { class: "mslist" }), cnt = h("b"), stack = h("span", { class: "msstack" });
-  const end = h("button", { type: "button", class: "btn pri msend", onclick: () => MSEL.on.size && mselSet() }, "End select");
+  const list = h("div", { class: "mslist" }), cnt = h("span", { class: "mscnt" });
   const rows = new Map(), heads = [];
+  // the new values, at the bottom of the same sheet (a box left empty keeps what each item has)
+  const inp = (ph, mode, lab) => h("input", { class: "inp", placeholder: ph, inputMode: mode, autocomplete: "off", "aria-label": lab });
+  const tmp = { pu: "coin" };
+  let fields, read, fill;
+  if (trade) {
+    const rb = inp("50", "numeric", "They give"), ra = inp("89", "numeric", "You give");
+    fields = h("div", { class: "msrow2" }, h("label", null, "Ratio"), h("div", { class: "msrat" }, rb, h("b", null, ":"), ra));
+    read = () => ({ rb: num(rb.value) > 0 ? String(num(rb.value)) : "", ra: num(ra.value) > 0 ? String(num(ra.value)) : "" });
+    fill = (sel, same) => { if (!rb.dataset.d) rb.value = same(w => w.rb); if (!ra.dataset.d) ra.value = same(w => w.ra); };
+    [rb, ra].forEach(e => e.addEventListener("input", () => { e.dataset.d = 1; }));
+  } else {
+    const ub = unitBtn(tmp, "pu", ["coin", "xmp"], () => {});
+    const p = inp("Price", "decimal", "Price each"), q = inp("Qty", "numeric", "Quantity");
+    p.addEventListener("input", () => { p.dataset.d = 1; const m = p.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i); if (m) { tmp.pu = "xmp"; p.value = m[1]; ub.repaint(); } });
+    q.addEventListener("input", () => { q.dataset.d = 1; });
+    fields = h("div", { class: "msrow2" }, h("div", { class: "msin" }, p, ub), h("span", { class: "msx" }, "×"), q);
+    read = () => ({ p: num(p.value.replace(",", ".")) > 0 ? String(num(p.value.replace(",", "."))) : "", pu: tmp.pu, q: num(q.value) > 0 ? String(Math.round(num(q.value))) : "" });
+    fill = (sel, same) => {   // all the ticked items already share a value: shown, until you type
+      if (!p.dataset.d) { const pu = same(w => num(w.p) > 0 ? w.pu || "coin" : ""), pv = same(w => num(w.p) > 0 ? w.p : ""); p.value = pv && pu ? pv : ""; if (pv && ["coin", "xmp"].includes(pu)) { tmp.pu = pu; ub.repaint(); } }
+      if (!q.dataset.d) q.value = same(w => num(w.q) > 0 ? w.q : "");
+    };
+  }
+  const apply = h("button", { type: "button", class: "btn pri msend", onclick: () => {
+    const sel = st.wants.filter(w => MSEL.on.has(w.uid)), n = sel.length, v = read();
+    if (!n) return toast("Tick the items first");
+    if (trade ? !v.rb && !v.ra : !v.p && !v.q) return toast(trade ? "Enter the ratio" : "Enter a price or a quantity");
+    undoHint((trade ? "Ratio" : v.p ? "Price" : "Quantity") + " for " + plural(n, "item"));
+    sel.forEach(w => {
+      if (trade) { if (v.rb) w.rb = v.rb; if (v.ra) w.ra = v.ra; }
+      else { if (v.p) { w.p = v.p; w.pu = v.pu; delete w.pAuto; } if (v.q) w.q = v.q; }
+    });
+    MSEL.on.clear(); closeSheet(); renderLists(); changed();
+    toast((trade ? "Ratio" : [v.p ? "price" : "", v.q ? "quantity" : ""].filter(Boolean).join(" & ").replace(/^./, c => c.toUpperCase())) + " set for " + plural(n, "item"));
+  } }, "Apply");
   const paint = () => {
     rows.forEach((r, uid) => r.classList.toggle("on", MSEL.on.has(uid)));
     heads.forEach(([el, g]) => { const vis = g.items.filter(w => rows.get(w.uid) && !rows.get(w.uid).hidden), n = vis.filter(w => MSEL.on.has(w.uid)).length; el.classList.toggle("on", !!vis.length && n === vis.length); el.classList.toggle("some", n > 0 && n < vis.length); el.querySelector(".msall").textContent = vis.length && n === vis.length ? "Clear" : "Select all"; });
     const sel = st.wants.filter(w => MSEL.on.has(w.uid));
-    cnt.textContent = sel.length ? plural(sel.length, "item") + " selected" : "Tap the items to group";
-    stack.textContent = ""; sel.slice(0, 5).forEach(w => stack.append(thumb(itemState(w), w.e, "mini")));
-    end.disabled = !sel.length;
+    cnt.textContent = sel.length ? plural(sel.length, "item") + " selected" : "Tick the items above";
+    const same = f => { if (!sel.length) return ""; const v = sel.map(f); return v.every(x => x === v[0]) ? v[0] || "" : ""; };
+    fill(sel, same);
+    apply.disabled = !sel.length;
   };
   const filter = () => {
     const q = MSEL.q.trim().toLowerCase();
@@ -15476,47 +15508,10 @@ function mselPick() {
     h("label", { class: "mss" }, h("span", { class: "mssi", "aria-hidden": "true", innerHTML: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>' }), sIn),
     h("button", { type: "button", class: "mslink", onclick: () => { rows.forEach((r, u) => { if (!r.hidden) MSEL.on.add(u); }); paint(); } }, "All"),
     h("button", { type: "button", class: "mslink", onclick: () => { MSEL.on.clear(); paint(); } }, "None"));
-  const foot = h("div", { class: "msfoot" }, stack, h("span", { class: "mscnt" }, cnt), end);
-  openSheet("Select items", h("div", { class: "msel" }, h("p", { class: "mshint" }, trade ? "Pick the items that get the same ratio." : "Pick the items that get the same price."), bar, list, foot));
+  const foot = h("div", { class: "msfoot" }, fields, h("div", { class: "msfb" }, cnt, apply),
+    h("small", { class: "msnote" }, trade ? "Every ticked item gets this ratio." : "An empty box keeps what each item has."));
+  openSheet("Bulk edit", h("div", { class: "msel" }, h("p", { class: "mshint" }, trade ? "Tick the items, then give them one ratio." : "Tick the items, then give them one price and / or quantity."), bar, list, foot));
   filter();
-}
-/** page 2: one price and / or quantity (or one ratio) for the selection */
-function mselSet() {
-  const trade = st.type === "trade", sel = st.wants.filter(w => MSEL.on.has(w.uid)), n = sel.length;
-  const pus = sel.filter(w => num(w.p) > 0).map(w => w.pu || "coin"), tmp = { pu: pus.length && pus.every(u => u === pus[0]) && ["coin", "xmp"].includes(pus[0]) ? pus[0] : "coin" };
-  const same = f => { const v = sel.map(f); return v.every(x => x === v[0]) ? v[0] : ""; };
-  const strip = h("div", { class: "msstrip" }, ...sel.slice(0, 14).map(w => thumb(itemState(w), w.e, "mini")), n > 14 ? h("span", { class: "msmore" }, "+" + (n - 14)) : null);
-  const inp = (ph, v, mode) => h("input", { class: "inp", value: v || "", placeholder: ph, inputMode: mode || "decimal", autocomplete: "off" });
-  let fields, read;
-  if (trade) {
-    const rb = inp("They give", same(w => w.rb), "numeric"), ra = inp("You give", same(w => w.ra), "numeric");
-    fields = [h("div", { class: "msf" }, h("label", null, "Ratio"), h("div", { class: "msrat" }, rb, h("b", null, ":"), ra), h("small", null, "They give " + (rb.value || "50") + " of each, you give " + (ra.value || "89") + "."))];
-    rb.oninput = ra.oninput = () => { fields[0].lastChild.textContent = "They give " + (rb.value || "50") + " of each, you give " + (ra.value || "89") + "."; };
-    read = () => ({ rb: num(rb.value) > 0 ? String(num(rb.value)) : "", ra: num(ra.value) > 0 ? String(num(ra.value)) : "" });
-  } else {
-    const ub = unitBtn(tmp, "pu", ["coin", "xmp"], () => {});
-    const p = inp(tmp.pu === "xmp" ? "e.g. 4" : "Price each", same(w => num(w.p) > 0 ? w.p : "") && same(w => w.pu || "coin") === tmp.pu ? same(w => w.p) : "");
-    p.addEventListener("input", () => { const m = p.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i); if (m) { tmp.pu = "xmp"; p.value = m[1]; ub.repaint(); } });
-    const q = inp("Quantity", same(w => num(w.q) > 0 ? w.q : ""), "numeric");
-    fields = [h("div", { class: "msf" }, h("label", null, "Price each"), h("div", { class: "msin" }, p, ub)), h("div", { class: "msf" }, h("label", null, "Quantity"), q)];
-    read = () => ({ p: num(p.value.replace(",", ".")) > 0 ? String(num(p.value.replace(",", "."))) : "", pu: tmp.pu, q: num(q.value) > 0 ? String(Math.round(num(q.value))) : "" });
-  }
-  const apply = () => {
-    const v = read();
-    if (trade ? !v.rb && !v.ra : !v.p && !v.q) return toast(trade ? "Enter the ratio" : "Enter a price or a quantity");
-    undoHint((trade ? "Ratio" : v.p ? "Price" : "Quantity") + " for " + plural(n, "item"));
-    sel.forEach(w => {
-      if (trade) { if (v.rb) w.rb = v.rb; if (v.ra) w.ra = v.ra; }
-      else { if (v.p) { w.p = v.p; w.pu = v.pu; delete w.pAuto; } if (v.q) w.q = v.q; }
-    });
-    MSEL.on.clear(); closeSheet(); renderLists(); changed();
-    toast((trade ? "Ratio" : [v.p ? "price" : "", v.q ? "quantity" : ""].filter(Boolean).join(" & ").replace(/^./, c => c.toUpperCase())) + " set for " + plural(n, "item"));
-  };
-  openSheet("Same " + (trade ? "ratio" : "price") + " for " + plural(n, "item"), h("div", { class: "msel msset" },
-    h("button", { type: "button", class: "msback", onclick: mselPick }, "← Back to the items"),
-    strip, ...fields,
-    h("p", { class: "mshint" }, trade ? "Empty = each item keeps its own." : "Leave a box empty to keep what each item has."),
-    h("button", { type: "button", class: "btn pri full", onclick: apply }, "Apply to " + plural(n, "item"))));
 }
 function ddMenu(btn, rows) {
   const was = $("#ddPop"), same = was && was.dataset.for === btn.id; ddClose(); if (same) return;
