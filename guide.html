@@ -317,26 +317,23 @@ footer{margin:40px 0 0;padding:26px 0 60px;border-top:1px solid var(--line);colo
   </ol>
 
   <h3>Many items at once</h3>
-  <p><b>＝ Prices by group</b> above your list: one rule per line, a group then a price.</p>
+  <p><b>Bulk edit</b>, on the row above your items, gives several items one price and / or one quantity (one ratio on a trade):</p>
   <figure class="shot"><div class="screen">
-    <span class="lbl" style="margin-top:0">Prices by group</span>
-    <div class="ta">everything 4x
-all jams 5x
-bread no price
-pies avg</div>
-    <div style="margin-top:8px;font-size:13.5px;color:var(--mut)">→ <b style="color:var(--ink)">All jams → 5×MP</b> · 3 items<br>→ <b style="color:var(--ink)">Every item → 4×MP</b> · 9 items</div>
-    <span class="ubtn pri" style="margin-top:10px">Apply to 12 items</span>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="ubtn pri" style="border-radius:999px;padding:0 12px">Jams 4 ▾</span><span class="ubtn" style="border-radius:999px;padding:0 12px;border-style:dashed">＋ Save as group</span></div>
+    <div class="fld" style="margin-top:8px;display:block">all jams 5x x40</div>
+    <div style="margin-top:6px;font-size:13px;color:var(--mut)">✓ 4 items · jams → 5×MP · ×40</div>
+    <span class="ubtn pri" style="margin-top:10px">Apply</span>
   </div></figure>
   <ul>
-    <li>You see which items each line changes before you apply. Lower lines win: put the general rule first.</li>
-    <li><kbd>avg</kbd>, <kbd>cheapest</kbd>, <kbd>highest</kbd>: the price from your history. <kbd>no price</kbd> clears it.</li>
-    <li>The same words work in <b>Paste list</b>: <kbd>cheesecake x50 avg</kbd>.</li>
+    <li><b>Tick the items</b> you want (the tiles show each price and quantity), then type the price / quantity at the bottom and tap <b>Apply</b>.</li>
+    <li><b>Or write it in the box</b>: <kbd>all jams 5x</kbd>, <kbd>mussel, fudge 6k</kbd>, <kbd>everything x20</kbd> (<kbd>x20</kbd> = a quantity), <kbd>all bars 50:89</kbd> on a trade. The items are ticked and the boxes filled for you; check, then Apply. A plain word just searches.</li>
+    <li><b>Groups</b>: <b>＋ Save as group</b> keeps the ticked items with their price. Next time, tap the group: its items are ticked, and ticking or unticking a tile changes the group right away (<b>Done</b> when finished). Tap the group once more to rename or delete it. Each post has its own groups.</li>
   </ul>
 
   <details><summary>More about items</summary><ul>
     <li><b>⋯ on an item:</b> highlight it (★), add a note, or mark it <b>out of stock</b> (struck through on the picture).</li>
-    <li><b>Long list?</b> <b>Filter my items</b> finds one fast.</li>
-    <li><b>▤</b> next to “Prices by group” switches between small and detailed cards.</li>
+    <li><b>Long list?</b> <b>Search in my items</b> finds one fast.</li>
+    <li><b>⇅ Sort</b> at the end of that row: the items in the order you added them, by price or by quantity (highest first). The picture keeps its own order. Small or detailed cards are in the same menu.</li>
     <li><b>A small amber number</b> on an item's picture: your inventory has less than the post offers. Tap it to set the quantity, open your inventory, or turn these warnings off.</li>
   </ul></details>
 </section>
@@ -365,7 +362,7 @@ pies avg</div>
 
   <details><summary>More about trades</summary><ul>
     <li><b>Better ratio for big deals:</b> ⋯ on a box → Bulk ratio, or write it in your notes.</li>
-    <li><b>Ratios by group</b>: <kbd>all jams 45:89</kbd>, or <kbd>everything avg</kbd> for your usual ratios.</li>
+    <li><b>Same ratio for many items:</b> Bulk edit (above the Ratio groups) → tick them, or write <kbd>all jams 45:89</kbd> in its box.</li>
     <li>Items with no ratio wait in a “No ratio” box. Decimals work: <kbd>1.25 : 1</kbd>.</li>
   </ul></details>
 </section>
@@ -513,7 +510,7 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
         <li><b>Share</b> sends it to Discord, or saves it to your photos.</li>
         <li><b>Copy ▾ → Image</b> to paste it in Discord on a computer.</li>
         <li><b>Copy ▾ → For bot</b> copies the hidden line (<kbd>||xmp||</kbd>, or <kbd>||1:1||</kbd> for a trade) some servers' bots ask for. Paste it in the same message.</li>
-        <li><b>Under the buttons</b>: Tall or Wide, the total, group by price, the classic look. The texts are in Design → Text.</li>
+        <li><b>Under the buttons</b>: Many items, Tall or Wide, the total, group by price, the classic look. The texts are in Design → Text.</li>
         <li>An item without a price? A line under the buttons says so, <b>Fix it</b> takes you there.</li>
       </ul>
     </div>
@@ -521,7 +518,8 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
 
   <h3>Design</h3>
   <p>Ready-made looks, themes, colours, the style of the item squares. Every change shows right away. Tap <b>Save changes</b> (bottom right) before you leave: otherwise the look goes back to how it was.</p>
-  <p><b>Showcase</b> looks (Bistro, Shopfront, Boarding pass, Swiss) are drawn their own way. Under <b>Style</b>: their background, the accent, the size of the items and of their pictures, decorations on or off. Under <b>Text</b>: the font, the title's size and colour, an emoji by the title, the size of the big line and of the notes, and the words.</p>
+  <p><b>Showcase</b> looks (Bistro, Shopfront, Boarding pass, Swiss, and <b>Lapadite</b>: the deep sea at night, glowing jellyfish, 4 moods) are drawn their own way. Under <b>Style</b>: their background, the accent, the size of the items and of their pictures, decorations on or off. Under <b>Text</b>: the font, the title's size and colour, an emoji by the title, the size of the big line and of the notes, and the words.</p>
+  <p><b>Many items</b> (switch under the buttons, on by itself from 31 items): a layout made for big lists. Slim head and foot, small gaps, many columns, so the picture stays about square and Discord shows it big. A price shared by many items is written once above them. Each square keeps the picture big, the quantity in a corner and the price in another. It follows Design: colours, shape, border, shadow, where the price and the quantity go, item names, picture size, squares per row.</p>
   <div class="pics">
     <figure><div class="pic" data-pic="theme_cream">…</div><figcaption>Cream</figcaption></figure>
     <figure><div class="pic" data-pic="theme_ocean">…</div><figcaption>Ocean</figcaption></figure>
@@ -541,6 +539,7 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
   <table>
     <tr><td>🧮 <b>Calculator</b></td><td>Top right. <kbd>10 bem set 150k ea</kbd> or <kbd>60 jams 5xmp</kbd> for a quick total.</td></tr>
     <tr><td>↶ <b>Undo</b></td><td>☰ → Undo last action. Redo appears next to it.</td></tr>
+    <tr><td>☑️ <b>Same price for many</b></td><td>Items → Bulk edit → <kbd>everything 4x</kbd>, Apply. Save it as a group to reuse it.</td></tr>
     <tr><td>☰ <b>Menu</b></td><td>Your pseudo (on your pictures), inventory, history & stats, backup.</td></tr>
     <tr><td>💾 <b>Backup</b></td><td>☰ → Backup → Export everything. On the other device: Import.</td></tr>
     <tr><td>📲 <b>Install</b></td><td>☰ → Install as an app: opens from your home screen, works offline.</td></tr>
