@@ -22,7 +22,7 @@
 <meta name="theme-color" content="#171512" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Zilla+Slab:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Inter:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Fredoka:wght@500;600;700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3ecdf;--surface:#fffcf5;--surface2:#f7f1e4;--ink:#241a12;--mut:#7a6a58;--line:#e3d8c4;--line2:#cdbfa6;
@@ -4503,6 +4503,7 @@ const BT_PRESETS = [
   { g: "show", name: "Shopfront", e: "", v: { bSkin: "shop" } },
   { g: "show", name: "Boarding pass", e: "", v: { bSkin: "pass" } },
   { g: "show", name: "Swiss", e: "", v: { bSkin: "swiss" } },
+  { g: "show", name: "Lapadite", e: "", v: { bSkin: "abyss" } },
   // signature looks: each one a place or an object, with its own title, squares and touches you can't get by mixing the rest
   { g: "new", name: "Farm stand", e: "", v: { bTheme: "kraft", bAccent: "#c8402f", bBg: "kraft", bHead: "awning", bTile: "crate", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bShadow: "lift" } },
   { g: "new", name: "Receipt", e: "", v: { bTheme: "white", bAccent: "#1c1c1c", bBg: "grain", bHead: "mast", bTile: "ticket", bBand: "dark", bTot: "receipt", bCta: "text", bFont: "type", bShape: "square", bGStyle: "dash" } },
@@ -5092,12 +5093,14 @@ let BT_FIRST = null;
    Bistro (a chalk menu board), Shopfront (wooden shelves, hanging tags), Boarding pass (a travel ticket),
    Swiss (an editorial poster). Same post data: title, groups by price (or ratio), totals, deals, notes.
    ===================================================================== */
-const BT_SKINS = { bistro: "Bistro", shop: "Shopfront", pass: "Boarding pass", swiss: "Swiss" };
+const BT_SKINS = { bistro: "Bistro", shop: "Shopfront", pass: "Boarding pass", swiss: "Swiss", abyss: "Lapadite" };
 /* each showcase look's palettes (Design → Style): the background and its texts — the accent is yours to pick too */
 const SK_PAL = {
   bistro: [{ n: "Green board", bg: "#1d2a24", ink: "#f1e9d6", acc: "#e3b553" }, { n: "Slate", bg: "#1b1c20", ink: "#f0efe9", acc: "#e8c26a" }, { n: "Walnut", bg: "#2b1f17", ink: "#f4e6cf", acc: "#e9a94b" }, { n: "Navy", bg: "#172031", ink: "#eef1f6", acc: "#f0b86a" }],
   shop: [{ n: "Cream", bg: "#efe2c8", ink: "#3a2716", acc: "#c4442f" }, { n: "Mint", bg: "#d9eadf", ink: "#21362a", acc: "#d0573a" }, { n: "Blush", bg: "#f3dcd6", ink: "#3d2320", acc: "#b8344f" }, { n: "Sky", bg: "#d8e6f1", ink: "#1f2f3d", acc: "#d0573a" }],
   pass: [{ n: "Navy", bg: "#14213a", ink: "#16213a", acc: "#ff6b4a" }, { n: "Black", bg: "#141414", ink: "#141414", acc: "#f2c230" }, { n: "Plum", bg: "#2a1830", ink: "#2a1830", acc: "#ff5f8f" }, { n: "Forest", bg: "#12281f", ink: "#12281f", acc: "#2fbf7f" }],
+  abyss: [{ n: "Abyss", bg: "#0d3554", bg2: "#030b17", ink: "#e9fdff", acc: "#45fffc", acc2: "#9fe8ff", dark: 1 }, { n: "Lagoon", bg: "#0e4164", bg2: "#06243a", ink: "#effeff", acc: "#45fffc", acc2: "#c8fffb", dark: 1 },
+    { n: "Nebula", bg: "#1d1677", bg2: "#070521", ink: "#f1eeff", acc: "#7ee8ff", acc2: "#c9a6ff", dark: 1 }, { n: "Midnight", bg: "#0b1220", bg2: "#010205", ink: "#eaf6ff", acc: "#45fffc", acc2: "#7fb2ff", dark: 1 }],
   swiss: [{ n: "Paper", bg: "#f3f1ec", ink: "#111111", acc: "#e0261b" }, { n: "White", bg: "#ffffff", ink: "#111111", acc: "#1d4ed8" }, { n: "Sand", bg: "#ebe1cf", ink: "#1b1712", acc: "#d1491d" }, { n: "Black", bg: "#121212", ink: "#f2f0ea", acc: "#ff4b3a", dark: 1 }]
 };
 const skPal = K => (SK_PAL[K] || [])[+st.bSkinP || 0] || (SK_PAL[K] || [])[0];
@@ -5160,10 +5163,13 @@ function skDots(x1, x2, y, c, r, gap) { ctx.fillStyle = c; for (let x = x1; x < 
 /** the groups' label: "4×MP each", "Other prices", "60 : 89" */
 const skGroupName = (g, D) => g.price ? null : g.ratio ? null : g.mix && !g.solo ? "Other prices" : g.none ? "No ratio yet" : null;
 
+let SK_FONTS = 0;
 function drawSkin() {
   const K = st.bSkin, D = skinData(), PF0 = PF; SK_DENSE = !!D.dense;
   BT_GROUPS = 0; BT_GLIST = [];
-  try { ({ bistro: skBistro, shop: skShop, pass: skPass, swiss: skSwiss }[K] || skBistro)(D); } finally { PF = PF0; }
+  // Lapadite: its two fonts, fetched the first time it's shown, then drawn again
+  if (K === "abyss" && !SK_FONTS && document.fonts && document.fonts.load) { SK_FONTS = 1; Promise.all(["700 40px 'Cormorant Garamond'", "italic 600 30px 'Cormorant Garamond'", "700 30px Cinzel", "500 20px Cinzel"].map(f => document.fonts.load(f))).then(() => scheduleDraw()).catch(() => {}); }
+  try { ({ bistro: skBistro, shop: skShop, pass: skPass, swiss: skSwiss, abyss: skAbyss }[K] || skBistro)(D); } finally { PF = PF0; }
   pvPager(1, 0); PV_PAGE = 0; pvShape();
   const mc = $("#miniCv"); if (mc) { const k = mc.width / cv.width; if (mc.height !== Math.round(SKH * k)) mc.height = Math.round(SKH * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
   $("#pvSize").textContent = cv.width + " × " + SKH + " px · " + BT_SKINS[K];
@@ -5256,6 +5262,176 @@ function skBistro(D) {
     if (D.notes.length) { y += 10; PF = SANSF; const nS = 28 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, W / 2, y + nS * .57, { f: "500", s: nS, c: mut, al: "center", maxW: IW }); y += nS * 1.5; }); }
     y += 30; if (draw) { PF = SER; txt(SITE_URL, W / 2, y + 12, { f: "600i", s: 26, c: mut, al: "center", sp: 2 }); }
     return y + 30 + M;
+  });
+}
+/* ---------- Lapadite: the deep sea at night — glowing jellyfish trailing light, plankton, the items in glass bubbles ---------- */
+/** a point on a cubic curve (for the beads of light along a filament) */
+const skBez = (p0, p1, p2, p3, t) => { const u = 1 - t; return u * u * u * p0 + 3 * u * u * t * p1 + 3 * u * t * t * p2 + t * t * t * p3; };
+/** a jellyfish of light: a domed bell, ribs, oral arms, long filaments with beads — drawn additively so it glows */
+function skJelly(cx, cy, R, L, col, col2, a, sd) {
+  seed = sd; ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.lineCap = "round";
+  const n = 14 + Math.floor(R / 9);
+  // the filaments: they spring out of the rim and fall like a willow of light — a wide faint pass (the glow), then a thin
+  // bright one; beads of light along them
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), side = t - .5, dir = side < 0 ? -1 : 1, spread = Math.abs(side) * 2, sx = cx + side * R * 1.75, sy = cy + R * .05 + Math.sin(t * Math.PI) * R * .1;
+    const out = R * (.15 + spread * 1.05) * (.7 + rnd() * .6), len = L * (.42 + rnd() * .62) * (1 - spread * .3);
+    const X = [sx, sx + dir * out * .9, sx + dir * out * 1.25 + (rnd() - .5) * R * .4, sx + dir * out * (.75 + rnd() * .7) + (rnd() - .5) * R * .6], Y = [sy, sy + len * .06 - spread * R * .3, sy + len * .5, sy + len];
+    const path = () => { ctx.beginPath(); ctx.moveTo(X[0], Y[0]); ctx.bezierCurveTo(X[1], Y[1], X[2], Y[2], X[3], Y[3]); };
+    path(); ctx.strokeStyle = btRgba(col, a * .09); ctx.lineWidth = R * .07; ctx.stroke();
+    path(); ctx.strokeStyle = btRgba(col2, a * (.35 + rnd() * .35)); ctx.lineWidth = Math.max(1, R * .013 + rnd() * 1.2); ctx.stroke();
+    [.35 + rnd() * .1, .62 + rnd() * .1, .9 + rnd() * .1].forEach(tt => { if (rnd() < .45) return; const bx = skBez(X[0], X[1], X[2], X[3], tt), by = skBez(Y[0], Y[1], Y[2], Y[3], tt), br = 1.4 + rnd() * 2.2;
+      const g = ctx.createRadialGradient(bx, by, 0, bx, by, br * 5); g.addColorStop(0, btRgba(col2, a * .9)); g.addColorStop(.25, btRgba(col, a * .35)); g.addColorStop(1, btRgba(col, 0)); ctx.fillStyle = g; ctx.fillRect(bx - br * 5, by - br * 5, br * 10, br * 10); });
+  }
+  // the oral arms: four soft wavy ribbons from the middle
+  for (let j = 0; j < 4; j++) {
+    const sx = cx + (j - 1.5) * R * .17, len = L * .42 * (.8 + rnd() * .4), ph = rnd() * 6;
+    const path = () => { ctx.beginPath(); for (let k = 0; k <= 30; k++) { const yy = k / 30 * len, x = sx + Math.sin(yy / (R * .32) + ph) * R * .1 * (yy / len + .35); k ? ctx.lineTo(x, cy + R * .1 + yy) : ctx.moveTo(x, cy + R * .1 + yy); } };
+    path(); ctx.strokeStyle = btRgba(col, a * .07); ctx.lineWidth = R * .13; ctx.stroke();
+    path(); ctx.strokeStyle = btRgba(col2, a * .3); ctx.lineWidth = Math.max(1.5, R * .025); ctx.stroke();
+  }
+  // the bell: a dome with a scalloped rim, lit from inside
+  const bell = () => { ctx.beginPath(); ctx.moveTo(cx - R, cy); ctx.bezierCurveTo(cx - R, cy - R * 1.02, cx + R, cy - R * 1.02, cx + R, cy);
+    for (let k = 0; k < 8; k++) { const x1 = cx + R - (k + 1) * R / 4, xm = x1 + R / 8; ctx.quadraticCurveTo(xm, cy + R * .13, x1, cy); } ctx.closePath(); };
+  const bg = ctx.createRadialGradient(cx, cy - R * .35, R * .05, cx, cy - R * .2, R * 1.1); bg.addColorStop(0, btRgba(col2, a * .5)); bg.addColorStop(.45, btRgba(col, a * .18)); bg.addColorStop(1, btRgba(col, a * .02));
+  bell(); ctx.fillStyle = bg; ctx.fill();
+  bell(); ctx.strokeStyle = btRgba(col, a * .12); ctx.lineWidth = R * .09; ctx.stroke();
+  bell(); ctx.strokeStyle = btRgba(col2, a * .75); ctx.lineWidth = Math.max(1.5, R * .02); ctx.stroke();
+  // the ribs: thin lines from the crown to the rim
+  for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(cx + k * R * .05, cy - R * .74); ctx.quadraticCurveTo(cx + k * R * .42, cy - R * .62, cx + k * R * .4, cy - R * .02); ctx.strokeStyle = btRgba(col2, a * .28); ctx.lineWidth = Math.max(1, R * .012); ctx.stroke(); }
+  // a bright core
+  const cg = ctx.createRadialGradient(cx, cy - R * .38, 0, cx, cy - R * .38, R * .42); cg.addColorStop(0, "rgba(255,255,255," + a * .55 + ")"); cg.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = cg; ctx.fillRect(cx - R * .5, cy - R * .9, R, R);
+  ctx.restore();
+}
+/** a four-point glint */
+function skGlint(x, y, r, c, a) { ctx.save(); ctx.globalCompositeOperation = "lighter"; ctx.fillStyle = btRgba(c, a); ctx.beginPath(); ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.quadraticCurveTo(x, y, x, y + r); ctx.quadraticCurveTo(x, y, x - r, y); ctx.quadraticCurveTo(x, y, x, y - r); ctx.fill();
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r * .9); g.addColorStop(0, btRgba(c, a * .6)); g.addColorStop(1, btRgba(c, 0)); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); ctx.restore(); }
+function skAbyss(D) {
+  const W = 1080, M = 72, IW = W - 2 * M;
+  const SER = skFont("'Cormorant Garamond', Georgia, serif"), CAPS = "Cinzel, 'Cormorant Garamond', Georgia, serif", SANSF = "Inter, " + SANS;
+  const P = skPal("abyss"), ink = P.ink, acc = D.acc || P.acc, acc2 = P.acc2 || acc, mut = btMix(P.ink, P.bg2, .38), line = btRgba(acc, .22);
+  const per = skPer(D.allW.length > 20 ? 6 : 5, 3, D), gap = 22, sq = Math.min((IW - (per - 1) * gap) / per, 420), k = Math.max(1, Math.min(1.7, sq / 170));
+  skRun(W, draw => {
+    const H = SKH;
+    if (draw) {
+      // the water: lit from above, darker as it goes down
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, P.bg); g.addColorStop(.55, btMix(P.bg, P.bg2, .7)); g.addColorStop(1, P.bg2); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const tg = ctx.createRadialGradient(W * .62, -80, 0, W * .62, -80, W * .95); tg.addColorStop(0, btRgba(acc, .2)); tg.addColorStop(1, btRgba(acc, 0)); ctx.fillStyle = tg; ctx.fillRect(0, 0, W, H);
+      if (skDeco()) {
+        ctx.save(); ctx.globalCompositeOperation = "lighter"; seed = 11;
+        // light rays falling from the surface
+        for (let i = 0; i < 5; i++) { const x0 = W * (.08 + i * .21) + rnd() * 50, w0 = 30 + rnd() * 60, x1 = x0 + 220 + rnd() * 160, w1 = 160 + rnd() * 140, h = H * (.45 + rnd() * .3);
+          const rg = ctx.createLinearGradient(0, 0, 0, h); rg.addColorStop(0, btRgba(acc2, .07)); rg.addColorStop(1, btRgba(acc2, 0)); ctx.fillStyle = rg;
+          ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + w0, 0); ctx.lineTo(x1 + w1, h); ctx.lineTo(x1, h); ctx.closePath(); ctx.fill(); }
+        // plankton: fine specks, a few glowing
+        for (let i = 0; i < 170; i++) { const x = rnd() * W, y = rnd() * H, r = .6 + Math.pow(rnd(), 3) * 2.4, al = .1 + rnd() * .45; ctx.fillStyle = btRgba(rnd() < .7 ? acc : acc2, al); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+        for (let i = 0; i < 16; i++) { const x = rnd() * W, y = rnd() * H, r = 8 + rnd() * 16, gg = ctx.createRadialGradient(x, y, 0, x, y, r); gg.addColorStop(0, btRgba(acc, .32)); gg.addColorStop(1, btRgba(acc, 0)); ctx.fillStyle = gg; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); }
+        ctx.restore();
+        // the jellyfish: a big one up right behind the title, a small one down left, a tiny one far off
+        skJelly(W * .83, 150, 118, Math.min(600, H * .4), acc, acc2, .62, 5);
+        skJelly(W * .09, H * .66, 64, Math.min(330, H * .3), acc, acc2, .42, 9);
+        skJelly(W * .95, H * .43, 30, 170, acc, acc2, .34, 23);
+      }
+      // a hairline frame, brighter at the top
+      const fg = ctx.createLinearGradient(0, 0, 0, H); fg.addColorStop(0, btRgba(acc, .45)); fg.addColorStop(.5, btRgba(acc, .1)); fg.addColorStop(1, btRgba(acc, .25));
+      ctx.save(); rr(24, 24, W - 48, H - 48, 26); ctx.strokeStyle = fg; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();
+      if (skDeco()) { skGlint(24 + 26, 24, 12, acc2, .9); skGlint(W - 24 - 26, H - 24, 10, acc2, .7); }
+    }
+    let y = M + 14;
+    // the head: the kind in spaced capitals (and the name across), the title glowing, a line of light
+    PF = CAPS;
+    if (draw) { const kw = txt({ vente: "SELLING", achat: "BUYING", trade: "TRADE" }[D.type], M, y + 10, { f: "700", s: 22, c: acc, sp: 8 });
+      if (D.user) { ctx.fillStyle = btRgba(acc, .6); ctx.fillRect(M + kw + 14, y + 10, 26, 1.5); PF = SER; txt(D.user, M + kw + 54, y + 9, { f: "600i", s: 32, c: ink, maxW: IW * .55 }); } }
+    y += 44;
+    PF = SER;
+    const tS0 = 128 * skTZ(), tS = wrap(D.title, IW * .86, "700", tS0, 3).length > 1 ? tS0 * .8 : fitS(D.title, "700", tS0, IW * .86, 44);
+    wrap(D.title, IW * .86, "700", tS, 2).forEach(l => {
+      if (draw) {
+        const tw = measure(l, "700", tS), c = st.bTitleC === "accent" ? acc : (() => { const gr = ctx.createLinearGradient(M, 0, M + tw, 0); gr.addColorStop(0, ink); gr.addColorStop(.55, acc2); gr.addColorStop(1, acc); return gr; })();
+        ctx.save(); ctx.shadowColor = btRgba(acc, .55); ctx.shadowBlur = tS * .3; txt(l, M - 3, y + tS * .5, { f: "700", s: tS, c }); ctx.restore();
+        txt(l, M - 3, y + tS * .5, { f: "700", s: tS, c });
+      }
+      y += tS * .98;
+    });
+    if (D.kick) { if (draw) txt(D.kick, M, y + 16, { f: "500i", s: 32, c: mut, maxW: IW }); y += 48; }
+    y += 18;
+    if (draw) { const lg = ctx.createLinearGradient(M, 0, M + IW * .7, 0); lg.addColorStop(0, btRgba(acc, .9)); lg.addColorStop(1, btRgba(acc, 0)); ctx.fillStyle = lg; ctx.fillRect(M, y - 1, IW * .7, 2); skGlint(M, y, 9, acc2, 1); }
+    y += 54;
+    // a group: its heading (the price or the ratio in the serif, glowing; what it means in small capitals; a fading line), then the bubbles
+    const head = (draw0, small, count) => {
+      if (draw) {
+        ctx.save(); ctx.shadowColor = btRgba(acc, .5); ctx.shadowBlur = 18; PF = SER; const hw = draw0(M, y + 26); ctx.restore();
+        let x = M + hw + 18; if (small) { PF = CAPS; x += txt(small, x, y + 30, { f: "700", s: 20, c: mut, sp: 3, maxW: IW - hw - 170 }) + small.length * 3 + 22; }
+        const lg = ctx.createLinearGradient(x, 0, W - M, 0); lg.addColorStop(0, line); lg.addColorStop(1, btRgba(acc, 0)); ctx.fillStyle = lg; ctx.fillRect(x, y + 28, W - M - x - (count ? 90 : 0), 1.5);
+        if (count) { PF = SANSF; ctx.save(); ctx.shadowColor = P.bg2; ctx.shadowBlur = 10; txt(count, W - M, y + 29, { f: "600", s: 20, c: mut, al: "right" }); ctx.restore(); }
+      }
+      y += 76;
+    };
+    const bubbles = (items, kind) => {
+      if (D.dense) { PF = SANSF; y += skDenseGrid(items, M, y, IW, kind, { bg: "rgba(4,16,30,.62)", edge: btRgba(acc, .38), r: .2, ink, mut: btMix(ink, P.bg2, .25), halo: "rgba(3,12,24,.92)", pBg: acc, pFg: P.bg2, glow: btRgba(acc, .25), pic: skPZ() }, D.dcols, draw) + 44; return; }
+      const hasN = items.some(skNm), RH = sq + gap + (40 + (hasN ? 30 : 0)) * k, ty = (hasN ? 54 : 24) * k, rows = Math.ceil(items.length / per);
+      if (draw) items.forEach((w, i) => {
+        const x = M + (per === 1 ? (IW - sq) / 2 : 0) + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH, r = sq * .22;
+        // the glass bubble: dark water inside, a rim of light brighter at the top, a highlight, the picture
+        ctx.save(); rr(x, yy, sq, sq, r); ctx.fillStyle = "rgba(3,14,27,.6)"; ctx.fill();
+        const fg = ctx.createLinearGradient(0, yy, 0, yy + sq); fg.addColorStop(0, btRgba(acc, .16)); fg.addColorStop(1, btRgba(acc, .02)); ctx.fillStyle = fg; ctx.fill();
+        const sg = ctx.createLinearGradient(0, yy, 0, yy + sq); sg.addColorStop(0, btRgba(acc2, .75)); sg.addColorStop(.6, btRgba(acc, .18)); sg.addColorStop(1, btRgba(acc, .3)); ctx.strokeStyle = sg; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath(); ctx.arc(x + r * 1.05, yy + r * 1.05, r * .72, Math.PI * 1.08, Math.PI * 1.42); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.stroke(); ctx.restore();
+        ctx.save(); if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq * .5, sq * .74 * skPZ()); ctx.restore();
+        // under it: the name (a set, a group), then the price · the quantity
+        PF = SANSF; const nm = skNm(w), q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null, cx = x + sq / 2, ly = yy + sq + ty;
+        if (nm) txt(nm, cx, yy + sq + 22 * k, { f: "600", s: Math.max(15, Math.min(20 * k, 20 * k * (sq + gap - 6) / Math.max(1, measure(nm, "600", 20 * k)))), c: mut, al: "center", maxW: sq + gap - 6 });
+        if (w.oos) txt("Sold out", cx, ly, { f: "700", s: 22 * k, c: mut, al: "center" });
+        else {
+          const qt = q ? "×" + q : "", qs = 26 * k, ps = 24 * k, sep = own && qt ? "  ·  " : "";
+          const pw = own === 1 ? measure(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), "700", ps) : own ? measure(skPriceT(own), "700", ps) + (own.unit === "mp" ? 0 : ps * 1.05) : 0;
+          const tw = pw + measure(sep, "600", ps) + (qt ? measure(qt, "800", qs) : 0); let lx = cx - tw / 2;
+          if (own === 1) lx += txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), lx, ly, { f: "700", s: ps, c: acc });
+          else if (own) lx += skPriceDraw(own, lx, ly, ps, acc, "700");
+          if (sep) lx += txt(sep, lx, ly, { f: "600", s: ps, c: mut });
+          if (qt) txt(qt, lx, ly, { f: "800", s: qs, c: ink });
+        }
+      });
+      y += rows * RH - gap + 40;
+    };
+    const capsHead = t => (x, yy) => { PF = CAPS; return txt(t, x, yy + 2, { f: "700", s: 30, c: acc, sp: 6 }); };
+    if (D.have.length) { head(capsHead("I have"), "", D.have.length > 1 ? D.have.length + " items" : ""); bubbles(D.have, "have"); }
+    D.G.forEach(g => {
+      const n = g.items.length, cnt = D.G.length > 1 || n > 6 ? n + (n > 1 ? " items" : " item") : "";
+      if (g.price) head((x, yy) => skPriceDraw(g.price, x, yy, 58, acc, "700"), "each", cnt);
+      else if (g.ratio) head((x, yy) => skRatioDraw(g.ratio, x, yy, 52, acc, "700"), "of each · for " + fmtRt(num(g.ratio.ra)) + " " + giveName(giveItem(g.items[0]) || {}), cnt);
+      else if (g.mix && !g.solo) head(capsHead("Other prices"), "", cnt);
+      else if (g.none && D.G.length > 1) head(capsHead("No ratio yet"), "", cnt);
+      else if (D.trade) head(capsHead("I want"), "", cnt);
+      bubbles(g.items, g.mix ? "mix" : D.trade && !g.ratio ? "trade1" : "");
+    });
+    // the bottom: the deals, the total (huge, glowing), the notes, the call in a capsule of light, the address
+    if (D.deals.length) { PF = SER; D.deals.forEach(t => { if (draw) { txt(t, W / 2, y + 18, { f: "600i", s: 34, c: acc, al: "center", maxW: IW }); } y += 50; }); y += 10; }
+    if (D.showTot) {
+      PF = CAPS; if (draw) txt("TOTAL", W / 2, y + 12, { f: "700", s: 22, c: acc, al: "center", sp: 8 }); y += 34;
+      PF = SER; const t = fmt(Math.round(D.TT.tot)), s = fitS(t, "700", D.dense ? 84 : 110, IW - 120, 50), tw = measure(t, "700", s), x0 = W / 2 - (tw + s * .55) / 2;
+      if (draw) { ctx.save(); ctx.shadowColor = btRgba(acc, .5); ctx.shadowBlur = s * .3; txt(t, x0, y + s * .5, { f: "700", s, c: ink }); ctx.restore(); txt(t, x0, y + s * .5, { f: "700", s, c: ink }); coin(x0 + tw + s * .34, y + s * .52, s * .19); }
+      y += s * 1.08;
+      const sec = convs().map(k2 => "≈ " + btHalf(k2 === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k2 === "ring" ? "rings" : "blankets")).concat(D.units ? [fmt(D.units) + " items"] : []).join("   ·   ");
+      if (sec) { PF = SANSF; if (draw) txt(sec, W / 2, y + 12, { f: "500", s: 25, c: mut, al: "center", maxW: IW }); y += 44; }
+      y += 16;
+    }
+    if (D.notes.length) { PF = SANSF; const nS = 26 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, W / 2, y + nS * .57, { f: "500", s: nS, c: mut, al: "center", maxW: IW }); y += nS * 1.5; }); y += 14; }
+    if (D.cta) {
+      PF = CAPS; const CT = D.cta.toUpperCase(), s = fitS(CT, "700", 38 * skCZ(), IW * .72 - CT.length * 5, 20), tw = measure(CT, "700", s) + CT.length * 5, bw = tw + s * 3.2, bh = s * 2.3, bx = W / 2 - bw / 2;
+      y += 8;
+      if (draw) {
+        ctx.save(); rr(bx, y, bw, bh, bh / 2); ctx.fillStyle = btRgba(acc, .08); ctx.fill(); ctx.shadowColor = btRgba(acc, .7); ctx.shadowBlur = 22;
+        const cg = ctx.createLinearGradient(bx, 0, bx + bw, 0); cg.addColorStop(0, btRgba(acc2, .95)); cg.addColorStop(.5, btRgba(acc, .7)); cg.addColorStop(1, btRgba(acc2, .95)); ctx.strokeStyle = cg; ctx.lineWidth = 2.5; ctx.stroke(); ctx.restore();
+        txt(CT, W / 2 - tw / 2 + 2.5, y + bh / 2 + 1, { f: "700", s, c: ink, sp: 5 });
+        if (skDeco()) { skGlint(bx - 18, y + bh / 2, 10, acc2, .9); skGlint(bx + bw + 18, y + bh / 2, 10, acc2, .9); }
+      }
+      y += bh + 26;
+    }
+    y += 16;
+    if (draw) { const lg = ctx.createLinearGradient(0, 0, W, 0); lg.addColorStop(0, btRgba(acc, 0)); lg.addColorStop(.5, btRgba(acc, .45)); lg.addColorStop(1, btRgba(acc, 0)); ctx.fillStyle = lg; ctx.fillRect(M + IW * .2, y, IW * .6, 1.5); }
+    y += 34; PF = CAPS; if (draw) txt(SITE_URL.toUpperCase(), W / 2, y, { f: "500", s: 17, c: mut, al: "center", sp: 4 });
+    return y + 22 + M * .8;
   });
 }
 /** the biggest size up to s0 at which t fits in maxW */
@@ -11233,7 +11409,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 20:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 21:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
