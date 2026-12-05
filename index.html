@@ -2076,6 +2076,14 @@ body[data-ptype=trade] #ratioBox .sec-h{margin-top:0}
 .dbot{flex-direction:column;align-items:stretch!important;gap:6px!important}
 .dbot .dcats{width:100%}
 .dsave{width:100%;height:40px!important;border-radius:12px!important}
+/* the messages at the bottom: one small line just above the tabs, soft colours, never two lines — they say what happened without covering the page */
+body #toast{bottom:calc(var(--tabh) + 10px + var(--safe-b));max-width:min(92vw,380px);padding:7px 14px;border-radius:10px;font:600 13px/1.3 var(--sans);
+  background:var(--surface2);color:var(--ink);border:1px solid var(--line2);box-shadow:0 4px 14px rgba(0,0,0,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transform:translate(-50%,8px)}
+body #toast.show{transform:translate(-50%,0)}
+body #toast.act{gap:10px;padding:4px 4px 4px 14px}
+body #toast.act>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-decoration:none;padding:6px 10px;border-radius:7px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+@media (min-width:1000px){body #toast{bottom:24px}}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -3196,7 +3204,7 @@ const store = {
   }
 };
 let toastT = 0;
-function toast(t) { const m = $("#toast"); m.textContent = t; m.classList.remove("act"); m.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => m.classList.remove("show"), 2600); }
+function toast(t) { const m = $("#toast"); m.textContent = t; m.classList.remove("act"); m.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => m.classList.remove("show"), 2200); }
 /** A toast with an Undo button (6 s). */
 function toastUndo(t) { if (!UND) return toast(t); undoFlush(); undoNudge(t); }
 /** Remove an item right from its card (Undo in the toast). */
@@ -5915,7 +5923,7 @@ function designLeave() {
   const P = STATE.list.find(x => x.id === d.pid); if (!P) return;
   const now = designNow(P); if (designSig(now) === d.sig) return;
   designPut(P, d.raw); changed(); if (typeof renderStyle === "function") renderStyle();
-  toastAct("Design changes not saved", "Keep them", () => { designPut(P, now); changed(); if (typeof renderStyle === "function") renderStyle(); toast("Kept ✔"); });
+  toastAct("Design not saved", "Keep", () => { designPut(P, now); changed(); if (typeof renderStyle === "function") renderStyle(); toast("Kept ✔"); });
 }
 function pvTab(t) {
   if (PVTAB === "design" && t !== "design") designLeave();
@@ -11072,7 +11080,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 18:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 19:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -15104,8 +15112,10 @@ function redoLast() {
 function toastAct(t, label, fn) {
   const m = $("#toast"); m.textContent = "";
   m.append(h("span", null, t), h("button", { type: "button", class: "tundo", onclick: () => { m.classList.remove("show", "act"); clearTimeout(toastT); fn(); } }, label));
-  m.classList.add("show", "act"); clearTimeout(toastT); toastT = setTimeout(() => m.classList.remove("show", "act"), 6000);
+  m.classList.add("show", "act"); clearTimeout(toastT); toastT = setTimeout(() => m.classList.remove("show", "act"), 4500);
 }
+// a tap anywhere else, or a swipe: the message goes — it never stands in the way
+["pointerdown", "touchmove", "wheel"].forEach(ev => addEventListener(ev, e => { const m = $("#toast"); if (m && m.classList.contains("show") && !(e.target.closest && e.target.closest("#toast"))) { clearTimeout(toastT); m.classList.remove("show", "act"); } }, { passive: true, capture: true }));
 /** After ↶ / ↷: a short line up top, right under the buttons — it never covers what you work on, and goes by itself. */
 function undoDone(t) {
   // no bubble: the line up top changes by itself (Redo appears under it); screen readers hear what was undone
