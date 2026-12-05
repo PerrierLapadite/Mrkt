@@ -1905,6 +1905,155 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 .dtot.t-receipt b{background:#fffdf6;border-radius:0;clip-path:polygon(0 3px,5% 0,10% 3px,15% 0,20% 3px,25% 0,30% 3px,35% 0,40% 3px,45% 0,50% 3px,55% 0,60% 3px,65% 0,70% 3px,75% 0,80% 3px,85% 0,90% 3px,95% 0,100% 3px,100% calc(100% - 3px),95% 100%,90% calc(100% - 3px),85% 100%,80% calc(100% - 3px),75% 100%,70% calc(100% - 3px),65% 100%,60% calc(100% - 3px),55% 100%,50% calc(100% - 3px),45% 100%,40% calc(100% - 3px),35% 100%,30% calc(100% - 3px),25% 100%,20% calc(100% - 3px),15% 100%,10% calc(100% - 3px),5% 100%,0 calc(100% - 3px))}
 .dtot.t-ticket b{background:var(--a);-webkit-mask:radial-gradient(circle 5px at 0 50%,transparent 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 5px at 100% 50%,transparent 98%,#000) right/51% 100% no-repeat;box-shadow:none}
 .dtot.t-bar b{width:100%;border-radius:0;background:var(--k);box-shadow:inset 0 3px 0 var(--a)}
+.qsrc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+.qsrc button{display:grid;justify-items:center;gap:3px;min-height:58px;padding:7px 2px;border:1px solid var(--line2);border-radius:12px;background:var(--surface);color:var(--ink);font:700 12px/1.1 var(--sans);cursor:pointer}
+.qsrc button b{font-size:19px;line-height:1}
+.qsrc button:active{transform:scale(.97)}
+body.dropopen .qsrc,body[data-ptype=trade] .qsrc{display:none}
+@media (min-width:1000px){.qsrc{grid-template-columns:repeat(3,minmax(0,1fr))}.qsrc [data-q=cat]{display:none}}
+@media (max-width:370px){.qsrc,.adders{gap:5px!important}.qsrc button,.adders button{font-size:10.5px!important;letter-spacing:-.02em;padding-left:0!important;padding-right:0!important}}
+body.nav3 .btxt{flex:0 0 auto;width:auto}
+body.nav3 .tools{margin-left:0}
+.nextpic{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin:4px 0 10px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);font:800 15px var(--sans);cursor:pointer}
+.nextpic span{font-size:18px}
+@media (min-width:1000px){.nextpic{display:none}}
+.botnote.warn{color:#c2552f;text-align:center}
+.botnote.warn button{border:0;background:none;padding:0;color:inherit;font:800 12.5px var(--sans);text-decoration:underline;cursor:pointer}
+[data-uid].flash{animation:flashc 1.3s ease}
+@keyframes flashc{0%,60%{box-shadow:0 0 0 3px var(--acc)}100%{box-shadow:none}}
+.nptypes{display:grid;gap:8px}
+.npt{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border:1.5px solid var(--line2);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer}
+.npt .npi{font-size:24px;line-height:1}
+.npt span:nth-child(2){flex:1;display:grid;gap:2px}
+.npt b{font:800 15.5px var(--sans)}
+.npt small{font:500 12.5px/1.3 var(--sans);color:var(--mut)}
+.npt i{font-style:normal;font-weight:900;color:var(--acc);width:16px}
+.npt.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 9%,var(--surface))}
+/* phone · Picture: one screen, nothing to scroll — tabs, the picture (as big as fits), Share · Copy ▾ · ⚙ */
+@media (max-width:999px){
+  html:not(.pvlock) body.nav3[data-tab=prev]{overflow:hidden;height:100dvh}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap{display:flex;flex-direction:column;gap:8px;height:var(--pvh,70vh);padding:8px!important;box-sizing:border-box}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvtabs{flex:none;min-height:0;margin:0!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvtabs button{min-height:34px!important;font-size:13.5px!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .cvbox{flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;margin:0!important;padding:6px!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #cv{width:auto!important;height:auto!important;max-width:100%!important;max-height:100%!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>#pvShape,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>.pv-meta,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>.pvlinks,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>#pvGcs,html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-wrap>#pvTexts{display:none!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvpager{flex:none;margin:0!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-actions{flex:none;margin:0!important}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .botnote{flex:none;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
+}
+.pv-actions{grid-template-columns:1fr 1fr 48px!important}
+@media (min-width:1000px){.pv-actions{grid-template-columns:1fr 1fr!important}.pvopt{display:none!important}}
+.pv-actions .btn{min-height:46px}
+.pvopt{font-size:18px!important;padding:0!important}
+.cpwrap{position:relative;display:grid}
+.cpwrap>.btn i{font-style:normal;font-size:11px;opacity:.6;margin-left:4px}
+.cpmenu{position:absolute;left:0;right:0;bottom:calc(100% + 6px);z-index:30;display:grid;padding:4px;border-radius:14px;background:var(--surface);box-shadow:var(--sh2,0 12px 30px -8px rgba(0,0,0,.45)),0 0 0 1px var(--line2);animation:cpIn .14s ease-out;transform-origin:bottom center}
+.cpmenu button{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:11px 12px;border:0;border-radius:10px;background:none;color:var(--ink);cursor:pointer;text-align:left}
+.cpmenu button:active{background:var(--surface2)}
+.cpmenu b{font:800 14.5px var(--sans)}
+.cpmenu small{font:600 12px var(--sans);color:var(--mut)}
+@keyframes cpIn{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
+.pvoptsh{display:grid;gap:14px}
+.pvoptsh #pvTexts{display:block}
+/* ===== phone, compact: smaller cards and controls, more items in sight ===== */
+@media (max-width:999px){
+  body.nav3 .sec-h{padding-bottom:6px!important;margin-bottom:8px!important;min-height:0!important}
+  body.nav3 .sec-h h3{font-size:18px!important}
+  body.nav3 .sec-h span{font-size:12.5px!important}
+  body.nav3 .qsrc,body.nav3 .adders{gap:6px!important;margin-bottom:10px!important}
+  body.nav3 .qsrc button,body.nav3 .adders button{min-height:46px!important;padding:5px 2px!important;gap:2px!important;font-size:11.5px!important;border-radius:11px!important}
+  body.nav3 .qsrc button b,body.nav3 .adders button>span:first-child,body.nav3 .adders button>i:first-child{font-size:16px!important}
+  body.nav3 .addbtn,body.nav3 .updq{min-height:44px!important;font-size:15px!important}
+  body.nav3 .list{gap:6px!important}
+  body.nav3 .item{padding:7px 9px!important;border-radius:14px!important}
+  body.nav3 .item .i1{gap:8px!important;min-height:0!important}
+  body.nav3 .item .thumbbtn,body.nav3 .gi .thumbbtn{width:34px!important;height:34px!important;flex:none}
+  body.nav3 .item .th,body.nav3 .gi .th{width:34px!important;height:34px!important;font-size:19px!important;border-radius:9px!important}
+  body.nav3 .item .name{font-size:14.5px!important}
+  body.nav3 .item .mpline{font-size:11px!important}
+  body.nav3 .item .val{font-size:13.5px!important}
+  body.nav3 .item .ib,body.nav3 .gi .ib{width:30px!important;height:30px!important;font-size:17px!important}
+  body.nav3 .item .i2{margin-top:6px!important;gap:6px!important}
+  body.nav3 .item .box,body.nav3 .gi .box{min-height:38px!important;height:38px!important;border-radius:10px!important}
+  body.nav3 .item .box input,body.nav3 .gi input{height:36px!important;min-height:0!important}
+  body.nav3 .item .box button{min-height:36px!important;height:36px!important}
+  body.nav3 .item .box.step{max-width:132px}
+  body.nav3 .haveitem .addnote,body.nav3 .item .addnote{font-size:12px!important;padding:2px 0 0!important}
+  body.nav3 .gi{padding:6px 10px!important;min-height:0!important}
+  body.nav3 .gi .gi1{gap:8px!important;min-height:0!important}
+  body.nav3 .gi .name{font-size:14.5px!important}
+  body.nav3 .gi .gq{height:34px!important;min-height:0!important;width:64px!important}
+  body.nav3 .grp-h{padding:8px 10px!important}
+  body.nav3 .grp-h .rin{min-height:42px!important}
+  body.nav3 .grp-f{padding:6px 10px 8px!important}
+  body.nav3 .lfilter{min-height:40px!important;margin-bottom:8px!important}
+  body.nav3 .lfilter input{height:38px!important}
+  body.nav3 .card{padding:12px!important}
+  body.nav3 .sum{font-size:15px!important}
+}
+/* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
+body.nav3 header.top{padding-bottom:10px!important}
+body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
+body.nav3 .pchip.all.solo{flex:1 1 auto;width:100%;max-width:none;height:50px!important;padding:0 14px 0 8px!important;gap:10px!important;border-radius:14px!important;border:1px solid var(--line2)!important;background:var(--surface)!important;color:var(--ink)!important;box-shadow:none!important;transition:border-color .15s,background .15s}
+body.nav3 .pchip.all.solo .pall{display:none}
+body.nav3 .pchip.all.solo .pti{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font-size:18px;background:color-mix(in srgb,var(--tc,#888) 18%,transparent)}
+body.nav3 .pchip.all.solo[data-type=vente]{--tc:var(--t-vente)}
+body.nav3 .pchip.all.solo[data-type=achat]{--tc:var(--t-achat)}
+body.nav3 .pchip.all.solo[data-type=trade]{--tc:var(--t-trade)}
+body.nav3 .pchip.all.solo .ptn{flex:1;display:grid;gap:1px;min-width:0;text-align:left;line-height:1.15}
+body.nav3 .pchip.all.solo .ptn span{font:800 15.5px var(--sans);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nav3 .pchip.all.solo .ptn small{font:600 12px var(--sans);letter-spacing:0;text-transform:none;opacity:1;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nav3 .pchip.all.solo .pcount{flex:none;font:700 11.5px var(--sans);color:var(--mut);background:var(--surface2);padding:3px 8px;border-radius:999px}
+body.nav3 .pchip.all.solo .pcar{flex:none;font-style:normal;font-size:12px;opacity:.6;transition:transform .2s var(--ease)}
+body.nav3 .pchip.all.solo.open{border-color:var(--ink)!important;background:var(--surface)!important;color:var(--ink)!important}
+body.nav3 .pchip.all.solo.open .pcar{transform:rotate(180deg)}
+body.nav3 .pchip.all.solo:active{transform:scale(.99)}
+body.nav3 #postsPop:not([hidden]){animation:ppIn .17s cubic-bezier(.2,.8,.2,1);transform-origin:top center}
+@keyframes ppIn{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+body.nav3 #postsPop .apost{min-height:48px!important;padding:6px 10px!important;gap:10px!important;border-radius:12px!important}
+body.nav3 #postsPop .apost .api{width:30px!important;height:30px!important;font-size:16px!important;border-radius:9px!important}
+body.nav3 #postsPop .apost b{font-size:14.5px!important}
+body.nav3 #postsPop .apost small{font-size:12px!important}
+body.nav3 #postsPop .apost.on{background:color-mix(in srgb,var(--acc) 12%,var(--surface))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--acc)!important}
+body.nav3 #postsPop .apost.on .api{background:var(--surface)!important}
+body.nav3 #postsPop .apost.on small{color:var(--mut)!important}
+body.nav3 header.top .brand .tools{margin-left:auto}
+body.nav3 #postsPop .apsec{font-size:11px!important;margin:6px 4px 2px!important}
+body.nav3 #postsPop .pphead b{font-size:17px!important}
+@media (max-width:999px){
+  /* Undo / Redo: in the head, after the logo (which steps aside) — a clear "↶ Undo" pill, Redo as ↷ */
+  body.nav3 header.top:has(.undog:not([hidden])) .logo{display:none}
+  body.nav3 header.top:has(#redoBtn:not([hidden])) .hbtn.dealsb .dbl{display:none}
+  body.nav3 header.top:has(#redoBtn:not([hidden])) .hbtn.dealsb{width:40px!important;padding:0!important;justify-content:center}
+  body.nav3 .btxt{display:flex;align-items:center}
+  body.nav3 .undog:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:0}
+  body.nav3 header .ulink{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:40px;padding:0 13px 0 11px!important;border-radius:999px;border:1px solid color-mix(in srgb,var(--ured) 45%,var(--line2));background:color-mix(in srgb,var(--ured) 10%,var(--surface));color:var(--ured);text-decoration:none;font:800 13.5px var(--sans)!important}
+  body.nav3 header .ulink:disabled{display:none}
+  body.nav3 header .ulink::before{content:"↶";font-size:17px;line-height:1;font-weight:900}
+  body.nav3 header .ulink .ul{display:none!important}
+  body.nav3 header .ulink .us{display:inline!important}
+  body.nav3 header .ulink.redo{width:40px;padding:0!important;font-size:0!important;color:var(--mut);background:var(--surface);border-color:var(--line2)}
+  body.nav3 header .ulink.redo::before{content:"↷";font-size:17px}
+  body.nav3 header .ulink.redo[hidden]{display:none}
+  body.nav3 #undoFloat{text-decoration:none;font:800 13px var(--sans);padding:8px 12px;border-radius:999px;background:var(--surface);color:var(--ured);box-shadow:var(--sh1),0 0 0 1px var(--line2)}
+  body.nav3 #undoFloat::before{content:"↶ "}
+  body.nav3{padding-bottom:calc(70px + var(--safe-b))!important}
+  body.nav3 header.top{padding-top:calc(var(--safe-t) + 8px)!important}
+  body.nav3 .hbtn{width:40px!important;height:40px!important}
+  body.nav3 .hbtn.dealsb{width:auto!important;height:40px!important;font-size:13.5px!important;padding:0 12px 0 10px!important}
+  body.nav3 .logo{width:32px!important;height:32px!important}
+  body.nav3 #brandT{font-size:19px}
+  /* the post's tabs: a slimmer bar */
+  body.nav3 .tabbar{padding-top:4px!important}
+  body.nav3 .tabbar button{min-height:46px!important;gap:2px!important;font-size:11px!important}
+  body.nav3 .tabbar .tbi{width:22px!important;height:22px!important;padding:2px 0!important}
+}
+@media (max-width:380px){
+  body.nav3 .hbtn.dealsb .dbl{display:none}
+  body.nav3 .hbtn.dealsb{width:40px!important;padding:0!important;justify-content:center}
+  body.nav3 .pchip.all.solo .pcount{display:none}
+}
 </style>
 </head>
 <body data-tab="items">
@@ -1919,22 +2068,23 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
 <main class="app">
   <nav class="tabbar" id="tabbar" aria-label="Sections">
     <button data-t="items"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 9.5h17l-1.7 9.1a2 2 0 0 1-2 1.6H7.2a2 2 0 0 1-2-1.6z"/><path d="m8 9.5 3-5.5M16 9.5 13 4"/><path d="M9.5 13.5v3M14.5 13.5v3"/></svg><span class="tbl">Items</span></button>
+    <button data-t="prev"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m20.5 15.5-4.6-4.6L6 20"/></svg><span class="tbl">Picture</span></button>
     <button data-t="order"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-2.4-1.6-2.4 1.6-2.4-1.6-2.4 1.6L6 20.5z"/><path d="M9.2 8.5h5.6M9.2 12h5.6M9.2 15.5h3"/></svg><span class="tbl">Order</span></button>
-    <button data-t="prev"><svg class="tbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><circle cx="9" cy="9.5" r="1.6"/><path d="m20.5 15.5-4.6-4.6L6 20"/></svg><span class="tbl">Preview</span></button>
   </nav>
   <div id="editor">
     <!-- ===== ITEMS ===== -->
     <section class="panel" id="p-items">
       <div class="sbar" id="sbar">
         <div class="sbrow">
-        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items to my post</button>
+        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items</button>
         <div class="sbox" id="sbox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input class="inp" id="q" type="search" placeholder="Search a product to add" autocomplete="off" autocapitalize="off" enterkeyhint="done">
           <button class="clr" id="qclr" aria-label="Clear">✕</button>
         </div>
-        <button class="updq" id="updBtn" type="button" aria-label="Update the quantities of your items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Update items</span></button>
+        <button class="updq" id="updBtn" type="button" aria-label="Update the quantities of your items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Quantities</span></button>
         </div>
+        <div class="qsrc" id="qsrc" aria-label="Add items from"><button type="button" data-q="cat"><b>🔍</b>Search</button><button type="button" data-q="pic"><b>📷</b>Screenshot</button><button type="button" data-q="text"><b>📝</b>Paste list</button><button type="button" data-q="inv"><b>📦</b>Inventory</button></div>
         <div class="target" id="target"><span class="lbl">Add to</span><div class="tchips" id="tchips"></div></div>
         <div class="sdrop card compact" id="sdrop" hidden>
           <div class="sdhead"><b>Add items</b><span class="sdh-r"><button class="sdbtn ok" id="sdone2" type="button">Done</button></span></div>
@@ -2044,7 +2194,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
     <!-- ===== ORDER ===== -->
     <section class="panel" id="p-order">
       <div class="card fieldset">
-        <div class="ch"><h2>Order calculator</h2></div>
+        <div class="ch"><h2>Order</h2></div>
         <p class="hint" id="orderFor"></p>
         <div class="seg omodes" id="oModeSeg"><button data-om="text" class="on">✍️ Their message</button><button data-om="pick">👆 Tap my items</button></div>
         <div id="oPick" hidden></div>
@@ -2095,12 +2245,12 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
       <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvTot" role="switch"><span>Total</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
       <div class="pvgcs" id="pvGcs" hidden></div>
       <div class="pv-actions">
-        <button class="btn gold" id="dl">Download</button>
-        <button class="btn" id="share">Share</button>
-        <button class="btn" id="copy">Copy</button>
-        <button class="btn botb" id="botCopy" title="Copy the hidden line for the server's bot"><span>For bot</span><small id="botTag">||xmp||</small></button>
+        <button class="btn gold" id="share">Share</button>
+        <div class="cpwrap"><button class="btn" id="copyMenu" aria-haspopup="menu" aria-expanded="false">Copy <i aria-hidden="true">▾</i></button>
+          <div class="cpmenu" id="cpMenu" role="menu" hidden><button type="button" role="menuitem" id="copy"><b>Image</b></button><button type="button" role="menuitem" id="botCopy"><b>For bot</b><small id="botTag">||xmp||</small></button></div></div>
+        <button type="button" class="btn pvopt" id="pvOpt" aria-label="Picture options" title="Layout, texts…">⚙</button>
       </div>
-      <p class="botnote">ⓘ Make sure to have set prices / ratios for your items before posting</p>
+      <p class="botnote" id="botNote">ⓘ Make sure to have set prices / ratios for your items before posting</p>
       <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
         <summary>✎ Texts on the picture <small>title, your name, stamp, notes</small></summary>
@@ -6080,12 +6230,14 @@ function drawClassic() {
 /* =====================================================================
    6. INTERFACE
    ===================================================================== */
+let SHEET_BACK = null;   // what a sheet borrowed from the page, put back when it closes
 function openSheet(title, body) {
+  if (SHEET_BACK) { const f = SHEET_BACK; SHEET_BACK = null; f(); }
   $("#sheetT").textContent = title;
   const b = $("#sheetB"); b.textContent = ""; b.append(...[].concat(body).filter(Boolean)); b.scrollTop = 0;
   $("#scrim").classList.add("open"); $("#sheet").classList.add("open");
 }
-function closeSheet() { $("#scrim").classList.remove("open"); $("#sheet").classList.remove("open"); }
+function closeSheet() { $("#scrim").classList.remove("open"); $("#sheet").classList.remove("open"); if (SHEET_BACK) { const f = SHEET_BACK; SHEET_BACK = null; setTimeout(f, 260); } }
 $("#scrim").onclick = closeSheet; $("#sheetX").onclick = closeSheet;
 /* swipe the sheet down (from its title bar) to close it */
 (() => {
@@ -6105,6 +6257,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  if (t === "prev") requestAnimationFrame(pvFit);
   { const db = $("#dealsBtn"); if (db) db.classList.toggle("on", t === "deals"); }
   if (typeof pvFit === "function") { pvFit(); if (t === "prev") requestAnimationFrame(pvCvFit); }
   if (t === "prev") draw();
@@ -6139,11 +6292,12 @@ function fitBrand() {
 fitBrand(); addEventListener("resize", debounce(fitBrand, 100)); if (document.fonts) { document.fonts.ready.then(fitBrand); document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitBrand); }
 $("#helpBtn").onclick = () => openSheet("How it works", h("div", { class: "help" },
   h("ol", null,
-    h("li", null, h("b", null, "Pick a post"), " at the top, or ＋ to make one (trade, selling or buying)."),
-    h("li", null, h("b", null, "Add items to my post"), ": type a few letters, tap the item."),
+    h("li", null, h("b", null, "Your post"), " is at the top: tap it to switch, or ＋ New post (sell, buy or trade)."),
+    h("li", null, h("b", null, "Items"), ": add them by search, screenshot, pasted list or your inventory."),
     h("li", null, h("b", null, "Set prices"), " (coins or ×MP) or, for a trade, ratios like 50 : 89."),
-    h("li", null, h("b", null, "Preview"), ": download, share or copy the picture for Discord."),
-    h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready.")),
+    h("li", null, h("b", null, "Picture"), ": copy, share or download it for Discord."),
+    h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready."),
+    h("li", null, h("b", null, "Ongoing deals"), " (top right): your deals in progress, from all your posts.")),
   h("a", { class: "btn full guide", href: "guide.html", target: "_blank", rel: "noopener" }, "📖 The full guide, with pictures"),
   h("p", { class: "hint" }, "Everything is saved on this device only. ☰ → Backup moves it to another one.")));
 
@@ -6158,13 +6312,14 @@ function convEls(v) { const out = []; convs().forEach((k, i) => out.push(h("smal
 function renderProfiles() {
   const f = $("#profiles"); f.textContent = "";
   // more than 4 profiles: the bar is one button only — the open profile's name, and the menu of all of them
-  const many = STATE.list.length > 4;
+  const many = true;   // one button, whatever the number of posts: the open post (its type, its name) — a tap opens them all
   f.classList.toggle("many", many);
   if (many) {
     const T = TYPES[st.type] || {};
-    f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Profiles", "aria-label": "Profiles (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
+    f.append(h("button", { class: "pchip all solo" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), "data-type": st.type, type: "button", title: "Your posts", "aria-label": "Your posts (" + STATE.list.length + ") · open: " + (st.name || "Post"), onclick: allPostsSheet },
       (i => { i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>'; return i; })(h("span", { class: "pall", "aria-hidden": "true" })),
-      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("small", null, "Selected profile"), h("span", null, st.name || "Post")), h("i", { class: "pcar", "aria-hidden": "true" }, "▾"), h("b", null, STATE.list.length)));
+      h("span", { class: "pti", "aria-hidden": "true" }, T.icon || ""), h("span", { class: "ptn" }, h("span", null, st.name || "Post"), h("small", null, (T.name || "Post") + " post · " + (n => n ? plural(n, "item") : "empty")((st.wants || []).filter(w => w.ref || (w.name || "").trim()).length + (st.type === "trade" ? (st.have || []).filter(w => w.ref || (w.name || "").trim()).length : 0)))),
+      STATE.list.length > 1 ? h("small", { class: "pcount" }, plural(STATE.list.length, "post")) : null, h("i", { class: "pcar", "aria-hidden": "true" }, "▾")));
     return;
   }
   if (false) f.append(h("button", { class: "pchip all" + ($("#postsPop") && !$("#postsPop").hidden ? " open" : ""), type: "button", title: "All my posts", "aria-label": "All my posts (" + STATE.list.length + ")", onclick: allPostsSheet },
@@ -6251,7 +6406,7 @@ function allPostsSheet() {
   };
   const paint = () => {
     list.textContent = ""; const qq = norm(q0);
-    head.textContent = ""; head.append("Profiles", h("em", null, STATE.list.length));
+    head.textContent = ""; head.append("Your posts", h("em", null, STATE.list.length));
     const L = postsByType().filter(p => !qq || norm(p.name || "").includes(qq) || norm((TYPES[p.type] || {}).name || "").includes(qq));
     let sec = null;
     L.forEach(p => {
@@ -6263,16 +6418,17 @@ function allPostsSheet() {
       holdRow(row, p); list.append(row);
       if (act === p.id) list.append(actsFor(p));
     });
-    if (!L.length) list.append(h("p", { class: "dhint" }, "No profile by that name."));
+    if (!L.length) list.append(h("p", { class: "dhint" }, "No post by that name."));
   };
   paint();
-  const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a profile…", autocapitalize: "off", oninput: e => { q0 = e.target.value; act = null; paint(); } }) : null;
+  const find = STATE.list.length >= 8 ? h("input", { class: "inp", type: "search", placeholder: "Find a post…", autocapitalize: "off", oninput: e => { q0 = e.target.value; act = null; paint(); } }) : null;
   pop.textContent = "";
   put(pop, h("div", { class: "pphead" }, head, h("button", { class: "x", type: "button", "aria-label": "Close", onclick: closePosts }, "×")),
-    find, list, h("button", { class: "ppnew", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New profile"),
-    h("p", { class: "pphint" }, "Hold a profile for its options · hold and drag to move it"));
+    find, list, h("button", { class: "ppnew", type: "button", onclick: () => { closePosts(); newProfileSheet(); } }, "＋ New post"),
+    h("p", { class: "pphint" }, "Hold a post for its options · hold and drag to move it"));
   const r = (btn || document.body).getBoundingClientRect(), up = r.top > innerHeight / 2;
-  pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - Math.min(340, innerWidth - 24) - 12))) + "px";
+  pop.style.width = document.body.classList.contains("nav3") && btn ? Math.round(Math.min(r.width, innerWidth - 24)) + "px" : "";
+  pop.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - (pop.style.width ? parseFloat(pop.style.width) : Math.min(340, innerWidth - 24)) - 12))) + "px";
   pop.style.top = up ? "auto" : Math.round(r.bottom + 10) + "px"; pop.style.bottom = up ? Math.round(innerHeight - r.top + 10) + "px" : "auto";
   pop.classList.toggle("up", up); pop.hidden = false; if (btn) btn.classList.add("open"); document.body.classList.add("postsopen");
   requestAnimationFrame(() => { const on = pop.querySelector(".apost.on"); if (on) on.scrollIntoView({ block: "nearest" }); });
@@ -6300,19 +6456,24 @@ function newProfileSheet() {
   let type = st && TYPES[st.type] ? st.type : "vente", typed = false;
   const inp = h("input", { class: "inp npname", value: freeName(TYPES[type].name), maxLength: 40, autocapitalize: "sentences", enterkeyhint: "done", "aria-label": "Name of the post",
     oninput: () => { typed = true; }, onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); make(); } } });
-  const seg = h("div", { class: "seg nptype" });
-  const paint = () => { seg.textContent = ""; Object.keys(TYPES).forEach(t => seg.append(h("button", { type: "button", class: type === t ? "on" : "", onclick: () => { type = t; if (!typed || !inp.value.trim()) { inp.value = freeName(TYPES[t].name); typed = false; } paint(); } }, TYPES[t].icon + " " + TYPES[t].name))); };
+  // what you want to post: three cards, each said in a line
+  const seg = h("div", { class: "nptypes", role: "radiogroup", "aria-label": "Type of post" });
+  const TSAY = { vente: ["Sell items", "Your items with a price, for coins"], achat: ["Buy items", "What you need, and what you pay"], trade: ["Trade", "What you have for what you want, with ratios"] };
+  const paint = () => { seg.textContent = ""; ["vente", "achat", "trade"].filter(t => TYPES[t]).forEach(t => seg.append(h("button", { type: "button", role: "radio", "aria-checked": type === t ? "true" : "false", class: "npt" + (type === t ? " on" : ""), "data-type": t, onclick: () => { type = t; if (!typed || !inp.value.trim()) { inp.value = freeName(TYPES[t].name); typed = false; } paint(); } },
+    h("span", { class: "npi", "aria-hidden": "true" }, TYPES[t].icon), h("span", null, h("b", null, TSAY[t][0]), h("small", null, TSAY[t][1])), h("i", { "aria-hidden": "true" }, type === t ? "✓" : "")))); };
   const make = () => { const p = mkProfile(type, inp.value.trim() || freeName(TYPES[type].name)); STATE.list.push(p); closeSheet(); selectProfile(p.id); goPostView(); toast("“" + p.name + "” created"); };
   paint();
   openSheet("New post", h("div", { class: "npost" },
-    h("label", { class: "lbl" }, "Type"), seg,
+    h("label", { class: "lbl" }, "What do you want to post?"), seg,
     h("label", { class: "lbl" }, "Name"), inp, h("small", { class: "hint" }, "Only for you, to find it among your posts — e.g. Shop open, Jams for BEM, Event."),
     h("button", { class: "btn pri full", onclick: make }, "Create the post"),
     h("div", { class: "npor" }, h("span", null, "or")),
     h("div", { class: "menu" },
       h("button", { onclick: () => { closeSheet(); tab("imp"); } }, h("i", null, "📥"), "From an old post (screenshot or text)"),
       st && (st.wants.length || st.have.length) ? h("button", { onclick: () => { closeSheet(); dupPostOf(st); } }, h("i", null, "⧉"), "A copy of “" + (st.name || "this post") + "” (same items and prices)") : null)));
-  setTimeout(() => { inp.focus(); inp.select(); }, 120);
+  // focused in the same tap (an iPhone only opens the keyboard then), the name selected: type to replace it
+  try { inp.focus({ preventScroll: true }); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
+  setTimeout(() => { if (document.activeElement !== inp) inp.focus({ preventScroll: true }); inp.select(); }, 280);
 }
 /** Rename a post: tap its tab again (or after a copy). */
 function renameSheet(p, title) {
@@ -6320,7 +6481,9 @@ function renameSheet(p, title) {
   const save = () => { const v = inp.value.trim(); if (v && v !== p.name) { undoHint("Post renamed “" + v + "”"); p.name = v; renderAll(); changed(); toast("Renamed “" + v + "”"); } closeSheet(); };
   openSheet(title || "Rename the post", h("div", { class: "npost" }, inp, h("small", { class: "hint" }, "Tip: tap the open post's tab to rename it."),
     h("div", { class: "two" }, h("button", { class: "btn pri", onclick: save }, "Save"), h("button", { class: "btn", onclick: () => closeSheet() }, "Cancel"))));
-  setTimeout(() => { inp.focus(); inp.select(); }, 120);
+  // focused in the same tap (an iPhone only opens the keyboard then), the name selected: type to replace it
+  try { inp.focus({ preventScroll: true }); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
+  setTimeout(() => { if (document.activeElement !== inp) inp.focus({ preventScroll: true }); inp.select(); }, 280);
 }
 /** The open post's own settings (tap its tab): name, type, duplicate, start again, delete. */
 function postSheet(p) {
@@ -6684,6 +6847,9 @@ function openDrop() { if (!$("#sdrop").hidden) return; document.body.classList.a
 function closeDrop() { $("#sdrop").hidden = true; document.body.classList.remove("dropopen"); $("#q").blur(); }
 // on a phone the bar is a button: it opens the panel without the keyboard — tap the search field inside to type
 $("#addBtn").onclick = () => openDrop();
+// Search · Screenshot · Paste list · Barn: straight to that way of adding (under the bar that stays on top: they scroll away with the page)
+{ const q = $("#qsrc"), sb = $("#sbar"); if (q && sb) sb.after(q); }
+$$("#qsrc [data-q]").forEach(b => b.onclick = () => { const v = b.dataset.q; openDrop(); if (SRC.v !== v) setSrc(v); if (v === "cat") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 60); });
 $("#q").addEventListener("focus", openDrop);
 $("#sdone").onclick = closeDrop;
 $("#cardMode").onclick = () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); };
@@ -6855,6 +7021,7 @@ function renderLists() {
         h("button", { class: "btn", onclick: () => tab("imp") }, "📥 Import a post")),
       h("small", null, "Import: a screenshot of a post (yours or another seller's) or its text — the items, quantities and prices come in at once.")));
   }
+  if (st.wants.some(w => w.ref || (w.name || "").trim())) wl.append(h("button", { type: "button", class: "nextpic", onclick: () => tab("prev") }, "See the picture", h("span", { "aria-hidden": "true" }, "→")));
   if (st.wants.length > 1) wl.append(clearAllBtn());
   $("#lfilter").hidden = st.wants.length + st.have.length < 7;
   if ($("#lfilter").hidden) $("#lf").value = ""; else applyListFilter();
@@ -6862,7 +7029,7 @@ function renderLists() {
 }
 /** Trade: the four ways to add, in the section they add to ("I have" or "I want" — in the ratio chosen in "Add to"). */
 function addersRow(to) {
-  return h("div", { class: "adders" }, [["cat", "🔍", "Items"], ["pic", "📷", "Picture"], ["text", "📝", "Text"], ["inv", "📦", "Inventory"]].map(([v, e, n]) =>
+  return h("div", { class: "adders" }, [["cat", "🔍", "Search"], ["pic", "📷", "Screenshot"], ["text", "📝", "Paste list"], ["inv", "📦", "Inventory"]].map(([v, e, n]) =>
     h("button", { type: "button", class: "adder", "aria-label": "Add to " + (to === "have" ? "I have" : "I want") + ": " + n, onclick: () => addTo(to, v) }, h("span", { class: "ae", "aria-hidden": "true" }, e), h("span", null, n))));
 }
 function addTo(to, v) {
@@ -7543,7 +7710,7 @@ function renderCustom() {
     seg("Text size", "size", [[.85, "Small"], [1, "Normal"], [1.15, "Big"], [1.3, "Huge"]]),
     trade ? null : seg("Quantity", "qty", [[1, "Shown"], [0, "Hidden"]]),
     trade ? null : seg("“1,500 ea” under ×MP prices", "ea", [[1, "Shown"], [0, "Hidden"]]),
-    h("p", { class: "hint" }, "Changes show right away in Preview. “Auto” columns keep the picture about twice as tall as wide, the size Discord shows best.")].filter(Boolean));
+    h("p", { class: "hint" }, "Changes show right away in Picture. “Auto” columns keep the picture about twice as tall as wide, the size Discord shows best.")].filter(Boolean));
 }
 function renderStyle() {
   // the same text can be in two places (Style and under the picture): both follow
@@ -7594,7 +7761,18 @@ async function download() {
     toast(fs.length > 1 ? fs.length + " pictures downloaded ✔" : "Image downloaded ✔");
   } catch (e) { if (!e || e.name !== "AbortError") toast("Export failed — reload the page and try again."); }
 }
-$("#dl").onclick = download;
+// Copy ▾: a small menu — the picture, or the hidden line for the bot
+{ const m = $("#cpMenu"), b = $("#copyMenu"), close = () => { m.hidden = true; b.setAttribute("aria-expanded", "false"); };
+  b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute("aria-expanded", m.hidden ? "false" : "true"); };
+  m.addEventListener("click", () => setTimeout(close, 0));
+  document.addEventListener("pointerdown", e => { if (!m.hidden && !e.target.closest(".cpwrap")) close(); }, true); }
+/* phone: the picture fills the screen — its options (layout, texts) in a sheet, put back after */
+$("#pvOpt").onclick = () => {
+  const parts = ["#pvShape", ".pvlinks", "#pvGcs", "#pvTexts"].map(q => $("#preview " + q) || $(q)).filter(Boolean), home = parts.map(e => [e, e.parentNode, e.nextSibling]);
+  const box = h("div", { class: "pvoptsh" }); parts.forEach(e => box.append(e));
+  openSheet("Picture options", box);
+  SHEET_BACK = () => home.slice().reverse().forEach(([e, p, n]) => p.insertBefore(e, n && n.parentNode === p ? n : null));
+};
 /* Picture → the groups' colours under the picture: tap a group, pick its colour */
 let PVGC = "";
 function pvGcs() {
@@ -7656,7 +7834,16 @@ $("#copy").onclick = async () => {
   catch (e) { toast("Copy isn’t supported here: use Download."); }
 };
 /* "For bot": the hidden line the server's bot wants, to paste in the same message as the picture */
-function botBtnPaint() { const t = $("#botTag"); if (t) t.textContent = botTag(); }
+function botBtnPaint() {
+  const t = $("#botTag"); if (t) t.textContent = botTag();
+  // under the buttons: the items still without a price (ratio) — one tap to fix them; else the reminder
+  const nb = $("#botNote"); if (!nb || !st) return;
+  const trade = st.type === "trade", miss = st.wants.filter(w => (w.ref || (w.name || "").trim()) && !w.oos && (trade ? !hasRatio(w) : !(num(w.p) > 0)));
+  nb.textContent = ""; nb.classList.toggle("warn", miss.length > 0);
+  if (!miss.length) { nb.append("ⓘ Make sure to have set prices / ratios for your items before posting"); return; }
+  nb.append("⚠ " + (miss.length === 1 ? pName(miss[0]) + " has" : plural(miss.length, "item") + " have") + " no " + (trade ? "ratio" : "price") + " yet · ",
+    h("button", { type: "button", onclick: () => { tab("items"); setTimeout(() => { const c = document.querySelector('[data-uid="' + miss[0].uid + '"]'); if (c) { c.scrollIntoView({ block: "center", behavior: "smooth" }); c.classList.add("flash"); setTimeout(() => c.classList.remove("flash"), 1400); const i = c.querySelector("input"); if (i) setTimeout(() => i.focus({ preventScroll: true }), 400); } }, 120); } }, "Fix it"));
+}
 $("#botCopy").onclick = async () => {
   const tag = botTag();
   try { await navigator.clipboard.writeText(tag); toast(tag + " copied — paste it with the picture ✔"); } catch (e) { toast("Couldn’t copy the text"); }
@@ -8489,7 +8676,7 @@ function renderOrder(force) {
   const trade = st.type === "trade";
   const adv = () => { if (typeof advSync === "function") advSync(); };
   if (ORDER.done && ORDER.done.text === ORDER.text) { adv(); return renderDone(); }
-  $("#orderFor").textContent = "Prices from your post “" + (st.name || TYPES[st.type].name) + "” (" + TYPES[st.type].name.toLowerCase() + ")" + (trade ? " — ratios" : "");
+  $("#orderFor").textContent = (trade ? "Ratios" : "Prices") + " from “" + (st.name || TYPES[st.type].name) + "”";
   // paid in an item ("food for lobs"): read from the message; your choices stay while the message is the same
   if (ORDER.payText !== ORDER.text) { ORDER.payText = ORDER.text; ORDER.payAuto = st.type !== "trade" ? orderPay(ORDER.text) : null; if (ORDER.payRef !== undefined && !(ORDER.text || "").trim()) ORDER.payRef = null; ORDER.payMode = null; ORDER.payRound = null; ORDER.payEach = ""; if (ORDER.payAuto) ORDER.payRef = null; }
   ORDER.lines = orderLines(ORDER.text).map((L, i) => Object.assign(L, (ORDER.prev || [])[i] && ORDER.prev[i].raw === L.raw ? { pick: ORDER.prev[i].pick, q: ORDER.prev[i].qEdit ? ORDER.prev[i].q : L.q, qEdit: ORDER.prev[i].qEdit, pp: ORDER.prev[i].pp, _edit: ORDER.prev[i]._edit, extra: ORDER.prev[i].extra, noExtra: ORDER.prev[i].noExtra, mixIn: ORDER.prev[i].mixIn, _mix: ORDER.prev[i]._mix } : {}));
@@ -8747,11 +8934,13 @@ function payBox(rows, total) {
   if (ORDER.payAuto && ORDER.payAuto.ref === I.ref && !ORDER.payRef) box.append(h("small", { class: "hint" }, "From their message: “" + ORDER.payAuto.said + "”"));
   if (I.wait) { box.append(h("p", { class: "hint" }, "⏳ " + I.P.en + ": max price loading…")); return box; }
   // the result, and the coins rounding to a whole item gives or takes — a tap on the other number to round the other way
-  const alt = I.lo !== I.hi ? (I.n === I.hi ? I.lo : I.hi) : null, d = v => (v >= 0 ? "+" : "−") + qcExact(Math.abs(v));
+  // "469 Necklace / 727 each (max price) · 353 coins more than the total / Make it 468 (374 coins less)" — whole coins
+  const alt = I.lo !== I.hi ? (I.n === I.hi ? I.lo : I.hi) : null, c = v => fmt(Math.round(Math.abs(v)));
+  const gap = v => Math.round(Math.abs(v)) < 1 ? "exact" : c(v) + " coins " + (v > 0 ? "more" : "less") + " than the total";
   box.append(h("div", { class: "payv" },
     h("b", null, payAmt(I.ref, I.n, fmt)),
-    h("span", null, "1 " + I.P.en + " = " + qcExact(I.each) + (I.fixed ? " (fixed rate)" : " (max price)") + (Math.abs(I.diff) >= .5 ? " · " + d(I.diff) + " coins vs the total" : " · exact")),
-    alt != null && alt > 0 ? h("button", { type: "button", class: "payalt", onclick: () => { ORDER.payRound = alt === I.hi ? "up" : "down"; renderOrder(); } }, "or " + fmt(alt) + " (" + d(alt * I.each - total) + " coins)") : null));
+    h("span", null, (I.each >= 100 ? fmt(Math.round(I.each)) : qcExact(I.each)) + " each" + (I.fixed ? " (fixed rate)" : " (max price)") + " · " + gap(I.diff)),
+    alt != null && alt > 0 ? h("button", { type: "button", class: "payalt", onclick: () => { ORDER.payRound = alt === I.hi ? "up" : "down"; renderOrder(); } }, "Make it " + fmt(alt) + " (" + c(alt * I.each - total) + " coins " + (alt * I.each - total > 0 ? "more" : "less") + ")") : null));
   return box;
 }
 /* ---------- optional: update the post after the deal (exact quantities) ---------- */
@@ -8942,7 +9131,7 @@ function replyText() {
     foot = "**You get: " + [...by.values()].map(o => { const n = giveAmt(o.g, o.n), mg = mixOf(o.g), s = splitTxt(o.g, o.n) || (mg ? mixTxt(mg, n) : ""); return (packOf(o.g) ? fmt(n) : fmtR(n)) + " " + giveName(o.g) + (s ? " (" + s + ")" : ""); }).join(" + ") + "**";
   } else {
     foot += (ORDER.useD ? `Subtotal: ${fmt(ORDER.sub)} · −${fmtR(ORDER.d)}%${ORDER.dt && ORDER.dt.u ? " (" + discText(ORDER.dt) + ")" : ""}${ORDER.dx ? " · not on " + exNames() : ""}\n` : "") + (ORDER.bonus > 0 ? `Subtotal: ${fmt(Math.round(ORDER.sub - ORDER.bonus))}\nBulk bonus${(ORDER.reached || []).length ? " " + ORDER.reached.map(t => "+" + fmtR(t.pct) + "% (" + bulkTxt(t).replace(" at once", "") + ")").join(" / ") : ""}: +${fmt(Math.round(ORDER.sub) - Math.round(ORDER.sub - ORDER.bonus))}\n` : "") + `**Total: ${fmt(ORDER.total)} coins` + convs().map(k => k === "ring" ? ` ≈ ${btHalf(ORDER.total / RING_RATE)} 💍` : ` ≈ ${curTxtH(k, ORDER.total / CUR[k].rate)}`).join(" ·") + "**";
-    const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: ${fmt(ORDER.total)} ÷ ${qcExact(Y.each)}${Y.fixed ? "" : " (max price)"} = **${payAmt(Y.ref, Y.n, fmt)}**` + (Math.abs(Y.diff) >= .5 ? ` (${Y.diff > 0 ? "+" : "−"}${qcExact(Math.abs(Y.diff))} coins with the rounding)` : "");
+    const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: **${payAmt(Y.ref, Y.n, fmt)}** (${Y.each >= 100 ? fmt(Math.round(Y.each)) : qcExact(Y.each)} each${Y.fixed ? "" : ", max price"})`;
   }
   const T = trade && orderTmp(), I = trade && ORDER.intent;
   const head = T ? "Ratio " + fmtR(T.rb) + ":" + fmtR(T.ra) + (I && I.sets ? " for " + setsTxt(I.sets) : "") + "\n" : "";
@@ -9196,7 +9385,7 @@ function advBuild(box) {
   const A = advSt(), trade = st.type === "trade";
   box.textContent = "";
   box.append(h("label", { class: "switch sm oadvt" },
-    h("span", null, "Advanced", h("small", null, " · add items by " + (trade ? "quantity or category" : "price, quantity…"))),
+    h("span", null, "Advanced", h("small", null, " · by " + (trade ? "quantity or category" : "price or quantity"))),
     h("input", { type: "checkbox", checked: !!A.on, onchange: e => { A.on = e.target.checked; saveSettings(); advSync(true); } })));
   if (!A.on) return;
   const cats = [...new Set(advPost().map(advCat))];
@@ -10291,9 +10480,9 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 07:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 11:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
-const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
+const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
   document.body.classList.toggle("tabtop", tabsTop());
   const b = $("#tabbar"); if (b && tabsTop()) requestAnimationFrame(() => document.documentElement.style.setProperty("--ttop", Math.round(b.getBoundingClientRect().height) + "px"));
@@ -10301,10 +10490,18 @@ function tabsApply() {
 tabsApply();
 /* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
+/* phone, Picture: the page is the screen — no scrolling; the picture takes what the buttons leave */
+function pvFit() {
+  const pv = $("#preview"); if (!pv) return;
+  const tb = $("#tabbar"), top = pv.getBoundingClientRect().top + scrollY, tbh = tb ? tb.getBoundingClientRect().height : 0;
+  document.documentElement.style.setProperty("--pvh", Math.max(320, Math.round(innerHeight - top - tbh - 10)) + "px");
+}
+addEventListener("resize", debounce(pvFit, 120));
 function navApply() {
-  const B = document.body, pr = $("#profiles"), top = $("header.top"), dock = innerWidth < 1000;
-  B.classList.toggle("nav-dock", dock);
-  if (pr && top) { if (dock) { if (pr.parentNode !== B) B.append(pr); } else if (pr.parentNode !== top) top.append(pr); }
+  // the open post on top (left: what you work on), the tools for all posts on the right, the post's tabs at the bottom
+  const B = document.body, pr = $("#profiles"), top = $("header.top");
+  B.classList.remove("nav-dock"); B.classList.add("nav3");
+  if (pr && top && pr.parentNode !== top) top.append(pr);   // its own row, under the app's name and tools
   tabsApply();
 }
 navApply();
@@ -12368,7 +12565,7 @@ function renderOngoing() {
   const O = openDeals(), daily = O.filter(d => d.daily), once = O.filter(d => !d.daily);
   out.append(h("div", { class: "card fieldset" },
     h("div", { class: "ch dh" }, h("h2", null, "Ongoing deals"), h("button", { class: "btn sm pri", onclick: () => dealForm() }, "＋ New deal")),
-    h("p", { class: "hint" }, O.length ? plural(once.length, "deal") + " to finish · " + plural(daily.length, "every-day trade") : "Keep several deals going at once: save one from Order or Check a post (⏳ Save for later) or add one here. Confirm it when it's done — your History, Stats and inventory follow.")));
+    h("p", { class: "hint" }, O.length ? plural(once.length, "deal") + " to finish · " + plural(daily.length, "every-day trade") : "Your deals in progress, from all your posts. Confirm one when it’s done: History and inventory follow.")));
   if (DL.undo) out.append(h("div", { class: "card oundo dund" }, h("span", null, DL.undo.what), h("button", { class: "btn sm", onclick: undoDeal }, "Undo")));
   const res = reserved();
   if (daily.length) { out.append(h("h3", { class: "dsec" }, "Every day")); daily.forEach(d => out.append(dealCard(d, res))); }
