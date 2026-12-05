@@ -818,6 +818,13 @@ body[data-tab=prev] #editor{display:none}
 .payh{display:flex;align-items:center;gap:10px}.payh>div{flex:1;min-width:0;display:grid;line-height:1.25}.payh small{color:var(--mut)}
 .payv{display:grid;gap:2px;font-size:14px;color:var(--mut)}
 .payv b{font:800 20px/1.2 var(--sans);color:var(--ink)}
+.payin{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.payin .payl{font:700 12.5px var(--sans);color:var(--mut);margin-right:2px}
+.payin .mchip{display:inline-flex;align-items:center;gap:5px}
+.payin .mchip.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);color:var(--ink)}
+.payin .mchip.add{border-style:dashed;color:var(--mut)}
+.payin .payq{flex:1 1 160px;min-height:34px;padding:6px 10px}
+.payalt{justify-self:start;border:0;background:none;padding:0;color:var(--acc);font:700 13px var(--sans);text-decoration:underline;cursor:pointer}
 .hsw{margin-bottom:2px}
 .gi1 .gq{width:58px;height:34px;padding:0 6px;text-align:center;font-size:14px}
 .ti.multi{display:inline-flex;align-items:center}
@@ -943,7 +950,12 @@ body[data-tab=prev] #editor{display:none}
 /* ---------- preview ---------- */
 .pv-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 #cv{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.pv-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px}
+.pv-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
+.pv-actions .btn{padding-left:6px;padding-right:6px}
+.btn.botb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1}
+.btn.botb small{font:700 11px var(--sans);opacity:.6;letter-spacing:.02em}
+.btn.botb span{white-space:nowrap}
+@media (max-width:360px){.pv-actions{grid-template-columns:1.15fr 1fr 1fr 1fr;gap:6px}.pv-actions .btn{padding-left:3px;padding-right:3px;font-size:13px}.btn.botb span{font-size:12px}}
 .pv-meta{display:flex;justify-content:space-between;color:var(--mut);font:500 13px var(--sans);margin:10px 2px 0}
 
 /* ---------- tab bar ---------- */
@@ -2085,6 +2097,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
         <button class="btn" id="copy">Copy</button>
+        <button class="btn botb" id="botCopy" title="Copy the hidden line for the server's bot"><span>For bot</span><small id="botTag">||xmp||</small></button>
       </div>
       <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
@@ -6332,7 +6345,8 @@ function goPostView() {
   closeDrop(); tab(full && innerWidth < 1000 ? "prev" : "items");
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
-function renderAll() { if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
+function renderAll() {
+  botBtnPaint(); if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
 
 /* ---------- search ---------- */
 const CAT_EN = Object.assign({ pop: "Popular", recent: "Recent", all: "All", packs: "Expansion sets", ext: "Materials & tools", crops: "Crops", trees: "Trees & bushes", animal: "Animal goods" },
@@ -7601,7 +7615,7 @@ function pvGcs() {
   }
 }
 function pvShape() {
-  pvGcs();
+  pvGcs(); botBtnPaint();
   const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
   const tk = $("#pvTot"); if (tk) { tk.hidden = st.type === "trade"; tk.setAttribute("aria-checked", st.showTotal !== false ? "true" : "false"); }
   const gk = $("#pvGcol"); if (gk) { gk.hidden = st.betaOff || BT_GROUPS < 2; gk.setAttribute("aria-checked", st.bGroupC === "one" ? "false" : "true"); }
@@ -7621,11 +7635,15 @@ $("#pvLook").onclick = () => { if (st.betaOff) delete st.betaOff; else st.betaOf
 $$("#pvShape button").forEach(b => b.onclick = () => { if (+b.dataset.w) st.bWide = 1; else delete st.bWide; pvShape(); changed(); scheduleDraw(); });
 $("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
 $("#pvNext").onclick = () => { PV_PAGE = Math.min(PV_PAGES - 1, PV_PAGE + 1); draw(); };
+/** The hidden line sent with the picture (Discord spoiler: ||…||) so the server's bot lets it through — the server's own convention:
+    ||xmp|| for a sale or a purchase, ||1:1|| for a trade (the mods check the posts themselves). */
+function botTag() { return st.type === "trade" ? "||1:1||" : "||xmp||"; }
 $("#share").onclick = async () => {
   if (!mpGate()) return;
   try {
-    const fs = await getFiles();
-    if (navigator.canShare && navigator.canShare({ files: fs })) await navigator.share({ files: fs });
+    const fs = await getFiles(), tag = botTag(), d = { files: fs };
+    if (tag && navigator.canShare && navigator.canShare({ files: fs, text: tag })) d.text = tag;
+    if (navigator.canShare && navigator.canShare({ files: fs })) await navigator.share(d);
     else { for (const f of fs) { saveBlob(f, f.name); await new Promise(r => setTimeout(r, 350)); } toast("Sharing unavailable: " + (fs.length > 1 ? "pictures" : "image") + " downloaded"); }
   } catch (e) { if (!e || e.name !== "AbortError") toast("Couldn’t share"); }
 };
@@ -7634,6 +7652,12 @@ $("#copy").onclick = async () => {
   try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]);
     toast(PV_PAGES > 1 && !st.betaOff ? "Picture " + (PV_PAGE + 1) + " of " + PV_PAGES + " copied ✔ — paste it, then › for the next one (Share sends them all at once)" : "Copied — paste it in Discord ✔"); }
   catch (e) { toast("Copy isn’t supported here: use Download."); }
+};
+/* "For bot": the hidden line the server's bot wants, to paste in the same message as the picture */
+function botBtnPaint() { const t = $("#botTag"); if (t) t.textContent = botTag(); }
+$("#botCopy").onclick = async () => {
+  const tag = botTag();
+  try { await navigator.clipboard.writeText(tag); toast(tag + " copied — paste it with the picture ✔"); } catch (e) { toast("Couldn’t copy the text"); }
 };
 
 /* ---------- backup ---------- */
@@ -8684,42 +8708,48 @@ function renderOrder(force) {
   // keep typing in the deal-price box after the refresh
   if (ORDER.editFocus != null) { const e = out.querySelector(`[data-edit="${ORDER.editFocus}"]`); ORDER.editFocus = null; if (e) { e.focus(); const n = e.value.length; try { e.setSelectionRange(n, n); } catch (er) {} } }
 }
-/* ---------- paid in an item instead of coins ("some food for lobs"): this order only, the post doesn't change ----------
-   value of one = its max price × the ×MP of the order (same ×MP on both sides) — or 1×MP, or what you type; rings / blankets at their fixed rate */
+/* ---------- the total in another item ("can I pay in necklaces?"): this order only, the post doesn't change ----------
+   1 item = its max price in the game (rings / blankets: their fixed rate). The post's picture keeps coins, rings and blankets. */
+const payEach = ref => ref === "diamond-ring" ? RING_RATE : ref === "blanket" ? BLANKET_RATE : maxPrice(ref);
+const payAmt = (ref, n, f) => ref === "diamond-ring" ? curTxt("ring", n) : ref === "blanket" ? curTxt("blanket", n) : (f || fmtR)(n) + " " + ((CAT.byId[ref] || {}).en || "");
 function payInfo(rows, total) {
   const ref = ORDER.payRef === "coin" ? null : ORDER.payRef || (ORDER.payAuto && ORDER.payAuto.ref);
   if (!ref || !CAT.byId[ref]) return null;
-  const P = CAT.byId[ref], fixed = ref === "diamond-ring" ? RING_RATE : ref === "blanket" ? BLANKET_RATE : 0, mp = fixed ? 0 : maxPrice(ref);
-  // the order's ×MP: Σ value ÷ Σ (quantity × max price), when every line is priced in ×MP
-  const xl = rows.filter(L => L.r.w && L.r.qq > 0), allX = xl.length && xl.every(L => L.r.w.pu === "xmp");
-  const mpSum = allX ? xl.reduce((a, L) => a + L.r.qq * maxPrice(L.r.w.ref), 0) : 0, kOrder = allX && mpSum > 0 ? Math.round(xl.reduce((a, L) => a + L.r.base, 0) / mpSum * 100) / 100 : 0;
-  const mode = ORDER.payMode || (fixed ? "fixed" : kOrder ? "order" : "mp1");
-  const k = mode === "order" ? kOrder : mode === "mp1" ? 1 : 0;
-  const each = fixed ? fixed : mode === "custom" ? num(ORDER.payEach) : k * mp;
-  if (!(each > 0)) return { P, ref, fixed, mp, kOrder, mode, each: 0, wait: !fixed && !(mp > 0) };
+  const P = CAT.byId[ref], fixed = ref === "diamond-ring" || ref === "blanket", each = payEach(ref);
+  if (!(each > 0)) return { P, ref, fixed, each: 0, wait: true };
   const exact = total / each, lo = Math.floor(exact + 1e-9), hi = Math.ceil(exact - 1e-9);
   const n = ORDER.payRound === "up" ? hi : ORDER.payRound === "down" ? lo : Math.round(exact);
-  return { P, ref, fixed, mp, kOrder, mode, k, each, exact, lo, hi, n, diff: n * each - total };
+  return { P, ref, fixed, each, exact, lo, hi, n, diff: n * each - total };
+}
+/** "Total in: 🪙 Coins · 💍 Rings · 🛏️ Blankets · [your last items] · ＋ Other item" — one tap. cur: the item's id, "" = coins. */
+function payPicker(cur, pick) {
+  const rec = (SETTINGS.payRecent || []).filter(r => CAT.byId[r] && r !== "diamond-ring" && r !== "blanket");
+  const ids = ["", "diamond-ring", "blanket", ...rec]; if (cur && !ids.includes(cur)) ids.push(cur);
+  const choose = ref => { if (ref && ref !== "diamond-ring" && ref !== "blanket") { SETTINGS.payRecent = [ref, ...rec.filter(r => r !== ref)].slice(0, 4); saveSettings(); } pick(ref); };
+  const row = h("div", { class: "payin" }, h("span", { class: "payl" }, "Total in"));
+  ids.forEach(id => { const P = id && CAT.byId[id];
+    row.append(h("button", { type: "button", class: "mchip" + (id === cur ? " on" : ""), "aria-pressed": id === cur ? "true" : "false", onclick: () => choose(id) },
+      P ? thumb(prodState(id), P.e, "mini") : h("span", { "aria-hidden": "true" }, "🪙"), !P ? "Coins" : id === "diamond-ring" ? "Rings" : id === "blanket" ? "Blankets" : P.en)); });
+  const other = h("button", { type: "button", class: "mchip add", onclick: () => {
+    const inp = h("input", { class: "inp payq", placeholder: "Item — e.g. necklace", autocapitalize: "off", enterkeyhint: "done", onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); inp.blur(); } },
+      onchange: () => { const v = inp.value.trim(); if (!v) return; const R = matchProduct(v); if (R && R.p && !R.p.mix && !R.p.custom) choose(R.p.id); else toast("“" + v + "”: item not found"); } });
+    other.replaceWith(inp); inp.focus(); } }, "＋ Other item");
+  row.append(other);
+  return row;
 }
 function payBox(rows, total) {
   const I = payInfo(rows, total); ORDER.pay = I && I.each > 0 ? I : null;
-  const pick = h("input", { class: "inp", placeholder: "Item they pay with (e.g. lobster)", value: "", onchange: e => { const R = matchProduct(e.target.value.trim()); if (R && R.p && R.sure) { ORDER.payRef = R.p.id; ORDER.payMode = null; ORDER.payRound = null; renderOrder(); } else if (e.target.value.trim()) toast("Item not found"); } });
-  if (!I) return h("details", { class: "paybox" }, h("summary", null, "💱 Paid in an item instead of coins?"), pick);
-  const box = h("div", { class: "paybox on" });
-  box.append(h("div", { class: "payh" }, thumb(prodState(I.ref), I.P.e, "mini"), h("div", null, h("b", null, "Paid in " + I.P.en), ORDER.payAuto && ORDER.payAuto.ref === I.ref && !ORDER.payRef ? h("small", null, "from their message (“" + ORDER.payAuto.said + "”)") : null),
-    h("button", { class: "ib", "aria-label": "Back to coins", title: "Back to coins", onclick: () => { ORDER.payRef = "coin"; renderOrder(); } }, "×")));
+  const box = h("div", { class: "paybox" + (I ? " on" : "") });
+  box.append(payPicker(I ? I.ref : "", ref => { ORDER.payRef = ref || "coin"; ORDER.payRound = null; renderOrder(); }));
+  if (!I) return box;
+  if (ORDER.payAuto && ORDER.payAuto.ref === I.ref && !ORDER.payRef) box.append(h("small", { class: "hint" }, "From their message: “" + ORDER.payAuto.said + "”"));
   if (I.wait) { box.append(h("p", { class: "hint" }, "⏳ " + I.P.en + ": max price loading…")); return box; }
-  if (!I.fixed) {
-    const seg = h("div", { class: "seg" }, [["mp1", "1×MP · " + fmt(I.mp)], ...(I.kOrder ? [["order", fmtRt(I.kOrder) + "×MP · " + fmt(I.kOrder * I.mp)]] : []), ["custom", "Custom"]].map(([m, t]) => h("button", { class: I.mode === m ? "on" : "", onclick: () => { ORDER.payMode = m; if (m === "custom" && !num(ORDER.payEach)) ORDER.payEach = String(Math.round(I.each)); renderOrder(); } }, t)));
-    box.append(h("label", { class: "lbl" }, "1 " + I.P.en + " ="), seg);
-    if (I.mode === "custom") box.append(h("input", { class: "inp", inputMode: "decimal", value: ORDER.payEach || "", placeholder: "coins for 1", "data-edit": "payEach", oninput: e => { ORDER.payEach = e.target.value; renderOrderSoon(); } }));
-    if (I.kOrder && I.mode === "order") box.append(h("p", { class: "hint" }, "Your items are at " + fmtRt(I.kOrder) + "×MP in this order, so " + I.P.en + " counts at " + fmtRt(I.kOrder) + "×MP too: max price for max price."));
-  } else box.append(h("p", { class: "hint" }, "1 " + I.P.en + " = " + fmtR(I.each) + " coins (fixed rate)."));
-  if (I.each > 0) {
-    box.append(h("div", { class: "payv" }, h("b", null, fmt(I.n) + " " + I.P.en), h("span", null, qcExact(total) + " ÷ " + qcExact(I.each) + " = " + fmtRt(I.exact))));
-    if (I.lo !== I.hi) box.append(h("div", { class: "seg" }, [["down", fmt(I.lo) + " (" + (I.lo * I.each - total >= 0 ? "+" : "−") + qcExact(Math.abs(I.lo * I.each - total)) + ")"], ["up", fmt(I.hi) + " (+" + qcExact(I.hi * I.each - total) + ")"]].map(([r, t]) => h("button", { class: (ORDER.payRound || (I.n === I.hi ? "up" : "down")) === r ? "on" : "", onclick: () => { ORDER.payRound = r; renderOrder(); } }, t))),
-      h("p", { class: "hint" }, "In coins, the difference: what rounding to a whole " + I.P.en + " gives or takes."));
-  }
+  // the result, and the coins rounding to a whole item gives or takes — a tap on the other number to round the other way
+  const alt = I.lo !== I.hi ? (I.n === I.hi ? I.lo : I.hi) : null, d = v => (v >= 0 ? "+" : "−") + qcExact(Math.abs(v));
+  box.append(h("div", { class: "payv" },
+    h("b", null, payAmt(I.ref, I.n, fmt)),
+    h("span", null, "1 " + I.P.en + " = " + qcExact(I.each) + (I.fixed ? " (fixed rate)" : " (max price)") + (Math.abs(I.diff) >= .5 ? " · " + d(I.diff) + " coins vs the total" : " · exact")),
+    alt != null && alt > 0 ? h("button", { type: "button", class: "payalt", onclick: () => { ORDER.payRound = alt === I.hi ? "up" : "down"; renderOrder(); } }, "or " + fmt(alt) + " (" + d(alt * I.each - total) + " coins)") : null));
   return box;
 }
 /* ---------- optional: update the post after the deal (exact quantities) ---------- */
@@ -8910,7 +8940,7 @@ function replyText() {
     foot = "**You get: " + [...by.values()].map(o => { const n = giveAmt(o.g, o.n), mg = mixOf(o.g), s = splitTxt(o.g, o.n) || (mg ? mixTxt(mg, n) : ""); return (packOf(o.g) ? fmt(n) : fmtR(n)) + " " + giveName(o.g) + (s ? " (" + s + ")" : ""); }).join(" + ") + "**";
   } else {
     foot += (ORDER.useD ? `Subtotal: ${fmt(ORDER.sub)} · −${fmtR(ORDER.d)}%${ORDER.dt && ORDER.dt.u ? " (" + discText(ORDER.dt) + ")" : ""}${ORDER.dx ? " · not on " + exNames() : ""}\n` : "") + (ORDER.bonus > 0 ? `Subtotal: ${fmt(Math.round(ORDER.sub - ORDER.bonus))}\nBulk bonus${(ORDER.reached || []).length ? " " + ORDER.reached.map(t => "+" + fmtR(t.pct) + "% (" + bulkTxt(t).replace(" at once", "") + ")").join(" / ") : ""}: +${fmt(Math.round(ORDER.sub) - Math.round(ORDER.sub - ORDER.bonus))}\n` : "") + `**Total: ${fmt(ORDER.total)} coins` + convs().map(k => k === "ring" ? ` ≈ ${btHalf(ORDER.total / RING_RATE)} 💍` : ` ≈ ${curTxtH(k, ORDER.total / CUR[k].rate)}`).join(" ·") + "**";
-    const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: ${fmt(ORDER.total)} ÷ ${qcExact(Y.each)}${Y.fixed ? "" : " (" + (Y.mode === "custom" ? "each" : fmtRt(Y.mode === "order" ? Y.kOrder : 1) + "×MP") + ")"} = **${fmt(Y.n)} ${Y.P.en}**` + (Math.abs(Y.diff) >= .5 ? ` (${Y.diff > 0 ? "+" : "−"}${qcExact(Math.abs(Y.diff))} coins with the rounding)` : "");
+    const Y = ORDER.pay; if (Y) foot += `\nIn ${Y.P.en}: ${fmt(ORDER.total)} ÷ ${qcExact(Y.each)}${Y.fixed ? "" : " (max price)"} = **${payAmt(Y.ref, Y.n, fmt)}**` + (Math.abs(Y.diff) >= .5 ? ` (${Y.diff > 0 ? "+" : "−"}${qcExact(Math.abs(Y.diff))} coins with the rounding)` : "");
   }
   const T = trade && orderTmp(), I = trade && ORDER.intent;
   const head = T ? "Ratio " + fmtR(T.rb) + ":" + fmtR(T.ra) + (I && I.sets ? " for " + setsTxt(I.sets) : "") + "\n" : "";
@@ -10259,7 +10289,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "4 Dec 2026 · 19:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 07:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10410,12 +10440,19 @@ function qcMix(L, P, one) {
   return L;
 }
 const qcUnitTxt = L => L.unit === "ring" ? fmtR(L.price) + " " + (L.price === 1 ? "ring" : "rings") : L.unit === "blanket" ? fmtR(L.price) + " " + (L.price === 1 ? "blanket" : "blankets") : L.unit === "xmp" ? fmtR(L.price) + "×MP" : fmt(L.price) === String(L.price) || Number.isInteger(L.price) ? fmt(L.price) : fmtR(L.price);
-const qcConv = v => "≈ " + fmtR(v / RING_RATE) + " rings · ≈ " + fmtR(v / BLANKET_RATE) + " blankets";
+// the totals in rings and blankets — or in the item chosen under "Total in" (its max price in the game)
+const qcIn = () => { const r = SETTINGS.calcIn; return r && CAT.byId[r] && payEach(r) > 0 ? { ref: r, P: CAT.byId[r], each: payEach(r), fixed: r === "diamond-ring" || r === "blanket" } : null; };
+const qcConv = v => { const I = qcIn(); return I ? "≈ " + payAmt(I.ref, v / I.each) : "≈ " + fmtR(v / RING_RATE) + " rings · ≈ " + fmtR(v / BLANKET_RATE) + " blankets"; };
 const qcExact = v => Number.isInteger(Math.round(v * 100) / 100) ? fmt(v) : (Math.round(v * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function openCalc() {
   const ta = h("textarea", { class: "ta", rows: 4, value: SETTINGS.calc || "", placeholder: "One calculation a line, e.g.\n10 bem set 150k ea\n200 olive oil 2.5k\n50 diamond rings 3xmp\n12 bem sets for 1.5m\n150k*10", autocapitalize: "off", spellcheck: false });
   const pct = h("input", { class: "inp", inputMode: "decimal", value: SETTINGS.calcPct || "", placeholder: "0", "aria-label": "Bonus or discount in %" });
-  const out = h("div", { class: "qcout" });
+  const out = h("div", { class: "qcout" }), inBox = h("div");
+  const paintIn = () => { inBox.replaceChildren(payPicker(SETTINGS.calcIn && CAT.byId[SETTINGS.calcIn] ? SETTINGS.calcIn : "", ref => { SETTINGS.calcIn = ref; saveSettings(); paintIn(); paint(); }));
+    const I = qcIn(), r = SETTINGS.calcIn;
+    if (I) inBox.append(h("small", { class: "hint" }, "1 " + I.P.en + " = " + qcExact(I.each) + (I.fixed ? " (fixed rate)" : " (max price)")));
+    else if (r && CAT.byId[r]) { inBox.append(h("small", { class: "hint" }, "⏳ " + CAT.byId[r].en + ": max price loading…"));   // back here once it's in
+      if ((paintIn.n = (paintIn.n || 0) + 1) < 12) setTimeout(() => { if (inBox.isConnected) { paintIn(); paint(); } }, 1500); } };
   const paint = () => {
     SETTINGS.calc = ta.value; SETTINGS.calcPct = pct.value; saveSettings();
     out.textContent = "";
@@ -10450,8 +10487,8 @@ function openCalc() {
   };
   ta.oninput = debounce(paint, 120); pct.oninput = debounce(paint, 120);
   openSheet("Quick calc", h("div", { class: "stack qc" }, h("p", { class: "hint" }, "On its own: nothing here touches your posts, orders or inventory."), ta,
-    h("div", { class: "qcpct" }, h("label", { class: "lbl" }, "Bonus / discount %"), pct, h("button", { class: "btn sm", onclick: () => { ta.value = ""; pct.value = ""; paint(); ta.focus(); } }, "Clear")), out));
-  paint(); setTimeout(() => ta.focus(), 250);
+    h("div", { class: "qcpct" }, h("label", { class: "lbl" }, "Bonus / discount %"), pct, h("button", { class: "btn sm", onclick: () => { ta.value = ""; pct.value = ""; paint(); ta.focus(); } }, "Clear")), inBox, out));
+  paintIn(); paint(); setTimeout(() => ta.focus(), 250);
 }
 /* a quick deal agreed in DM (no post, no order): saved in History from the calc — sold or bought, with whom, the total agreed */
 let QC = { open: false, who: "", type: "vente" };
@@ -10485,7 +10522,7 @@ function qcText(Ls, sum, k) {
   const lines = Ls.filter(L => !L.err).map(L => L.noPrice ? fmt(L.q) + "× " + L.p.en + " — no price" : L.math ? L.txt + " = " + qcExact(L.total) : fmt(L.q) + "× " + (L.p ? L.p.en : L.name || "item") + " — " + (L.q > 1 && !L.mixed ? qcExact(L.each) + " ea = " : "") + qcExact(L.total) + (L.parts ? " (" + L.parts.map(x => fmt(x.n) + " " + x.name).join(" + ") + ")" : ""));
   const fin = Math.round(sum * (1 + k / 100) * 100) / 100;
   // the total in rings and blankets too (rounded to the nearest, an exact half kept)
-  const conv = fin > 0 ? " ≈ " + btHalf(fin / RING_RATE) + " 💍 · ≈ " + btHalf(fin / BLANKET_RATE) + " blankets" : "";
+  const I = qcIn(), conv = fin > 0 ? (I ? " ≈ " + payAmt(I.ref, fin / I.each, btHalf) : " ≈ " + btHalf(fin / RING_RATE) + " 💍 · ≈ " + btHalf(fin / BLANKET_RATE) + " blankets") : "";
   const priced = Ls.filter(L => !L.err && !L.noPrice).length;
   if (!priced) return lines.join("\n");
   if (lines.length > 1 || k) lines.push("**" + (k ? "With " + (k > 0 ? "+" : "−") + fmtR(Math.abs(k)) + "%: " : "Total: ") + qcExact(fin) + " coins" + conv + "**");
