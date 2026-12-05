@@ -1956,6 +1956,17 @@ body.nav3 .tools{margin-left:0}
 @keyframes cpIn{from{opacity:0;transform:translateY(4px) scale(.97)}to{opacity:1;transform:none}}
 .pvoptsh{display:grid;gap:14px}
 .pvoptsh #pvTexts{display:block}
+.ddc{font-style:normal;font-size:11px;opacity:.55;margin-left:4px}
+.ddpop{position:fixed;z-index:70;display:grid;gap:2px;padding:5px;border-radius:14px;background:var(--surface);box-shadow:0 14px 34px -10px rgba(0,0,0,.5),0 0 0 1px var(--line2);animation:ppIn .15s cubic-bezier(.2,.8,.2,1);transform-origin:top center}
+.ddrow{display:flex;align-items:center;gap:6px;border-radius:10px}
+.ddrow>button{flex:1;display:flex;align-items:center;gap:10px;min-height:42px;padding:6px 10px;border:0;border-radius:10px;background:none;color:var(--ink);text-align:left;cursor:pointer;min-width:0}
+.ddrow>button:active{background:var(--surface2)}
+.ddrow.off>button{opacity:.45}
+.ddi{flex:none;font-size:17px;width:22px;text-align:center}
+.ddt{display:grid;min-width:0}
+.ddt b{font:700 14px/1.2 var(--sans)}
+.ddt small{font:500 11.5px/1.2 var(--sans);color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ddsel{flex:none;max-width:44%;height:32px;margin-right:6px;padding:0 8px;border:1px solid var(--line2);border-radius:9px;background:var(--surface2);color:var(--ink);font:600 13px var(--sans)}
 /* ===== phone, compact: smaller cards and controls, more items in sight ===== */
 @media (max-width:999px){
   body.nav3 .sec-h{padding-bottom:6px!important;margin-bottom:8px!important;min-height:0!important}
@@ -2076,15 +2087,15 @@ body.nav3 #postsPop .pphead b{font-size:17px!important}
     <section class="panel" id="p-items">
       <div class="sbar" id="sbar">
         <div class="sbrow">
-        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items</button>
+        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items<i class="ddc" aria-hidden="true">▾</i></button>
         <div class="sbox" id="sbox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input class="inp" id="q" type="search" placeholder="Search a product to add" autocomplete="off" autocapitalize="off" enterkeyhint="done">
           <button class="clr" id="qclr" aria-label="Clear">✕</button>
         </div>
-        <button class="updq" id="updBtn" type="button" aria-label="Update the quantities of your items"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Quantities</span></button>
+        <button class="updq" id="updBtn" type="button" aria-label="Update post: new quantities" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg><span>Update post</span><i class="ddc" aria-hidden="true">▾</i></button>
         </div>
-        <div class="qsrc" id="qsrc" aria-label="Add items from"><button type="button" data-q="cat"><b>🔍</b>Search</button><button type="button" data-q="pic"><b>📷</b>Screenshot</button><button type="button" data-q="text"><b>📝</b>Paste list</button><button type="button" data-q="inv"><b>📦</b>Inventory</button></div>
+        
         <div class="target" id="target"><span class="lbl">Add to</span><div class="tchips" id="tchips"></div></div>
         <div class="sdrop card compact" id="sdrop" hidden>
           <div class="sdhead"><b>Add items</b><span class="sdh-r"><button class="sdbtn ok" id="sdone2" type="button">Done</button></span></div>
@@ -6846,10 +6857,7 @@ function renderLvlResults(R, box) {
 function openDrop() { if (!$("#sdrop").hidden) return; document.body.classList.add("dropopen"); dropMode(); $("#sdrop").hidden = false; srcHint(); if (SRC.v === "pic") return; if (SRC.v === "inv") renderInvPick(); else if (SRC.v === "text") renderPaste(); else { renderCats(); renderResults(); } }
 function closeDrop() { $("#sdrop").hidden = true; document.body.classList.remove("dropopen"); $("#q").blur(); }
 // on a phone the bar is a button: it opens the panel without the keyboard — tap the search field inside to type
-$("#addBtn").onclick = () => openDrop();
-// Search · Screenshot · Paste list · Barn: straight to that way of adding (under the bar that stays on top: they scroll away with the page)
-{ const q = $("#qsrc"), sb = $("#sbar"); if (q && sb) sb.after(q); }
-$$("#qsrc [data-q]").forEach(b => b.onclick = () => { const v = b.dataset.q; openDrop(); if (SRC.v !== v) setSrc(v); if (v === "cat") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 60); });
+$("#addBtn").onclick = () => { if (innerWidth >= 1000) return openDrop(); addMenu(); };
 $("#q").addEventListener("focus", openDrop);
 $("#sdone").onclick = closeDrop;
 $("#cardMode").onclick = () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); };
@@ -10480,7 +10488,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 11:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 11:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -14364,25 +14372,61 @@ function impUpdate(posts) {
   openSheet("Update “" + name + "”", body);
 }
 /** Items → ↻ Update: the quantities of the items already in this post, from your barn / silo, a post's picture, or a text. */
-function updSheet() {
+/* ---------- small menus under a button: Add items ▾ (the four ways) · Update post ▾ (text, barn, inventory) ---------- */
+function ddClose() { const m = $("#ddPop"); if (m) { m.remove(); document.querySelectorAll("[aria-expanded=true][data-dd]").forEach(b => b.setAttribute("aria-expanded", "false")); } }
+function ddMenu(btn, rows) {
+  const was = $("#ddPop"), same = was && was.dataset.for === btn.id; ddClose(); if (same) return;
+  const m = h("div", { id: "ddPop", class: "ddpop", role: "menu", "data-for": btn.id });
+  rows.filter(Boolean).forEach(R => m.append(h("div", { class: "ddrow" + (R.off ? " off" : "") },
+    h("button", { type: "button", role: "menuitem", onclick: () => { if (R.off) return toast(R.off); ddClose(); R.go(); } }, h("span", { class: "ddi", "aria-hidden": "true" }, R.i), h("span", { class: "ddt" }, h("b", null, R.t), R.s ? h("small", null, R.s) : null)), R.x || null)));
+  document.body.append(m); btn.setAttribute("data-dd", "1"); btn.setAttribute("aria-expanded", "true");
+  const r = btn.getBoundingClientRect(), w = Math.min(Math.max(r.width, 290), innerWidth - 24);
+  m.style.width = w + "px"; m.style.left = Math.round(Math.max(12, Math.min(r.left, innerWidth - w - 12))) + "px"; m.style.top = Math.round(r.bottom + 6) + "px";
+}
+document.addEventListener("pointerdown", e => { const m = $("#ddPop"); if (m && !m.contains(e.target) && !e.target.closest("[data-dd]")) ddClose(); }, true);
+addEventListener("scroll", () => ddClose(), { passive: true });
+document.addEventListener("keydown", e => { if (e.key === "Escape") ddClose(); });
+/** Add items ▾ — search, a screenshot, a pasted list, or your inventory. */
+function addMenu() {
+  const go = v => () => { openDrop(); if (SRC.v !== v) setSrc(v); if (v === "cat") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 60); };
+  ddMenu($("#addBtn"), [
+    { i: "🔍", t: "Search", go: go("cat") },
+    { i: "📷", t: "Screenshot", s: "a barn, a silo or a post", go: go("pic") },
+    { i: "📝", t: "Paste list", go: go("text") },
+    { i: "📦", t: "Inventory", off: invAny() ? "" : "Your inventory is empty — ☰ → Inventory", go: go("inv") }]);
+}
+/** Update post ▾ — new quantities for the items already in the post (nothing added, prices stay; you check first). */
+function updMenu() {
   if (!st) return;
-  const name = st.name || TYPES[st.type].name, n = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0);
-  if (!n) return toast("This post has no items yet: add some first");
-  const inv = h("input", { type: "file", accept: "image/*,video/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; if (!f.length) return; closeSheet(); PS.upd = true; scanFiles(f, "post"); } });
-  const pic = h("input", { type: "file", accept: "image/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; if (!f.length) return; closeSheet(); IMP.mode = "upd"; tab("imp"); impRun(f, ""); } });
-  const ta = h("textarea", { class: "ta", rows: 4, placeholder: "One item per line: Bolt 45 · 30 plank · duct tape x12", autocapitalize: "off" });
-  const readText = () => {
+  const n = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0);
+  if (!n) return toast("Add items first");
+  const barn = h("input", { type: "file", accept: "image/*,video/*", multiple: true, hidden: true, onchange: e => { const f = [...e.target.files]; e.target.value = ""; barn.remove(); if (!f.length) return; PS.upd = true; scanFiles(f, "post"); } });
+  let farm = INV.farms.length > 1 ? "all" : INV.farms[0] && INV.farms[0].id;
+  const sel = INV.farms.length > 1 ? h("select", { class: "ddsel", "aria-label": "Farm", onchange: e => { farm = e.target.value; } },
+    h("option", { value: "all" }, "All farms"), INV.farms.map(f => h("option", { value: f.id }, f.name))) : null;
+  const follow = () => {
+    // each item of the post takes the quantity in your inventory (the farm chosen); you check the changes first
+    const side = L => L.filter(w => w.ref).map(w => ({ ref: w.ref, q: invQty({ ref: w.ref }, farm) })).filter(x => x.q > 0);   // not in the inventory: kept as it is
+    if (!side(st.type === "trade" ? st.have : st.wants).length) return toast("None of these items is in " + (farm === "all" || INV.farms.length < 2 ? "your inventory" : farmOf(farm).name));
+    impUpdate([st.type === "trade" ? { wants: [], have: side(st.have) } : { wants: side(st.wants), have: [] }]);
+  };
+  ddMenu($("#updBtn"), [
+    { i: "📝", t: "With text", s: "Bolt 45 · 30 plank…", go: updText },
+    { i: "📷", t: "With screenshot / video of barn", go: () => { document.body.append(barn); barn.click(); } },
+    st.type !== "achat" ? { i: "📦", t: "Follow inventory", s: INV.farms.length > 1 ? null : "your barn & silo", off: invAny() ? "" : "Your inventory is empty — ☰ → Inventory", go: follow, x: sel } : null]);
+}
+/** Update post → With text: a list with quantities. */
+function updText() {
+  const ta = h("textarea", { class: "ta", rows: 5, placeholder: "One item a line: Bolt 45 · 30 plank · duct tape x12", autocapitalize: "off" });
+  const read = () => {
     const L = parseList(ta.value || "").map(x => { const m = matchProduct(x.name); return m && m.p ? { ref: m.p.id, q: x.q, side: x.have ? "have" : "wants" } : { name: x.name, q: x.q }; }).filter(x => x.q !== "" && x.q != null);
-    if (!L.length) return toast("No item with a quantity found in the text");
+    if (!L.length) return toast("No item with a quantity in the text");
     closeSheet(); setTimeout(() => impUpdate([{ wants: L.filter(x => x.side !== "have"), have: L.filter(x => x.side === "have") }]), 260);
   };
-  openSheet("Update the quantities", h("div", { class: "updsh" },
-    h("p", { class: "hint" }, "Only the " + plural(n, "item") + " already in “" + name + "” get their new quantity. Nothing is added, prices stay. You check the changes first."),
-    h("button", { class: "pickbig", onclick: () => inv.click() }, h("span", { class: "si" }, "📦"), h("span", null, h("b", null, "Barn / silo — screenshots or a video"), h("small", null, "Your storage as it is now: each item's number is read"))), inv,
-    h("button", { class: "pickbig", onclick: () => pic.click() }, h("span", { class: "si" }, "🖼️"), h("span", null, h("b", null, "Screenshots of a post"), h("small", null, "Your Discord message or a picture of the post, with its quantities"))), pic,
-    h("div", { class: "updtx" }, h("label", { class: "lbl" }, "📝 Or a text"), ta, h("button", { class: "btn pri full", onclick: readText }, "Read the text"))));
+  openSheet("Update post", h("div", { class: "updsh" }, h("p", { class: "hint" }, "Only the quantities of items already in the post change."), ta, h("button", { class: "btn pri full", onclick: read }, "Update")));
+  try { ta.focus({ preventScroll: true }); } catch (e) {}
 }
-$("#updBtn").onclick = updSheet;
+$("#updBtn").onclick = updMenu;
 $("#impBtn").onclick = () => tab("imp");
 
 
