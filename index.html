@@ -1942,7 +1942,7 @@ body.nav3 .tools{margin-left:0}
   html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-actions{flex:none;margin:0!important}
   html:not(.pvlock) body.nav3[data-tab=prev] #preview .botnote{flex:none;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px!important}
 }
-.pv-actions{grid-template-columns:1fr 1fr 48px!important}
+.pv-actions{grid-template-columns:1fr 1fr!important}
 @media (min-width:1000px){.pv-actions{grid-template-columns:1fr 1fr!important}.pvopt{display:none!important}}
 .pv-actions .btn{min-height:46px}
 .pvopt{font-size:18px!important;padding:0!important}
@@ -2051,6 +2051,31 @@ body[data-ptype=trade] #ratioBox .sec-h{margin-top:0}
 .dsave{flex:none;height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:none;color:var(--mut);font:700 13px var(--sans);cursor:pointer;white-space:nowrap}
 .dsave.dirty{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:800}
 #pvShape[hidden]{display:none!important}
+/* the picture's switches: one quiet line under the buttons */
+.pvopts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;margin:2px 0 0}
+.pvopts #pvShape{margin:0!important;display:flex!important}
+.pvopts #pvShape[hidden]{display:none!important}
+.pvopts #pvShape .seg{padding:2px!important;border-radius:999px!important}
+.pvopts #pvShape .seg button{min-height:26px!important;padding:0 10px!important;font:700 11.5px var(--sans)!important;border-radius:999px!important;gap:5px!important}
+.pvopts #pvShape .dshape{transform:scale(.75)}
+.pvopts #pvShapeHint{display:none!important}
+.pvopts .pvlinks{margin:0!important;gap:2px 12px!important}
+.pvopts .pvsw{font-size:11.5px!important;gap:6px!important}
+.pvopts .pvsw i{width:26px!important;height:15px!important}
+.pvopts .pvsw i::after{width:11px!important;height:11px!important}
+#preview[data-pv=design] .pvopts{display:none!important}
+@media (max-width:999px){
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvopts{flex:none;order:5}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pv-actions{order:3}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .botnote{order:4}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .cvbox{order:1}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvpager{order:2}
+  html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvtabs{order:0}
+}
+/* Design: the topics on their own line, Save changes under them */
+.dbot{flex-direction:column;align-items:stretch!important;gap:6px!important}
+.dbot .dcats{width:100%}
+.dsave{width:100%;height:40px!important;border-radius:12px!important}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -2318,7 +2343,6 @@ body.nav3:not([data-tab=items]):not([data-tab=prev]):not([data-tab=order]) main.
         <button class="btn gold" id="share">Share</button>
         <div class="cpwrap"><button class="btn" id="copyMenu" aria-haspopup="menu" aria-expanded="false">Copy <i aria-hidden="true">▾</i></button>
           <div class="cpmenu" id="cpMenu" role="menu" hidden><button type="button" role="menuitem" id="copy"><b>Image</b></button><button type="button" role="menuitem" id="botCopy"><b>For bot</b><small id="botTag">||xmp||</small></button></div></div>
-        <button type="button" class="btn pvopt" id="pvOpt" aria-label="Picture options" title="Layout, texts…">⚙</button>
       </div>
       <p class="botnote" id="botNote">ⓘ Make sure to have set prices / ratios for your items before posting</p>
       <div id="pvDesign" class="pvdesign"></div>
@@ -4405,7 +4429,7 @@ const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen",
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bSkin", "bSkinP", "bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle"];
+const BT_KEYS = ["bSkin", "bSkinP", "bSkinD", "bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle"];
 /* groups (same price, same ratio) each in its own colour: the 1st in the price colour, then these */
 const BT_GCOLS = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a", "#c2416f", "#8a5a32"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
@@ -4989,6 +5013,11 @@ const skPal = K => (SK_PAL[K] || [])[+st.bSkinP || 0] || (SK_PAL[K] || [])[0];
 /** Design → Style → Items: smaller (more per row) or bigger (fewer) */
 const skPer = (n, min) => Math.max(min || 2, n + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0));
 const skTZ = () => Math.max(.6, Math.min(1.6, +st.bTitleZ || 1)), skCZ = () => Math.max(.5, Math.min(1.8, +st.bCtaZ || 1));
+// Design → Text / Style on a showcase look: the font of its headings, the title's colour, the notes' and the pictures' size, its decorations
+const skFont = def => st.bFont && BT_FONTS[st.bFont] ? BT_FONTS[st.bFont].css : def;
+const skNZ = () => Math.max(.6, Math.min(1.8, +st.bNoteZ || 1)), skPZ = () => Math.max(.7, Math.min(1.3, +st.bPicZ || 1));
+const skDeco = () => st.bSkinD !== 1;
+const skTitleC = (ink, acc) => st.bTitleC === "accent" ? acc : ink;
 /** what every showcase look shows, worked out once */
 function skinData() {
   const trade = st.type === "trade", T0 = btLook();
@@ -4997,7 +5026,7 @@ function skinData() {
   let G = trade ? ratioGroups(allW).map(g => ({ items: g.items, ratio: g.none ? null : g, none: g.none })) : btPriceGroups(allW).map(g => g.mix ? { items: g.items, mix: true } : { items: g.items, price: g.price });
   if (!G.length) G = [{ items: allW, mix: !trade, solo: true }];
   const TT = totals(), units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
-  const title = (st.title || "").trim() || { trade: "Trade", vente: "For sale", achat: "Buying" }[st.type];
+  const title = (st.bEmoji ? st.bEmoji + " " : "") + ((st.title || "").trim() || { trade: "Trade", vente: "For sale", achat: "Buying" }[st.type]);
   return { trade, type: st.type, T0, allW, have, G, TT, units, title, user: (st.user || "").trim(), kick: (st.kicker || "").trim(),
     cta: (st.cta || "").trim(), notes: picNotes(trade).split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).slice(0, 8),
     deals: btDeals(trade, true, TT), showTot: !trade && st.showTotal !== false && TT.sub > 0, sub: (st.sub || "").trim(),
@@ -5046,27 +5075,27 @@ function skRun(W, fn) {
 
 /* ---------- Bistro: a chalk menu board — rows with dotted leaders, the price of each section in gold ---------- */
 function skBistro(D) {
-  const W = 1080, M = 70, IW = W - 2 * M, SER = "Georgia, 'Times New Roman', serif", SANSF = "'Zilla Slab', Georgia, serif";
+  const W = 1080, M = 70, IW = W - 2 * M, SER0 = "Georgia, 'Times New Roman', serif", SER = skFont(SER0), SANSF = "'Zilla Slab', Georgia, serif";
   const P = skPal("bistro"), bg = P.bg, ink = P.ink, mut = btMix(P.ink, P.bg, .38), gold = D.acc || P.acc, line = btMix(P.ink, P.bg, .72);
   const all = D.G.reduce((a, g) => a + g.items.length, 0) + D.have.length, cols = st.bSize === "s" ? 2 : st.bSize === "l" || st.bSize === "xl" ? 1 : all > 14 ? 2 : 1, colW = cols === 2 ? (IW - 50) / 2 : IW;
-  const rowH = cols === 2 ? 74 : 86, iz = rowH * .78, nS = cols === 2 ? 28 : 34, qS = nS * .95;
+  const rowH = cols === 2 ? 74 : 86, iz = rowH * .78 * skPZ(), nS = cols === 2 ? 28 : 34, qS = nS * .95;
   skRun(W, draw => {
     let y = M;
     if (draw) {
       ctx.fillStyle = bg; ctx.fillRect(0, 0, W, SKH);
       // chalk dust: soft smudges, then fine specks
-      seed = 7; ctx.save(); for (let i = 0; i < 26; i++) { const x = rnd() * W, yy = rnd() * SKH, r = 80 + rnd() * 220, g = ctx.createRadialGradient(x, yy, 0, x, yy, r); g.addColorStop(0, "rgba(255,255,255,.045)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, yy - r, 2 * r, 2 * r); } ctx.restore();
-      btGrain(W, SKH, 300, true, .5);
+      if (skDeco()) { seed = 7; ctx.save(); for (let i = 0; i < 26; i++) { const x = rnd() * W, yy = rnd() * SKH, r = 80 + rnd() * 220, g = ctx.createRadialGradient(x, yy, 0, x, yy, r); g.addColorStop(0, "rgba(255,255,255,.045)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, yy - r, 2 * r, 2 * r); } ctx.restore();
+      btGrain(W, SKH, 300, true, .5); }
       // the board's frame: a thin double line with corner flourishes
-      ctx.strokeStyle = btMix(P.ink, P.bg, .45); ctx.lineWidth = 3; ctx.strokeRect(26, 26, W - 52, SKH - 52); ctx.lineWidth = 1.5; ctx.strokeStyle = line; ctx.strokeRect(38, 38, W - 76, SKH - 76);
-      [[38, 38], [W - 38, 38], [38, SKH - 38], [W - 38, SKH - 38]].forEach(([x, yy]) => { ctx.save(); ctx.translate(x, yy); ctx.rotate(Math.PI / 4); ctx.fillStyle = gold; ctx.fillRect(-7, -7, 14, 14); ctx.restore(); });
+      if (skDeco()) { ctx.strokeStyle = btMix(P.ink, P.bg, .45); ctx.lineWidth = 3; ctx.strokeRect(26, 26, W - 52, SKH - 52); ctx.lineWidth = 1.5; ctx.strokeStyle = line; ctx.strokeRect(38, 38, W - 76, SKH - 76);
+      [[38, 38], [W - 38, 38], [38, SKH - 38], [W - 38, SKH - 38]].forEach(([x, yy]) => { ctx.save(); ctx.translate(x, yy); ctx.rotate(Math.PI / 4); ctx.fillStyle = gold; ctx.fillRect(-7, -7, 14, 14); ctx.restore(); }); }
     }
     PF = SER;
     // the top: who — the title in italics — a divider with a diamond
     y += 18;
     if (D.user || D.kick) { if (draw) txt(((D.kick || D.user) + "").toUpperCase(), W / 2, y + 16, { f: "700", s: 26, c: gold, al: "center", sp: 7, maxW: IW }); y += 46; }
     const tS = fitS(D.title, "700i", 104 * skTZ(), IW, 46);
-    if (draw) txt(D.title, W / 2, y + tS * .55, { f: "700i", s: tS, c: ink, al: "center", maxW: IW });
+    if (draw) txt(D.title, W / 2, y + tS * .55, { f: "700i", s: tS, c: skTitleC(ink, gold), al: "center", maxW: IW });
     y += tS * 1.15;
     if (D.kick && D.user) { if (draw) txt("by " + D.user, W / 2, y + 14, { f: "500i", s: 28, c: mut, al: "center", maxW: IW }); y += 44; }
     if (draw) { rule(M + IW * .18, W / 2 - 22, y + 14, 2, line); rule(W / 2 + 22, M + IW * .82, y + 14, 2, line); ctx.save(); ctx.translate(W / 2, y + 14); ctx.rotate(Math.PI / 4); ctx.fillStyle = gold; ctx.fillRect(-8, -8, 16, 16); ctx.restore(); }
@@ -5119,7 +5148,7 @@ function skBistro(D) {
       if (sec) { if (draw) txt(sec, W - M, y + 14, { f: "500i", s: 28, c: mut, al: "right" }); y += 46; }
     }
     if (D.deals.length) { y += 10; D.deals.forEach(t => { if (draw) txt("✦  " + t, W / 2, y + 18, { f: "600i", s: 32, c: gold, al: "center", maxW: IW }); y += 48; }); }
-    if (D.notes.length) { y += 10; PF = SANSF; D.notes.forEach(t => { if (draw) txt(t, W / 2, y + 16, { f: "500", s: 28, c: mut, al: "center", maxW: IW }); y += 42; }); }
+    if (D.notes.length) { y += 10; PF = SANSF; const nS = 28 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, W / 2, y + nS * .57, { f: "500", s: nS, c: mut, al: "center", maxW: IW }); y += nS * 1.5; }); }
     y += 30; if (draw) { PF = SER; txt(SITE_URL, W / 2, y + 12, { f: "600i", s: 26, c: mut, al: "center", sp: 2 }); }
     return y + 30 + M;
   });
@@ -5129,17 +5158,17 @@ function fitS(t, f, s0, maxW, min) { let z = s0; while (z > min && measure(t, f,
 
 /* ---------- Shopfront: a hanging wooden sign, items standing on shelves, a kraft price tag per shelf ---------- */
 function skShop(D) {
-  const W = 1080, M = 60, IW = W - 2 * M, SL = "'Zilla Slab', Georgia, serif";
+  const W = 1080, M = 60, IW = W - 2 * M, SL = skFont("'Zilla Slab', Georgia, serif");
   const P = skPal("shop"), wall = P.bg, wood = "#9a6a3e", woodD = "#6e4826", woodL = "#b98756", ink = P.ink, mut = btMix(P.ink, P.bg, .4), acc = D.acc || P.acc;
-  const per = skPer(D.allW.length + D.have.length > 24 ? 5 : 4, 2), slot = IW / per, iz = slot * .74;
+  const per = skPer(D.allW.length + D.have.length > 24 ? 5 : 4, 2), slot = IW / per, iz = slot * .74 * skPZ();
   skRun(W, draw => {
     let y = 0;
     if (draw) {
       ctx.fillStyle = wall; ctx.fillRect(0, 0, W, SKH);
       // wallpaper: soft vertical stripes and a tiny repeating flower dot
-      ctx.fillStyle = btMix(P.bg, P.ink, .05); for (let x = 0; x < W; x += 54) ctx.fillRect(x, 0, 22, SKH);
+      if (skDeco()) { ctx.fillStyle = btMix(P.bg, P.ink, .05); for (let x = 0; x < W; x += 54) ctx.fillRect(x, 0, 22, SKH);
       seed = 3; ctx.fillStyle = btMix(P.bg, P.ink, .14); for (let yy = 30; yy < SKH; yy += 60) for (let x = 38; x < W; x += 108) { ctx.beginPath(); ctx.arc(x + (yy / 60 % 2) * 54, yy, 3, 0, 7); ctx.fill(); }
-      btGrain(W, SKH, 300, false, .6);
+      btGrain(W, SKH, 300, false, .6); }
     }
     PF = SL;
     // the sign: two ropes from the top, a plank with grain, the title burnt in
@@ -5151,7 +5180,7 @@ function skShop(D) {
       seed = 11; ctx.strokeStyle = "rgba(70,40,15,.25)"; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const yy = sy + 10 + rnd() * (sh - 20); ctx.beginPath(); ctx.moveTo(sx, yy); ctx.bezierCurveTo(sx + sw * .3, yy + rnd() * 10 - 5, sx + sw * .7, yy + rnd() * 10 - 5, sx + sw, yy); ctx.stroke(); }
       ctx.restore(); rr(sx + 10, sy + 10, sw - 20, sh - 20, 12); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(60,35,10,.35)"; ctx.stroke();
       [[sx + 50, sy + 16], [sx + sw - 50, sy + 16]].forEach(([x, yy]) => { ctx.beginPath(); ctx.arc(x, yy, 7, 0, 7); ctx.fillStyle = "#4a3018"; ctx.fill(); });
-      txt(D.title, W / 2 + 2, sy + sh / 2 + 4, { f: "800", s: tS, c: "rgba(40,20,5,.55)", al: "center" }); txt(D.title, W / 2, sy + sh / 2 + 1, { f: "800", s: tS, c: "#fff4e0", al: "center" });
+      txt(D.title, W / 2 + 2, sy + sh / 2 + 4, { f: "800", s: tS, c: "rgba(40,20,5,.55)", al: "center" }); txt(D.title, W / 2, sy + sh / 2 + 1, { f: "800", s: tS, c: st.bTitleC === "accent" ? btMix(acc, "#ffffff", .35) : "#fff4e0", al: "center" });
     }
     y = sy + sh + 26;
     if (D.user) { const nw = measure(D.user, "700", 30) + 50; if (draw) { ctx.save(); ctx.translate(W / 2, y + 26); ctx.rotate(-.025); ctx.shadowColor = "rgba(0,0,0,.15)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4; ctx.fillStyle = "#fffdf6"; ctx.fillRect(-nw / 2, -26, nw, 52); ctx.restore(); txt(D.user, W / 2, y + 27, { f: "700", s: 30, c: ink, al: "center" }); } y += 76; }
@@ -5224,7 +5253,7 @@ function skShop(D) {
       }
       y += rh + 40;
     }
-    if (D.notes.length) { D.notes.forEach(t => { if (draw) txt(t, W / 2, y + 16, { f: "600", s: 28, c: mut, al: "center", maxW: IW }); y += 42; }); y += 10; }
+    if (D.notes.length) { const nS = 28 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, W / 2, y + nS * .57, { f: "600", s: nS, c: mut, al: "center", maxW: IW }); y += nS * 1.5; }); y += 10; }
     if (draw) txt(SITE_URL, W / 2, y + 16, { f: "700", s: 26, c: mut, al: "center" });
     return y + 50 + M * .6;
   });
@@ -5247,8 +5276,8 @@ function skPass(D) {
     PF = SANSF;
     if (draw) { txt("MARKET MANAGER", X, y + 14, { f: "800", s: 24, c: acc, sp: 6 }); txt("BOARDING PASS", X + IW, y + 14, { f: "800", s: 24, c: mut, al: "right", sp: 6 }); }
     y += 56;
-    const tS = fitS(D.title, "800", 84 * skTZ(), IW, 36);
-    if (draw) txt(D.title, X, y + tS * .5, { f: "800", s: tS, c: ink, maxW: IW });
+    PF = skFont(SANSF); const tS = fitS(D.title, "800", 84 * skTZ(), IW, 36); PF = SANSF;
+    if (draw) { PF = skFont(SANSF); txt(D.title, X, y + tS * .5, { f: "800", s: tS, c: skTitleC(ink, acc), maxW: IW }); PF = SANSF; }
     y += tS * 1.1 + 14;
     // FROM → TO, like a flight
     const fS = 26, cS = 58;
@@ -5272,7 +5301,7 @@ function skPass(D) {
       if (draw) items.forEach((w, i) => {
         const x = X + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * (sq + gap + 40);
         rr(x, yy, sq, sq, 14); ctx.fillStyle = "#f0f1f5"; ctx.fill();
-        if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .78); ctx.globalAlpha = 1;
+        if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .78 * skPZ()); ctx.globalAlpha = 1;
         const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
         PF = MONO;
         if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) + (q ? " ×" + q : ""), x + sq / 2, yy + sq + 22, { f: "800", s: 24, c: acc, al: "center", maxW: sq + gap });
@@ -5304,10 +5333,10 @@ function skPass(D) {
     }
     D.deals.forEach(t => { if (draw) txt("▸ " + t, X, y + 16, { f: "800", s: 28, c: acc, maxW: IW * .66 }); y += 44; });
     if (D.cta) { y += 10; const s = fitS(D.cta.toUpperCase(), "800", 46 * skCZ(), IW * .62, 24); if (draw) { const w = measure(D.cta.toUpperCase(), "800", s) + 60; rr(X, y, w, s * 1.7, s * .85); ctx.fillStyle = ink; ctx.fill(); txt(D.cta.toUpperCase(), X + 30, y + s * .87, { f: "800", s, c: paper, sp: 2 }); } y += s * 1.7 + 20; }
-    D.notes.forEach(t => { if (draw) txt(t, X, y + 14, { f: "600", s: 26, c: mut, maxW: IW * .66 }); y += 40; });
+    { const nS = 26 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, X, y + nS * .54, { f: "600", s: nS, c: mut, maxW: IW * .66 }); y += nS * 1.55; }); }
     const p3min = p3 + 300; y = Math.max(y + 30, p3min);
     // the barcode, on the right of the fare
-    if (draw) { seed = 5; const bx = X + IW - 220, by = p3 + 50, bh = Math.min(200, y - p3 - 100); let x = bx; while (x < X + IW) { const w = 2 + Math.floor(rnd() * 7); ctx.fillStyle = ink; ctx.fillRect(x, by, w, bh); x += w + 3 + Math.floor(rnd() * 5); } PF = MONO; txt("MM " + String(Math.round(D.TT.tot || D.allW.length)).slice(-6), bx + 110, by + bh + 26, { f: "700", s: 22, c: mut, al: "center", sp: 3 }); PF = SANSF; }
+    if (draw && skDeco()) { seed = 5; const bx = X + IW - 220, by = p3 + 50, bh = Math.min(200, y - p3 - 100); let x = bx; while (x < X + IW) { const w = 2 + Math.floor(rnd() * 7); ctx.fillStyle = ink; ctx.fillRect(x, by, w, bh); x += w + 3 + Math.floor(rnd() * 5); } PF = MONO; txt("MM " + String(Math.round(D.TT.tot || D.allW.length)).slice(-6), bx + 110, by + bh + 26, { f: "700", s: 22, c: mut, al: "center", sp: 3 }); PF = SANSF; }
     parts.push([p3, y]);
     if (draw) {
       // the ticket itself, drawn under what's above (destination-over), notched at each tear line
@@ -5316,7 +5345,7 @@ function skPass(D) {
       ctx.beginPath(); rr(M, top, TW, bot - top, 28); ctx.fillStyle = paper; ctx.fill();
       ctx.restore();
       [parts[1][0], parts[2][0]].forEach(yy => { ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc(M, yy, 24, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(M + TW, yy, 24, 0, 7); ctx.fill(); ctx.restore(); ctx.setLineDash([4, 12]); ctx.lineCap = "round"; ctx.strokeStyle = "#c3c8d4"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(M + 40, yy); ctx.lineTo(M + TW - 40, yy); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; });
-      ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "rgba(255,255,255,.07)"; for (let yy = 20; yy < SKH; yy += 36) for (let x = 20; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, yy, 2, 0, 7); ctx.fill(); }
+      ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "rgba(255,255,255,.07)"; if (skDeco()) for (let yy = 20; yy < SKH; yy += 36) for (let x = 20; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, yy, 2, 0, 7); ctx.fill(); }
       ctx.fillStyle = navy; ctx.fillRect(0, 0, W, SKH); ctx.restore();
       txt(SITE_URL, W / 2, y + 44, { f: "700", s: 24, c: "rgba(255,255,255,.55)", al: "center", sp: 2 });
     }
@@ -5326,13 +5355,13 @@ function skPass(D) {
 
 /* ---------- Swiss: an editorial poster — one red, big numbers, a strict grid, nothing boxed ---------- */
 function skSwiss(D) {
-  const W = 1080, M = 72, IW = W - 2 * M, SANSF = "Inter, " + SANS;
+  const W = 1080, M = 72, IW = W - 2 * M, SANSF = skFont("Inter, " + SANS);
   const P = skPal("swiss"), paper = P.bg, ink = P.ink, mut = btMix(P.ink, P.bg, .45), red = D.acc || P.acc;
   // no groups (every item its own price): the items take the whole width, no big label on the left
   const flat = D.G.length === 1 && D.G[0].solo && !D.have.length;
   const LW = flat ? 0 : 270, RX = flat ? M : M + LW + 30, RW = W - M - RX, per = skPer(flat ? (D.allW.length > 20 ? 5 : 4) : D.allW.length > 20 ? 4 : 3, 2), gap = 18, sq = (RW - (per - 1) * gap) / per;
   skRun(W, draw => {
-    if (draw) { ctx.fillStyle = paper; ctx.fillRect(0, 0, W, SKH); btGrain(W, SKH, 300, !!P.dark, .4); }
+    if (draw) { ctx.fillStyle = paper; ctx.fillRect(0, 0, W, SKH); if (skDeco()) btGrain(W, SKH, 300, !!P.dark, .4); }
     PF = SANSF; let y = M;
     // the head: a thick rule, the kind in small caps, the title huge and tight, the name
     if (draw) rule(M, W - M, y, 12, ink);
@@ -5340,7 +5369,7 @@ function skSwiss(D) {
     if (draw) { txt({ vente: "SELLING", achat: "BUYING", trade: "TRADE" }[D.type], M, y + 12, { f: "800", s: 24, c: red, sp: 5 }); if (D.user) txt(D.user.toUpperCase(), W - M, y + 12, { f: "800", s: 24, c: ink, al: "right", sp: 5 }); }
     y += 40;
     const words = wrap(D.title, IW, "800", 120 * skTZ(), 2), tS = words.length > 1 ? 104 * skTZ() : fitS(D.title, "800", 132 * skTZ(), IW, 50);
-    wrap(D.title, IW, "800", tS, 2).forEach(l => { if (draw) txt(l, M - 4, y + tS * .46, { f: "800", s: tS, c: ink, sp: -3 }); y += tS * .98; });
+    wrap(D.title, IW, "800", tS, 2).forEach(l => { if (draw) txt(l, M - 4, y + tS * .46, { f: "800", s: tS, c: skTitleC(ink, red), sp: -3 }); y += tS * .98; });
     y += 30; if (draw) rule(M, W - M, y, 3, ink); y += 40;
     // a block per group: the number on the left (huge, red), the items in a grid on the right
     let n = 0;
@@ -5350,7 +5379,7 @@ function skSwiss(D) {
       const rows = Math.ceil(items.length / per);
       if (draw) items.forEach((w, i) => {
         const x = RX + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * (sq + gap + 50);
-        if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .86); ctx.globalAlpha = 1;
+        if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .86 * skPZ()); ctx.globalAlpha = 1;
         const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
         rule(x, x + sq, yy + sq + 8, 2, ink);
         if (q) txt(q, x, yy + sq + 32, { f: "800", s: 30, c: ink });
@@ -5380,7 +5409,7 @@ function skSwiss(D) {
     }
     D.deals.forEach(t => { if (draw) txt(t, M, y + 16, { f: "800", s: 30, c: red, maxW: IW }); y += 46; });
     if (D.cta) { y += 16; const s = fitS(D.cta, "800", 70 * skCZ(), IW - 80, 30), h0 = s * 1.7; if (draw) { ctx.fillStyle = P.dark ? red : ink; ctx.fillRect(M, y, IW, h0); txt(D.cta, M + 36, y + h0 / 2 + 2, { f: "800", s, c: P.dark ? "#fff" : paper, sp: -1 }); txt("→", W - M - 36, y + h0 / 2, { f: "800", s, c: P.dark ? "#fff" : red, al: "right" }); } y += h0 + 24; }
-    D.notes.forEach(t => { if (draw) txt(t, M, y + 14, { f: "600", s: 26, c: mut, maxW: IW }); y += 40; });
+    { const nS = 26 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, M, y + nS * .54, { f: "600", s: nS, c: mut, maxW: IW }); y += nS * 1.55; }); }
     y += 20; if (draw) { rule(M, W - M, y, 3, ink); txt(SITE_URL, M, y + 34, { f: "700", s: 24, c: ink, sp: 1 }); txt("MARKET MANAGER", W - M, y + 34, { f: "800", s: 22, c: mut, al: "right", sp: 5 }); }
     return y + 50 + M * .7;
   });
@@ -5986,6 +6015,8 @@ function betaBar() {
     const sw = (c, nm, on, onclick, x) => h("button", { type: "button", class: "dsq" + (on ? " on" : ""), style: `--c:${c}`, title: nm, "aria-label": nm, "aria-pressed": on ? "true" : "false", onclick }, x || null);
     O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent"), h("div", { class: "dsqs" }, sw(P0.acc, "The look's own", !acc, () => pick("bAccent", ""), h("small", null, "A")), BT_ACCENTS.map(([c, nm]) => sw(c, nm, acc === c, () => pick("bAccent", c))))));
     O.append(lrow(K === "bistro" ? "Rows" : "Items", opts("bSize", "", [["s", K === "bistro" ? "2 columns" : "Smaller"], ["", "Auto"], ["l", K === "bistro" ? "1 column" : "Bigger"]], v => h("i", { class: "dfont", style: "font-size:" + (v === "s" ? 13 : v === "l" ? 22 : 17) + "px;font-weight:800" }, "▦"))));
+    O.append(slide("Item pictures", 70, 130, 5, () => Math.round((+st.bPicZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bPicZ; else st.bPicZ = v / 100; }));
+    O.append(lrow("Decorations", [chip(st.bSkinD !== 1, () => { delete st.bSkinD; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-size:18px" }, "✦"), "On"), chip(st.bSkinD === 1, () => { st.bSkinD = 1; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-size:18px" }, "○"), "Off")]));
   }
   else if (DCAT === "colours") {
     // themes: each card in its OWN colours (paper, band, squares, its group colours) — picking one brings its accent back
@@ -6013,6 +6044,10 @@ function betaBar() {
   }
   else if (DCAT === "texts") {
     if (st.bSkin) {
+      O.append(lrow("Font", [chip(!st.bFont, () => { delete st.bFont; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-style:normal" }, "Aa"), "The look's")].concat(Object.entries(BT_FONTS).map(([k, F]) => chip(st.bFont === k, () => pick("bFont", k), h("i", { class: "dfont", style: `font-family:${F.css};font-style:normal` }, "Aa"), F.name)))));
+      O.append(lrow("Title colour", opts("bTitleC", "", [["", "Ink"], ["accent", "Accent"]], v => h("i", { class: "dfont", style: `color:${v ? (st.bAccent || (skPal(st.bSkin) || {}).acc || "var(--acc)") : "var(--ink)"};font-size:19px;font-weight:800` }, "Aa"))));
+      O.append(h("div", { class: "dgrp" }, h("h5", null, "Next to the title"), h("div", { class: "ddots emo" }, BT_EMOJIS.map(e => h("button", { type: "button", class: "ddot" + ((st.bEmoji || "") === e ? " on" : ""), onclick: () => pick("bEmoji", e) }, e || "∅")))));
+      O.append(slide("Notes size", 60, 180, 5, () => Math.round((+st.bNoteZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bNoteZ; else st.bNoteZ = v / 100; }));
       O.append(slide("Title size", 70, 150, 5, () => Math.round((+st.bTitleZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bTitleZ; else st.bTitleZ = v / 100; }));
       O.append(slide("Size of “" + ((st.cta || "").trim() || "DM to buy") + "”", 50, 160, 5, () => Math.round((+st.bCtaZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bCtaZ; else st.bCtaZ = v / 100; }));
     }
@@ -8287,13 +8322,9 @@ async function download() {
   b.onclick = e => { e.stopPropagation(); m.hidden = !m.hidden; b.setAttribute("aria-expanded", m.hidden ? "false" : "true"); };
   m.addEventListener("click", () => setTimeout(close, 0));
   document.addEventListener("pointerdown", e => { if (!m.hidden && !e.target.closest(".cpwrap")) close(); }, true); }
-/* phone: the picture fills the screen — its options (layout, texts) in a sheet, put back after */
-$("#pvOpt").onclick = () => {
-  const parts = ["#pvShape", ".pvlinks", "#pvGcs", "#pvTexts"].map(q => $("#preview " + q) || $(q)).filter(Boolean), home = parts.map(e => [e, e.parentNode, e.nextSibling]);
-  const box = h("div", { class: "pvoptsh" }); parts.forEach(e => box.append(e));
-  openSheet("Picture options", box);
-  SHEET_BACK = () => home.slice().reverse().forEach(([e, p, n]) => p.insertBefore(e, n && n.parentNode === p ? n : null));
-};
+/* under the buttons: Tall / Wide and the switches, in one small line (the texts and group colours are in Design) */
+{ const pv = $("#preview .pv-wrap"), sh = $("#pvShape"), ln = $("#preview .pvlinks"), note = $("#botNote");
+  if (pv && sh && ln && note) { const box = h("div", { class: "pvopts", id: "pvOpts" }); note.after(box); box.append(sh, ln); } }
 /* Picture → the groups' colours under the picture: tap a group, pick its colour */
 let PVGC = "";
 function pvGcs() {
@@ -11018,7 +11049,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 16:45";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 17:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
