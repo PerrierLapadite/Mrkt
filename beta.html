@@ -2346,7 +2346,7 @@ body.nav3:not([data-tab=items]):not([data-tab=prev]):not([data-tab=order]) main.
       <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
       <div class="pvpager" id="pvPager" hidden><button type="button" id="pvPrev" aria-label="Previous picture">‹</button><span id="pvPg"></span><button type="button" id="pvNext" aria-label="Next picture">›</button></div>
       <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
-      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvTot" role="switch"><span>Total</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
+      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><span>Group by price</span><i></i></button><button type="button" class="pvsw" id="pvGcol" role="switch"><span>Colour per group</span><i></i></button><button type="button" class="pvsw" id="pvMany" role="switch"><span>Many items</span><i></i></button><button type="button" class="pvsw" id="pvTot" role="switch"><span>Total</span><i></i></button><button type="button" class="pvsw" id="pvLook" role="switch"><span>Classic look</span><i></i></button></div>
       <div class="pvgcs" id="pvGcs" hidden></div>
       <div class="pv-actions">
         <button class="btn gold" id="share">Share</button>
@@ -4729,38 +4729,64 @@ function btDenseL(L) {
   if (!(v >= 1000 && v < 1e6)) return L;
   return { p: { t: (Math.round(v / 10) / 100).toString().replace(/\.?0+$/, "") + "k", unit: "coin" } };
 }
-/** one square of a dense grid. o: { bg, edge, r, ink, mut, halo, pBg, pFg, lw } — the look's colours */
+/** one square of a dense grid. o: the look's colours and the Design settings that still apply —
+ *  { bg, edge, lw, rk (corner, × size), shape ("circle"), lift, glow, ink, mut, halo, pBg, pFg, pLine, price (band / bottom /
+ *  badge / none), qty (big / badge / small / none), names, pic } */
 function btDenseCell(w, x, y, S, o, L0) {
-  const oos = !!w.oos, L = oos ? null : btDenseL(L0), q = btQ(w), pf = PF; PF = SANS;
+  const oos = !!w.oos, pos = o.price || "band", L = oos || pos === "none" ? null : btDenseL(L0), q = oos || o.qty === "none" ? "" : btQ(w), pf = PF; PF = SANS;
+  const P0 = w.ref && CAT.byId[w.ref], named = (P0 && (P0.parts || P0.mix || P0.id === "help")) || (!P0 && !!(w.name || "").trim());
+  const showN = !oos && (o.names || named), low = pos === "bottom";   // price at the foot: the quantity goes up
   try {
-    ctx.save(); rr(x, y, S, S, o.r == null ? S * .07 : o.r); ctx.fillStyle = o.bg; ctx.fill();
-    if (o.edge) { ctx.lineWidth = o.lw || Math.max(1.5, S * .012); ctx.strokeStyle = o.edge; ctx.stroke(); } ctx.restore();
-    // the picture: the main thing, a little low so the price sits above it
-    ctx.save(); if (oos) ctx.globalAlpha = .3; icon(picState(w), w.e, x + S / 2, y + S * .52, S * .68 * (o.pic || 1), 1); ctx.restore();
-    // the price (or the ratio): a solid pill in the top-left corner
+    // the square (a round sticker, a card, a frame)
+    ctx.save();
+    if (o.lift) { ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = S * .06; ctx.shadowOffsetY = S * .025; }
+    if (o.glow) { ctx.shadowColor = o.glow; ctx.shadowBlur = S * .08; }
+    if (o.shape === "circle") { ctx.beginPath(); ctx.arc(x + S / 2, y + S / 2, S * .49, 0, 7); } else rr(x, y, S, S, S * (o.rk == null ? .07 : o.rk));
+    ctx.fillStyle = o.bg; ctx.fill(); ctx.shadowColor = "transparent";
+    if (o.edge) { ctx.lineWidth = Math.max(1.5, S * (o.lw || .012)); ctx.strokeStyle = o.edge; ctx.stroke(); }
+    ctx.restore();
+    // the picture: as big as the corners leave room for
+    const pz = S * (showN ? .66 : .74) * (o.pic || 1), pcy = y + S * (low ? .44 : showN ? .51 : .54);
+    ctx.save(); if (oos) ctx.globalAlpha = .3; icon(picState(w), w.e, x + S / 2, pcy, pz, 1); ctx.restore();
+    // the price (or the ratio): a solid pill in a corner — top left, bottom left, or a small badge
+    let pw = 0;
     if (L) {
-      let ps = S * .165; const room = S * .92; while (ps > S * .1 && btLabelW(L, w, ps) + ps * .7 > room) ps -= .5;
-      const pw = Math.min(room, btLabelW(L, w, ps) + ps * .7), ph = ps * 1.38, px = x + S * .04, py = y + S * .04;
-      ctx.save(); rr(px, py, pw, ph, ph * .28); ctx.fillStyle = o.pBg; ctx.fill(); ctx.restore();
+      let ps = S * (pos === "badge" ? .135 : .165); const room = S * .92; while (ps > S * .09 && btLabelW(L, w, ps) + ps * .7 > room) ps -= .5;
+      pw = Math.min(room, btLabelW(L, w, ps) + ps * .7); const ph = ps * 1.38, px = x + S * .04, py = low ? y + S * .96 - ph : y + S * .04;
+      ctx.save(); rr(px, py, pw, ph, pos === "badge" ? ph / 2 : ph * .28); ctx.fillStyle = o.pBg; ctx.fill();
+      if (o.pLine) { ctx.lineWidth = Math.max(1.5, S * .01); ctx.strokeStyle = o.pLine; ctx.stroke(); } ctx.restore();
       btLabelDraw(L, w, px + pw / 2, py + ph / 2 + 1, ps, o.pFg, pw * .94);
     }
-    // the quantity: big, outlined, bottom right
-    let qw = 0;
-    if (q && !oos) { let qs = S * .23; font("800", qs); while (ctx.measureText(q).width > S * .62 && qs > S * .14) { qs -= .5; font("800", qs); }
-      qw = ctx.measureText(q).width; ctx.save(); ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round"; ctx.lineWidth = qs * .26; ctx.strokeStyle = o.halo;
-      ctx.strokeText(q, x + S * .95, y + S * .95); ctx.fillStyle = o.ink; ctx.fillText(q, x + S * .95, y + S * .95); ctx.restore(); }
+    // the quantity: big outlined number, a pill, or a small "×50" — bottom right (top right when the price is at the foot)
+    let qw = 0; const qy = low ? y + S * .26 : y + S * .955;
+    if (q) {
+      if (o.qty === "badge") { const qs = S * .14, t = q; qw = measure(t, "800", qs) + qs * .9; const bh = qs * 1.45, bx = x + S * .96 - qw, by = low ? y + S * .04 : y + S * .96 - bh;
+        ctx.save(); rr(bx, by, qw, bh, bh / 2); ctx.fillStyle = o.ink; ctx.fill(); ctx.restore(); txt(t, bx + qw / 2, by + bh / 2 + 1, { f: "800", s: qs, c: o.halo, al: "center" }); }
+      else { const t = o.qty === "small" ? "×" + q : q; let qs = S * (o.qty === "small" ? .15 : .25); font("800", qs); while (ctx.measureText(t).width > S * .62 && qs > S * .12) { qs -= .5; font("800", qs); }
+        qw = ctx.measureText(t).width; ctx.save(); ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round"; ctx.lineWidth = qs * .26; ctx.strokeStyle = o.halo;
+        ctx.strokeText(t, x + S * .955, qy); ctx.fillStyle = o.ink; ctx.fillText(t, x + S * .955, qy); ctx.restore(); }
+    }
     if (oos) txt("SOLD OUT", x + S / 2, y + S * .86, { f: "800", s: S * .1, c: o.ink, al: "center", maxW: S * .9 });
-    // the name: small, bottom left, cut with "…" if the quantity needs the room
-    const nm = pName(w), ns = S * (q || L ? .088 : .1), nmax = S * .9 - (qw ? qw + S * .05 : 0);
-    if (!oos && nm && nmax > S * .2) { let t = nm; font("700", ns); if (ctx.measureText(t).width > nmax) { while (t.length > 2 && ctx.measureText(t + "…").width > nmax) t = t.slice(0, -1); t = t.trimEnd() + "…"; }
-      ctx.save(); ctx.lineJoin = "round"; ctx.lineWidth = ns * .3; ctx.strokeStyle = o.halo; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left"; ctx.strokeText(t, x + S * .05, y + S * .93); ctx.fillStyle = o.mut; ctx.fillText(t, x + S * .05, y + S * .93); ctx.restore(); }
+    // the name: small, on the quantity's side, cut with "…" when the room runs out (Design → Item names)
+    if (showN) {
+      const nm = pName(w), ns = S * (q || L ? .088 : .1), side = low && q, nmax = S * .9 - (qw ? qw + S * .05 : 0) - (low && !q ? pw + S * .04 : 0);
+      if (nm && nmax > S * .2) { let t = nm; font("700", ns); if (ctx.measureText(t).width > nmax) { while (t.length > 2 && ctx.measureText(t + "…").width > nmax) t = t.slice(0, -1); t = t.trimEnd() + "…"; }
+        const ny = low ? y + S * .14 : y + S * .935; ctx.save(); ctx.lineJoin = "round"; ctx.lineWidth = ns * .3; ctx.strokeStyle = o.halo; ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+        ctx.strokeText(t, x + S * .05, ny); ctx.fillStyle = o.mut; ctx.fillText(t, x + S * .05, ny); ctx.restore(); }
+    }
   } finally { PF = pf; }
 }
-/** a classic look's colours for its dense squares */
+/** a classic look's dense squares: its colours, and what Design → Squares says (shape, border, shadow, price, quantity, names, picture size) */
 function btDenseStyle(T) {
-  const pBg = T.band || T.edge || T.acc;
-  return { bg: T.dark ? (T.cell || "rgba(255,255,255,.06)") : (T.chip || "#ffffff"), edge: T.line, r: null, ink: T.ink, mut: T.dark ? btMix(T.ink, "#000000", .15) : btMix(T.ink, "#ffffff", .25),
-    halo: T.dark ? "rgba(14,14,18,.9)" : "rgba(255,255,255,.95)", pBg, pFg: btFg(/^#/.test(pBg) ? pBg : "#888888", T), pic: T.pic || 1 };
+  const tile = T.tile, light = !T.dark;
+  const bg = tile === "polaroid" || tile === "scrap" ? "#fffdf8" : tile === "chalk" ? "rgba(255,255,255,.06)" : tile === "glass" ? (light ? "rgba(255,255,255,.55)" : "rgba(255,255,255,.08)")
+    : tile === "solid" ? btMix(T.acc, light ? "#ffffff" : "#000000", .82) : light ? (T.chip || "#ffffff") : (T.cell || "rgba(255,255,255,.06)");
+  const edge = T.border === "none" ? null : T.border === "bold" ? T.ink : tile === "neon" ? T.acc : T.line;
+  const lightBg = tile === "polaroid" || tile === "scrap" || (light && tile !== "chalk");
+  return { bg, edge, lw: T.border === "bold" ? .028 : .012, rk: tile === "minimal" ? .02 : T.r, shape: tile === "sticker" ? "circle" : "", lift: T.lift || tile === "polaroid" || tile === "pop",
+    glow: tile === "neon" ? T.acc : "", ink: lightBg ? (light ? T.ink : "#1f1b16") : T.ink, mut: lightBg ? btMix(light ? T.ink : "#1f1b16", "#ffffff", .22) : btMix(T.ink, "#000000", .15),
+    halo: lightBg ? "rgba(255,255,255,.95)" : "rgba(14,14,18,.9)", pBg: T.band, pFg: T.bandFg, pLine: T.bandLine ? T.line : null,
+    price: T.price, qty: T.qty, names: T.names, pic: T.pic || 1 };
 }
 /** a pill with a text, centred at (cx, cy) */
 function btPill(t, cx, cy, s, bg, fg, maxW) {
@@ -5091,8 +5117,7 @@ function skinData() {
   let allW = sortedWants();
   const have = trade ? haveList() : [];
   let G = trade ? ratioGroups(allW).map(g => ({ items: g.items, ratio: g.none ? null : g, none: g.none })) : btPriceGroups(allW).map(g => g.mix ? { items: g.items, mix: true } : { items: g.items, price: g.price });
-  const dense = btDenseOn(allW.length + have.length);   // a big list: the tight grid, each square with its own price
-  if (dense && !trade) G = [];
+  const dense = btDenseOn(allW.length + have.length);   // many items: the tight grid
   if (!G.length) G = [{ items: allW, mix: !trade, solo: true }];
   const TT = totals(), units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   const title = (st.bEmoji ? st.bEmoji + " " : "") + ((st.title || "").trim() || { trade: "Trade", vente: "For sale", achat: "Buying" }[st.type]);
@@ -5557,7 +5582,7 @@ function drawBeta0() {
   const BT = btDeals(trade, lastPg, TT);
   const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
-  let GR = trade ? ratioGroups(wants) : DENSE ? [] : btPriceGroups(wants);   // (a big list: each square says its own price)
+  let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
   const grouped = trade ? GR.length <= 4 && wants.length >= GR.length * 2 && !GR.some(g => g.none && GR.length > 1) : GR.length > 0;
   if (!grouped) GR = [{ items: wants, solo: true }];
   const gBox = grouped && !trade && st.bGStyle !== "line";
@@ -5570,7 +5595,7 @@ function drawBeta0() {
   // columns: the fewest that keep the picture at most ~1.55× taller than wide (Discord shows it whole while scrolling)
   const rowsOf = c => GR.reduce((a, g) => a + Math.ceil(g.items.length / c), 0);
   const est = c => {
-    const Wc = c * S + (c - 1) * G + 2 * M, Uc = Math.max(Math.min(S, (Wc - 2 * M) / 2.9), Wc * .17) * 1.07;
+    const Wc = c * S + (c - 1) * G + 2 * M, Uc = Math.max(Math.min(S, (Wc - 2 * M) / 2.9), Wc * .17) * 1.07 * (DENSE ? .74 : 1);
     let Hc = M + (title ? Uc * .36 : 0) + (kick ? Uc * .14 : 0) + Uc * .3 + (have.length ? Uc * .3 + Math.ceil(have.length / c) * (S + G) : 0) + (trade ? Uc * .3 : 0);
     Hc += rowsOf(c) * (S + G) + (grouped ? GR.length * Uc * .3 : 0);
     Hc += (cta ? Uc * .6 : 0) + (!trade && TT.sub > 0 ? Uc * .42 : 0) + BT.length * Uc * .2 + (notes ? Math.min(12, notes.split("\n").length) * Uc * .19 + Uc * .14 : 0) + Uc * .22 + M;
@@ -5580,7 +5605,7 @@ function drawBeta0() {
   let C = Math.min(most, 2);
   // (at most 4 side by side unless the list is long: Discord shrinks the picture to the phone's width, and at 5 the
   //  numbers come out tiny)
-  const cMax = DENSE ? 10 : (PG.n > 1 ? PG.max : wants.length) > 24 || have.length > 24 ? 6 : 4;
+  const cMax = DENSE ? 12 : (PG.n > 1 ? PG.max : wants.length) > 24 || have.length > 24 ? 6 : 4;
   const wide = !!st.bWide;
   const fit = (t, f, s0, max, min) => { let z = s0; font(f, z); while (t && ctx.measureText(t).width > max && z > min) { z -= 1; font(f, z); } return z; };
   // the bottom — big line, total, deals, notes, footer — measured for a width: under the squares, or (wide) in its own column
@@ -5614,10 +5639,10 @@ function drawBeta0() {
     S = Math.max(300, Math.floor(((st.bSpace === "airy" ? 1080 : 1040) - 2 * M - (C - 1) * G) / C));
     W = C * S + (C - 1) * G + 2 * M; IW = W - 2 * M;
     // text unit: follows the squares; on a wide picture it grows with the width, so the text stays readable once Discord shrinks it
-    U = Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07;
+    U = Math.max(Math.min(S, IW / 2.9), W * .17) * 1.07 * (DENSE ? .74 : 1);   // (many items: a slimmer head and foot, the squares get the room)
     // the bottom (call to action, total, notes, the site's address): sized on the picture's width too — a picture with many
     // columns is shrunk a lot by Discord, and these texts followed the squares down to unreadable
-    UB = Math.max(U, W * .2); BW = IW;
+    UB = Math.max(U, W * (DENSE ? .145 : .2)); BW = IW;
   } else {
     // Wide (Design → Wide): a picture for a screen held sideways, about 16:9 — the squares on the left, the rest (big line,
     // total, deals, notes) in a column on their right, a trade's "I have" and "I want" side by side. Same look, any style.
@@ -6130,7 +6155,7 @@ function betaBar() {
     O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent"), h("div", { class: "dsqs" }, sw(P0.acc, "The look's own", !acc, () => pick("bAccent", ""), h("small", null, "A")), BT_ACCENTS.map(([c, nm]) => sw(c, nm, acc === c, () => pick("bAccent", c))))));
     O.append(lrow(K === "bistro" ? "Rows" : "Items", opts("bSize", "", [["s", K === "bistro" ? "2 columns" : "Smaller"], ["", "Auto"], ["l", K === "bistro" ? "1 column" : "Bigger"]], v => h("i", { class: "dfont", style: "font-size:" + (v === "s" ? 13 : v === "l" ? 22 : 17) + "px;font-weight:800" }, "▦"))));
     O.append(slide("Item pictures", 70, 130, 5, () => Math.round((+st.bPicZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bPicZ; else st.bPicZ = v / 100; }));
-    O.append(lrow("Big lists", opts("bDense", "", [["", "Tight grid"], ["off", "Normal"], ["on", "Always tight"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800;letter-spacing:-1px" }, v === "off" ? "▢ ▢" : "▦"))));
+    O.append(lrow("Many items mode", opts("bDense", "", [["", "Auto (30+)"], ["on", "On"], ["off", "Off"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800;letter-spacing:-1px" }, v === "off" ? "▢ ▢" : "▦"))));
     O.append(lrow("Decorations", [chip(st.bSkinD !== 1, () => { delete st.bSkinD; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-size:18px" }, "✦"), "On"), chip(st.bSkinD === 1, () => { st.bSkinD = 1; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-size:18px" }, "○"), "Off")]));
   }
   else if (DCAT === "colours") {
@@ -6209,7 +6234,7 @@ function betaBar() {
     O.append(lrow("Groups", opts("bGStyle", "", [["", "Boxes"], ["dash", "Dashed"], ["line", "Lines"]], v => h("i", { class: "dgb g-" + (v || "box"), style: `--a:${L.acc}` }, h("b"), h("u"), h("u")))));
     O.append(lrow("Same price on many items", opts("bGroup", "", [["", "Once per group"], ["off", "On each square"]], v => h("i", { class: "dfont", style: "font-size:13px;font-weight:800" }, v ? "4× 4× 4×" : "4× ▦"))));
     O.append(lrow("Long lists (30+ items)", opts("bPages", "", [["", "One picture"], ["split", "A few pictures"]], v => h("i", { class: "dfont", style: "font-size:17px;font-weight:800" }, v ? "▯▯" : "▯"))));
-    O.append(lrow("Big lists", opts("bDense", "", [["", "Tight grid"], ["off", "Normal"], ["on", "Always tight"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800;letter-spacing:-1px" }, v === "off" ? "▢ ▢" : "▦"))));
+    O.append(lrow("Many items mode", opts("bDense", "", [["", "Auto (30+)"], ["on", "On"], ["off", "Off"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800;letter-spacing:-1px" }, v === "off" ? "▢ ▢" : "▦"))));
   }
   else if (DCAT === "paper") { if (D_KEEP[1]) O.append(D_KEEP[1]); }
   else if (DCAT === "layout") { if (D_KEEP[2]) O.append(D_KEEP[2]); }
@@ -8466,6 +8491,9 @@ function pvShape() {
   pvGcs(); botBtnPaint();
   const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
   const tk = $("#pvTot"); if (tk) { tk.hidden = st.type === "trade"; tk.setAttribute("aria-checked", st.showTotal !== false ? "true" : "false"); }
+  // many items: the tight grid (on by itself from 31 items) — offered from 8 items
+  const mk = $("#pvMany"), mn = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0);
+  if (mk) { mk.hidden = !!st.betaOff || mn < 8; mk.setAttribute("aria-checked", !st.bWide && btDenseOn(mn) ? "true" : "false"); }
   const gk = $("#pvGcol"); if (gk) { gk.hidden = st.betaOff || BT_GROUPS < 2; gk.setAttribute("aria-checked", st.bGroupC === "one" ? "false" : "true"); }
   // price groups: offered when the post has them (≥ 10 items at ≤ 4 prices)
   const gb = $("#pvGroup");
@@ -8477,6 +8505,11 @@ function pvShape() {
   $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
 }
 $("#pvTot").onclick = () => { st.showTotal = st.showTotal === false; pvShape(); changed(); scheduleDraw(); renderDeals(); if (PVTAB === "design") betaBar(); toast(st.showTotal ? "Total shown on the picture" : "Total hidden on this post"); };
+$("#pvMany").onclick = () => {
+  const n = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0), on = !st.bWide && btDenseOn(n);
+  if (on) st.bDense = "off"; else { if (n > 30) delete st.bDense; else st.bDense = "on"; delete st.bWide; }
+  pvShape(); changed(); scheduleDraw(); if (PVTAB === "design") betaBar();
+};
 $("#pvGroup").onclick = () => { if (st.bGroup === "off") delete st.bGroup; else st.bGroup = "off"; pvShape(); changed(); scheduleDraw(); };
 $("#pvGcol").onclick = () => { if (st.bGroupC === "one") delete st.bGroupC; else st.bGroupC = "one"; pvShape(); changed(); scheduleDraw(); };
 $("#pvLook").onclick = () => { if (st.betaOff) delete st.betaOff; else st.betaOff = true; pvShape(); changed(); scheduleDraw(); renderStyle(); };
@@ -11165,7 +11198,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 19:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 20:20";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
