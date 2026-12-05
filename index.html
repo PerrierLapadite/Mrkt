@@ -2003,6 +2003,25 @@ body.nav3 .tools{margin-left:0}
   body.nav3 .card{padding:12px!important}
   body.nav3 .sum{font-size:15px!important}
 }
+body.nav3 .undog,body.nav3 #undoFloat{display:none!important}
+.meundo{display:flex;align-items:center;gap:6px;margin:2px 0 6px}
+.meundo .mu{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:7px 10px;border:1px solid var(--line2);border-radius:999px;background:none;color:var(--ink);font:700 13px var(--sans);cursor:pointer;white-space:nowrap}
+.meundo .mu:first-child{flex:1}
+.meundo .mu span{font-size:15px;line-height:1}
+.meundo .mu small{min-width:0;overflow:hidden;text-overflow:ellipsis;font:500 11.5px var(--sans);color:var(--mut)}
+.meundo .mu:disabled{opacity:.4;cursor:default}
+.meundo .mu.redo{flex:none;color:var(--mut)}
+.sdrop:has(#results:empty) #sdone,.sdrop:has(#catPick[hidden]) #sdone{display:none}
+#srcSeg button i{font-style:normal;margin-right:5px}
+@media (max-width:999px){
+  body.nav3 #srcSeg{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  body.nav3 #srcSeg .orl{display:none}
+  body.nav3 #srcSeg button{display:grid;justify-items:center;gap:2px;min-width:0;height:auto!important;min-height:46px;padding:5px 2px!important;border-radius:11px!important;font:700 12px/1.1 var(--sans)!important;white-space:nowrap}
+  body.nav3 #srcSeg button i{margin:0;font-size:16px}
+}
+.emptyl{margin:6px 2px 14px;font:500 14px/1.4 var(--sans);color:var(--mut);text-align:center}
+body.pempty #updBtn{display:none!important}
+.emptyl button{border:0;background:none;padding:0;color:var(--acc);font:700 14px var(--sans);text-decoration:underline;cursor:pointer}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -2033,22 +2052,6 @@ body.nav3 header.top .brand .tools{margin-left:auto}
 body.nav3 #postsPop .apsec{font-size:11px!important;margin:6px 4px 2px!important}
 body.nav3 #postsPop .pphead b{font-size:17px!important}
 @media (max-width:999px){
-  /* Undo / Redo: in the head, after the logo (which steps aside) — a clear "↶ Undo" pill, Redo as ↷ */
-  body.nav3 header.top:has(.undog:not([hidden])) .logo{display:none}
-  body.nav3 header.top:has(#redoBtn:not([hidden])) .hbtn.dealsb .dbl{display:none}
-  body.nav3 header.top:has(#redoBtn:not([hidden])) .hbtn.dealsb{width:40px!important;padding:0!important;justify-content:center}
-  body.nav3 .btxt{display:flex;align-items:center}
-  body.nav3 .undog:not([hidden]){display:inline-flex;align-items:center;gap:6px;margin:0}
-  body.nav3 header .ulink{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:40px;padding:0 13px 0 11px!important;border-radius:999px;border:1px solid color-mix(in srgb,var(--ured) 45%,var(--line2));background:color-mix(in srgb,var(--ured) 10%,var(--surface));color:var(--ured);text-decoration:none;font:800 13.5px var(--sans)!important}
-  body.nav3 header .ulink:disabled{display:none}
-  body.nav3 header .ulink::before{content:"↶";font-size:17px;line-height:1;font-weight:900}
-  body.nav3 header .ulink .ul{display:none!important}
-  body.nav3 header .ulink .us{display:inline!important}
-  body.nav3 header .ulink.redo{width:40px;padding:0!important;font-size:0!important;color:var(--mut);background:var(--surface);border-color:var(--line2)}
-  body.nav3 header .ulink.redo::before{content:"↷";font-size:17px}
-  body.nav3 header .ulink.redo[hidden]{display:none}
-  body.nav3 #undoFloat{text-decoration:none;font:800 13px var(--sans);padding:8px 12px;border-radius:999px;background:var(--surface);color:var(--ured);box-shadow:var(--sh1),0 0 0 1px var(--line2)}
-  body.nav3 #undoFloat::before{content:"↶ "}
   body.nav3{padding-bottom:calc(70px + var(--safe-b))!important}
   body.nav3 header.top{padding-top:calc(var(--safe-t) + 8px)!important}
   body.nav3 .hbtn{width:40px!important;height:40px!important}
@@ -2087,7 +2090,7 @@ body.nav3 #postsPop .pphead b{font-size:17px!important}
     <section class="panel" id="p-items">
       <div class="sbar" id="sbar">
         <div class="sbrow">
-        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items<i class="ddc" aria-hidden="true">▾</i></button>
+        <button class="addbtn" id="addBtn" type="button"><span class="ap">＋</span>Add items</button>
         <div class="sbox" id="sbox">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
           <input class="inp" id="q" type="search" placeholder="Search a product to add" autocomplete="off" autocapitalize="off" enterkeyhint="done">
@@ -2100,7 +2103,7 @@ body.nav3 #postsPop .pphead b{font-size:17px!important}
         <div class="sdrop card compact" id="sdrop" hidden>
           <div class="sdhead"><b>Add items</b><span class="sdh-r"><button class="sdbtn ok" id="sdone2" type="button">Done</button></span></div>
           <div class="orrow" id="srcSeg" aria-label="Or add from"><span class="orl">or</span>
-            <button data-src="pic" type="button" aria-label="From a picture">📷 Picture</button><button data-src="text" type="button" aria-label="From a text">📝 Text</button><button data-src="inv" type="button" aria-label="From your inventory">📦 Your inventory</button>
+            <button data-src="pic" type="button" aria-label="From a screenshot"><i>📷</i>Screenshot</button><button data-src="text" type="button" aria-label="From a pasted list"><i>📝</i>Paste list</button><button data-src="inv" type="button" aria-label="From your inventory"><i>📦</i>Inventory</button>
           </div>
           <p class="srchint" id="srcHint"></p</div>
           <div id="invPick" hidden></div>
@@ -3911,7 +3914,7 @@ function renderNoteRules() {
     : r.kind === "bonus" ? "+" + fmtR(r.pct) + "% " + (r.unit === "pct" ? (r.at >= 100 ? "for the full quantity" : "for " + fmtR(r.at) + "% of an item") : r.at > 1 ? "from " + fmt(r.at) + " items" : "on everything")
     : (r.tr ? fmtRt(r.tr.rb) + " : " + fmtRt(r.tr.ra) : r.ratio.join(" : ")) + " from " + fmt(r.at) + " " + (r.unit || "") + (r.g ? " (instead of " + ratioLabel(r.g.ra, r.g.rb) + ")" : ""),
     r.ex && r.kind !== "ex" ? " · not on " + nms(r.ex) : "")),
-    h("small", { class: "hint" }, "Deals show on the picture in their own place (not repeated in the notes); items left out stay written in the notes. Delete a line to remove what it set."));
+    h("small", { class: "hint" }, "Offers go on the picture in their own place. Delete a line to remove its offer."));
 }
 let nrT = 0;
 const scheduleNoteRules = () => { clearTimeout(nrT); nrT = setTimeout(() => { applyNoteRules(); st.nrSrc = st.details || ""; renderNoteRules(); renderDeals(); if (st.type === "trade") renderLists(); renderSummary(); changed(); }, 350); };
@@ -4382,8 +4385,8 @@ function btGroupColor(T, gi, key, n) {
 /** Design: one row per group of the picture — its label in its colour, then the colours to pick (the theme's first) */
 function btGroupColorsUI(L) {
   const box = h("div", { class: "dgrp dgcs" }, h("h5", null, "Group colours"));
-  if (st.bGroupC === "one") { box.append(h("p", { class: "dhint" }, "All groups share the title's colour — turn on “A colour each” in Price to colour them.")); return box; }
-  if (!BT_GLIST.length) { box.append(h("p", { class: "dhint" }, "When several items share a price (or a ratio), they're shown as a group — set its colour here.")); return box; }
+  if (st.bGroupC === "one") { box.append(h("p", { class: "dhint" }, "All groups use the title colour. Turn on “A colour each” in Price to change that.")); return box; }
+  if (!BT_GLIST.length) { box.append(h("p", { class: "dhint" }, "Items with the same price (or ratio) form a group. Pick its colour here.")); return box; }
   const pal = [...new Set(btGroupPal(L).concat(BT_ACCENTS.map(a => a[0])))];
   const set = (k, c) => { st.bGcol = Object.assign({}, st.bGcol || {}); if (c) st.bGcol[k] = c; else delete st.bGcol[k]; if (!Object.keys(st.bGcol).length) delete st.bGcol; betaBar(); changed(); scheduleDraw(); };
   const pal0 = btGroupPal(L);
@@ -5461,7 +5464,7 @@ function betaBar() {
       h("button", { type: "button", class: "btn dashed", onclick: () => { BT_KEYS.forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")); };
   const cardish = L.tile === "card" || L.tile === "solid";
   if (DCAT === "presets") {
-    O.append(h("p", { class: "dhint" }, "One tap sets a whole look — drawn here with your own post. Then change anything in the other tabs."));
+    O.append(h("p", { class: "dhint" }, "One tap changes the whole look. Fine-tune it in the other tabs."));
     // each look drawn with YOUR post (its top part), so you see what you'll get — by kind
     const thumbs = btPresetThumbs();
     BT_PGROUPS.forEach(([g, gn]) => {
@@ -6310,7 +6313,7 @@ $("#helpBtn").onclick = () => openSheet("How it works", h("div", { class: "help"
     h("li", null, h("b", null, "Order"), ": paste a buyer's message, the order is priced and a reply is ready."),
     h("li", null, h("b", null, "Ongoing deals"), " (top right): your deals in progress, from all your posts.")),
   h("a", { class: "btn full guide", href: "guide.html", target: "_blank", rel: "noopener" }, "📖 The full guide, with pictures"),
-  h("p", { class: "hint" }, "Everything is saved on this device only. ☰ → Backup moves it to another one.")));
+  h("p", { class: "hint" }, "Saved on this device only. ☰ → Backup to move it.")));
 
 /* ---------- ring icon (DOM) ---------- */
 function ringEl() { const s = h("span", { class: "ringi" }); fillThumb(s, prodState("diamond-ring"), "💍"); return s; }
@@ -6476,21 +6479,19 @@ function newProfileSheet() {
   paint();
   openSheet("New post", h("div", { class: "npost" },
     h("label", { class: "lbl" }, "What do you want to post?"), seg,
-    h("label", { class: "lbl" }, "Name"), inp, h("small", { class: "hint" }, "Only for you, to find it among your posts — e.g. Shop open, Jams for BEM, Event."),
+    h("label", { class: "lbl" }, "Name"), inp, h("small", { class: "hint" }, "Only you see it. E.g. Shop open, Jams for BEM."),
     h("button", { class: "btn pri full", onclick: make }, "Create the post"),
     h("div", { class: "npor" }, h("span", null, "or")),
     h("div", { class: "menu" },
       h("button", { onclick: () => { closeSheet(); tab("imp"); } }, h("i", null, "📥"), "From an old post (screenshot or text)"),
       st && (st.wants.length || st.have.length) ? h("button", { onclick: () => { closeSheet(); dupPostOf(st); } }, h("i", null, "⧉"), "A copy of “" + (st.name || "this post") + "” (same items and prices)") : null)));
-  // focused in the same tap (an iPhone only opens the keyboard then), the name selected: type to replace it
-  try { inp.focus({ preventScroll: true }); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
-  setTimeout(() => { if (document.activeElement !== inp) inp.focus({ preventScroll: true }); inp.select(); }, 280);
+  // nothing focused: pick the type first; tap the name to change it
 }
 /** Rename a post: tap its tab again (or after a copy). */
 function renameSheet(p, title) {
   const inp = h("input", { class: "inp npname", value: p.name || "", maxLength: 40, autocapitalize: "sentences", enterkeyhint: "done", "aria-label": "Name of the post", onkeydown: e => { if (e.key === "Enter") { e.preventDefault(); save(); } } });
   const save = () => { const v = inp.value.trim(); if (v && v !== p.name) { undoHint("Post renamed “" + v + "”"); p.name = v; renderAll(); changed(); toast("Renamed “" + v + "”"); } closeSheet(); };
-  openSheet(title || "Rename the post", h("div", { class: "npost" }, inp, h("small", { class: "hint" }, "Tip: tap the open post's tab to rename it."),
+  openSheet(title || "Rename the post", h("div", { class: "npost" }, inp,
     h("div", { class: "two" }, h("button", { class: "btn pri", onclick: save }, "Save"), h("button", { class: "btn", onclick: () => closeSheet() }, "Cancel"))));
   // focused in the same tap (an iPhone only opens the keyboard then), the name selected: type to replace it
   try { inp.focus({ preventScroll: true }); inp.setSelectionRange(0, inp.value.length); } catch (e) {}
@@ -6857,7 +6858,7 @@ function renderLvlResults(R, box) {
 function openDrop() { if (!$("#sdrop").hidden) return; document.body.classList.add("dropopen"); dropMode(); $("#sdrop").hidden = false; srcHint(); if (SRC.v === "pic") return; if (SRC.v === "inv") renderInvPick(); else if (SRC.v === "text") renderPaste(); else { renderCats(); renderResults(); } }
 function closeDrop() { $("#sdrop").hidden = true; document.body.classList.remove("dropopen"); $("#q").blur(); }
 // on a phone the bar is a button: it opens the panel without the keyboard — tap the search field inside to type
-$("#addBtn").onclick = () => { if (innerWidth >= 1000) return openDrop(); addMenu(); };
+$("#addBtn").onclick = () => openDrop();   // the panel has the search and the other ways (screenshot, list, inventory): no menu before it
 $("#q").addEventListener("focus", openDrop);
 $("#sdone").onclick = closeDrop;
 $("#cardMode").onclick = () => { SETTINGS.cardFull = !SETTINGS.cardFull; saveSettings(); renderLists(); };
@@ -7018,17 +7019,9 @@ function renderLists() {
   if (trade) { const ad = addersRow("want"); wl.prepend(ad);
     // where new items go: the ratio, one tap to change it
     ad.before(h("div", { class: "rselrow" }, h("span", null, "New items go in"), h("button", { type: "button", class: "rsel2", "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); renderResults(); markTargetGroup(); } ratioPop(r); } }, h("span", { class: "rsv" }, ratioCurLbl()), h("i", { "aria-hidden": "true" }, "▾")))); if (!st.wants.length) ad.after(h("div", { class: "empty card" }, "What you want: pick its ratio above, then add it with one of the buttons.")); }
-  // an empty post: the quickest ways to fill it
-  if (!st.wants.length && !trade) {
-    const q = (t, f) => { $("#q").value = t; openDrop(); $("#q").focus(); f && f(); resLimit = baseLimit(); renderResults(); };
-    wl.prepend(h("div", { class: "empty card starts" }, h("b", null, "Fill this post"),
-      h("div", { class: "startb" },
-        h("button", { class: "btn", onclick: () => q("") }, "🔍 Search an item"),
-        h("button", { class: "btn", onclick: () => { openDrop(); setSrc("inv"); } }, "📦 From your inventory"),
-        h("button", { class: "btn", onclick: () => q("level 1 to 30") }, "🔢 By level"),
-        h("button", { class: "btn", onclick: () => tab("imp") }, "📥 Import a post")),
-      h("small", null, "Import: a screenshot of a post (yours or another seller's) or its text — the items, quantities and prices come in at once.")));
-  }
+  // an empty post: one quiet line (Add items is right above) — and the one thing not there: an old post
+  if (!st.wants.length && !trade) wl.prepend(h("p", { class: "emptyl" }, "No items yet. Tap ＋ Add items, or ", h("button", { type: "button", onclick: () => tab("imp") }, "import an old post")));
+  document.body.classList.toggle("pempty", !st.wants.length && !st.have.length);   // nothing to update yet: no Update post
   if (st.wants.some(w => w.ref || (w.name || "").trim())) wl.append(h("button", { type: "button", class: "nextpic", onclick: () => tab("prev") }, "See the picture", h("span", { "aria-hidden": "true" }, "→")));
   if (st.wants.length > 1) wl.append(clearAllBtn());
   $("#lfilter").hidden = st.wants.length + st.have.length < 7;
@@ -7316,7 +7309,7 @@ function sameQtyBar() {
   ta.addEventListener("input", grow); requestAnimationFrame(grow);
   const card = h("div", { class: "card ratiobar spcard" },
     h("div", { class: "rb-t" }, h("b", null, "Quantities by group"), h("button", { type: "button", "aria-label": "Close", onclick: () => { sqOpen = false; renderLists(); } }, "✕")),
-    h("p", { class: "hint" }, "One rule a line: a group of your items, then the quantity — everything 100 · all jams 20 · mussel x50. Later lines win; 0 empties it."),
+    h("p", { class: "hint" }, "One rule per line: everything 100 · all jams 20 · mussel x50. Lower lines win, 0 clears."),
     sug.length ? chips : null, ta, prev, msg, apply);
   show();
   return card;
@@ -7338,7 +7331,7 @@ function giveSheet(cur, done) {
   const paint = () => { list.textContent = ""; hv.forEach(x => list.append(h("button", { class: sel.has(x.uid) ? "on" : "", onclick: () => { if (sel.has(x.uid)) { if (sel.size > 1) sel.delete(x.uid); } else sel.add(x.uid); paint(); } },
     h("i", null, sel.has(x.uid) ? "☑" : "☐"), thumb(itemState(x), x.e), pName(x) + (num(x.q) > 0 ? " ×" + fmt(num(x.q)) : "")))); };
   paint();
-  openSheet("You give", h("div", { class: "stack" }, h("p", { class: "hint" }, "Tick one of your items, or several: then they are given together, as a mix (e.g. 220 of Shovel / TNT / Dynamite / Axe for 89 BEM)."), list,
+  openSheet("You give", h("div", { class: "stack" }, h("p", { class: "hint" }, "Tick one item, or several to give them together as a mix."), list,
     h("button", { class: "btn pri full", onclick: () => { closeSheet(); done(hv.filter(x => sel.has(x.uid)).map(x => x.uid).join(",")); } }, "Done")));
 }
 function groupCard(g) {
@@ -7408,7 +7401,7 @@ function pickItemSheet(it) {
   if (sq.value) fill(sq.value);
   openSheet(it.chk ? "Which item is it?" : "Change the item", [
     view ? h("img", { src: view, class: "scrop big", alt: "" }) : null,
-    view && C && C.l ? h("p", { class: "hint" }, "Your pick is remembered: next time this picture is recognised.") : null,
+    view && C && C.l ? h("p", { class: "hint" }, "Remembered for next time.") : null,
     best.length ? h("div", null, h("label", { class: "lbl" }, "Closest pictures"), h("div", { class: "menu pick" }, best.map(btn))) : null,
     h("label", { class: "lbl", style: "margin-top:10px" }, "Search"), sq, res]);
 }
@@ -7718,7 +7711,7 @@ function renderCustom() {
     seg("Text size", "size", [[.85, "Small"], [1, "Normal"], [1.15, "Big"], [1.3, "Huge"]]),
     trade ? null : seg("Quantity", "qty", [[1, "Shown"], [0, "Hidden"]]),
     trade ? null : seg("“1,500 ea” under ×MP prices", "ea", [[1, "Shown"], [0, "Hidden"]]),
-    h("p", { class: "hint" }, "Changes show right away in Picture. “Auto” columns keep the picture about twice as tall as wide, the size Discord shows best.")].filter(Boolean));
+    h("p", { class: "hint" }, "Changes show right away. “Auto” columns give the size Discord shows best.")].filter(Boolean));
 }
 function renderStyle() {
   // the same text can be in two places (Style and under the picture): both follow
@@ -7896,7 +7889,7 @@ function importAsk(o) {
     h("p", { class: "hint", style: "margin:0" }, h("b", null, "In the file: "), bkSum(o) + (o.t ? " · saved " + dayLabel(o.t) + " " + hm(o.t) : "") + "."),
     h("p", { class: "hint", style: "margin:0" }, h("b", null, "Here now: "), bkSum(backupData()) + "."),
     h("button", { class: "btn pri full", onclick: () => { closeSheet(); restoreData(o, "merge"); } }, "➕ Add it to what I have"),
-    h("small", { class: "hint" }, "Posts, History, deals and regulars you don’t have are added; for one you have on both, the newer one stays. The inventory: the newer one."),
+    h("small", { class: "hint" }, "What you don’t have yet is added. When both have it, the newest is kept."),
     h("button", { class: "btn danger full", onclick: e => { if (!arm) { arm = 1; e.target.textContent = "Tap again: everything here is replaced"; setTimeout(() => { arm = 0; e.target.textContent = "Replace everything with the file"; }, 3500); return; } closeSheet(); restoreData(o, "replace"); } }, "Replace everything with the file")));
 }
 /** Puts a backup back. Everything is checked first: something wrong → it throws and nothing changed.
@@ -8458,7 +8451,7 @@ function setPickCard(opts, I) {
     card.append(h("button", { class: "sprow", onclick: () => { const t = ($("#orderIn").value || "").replace(/\s+$/, "") + "\n" + q + " " + pName(w); ORDER.text = t; $("#orderIn").value = t; renderOrder(true); } },
       thumb(itemState(w), w.e, "mini"), h("b", null, pName(w)), h("span", null, fmt(q)), h("small", null, fmtR(rb) + ":" + fmtR(ra) + (tb && !T ? " bulk" : ""))));
   });
-  card.append(h("p", { class: "hint" }, "Tap one: it's added to the message and the order is counted."));
+  card.append(h("p", { class: "hint" }, "Tap one to add it to the order."));
   return card;
 }
 /** What the message asked for the whole deal, checked: the ratio (this order only, or back to your post's) and the sets. */
@@ -8705,7 +8698,7 @@ function renderOrder0(force) {
   if (ORDER.deal) out.append(dealBar());
   if (!ORDER.lines.length) { ORDER.total = 0; ORDER.sub = 0; }
   if (!ORDER.lines.length && ORDER.setPick && ORDER.intent && ORDER.intent.sets) { out.append(setPickCard(ORDER.setPick, ORDER.intent)); return; }
-  if (!ORDER.lines.length) { out.append(h("div", { class: "empty card" }, (ORDER.text || "").trim() ? "No item found in this message — write e.g. “20 apple pie” or “apple pie x20”, one item per line or with commas." : "Paste the message above — one item per line. No quantity = the whole quantity in your post.")); return; }
+  if (!ORDER.lines.length) { out.append(h("div", { class: "empty card" }, (ORDER.text || "").trim() ? "No item found in this message — write e.g. “20 apple pie” or “apple pie x20”, one item per line or with commas." : "Paste their message above. No quantity = all of it.")); return; }
   // stock check: how many of each item your post still has (selling) or still wants (buying); lines share it in order
   const capOn = ORDER.capStock !== false, avail = new Map(); ORDER.oq = 0; ORDER.oqx = 0; ORDER.puN = {};
   // no quantity given → the whole quantity of the item in your post (minus what other lines already ask for)
@@ -8972,7 +8965,7 @@ function updCard(P, trade) {
     const what = trade ? "Lower my “I have” stock" : st.type === "achat" ? "Remove what I bought from my post" : "Remove what I sold from my post";
     const sw = h("input", { type: "checkbox", checked: upd, onchange: () => { SETTINGS.postUpd = sw.checked; saveSettings(); renderOrder(); } });
     card.append(h("label", { class: "switch sm" }, what, sw));
-    if (!upd) card.append(h("p", { class: "hint" }, "Your post stays as it is — the deal is only saved."));
+    if (!upd) card.append(h("p", { class: "hint" }, "Your post won't change, the deal is just saved."));
     else card.append(h("p", { class: "hint" }, "Only the ticked lines change, with the exact quantities."));
   }
   if (P.length && upd) {
@@ -9291,7 +9284,7 @@ function renderPick() {
   const keepY = scrollY;
   box.textContent = "";
   const items = postItems();
-  if (!items.length) { box.append(h("p", { class: "hint" }, "Your post has no items yet — add some in Items.")); return; }
+  if (!items.length) { box.append(h("p", { class: "hint" }, "No items yet. Add some in Items.")); return; }
   const fi = h("input", { class: "inp", type: "search", value: PK.f, placeholder: "Find in my post…", "aria-label": "Find in my post", oninput: () => { PK.f = fi.value; pickFilter(); } });
   if (items.length > 6) box.append(h("div", { class: "pkbar" }, fi));
   const grid = h("div", { class: "pkgrid" });
@@ -9691,7 +9684,7 @@ function renderStats() {
   out.append(histSwitch("stats"));
   const per = h("div", { class: "seg" }, SV_PER.map(([v, l]) => h("button", { class: SV.per === v ? "on" : "", onclick: () => { SV.per = v; renderStats(); } }, l)));
   out.append(h("div", { class: "card fieldset" }, h("div", { class: "ch" }, h("h2", null, "Stats")), per,
-    h("p", { class: "hint" }, "From your History — all your posts. A deal counts once you tap “✓ Mark as done” in Order.")));
+    h("p", { class: "hint" }, "From your history, all posts. A deal counts once marked as done.")));
   if (!HIST.length) { out.append(h("div", { class: "empty card" }, "No stats yet. After a deal, open Order and tap “✓ Mark as done”: it lands in your History and here.", h("button", { class: "btn pri", style: "margin-top:12px", onclick: () => tab("order") }, "Go to Order"))); return; }
   const S = computeStats(), net = S.in - S.out;
   if (!S.E.length) { out.append(h("div", { class: "empty card" }, "Nothing in this period. Try “All”.")); return; }
@@ -9759,7 +9752,7 @@ function renderStats() {
   if (S.who.size) {
     const W = [...S.who.values()].sort((a, b) => (b.in + b.out) - (a.in + a.out) || b.n - a.n);
     out.append(sCard("Partners", sTable("who", W.map(o => Object.assign({ e: "👤" }, o)), [{ t: "Name" }, { t: "Deals", f: o => fmt(o.n) }, { t: "Paid you", f: o => o.in ? short(Math.round(o.in)) : "—" }, { t: "You paid", f: o => o.out ? short(Math.round(o.out)) : "—" }], o => o.in + o.out, "in"),
-      h("p", { class: "hint" }, "Names typed in “Deal done?”. Deals without a name aren't listed here.")));
+      h("p", { class: "hint" }, "People you named in a deal.")));
   }
 
   // 7 · when
@@ -10456,7 +10449,7 @@ function addInvSheet() {
   } }, thumb(prodState(p.id), p.e, "mini"), p.en, h("small", null, invQty({ ref: p.id }) ? " · " + fmt(invQty({ ref: p.id })) : "")))); };
   const sq = h("input", { class: "inp", type: "search", placeholder: "Search an item", autocapitalize: "off", oninput: e => fill(e.target.value) });
   fill("");
-  openSheet("Add items by hand", [h("div", { class: "row" }, sq, qn), h("p", { class: "hint" }, "Tap an item to add that many (empty = 1). A whole list? “📝 A text”."), res]);
+  openSheet("Add items by hand", [h("div", { class: "row" }, sq, qn), h("p", { class: "hint" }, "Tap an item to add that many (empty = 1)."), res]);
   setTimeout(() => sq.focus(), 50);
 }
 /** Update the inventory from a text: "Bolt x196", "carrot pie 26", "26 lobster tail"… one per line (or commas). */
@@ -10490,7 +10483,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 11:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 13:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10526,9 +10519,13 @@ function renderMeMenu() {
       h("div", { class: "mps" }, h("label", null, "Your pseudo"), ps),
       // the inventory: a round button next to the profile
       h("button", { class: "meinv", type: "button", role: "menuitem", "aria-label": "Inventory", title: invAny() ? "Inventory · " + fmt(invCount()) + " items" : "Inventory — your barn & silo", onclick: () => { closeMe(); tab("inv"); } }, h("span", null, "📦"), h("small", null, "Inventory"))),
-    go("🕘", "History & stats", HIST.length ? fmt(HIST.length) + " deals" + (S ? " · " + short(Math.round(S.in)) + " coins in" : "") : "Your deals, and what they add up to", () => tab("hist")),
-    go("💾", "Backup", "Everything in one file — to another phone or a computer", () => tab("style")),
-    appInstalled() ? null : go("📲", "Install as an app", "On your home screen: opens at once, works without network", installApp),
+    (() => { const S = UND && UND.stack[UND.stack.length - 1], Rd = UND && UND.redo[UND.redo.length - 1];
+      return h("div", { class: "meundo" },
+        h("button", { type: "button", class: "mu", disabled: !S, title: S ? "Undo: " + undoLabel(S) : "Nothing to undo", onclick: () => { undoLast(); renderMeMenu(); } }, h("span", { "aria-hidden": "true" }, "↶"), "Undo last action", S ? h("small", null, undoLabel(S)) : null),
+        Rd ? h("button", { type: "button", class: "mu redo", title: "Redo: " + undoLabel(Rd), onclick: () => { redoLast(); renderMeMenu(); } }, h("span", { "aria-hidden": "true" }, "↷"), "Redo") : null); })(),
+    go("🕘", "History & stats", HIST.length ? fmt(HIST.length) + " deals" + (S ? " · " + short(Math.round(S.in)) + " coins in" : "") : "Past deals and totals", () => tab("hist")),
+    go("💾", "Backup", "Move everything to another device", () => tab("style")),
+    appInstalled() ? null : go("📲", "Install as an app", "On your home screen, works offline", installApp),
     h("a", { class: "meit", role: "menuitem", href: "guide.html", target: "_blank", rel: "noopener", onclick: closeMe }, h("span", { class: "mi" }, "📖"), h("span", { class: "mt" }, h("b", null, "Guide"), h("small", null, "How everything works")), h("span", { class: "mg" }, "↗")),
     h("p", { class: "mever" }, "Version " + APP_VER + " · if this isn't the latest, reload the page"));
 }
@@ -10666,7 +10663,7 @@ function openCalc() {
     SETTINGS.calc = ta.value; SETTINGS.calcPct = pct.value; saveSettings();
     out.textContent = "";
     const Ls = qcExpand(ta.value).map(qcLine).filter(Boolean);
-    if (!Ls.length) { out.append(h("p", { class: "hint" }, "Quantity, item, price. “ea” = each, “for 1.5m” = for all of them. Prices in coins (150k, 2.5k, 1.5m), rings, blankets or ×MP. Plain math works too: 150k*10.")); return; }
+    if (!Ls.length) { out.append(h("p", { class: "hint" }, "Quantity, item, price: 10 bem set 150k ea · 60 jams 5xmp · 3 sets for 1.5m. Math works too: 150k*10.")); return; }
     let sum = 0, n = 0, items = 0;
     Ls.forEach(L => {
       if (L.math) { sum += L.total; n++; out.append(h("div", { class: "qcl" }, h("div", { class: "qct" }, h("span", null, L.txt), h("b", null, qcExact(L.total))))); return; }
@@ -10695,7 +10692,7 @@ function openCalc() {
     out.append(h("button", { class: "btn", onclick: () => copyText(qcText(Ls, sum, k)) }, "Copy"), qcSave(Ls, sum, k));
   };
   ta.oninput = debounce(paint, 120); pct.oninput = debounce(paint, 120);
-  openSheet("Quick calc", h("div", { class: "stack qc" }, h("p", { class: "hint" }, "On its own: nothing here touches your posts, orders or inventory."), ta,
+  openSheet("Quick calc", h("div", { class: "stack qc" }, h("p", { class: "hint" }, "Doesn't change your posts or inventory."), ta,
     h("div", { class: "qcpct" }, h("label", { class: "lbl" }, "Bonus / discount %"), pct, h("button", { class: "btn sm", onclick: () => { ta.value = ""; pct.value = ""; paint(); ta.focus(); } }, "Clear")), inBox, out));
   paintIn(); paint(); setTimeout(() => ta.focus(), 250);
 }
@@ -10704,7 +10701,7 @@ let QC = { open: false, who: "", type: "vente" };
 function qcSave(Ls, sum, k) {
   const its = Ls.filter(L => !L.err && !L.noPrice && !L.math && L.p && L.q > 0), fin = Math.round(sum * (1 + k / 100));
   const box = h("details", { class: "card qcsave", open: QC.open, ontoggle: e => { QC.open = e.target.open; } }, h("summary", null, "🕘 Save this deal in my History"));
-  if (!its.length) { box.append(h("p", { class: "hint" }, "Write the items with a price (e.g. “2 feta pie 3k”) to save the deal.")); return box; }
+  if (!its.length) { box.append(h("p", { class: "hint" }, "Write items with a price (2 feta pie 3k) to save the deal.")); return box; }
   const seg = h("div", { class: "seg" }, [["vente", "🏷️ I sold"], ["achat", "🛒 I bought"]].map(([t, n]) => h("button", { type: "button", class: QC.type === t ? "on" : "", onclick: e => { QC.type = t; [...seg.children].forEach(b => b.classList.toggle("on", b === e.currentTarget)); } }, n)));
   const who = h("input", { class: "inp", placeholder: "With (optional) — e.g. a regular", list: "peopleDL", value: QC.who, autocapitalize: "off", oninput: e => { QC.who = e.target.value; } });
   const tot = h("input", { class: "inp", inputMode: "decimal", value: String(fin), "aria-label": "Total agreed (coins)", onfocus: e => e.target.select() });
@@ -11376,7 +11373,7 @@ function scanCard(where) {
     c.append(h("p", { class: "hint" }, "Only the quantities of these items change in “" + (st.name || "this post") + "” — nothing is added, prices stay. " + (chg ? qtyN(chg) + " will change." : "The quantities are the same as in your post.")));
     if (out.length) c.append(h("details", { class: "updf" }, h("summary", null, "Read but not in this post — ignored (" + out.length + ")"), h("p", { class: "hint" }, out.map(r => r.ref && CAT.byId[r.ref] ? CAT.byId[r.ref].en : r.txt || "?").join(" · "))));
   }
-  else if (ord) c.append(h("p", { class: "hint" }, "Every ticked item goes in the order with this quantity (an item already in the order gets the new one). Items that aren't in your post are listed apart. Your inventory doesn't change."));
+  else if (ord) c.append(h("p", { class: "hint" }, "The ticked items go in the order with this quantity. Your inventory doesn't change."));
   else if (post) c.append(h("p", { class: "hint" }, "Added to " + (targetList() === st.have ? "“" + (st.haveTitle || "I have") + "”" : "your list") + " of “" + (st.name || "this post") + "”, with these quantities. Items already in the list get the new quantity."),
     h("label", { class: "switch sm" }, "Also update my inventory", h("input", { type: "checkbox", checked: S.alsoInv !== false, onchange: e => { S.alsoInv = e.target.checked; } })));
   else c.append(h("div", { class: "seg" }, h("button", { class: S.mode !== "rep" ? "on" : "", onclick: () => { S.mode = "upd"; redraw(); } }, "Update these items"),
@@ -12265,7 +12262,7 @@ function renderSearch() {
   const { rows, groups, info, dq, buy } = srRows(); SR.buyNow = buy;
   if (!rows.length && !groups.length) { if (!SR.err) out.append(h("div", { class: "empty card" }, SR.text.trim() || SR.tiles.length ? ("No item found in this post. Tap an item name in the text, or paste the text of the post (Discord: long-press → Copy Text).") : "Paste any post — a buying list “(10) nachos 4k each”, a trade “Need 🫙 45:89”… — or add its screenshot. You'll see right away what you have, at their prices or ratios.")); return; }
   if (invAny()) out.append(h("p", { class: "hint srinv" }, "Your inventory: " + plural(invCount(null, SR.scope), "item") + " · updated " + agoTxt(INV.t)), farmChips(() => SR.scope, v => { SR.scope = v; SR.ed = {}; renderSearch(); }, "Look in") || "");
-  if (!invAny() && !buy) out.append(h("div", { class: "card owarnc" }, h("b", null, "Your inventory is empty"), h("p", { class: "hint" }, "Add your barn and silo below first (screenshots or by hand): then you see what you have.")));
+  if (!invAny() && !buy) out.append(h("div", { class: "card owarnc" }, h("b", null, "Your inventory is empty"), h("p", { class: "hint" }, "Add your barn and silo first (screenshots or by hand).")));
   // what the post is
   const kindT = info.kind === "trade" || info.cmd ? "🔁 Trade post" : buy ? "💰 Selling post — you buy" : info.kind === "achat" ? "🛒 Buying post — you sell" : "📋 Post — you sell";
   // which way: they sell (you buy, your inventory doesn't matter) or they buy (you sell what you have)
@@ -12319,7 +12316,7 @@ function renderSearch() {
     const chip = (r, cls, fn) => h("button", { class: "mchip " + (cls || ""), onclick: fn }, r.p ? thumb(prodState(r.p.id), r.p.e, "mini") : r.a.pic && r.a.pic.view ? h("img", { src: r.a.pic.view, alt: "", class: "srpic" }) : h("span", { class: "flag" }, "?"), r.p ? r.p.en : r.a.name ? "“" + r.a.name + "”" : "Which item?", r.ask ? h("small", null, " ×" + fmt(r.ask)) : null);
     out.append(h("div", { class: "card fieldset" },
       miss.length ? h("details", { class: "smiss", open: miss.length <= 8 || miss.some(r => !r.p) }, h("summary", { class: "sh3" }, buy && miss.every(r => !r.p) ? "Not recognised (" + miss.length + ")" : "Not in your inventory (" + miss.length + ")"), h("div", { class: "mchips" }, miss.map(r => chip(r, r.p ? "" : "unk", () => srPick(r)))),
-        miss.some(r => !r.p) ? h("p", { class: "hint", style: "margin-top:6px" }, "“?” = not recognised — tap to pick the item.") : null) : null,
+        miss.some(r => !r.p) ? h("p", { class: "hint", style: "margin-top:6px" }, "“?” = not recognised. Tap to pick the item.") : null) : null,
       offs.length ? h("div", null, h("h3", { class: "sh3" }, "Removed (" + offs.length + ")"), h("div", { class: "mchips" }, offs.map(r => chip(r, "off", () => { SR.ed[r.key].off = false; renderSearch(); })))) : null));
   }
   // total
@@ -12813,7 +12810,7 @@ function dealForm(d, pre) {
       const b = h("input", { class: "dnum", value: F.rat.b, inputMode: "decimal", placeholder: "89", "aria-label": "Your side of the ratio", oninput: e => { F.rat.b = e.target.value; } });
       return h("div", { class: "dfrat" }, h("div", { class: "dratio" }, h("span", null, "Ratio"), a, h("span", null, ":"), b, sel,
         h("button", { class: "btn sm", type: "button", onclick: () => { if (!(num(F.rat.a) > 0 && num(F.rat.b) > 0)) return toast("Write the ratio, e.g. 50 : 89"); F.rat.on = true; applyRat(); draw(); } }, "Apply")),
-        h("small", { class: "hint" }, "Their items : yours. 50 : 89 BEM = for every 50 they give, you give 89 BEM materials (one set)."));
+        h("small", { class: "hint" }, "Theirs : yours. 50 : 89 = they give 50, you give 89 (one set)."));
     };
     put(body,
       h("div", { class: "dfkind" }, h("span", null, K[0]), h("div", null, h("b", null, K[1]), h("small", null, K[2]))),
@@ -12947,7 +12944,7 @@ function closeActive(fromLater, then) {
   if (!ch.length) return finish("Back in Deals");
   const boxes = ch.map(c => ({ c, cb: h("input", { type: "checkbox", checked: true }) }));
   openSheet("Changes to the deal" + (d.who ? " with " + d.who : ""), [
-    h("p", { class: "hint" }, "Keep which changes? Untick what you don't want — the deal keeps the rest."),
+    h("p", { class: "hint" }, "Untick what you don't want to change."),
     h("div", { class: "chlist" }, boxes.map(b => h("label", { class: "chrow" }, b.cb, h("span", null, b.c.txt)))),
     h("button", { class: "btn pri full", style: "margin-top:12px", onclick: () => { closeSheet(); const picked = boxes.filter(b => b.cb.checked).map(b => b.c); saveActive(picked.length === ch.length ? null : mergeChanges(A.base, cur, picked)); finish(picked.length ? "Deal updated ✔ — back in Deals" : "Back in Deals (no change kept)"); } }, "Save the ticked changes"),
     h("button", { class: "btn full", style: "margin-top:8px", onclick: () => { closeSheet(); finish("Changes dropped — the deal is as before"); } }, "Drop all the changes"),
@@ -14264,7 +14261,7 @@ function renderImport() {
   out.append(h("div", { class: "card fieldset" },
     h("div", { class: "ch" }, h("h2", null, IMP.mode === "upd" ? "Update a post" : "Import a post")),
 
-    IMP.mode === "upd" && st ? null : h("p", { class: "hint" }, "A picture made with Market Manager (the file or a screenshot of it), a screenshot of your Discord message, a picture made by another post maker, or the text → a new post, opened right away. What can't be recognised is kept as written, or marked “?” for you to pick."),
+    IMP.mode === "upd" && st ? null : h("p", { class: "hint" }, "A screenshot of a post (yours or someone's) or its text: it becomes a new post. Anything not recognised gets a “?” for you to pick."),
     h("button", { class: "btn pri full", onclick: () => fileIn.click() }, "📷 Screenshots of the post"), fileIn, ta,
     h("button", { class: "btn full", onclick: () => { if (!IMP.text.trim()) return toast("Paste the text first"); impRun(null, IMP.text); } }, "Read the text")));
   if (IMP.busy) { out.append(h("div", { class: "card scanbusy" }, h("span", { class: "spin" }), h("span", { id: "impMsg" }, IMP.busy), h("button", { class: "btn sm", onclick: () => { IMP.stop = true; IMP.busy = null; IMP.say = null; renderImport(); } }, "Stop"))); return; }
@@ -14390,15 +14387,6 @@ function ddMenu(btn, rows) {
 document.addEventListener("pointerdown", e => { const m = $("#ddPop"); if (m && !m.contains(e.target) && !e.target.closest("[data-dd]")) ddClose(); }, true);
 addEventListener("scroll", () => ddClose(), { passive: true });
 document.addEventListener("keydown", e => { if (e.key === "Escape") ddClose(); });
-/** Add items ▾ — search, a screenshot, a pasted list, or your inventory. */
-function addMenu() {
-  const go = v => () => { openDrop(); if (SRC.v !== v) setSrc(v); if (v === "cat") setTimeout(() => { const q = $("#q"); if (q) q.focus(); }, 60); };
-  ddMenu($("#addBtn"), [
-    { i: "🔍", t: "Search", go: go("cat") },
-    { i: "📷", t: "Screenshot", s: "a barn, a silo or a post", go: go("pic") },
-    { i: "📝", t: "Paste list", go: go("text") },
-    { i: "📦", t: "Inventory", off: invAny() ? "" : "Your inventory is empty — ☰ → Inventory", go: go("inv") }]);
-}
 /** Update post ▾ — new quantities for the items already in the post (nothing added, prices stay; you check first). */
 function updMenu() {
   if (!st) return;
@@ -14474,11 +14462,13 @@ function undoPaint() {
   b.disabled = !S; b.title = S ? "Undo: " + undoLabel(S) : "Nothing to undo"; b.setAttribute("aria-label", b.title);
   const r = $("#redoBtn"), R = UND.redo[UND.redo.length - 1]; r.hidden = !R; r.parentNode.hidden = !S && !R; if (typeof fitBrand === "function") requestAnimationFrame(fitBrand);   // the title makes room
   r.title = R ? "Redo: " + undoLabel(R) : "Redo"; r.setAttribute("aria-label", r.title);
+  if (typeof renderMeMenu === "function") renderMeMenu();   // the menu, if open, shows it too
 }
 /** Something was just removed / reset: no message popping from the bottom — “Undo last action” is up top (or in the corner if you scrolled down). */
 let nudgeT = 0;
 function undoNudge(t) {
   const b = $("#undoBtn"); undoPaint(); if (!b || b.disabled) return toast(t);
+  if (document.body.classList.contains("nav3")) { toastAct(t, "Undo", undoLast); $("#undoSay").textContent = t + ". Undo is in the menu."; return; }
   // scrolled down, the top of the page is out of view: the same small red line shows in the top corner for a few seconds
   clearTimeout(nudgeT);
   let f = $("#undoFloat"); if (!f) { f = h("button", { id: "undoFloat", class: "ulink", type: "button", onclick: () => { f.classList.remove("show"); undoLast(); } }, "Undo last action"); document.body.append(f); }
@@ -14531,6 +14521,7 @@ function toastAct(t, label, fn) {
 function undoDone(t) {
   // no bubble: the line up top changes by itself (Redo appears under it); screen readers hear what was undone
   $("#undoSay").textContent = t; const f = $("#undoFloat"); if (f) f.classList.remove("show");
+  if (document.body.classList.contains("nav3")) toast(t);
 }
 $("#undoBtn").onclick = undoLast; $("#redoBtn").onclick = redoLast;
 // starts once your posts are loaded (the app starts asynchronously)
