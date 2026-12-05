@@ -5021,7 +5021,8 @@ const SK_PAL = {
 };
 const skPal = K => (SK_PAL[K] || [])[+st.bSkinP || 0] || (SK_PAL[K] || [])[0];
 /** Design → Style → Items: smaller (more per row) or bigger (fewer) */
-const skPer = (n, min) => Math.max(min || 2, n + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0));
+/** how many pictures a row: the look's own number, the size setting — and never more than the biggest group has (one item: one big picture — it's what the post is about) */
+const skPer = (n, min, D) => { const p = Math.max(min || 2, n + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0)); if (!D) return p; const big = Math.max(D.have.length, ...D.G.map(g => g.items.length)); return Math.min(p, Math.max(1, big)); };
 const skTZ = () => Math.max(.6, Math.min(1.6, +st.bTitleZ || 1)), skCZ = () => Math.max(.5, Math.min(1.8, +st.bCtaZ || 1));
 // Design → Text / Style on a showcase look: the font of its headings, the title's colour, the notes' and the pictures' size, its decorations
 const skFont = def => st.bFont && BT_FONTS[st.bFont] ? BT_FONTS[st.bFont].css : def;
@@ -5090,7 +5091,8 @@ function skBistro(D) {
   const W = 1080, M = 70, IW = W - 2 * M, SER0 = "Georgia, 'Times New Roman', serif", SER = skFont(SER0), SANSF = "'Zilla Slab', Georgia, serif";
   const P = skPal("bistro"), bg = P.bg, ink = P.ink, mut = btMix(P.ink, P.bg, .38), gold = D.acc || P.acc, line = btMix(P.ink, P.bg, .72);
   const all = D.G.reduce((a, g) => a + g.items.length, 0) + D.have.length, cols = st.bSize === "s" ? 2 : st.bSize === "l" || st.bSize === "xl" ? 1 : all > 14 ? 2 : 1, colW = cols === 2 ? (IW - 50) / 2 : IW;
-  const rowH = cols === 2 ? 74 : 86, iz = rowH * .78 * skPZ(), nS = cols === 2 ? 28 : 34, qS = nS * .95;
+  const few = cols === 1 && all <= 2 ? 2 : cols === 1 && all <= 6 ? 1 : 0;   // a few items: bigger rows — the items are what the post is about
+  const rowH = cols === 2 ? 74 : [86, 120, 190][few], iz = rowH * .8 * skPZ(), nS = cols === 2 ? 28 : [34, 40, 48][few], qS = nS * .95;
   skRun(W, draw => {
     let y = M;
     if (draw) {
@@ -5172,7 +5174,7 @@ function fitS(t, f, s0, maxW, min) { let z = s0; while (z > min && measure(t, f,
 function skShop(D) {
   const W = 1080, M = 60, IW = W - 2 * M, SL = skFont("'Zilla Slab', Georgia, serif");
   const P = skPal("shop"), wall = P.bg, wood = "#9a6a3e", woodD = "#6e4826", woodL = "#b98756", ink = P.ink, mut = btMix(P.ink, P.bg, .4), acc = D.acc || P.acc;
-  const per = skPer(D.allW.length + D.have.length > 24 ? 5 : 4, 2), slot = IW / per, iz = slot * .74 * skPZ();
+  const per = skPer(D.allW.length + D.have.length > 24 ? 5 : 4, 2, D), slot = IW / per, iz = Math.min(slot * .74, 430) * skPZ(), k = Math.max(1, Math.min(1.7, iz / 190));   // k: the labels grow with the pictures
   skRun(W, draw => {
     let y = 0;
     if (draw) {
@@ -5201,31 +5203,31 @@ function skShop(D) {
     const shelf = (label, items, kind) => {
       const rows = Math.ceil(items.length / per);
       for (let r = 0; r < rows; r++) {
-        const row = items.slice(r * per, r * per + per), py = y + iz + 26, tagH = kind === "mix" || kind === "trade1" ? 70 : 0, rowN = row.some(skNm);
+        const row = items.slice(r * per, r * per + per), py = y + iz + 26, tagH = kind === "mix" || kind === "trade1" ? 70 * k : 0, rowN = row.some(skNm);
         if (draw) {
           row.forEach((w, i) => {
             const cx = M + slot * i + slot / 2;
             ctx.save(); ctx.fillStyle = "rgba(60,35,10,.18)"; ctx.beginPath(); ctx.ellipse(cx, py - 2, iz * .36, 9, 0, 0, 7); ctx.fill(); ctx.restore();
             if (w.oos) ctx.globalAlpha = .35; skIcon(w, cx, py - iz / 2 - 6, iz); ctx.globalAlpha = 1;
             const q = skQty(w);
-            if (q) { const qw = Math.max(54, measure(q, "800", 28) + 26); rr(cx + iz * .2, py - 58, qw, 42, 21); ctx.fillStyle = "#fffdf6"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = woodD; ctx.stroke(); txt(q, cx + iz * .2 + qw / 2, py - 36, { f: "800", s: 28, c: ink, al: "center" }); }
+            if (q) { const qw = Math.max(54 * k, measure(q, "800", 28 * k) + 26 * k); rr(cx + iz * .2, py - 58 * k, qw, 42 * k, 21 * k); ctx.fillStyle = "#fffdf6"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = woodD; ctx.stroke(); txt(q, cx + iz * .2 + qw / 2, py - 36 * k, { f: "800", s: 28 * k, c: ink, al: "center" }); }
             // its own price (other prices): a little tag hanging under the shelf
             const own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? { t: fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), unit: "mp", raw: 1 } : null;
-            if (own) { const tw = Math.max(90, (own.raw ? measure(own.t, "800", 26) : measure(skPriceT(own), "800", 26) + (own.unit === "mp" ? 0 : 28)) + 30); ctx.strokeStyle = "#8b6b45"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, py + 30); ctx.lineTo(cx, py + 46); ctx.stroke();
-              rr(cx - tw / 2, py + 46, tw, 40, 8); ctx.fillStyle = "#d8b98a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#9b7a4e"; ctx.stroke();
-              if (own.raw) txt(own.t, cx, py + 67, { f: "800", s: 26, c: ink, al: "center" }); else skPriceDraw(own, cx, py + 67, 26, ink, "800", "center"); }
+            if (own) { const ts = 26 * k, th = 40 * k, tw = Math.max(90 * k, (own.raw ? measure(own.t, "800", ts) : measure(skPriceT(own), "800", ts) + (own.unit === "mp" ? 0 : ts * 1.08)) + 30 * k); ctx.strokeStyle = "#8b6b45"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, py + 30); ctx.lineTo(cx, py + 30 + 16 * k); ctx.stroke();
+              rr(cx - tw / 2, py + 30 + 16 * k, tw, th, 8); ctx.fillStyle = "#d8b98a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#9b7a4e"; ctx.stroke();
+              if (own.raw) txt(own.t, cx, py + 30 + 16 * k + th / 2 + 1, { f: "800", s: ts, c: ink, al: "center" }); else skPriceDraw(own, cx, py + 30 + 16 * k + th / 2 + 1, ts, ink, "800", "center"); }
             // its name (a group, a set): on a little paper label under the shelf
             const nm = skNm(w);
-            if (nm) { const ny = py + 30 + tagH + 14, ns = Math.max(18, Math.min(25, 25 * (slot - 30) / Math.max(1, measure(nm, "800", 25)))), nw = Math.min(slot - 8, measure(nm, "800", ns) + 24);
-              ctx.save(); ctx.shadowColor = "rgba(60,35,10,.15)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3; ctx.fillStyle = "#fffdf6"; ctx.fillRect(cx - nw / 2, ny, nw, 40); ctx.restore();
-              txt(nm, cx, ny + 21, { f: "800", s: ns, c: ink, al: "center", maxW: nw - 12 }); }
+            if (nm) { const ny = py + 30 + tagH + 14, n0 = 25 * k, ns = Math.max(18, Math.min(n0, n0 * (slot - 30) / Math.max(1, measure(nm, "800", n0)))), nh = 40 * k, nw = Math.min(slot - 8, measure(nm, "800", ns) + 24 * k);
+              ctx.save(); ctx.shadowColor = "rgba(60,35,10,.15)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3; ctx.fillStyle = "#fffdf6"; ctx.fillRect(cx - nw / 2, ny, nw, nh); ctx.restore();
+              txt(nm, cx, ny + nh / 2 + 1, { f: "800", s: ns, c: ink, al: "center", maxW: nw - 12 }); }
           });
           // the plank: top face, front face, shadow under it, brackets
           ctx.save(); ctx.shadowColor = "rgba(60,35,10,.35)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 10; ctx.fillStyle = woodD; ctx.fillRect(M - 20, py + 6, IW + 40, 24); ctx.restore();
           ctx.fillStyle = woodL; ctx.fillRect(M - 20, py - 4, IW + 40, 12); ctx.fillStyle = wood; ctx.fillRect(M - 20, py + 8, IW + 40, 22);
           ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(M - 20, py - 4, IW + 40, 3);
         }
-        y = py + 30 + tagH + (rowN ? 58 : 0) + 34;
+        y = py + 30 + tagH + (rowN ? 58 * k : 0) + 34;
       }
     };
     const head = (lab, sub) => {
@@ -5280,7 +5282,7 @@ function skShop(D) {
 function skPass(D) {
   const W = 1080, M = 54, TW = W - 2 * M, SANSF = SANS, MONO = "'Courier New', Courier, monospace";
   const P = skPal("pass"), navy = P.bg, paper = "#fbfaf6", ink = P.ink, mut = btMix(P.ink, paper, .5), acc = D.acc || P.acc, line = "#d9dce4";
-  const per = skPer(D.allW.length > 20 ? 6 : 5, 3), gap = 14, sq = (TW - 80 - (per - 1) * gap) / per;
+  const per = skPer(D.allW.length > 20 ? 6 : 5, 3, D), gap = 14, sq = Math.min((TW - 80 - (per - 1) * gap) / per, 470);
   const nm = { vente: "SELLING", achat: "BUYING", trade: "TRADE" }[D.type];
   skRun(W, draw => {
     let y = M;
@@ -5314,17 +5316,17 @@ function skPass(D) {
     const p2 = y; y += 34;
     const grp = (label, items, kind) => {
       if (label) { if (draw) label(X, y + 22); y += 58; }
-      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), RH = sq + gap + 40 + (hasN ? 30 : 0), ty = hasN ? 52 : 22;
+      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), k = Math.max(1, Math.min(1.7, sq / 175)), RH = sq + gap + (40 + (hasN ? 30 : 0)) * k, ty = (hasN ? 52 : 22) * k;   // k: the labels grow with the squares
       if (draw) items.forEach((w, i) => {
-        const x = X + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH;
+        const x = X + (per === 1 ? (IW - sq) / 2 : 0) + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH;
         rr(x, yy, sq, sq, 14); ctx.fillStyle = "#f0f1f5"; ctx.fill();
         if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .78 * skPZ()); ctx.globalAlpha = 1;
         const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
-        const nm = skNm(w); if (nm) txt(nm, x + sq / 2, yy + sq + 21, { f: "800", s: Math.max(16, Math.min(21, 21 * (sq + gap - 6) / Math.max(1, measure(nm, "800", 21)))), c: ink, al: "center", maxW: sq + gap - 6 });
+        const nm = skNm(w); if (nm) txt(nm, x + sq / 2, yy + sq + 21 * k, { f: "800", s: Math.max(16, Math.min(21 * k, 21 * k * (sq + gap - 6) / Math.max(1, measure(nm, "800", 21 * k)))), c: ink, al: "center", maxW: sq + gap - 6 });
         PF = MONO;
-        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) + (q ? " ×" + q : ""), x + sq / 2, yy + sq + ty, { f: "800", s: 24, c: acc, al: "center", maxW: sq + gap });
-        else if (own) { const t = skPriceT(own) + (q ? " ×" + q : ""); txt(t, x + sq / 2, yy + sq + ty, { f: "800", s: 24, c: ink, al: "center", maxW: sq + gap }); }
-        else if (q) txt("×" + q, x + sq / 2, yy + sq + ty, { f: "800", s: 28, c: ink, al: "center" });
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) + (q ? " ×" + q : ""), x + sq / 2, yy + sq + ty, { f: "800", s: 24 * k, c: acc, al: "center", maxW: sq + gap });
+        else if (own) { const t = skPriceT(own) + (q ? " ×" + q : ""); txt(t, x + sq / 2, yy + sq + ty, { f: "800", s: 24 * k, c: ink, al: "center", maxW: sq + gap }); }
+        else if (q) txt("×" + q, x + sq / 2, yy + sq + ty, { f: "800", s: 28 * k, c: ink, al: "center" });
         PF = SANSF;
       });
       y += rows * RH + 10;
@@ -5345,7 +5347,7 @@ function skPass(D) {
       y += 40;
       PF = MONO; const s = fitS(fmt(Math.round(D.TT.tot)), "800", 84, IW * .62, 40);
       if (draw) { const w = txt(fmt(Math.round(D.TT.tot)), X, y + s * .5, { f: "800", s, c: ink }); coin(X + w + s * .45, y + s * .5, s * .32); }
-      y += s * 1.05; PF = SANSF;
+      y += s * 1.16; PF = SANSF;
       const sec = convs().map(k => "≈ " + btHalf(k === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k === "ring" ? "rings" : "blankets")).concat(D.units ? [fmt(D.units) + " items"] : []).join("  ·  ");
       if (sec) { if (draw) txt(sec, X, y + 14, { f: "700", s: 26, c: mut }); y += 46; }
     }
@@ -5377,7 +5379,7 @@ function skSwiss(D) {
   const P = skPal("swiss"), paper = P.bg, ink = P.ink, mut = btMix(P.ink, P.bg, .45), red = D.acc || P.acc;
   // no groups (every item its own price): the items take the whole width, no big label on the left
   const flat = D.G.length === 1 && D.G[0].solo && !D.have.length;
-  const LW = flat ? 0 : 270, RX = flat ? M : M + LW + 30, RW = W - M - RX, per = skPer(flat ? (D.allW.length > 20 ? 5 : 4) : D.allW.length > 20 ? 4 : 3, 2), gap = 18, sq = (RW - (per - 1) * gap) / per;
+  const LW = flat ? 0 : 270, RX = flat ? M : M + LW + 30, RW = W - M - RX, per = skPer(flat ? (D.allW.length > 20 ? 5 : 4) : D.allW.length > 20 ? 4 : 3, 2, D), gap = 34, sq = Math.min((RW - (per - 1) * gap) / per, 520);
   skRun(W, draw => {
     if (draw) { ctx.fillStyle = paper; ctx.fillRect(0, 0, W, SKH); if (skDeco()) btGrain(W, SKH, 300, !!P.dark, .4); }
     PF = SANSF; let y = M;
@@ -5394,16 +5396,16 @@ function skSwiss(D) {
     const block = (big, small, items, kind) => {
       n++; const y0 = y;
       if (draw && !flat) { txt(String(n).padStart(2, "0"), M, y + 14, { f: "800", s: 24, c: mut }); big && big(M, y + 82); if (small) wrap(small, LW, "700", 25, 3).forEach((l, i) => txt(l, M, y + 148 + i * 32, { f: "700", s: 25, c: ink, maxW: LW })); }
-      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), RH = sq + gap + 50 + (hasN ? 34 : 0), ty = hasN ? 66 : 32;
+      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), k = Math.max(1, Math.min(1.7, sq / 220)), RH = sq + gap + (50 + (hasN ? 34 : 0)) * k, ty = (hasN ? 66 : 32) * k;   // k: the labels grow with the pictures
       if (draw) items.forEach((w, i) => {
         const x = RX + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH;
         if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .86 * skPZ()); ctx.globalAlpha = 1;
         const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
         rule(x, x + sq, yy + sq + 8, 2, ink);
-        const nm = skNm(w); if (nm) txt(nm, x, yy + sq + 33, { f: "700", s: Math.max(17, Math.min(24, 24 * sq / Math.max(1, measure(nm, "700", 24)))), c: ink, maxW: sq });
-        if (q) txt(q, x, yy + sq + ty, { f: "800", s: 30, c: ink });
-        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), x + sq, yy + sq + ty, { f: "800", s: 26, c: red, al: "right" });
-        else if (own) skPriceDraw(own, x + sq, yy + sq + ty, 26, red, "800", "right");
+        const nm = skNm(w); if (nm) txt(nm, x, yy + sq + 33 * k, { f: "700", s: Math.max(17, Math.min(24 * k, 24 * k * sq / Math.max(1, measure(nm, "700", 24 * k)))), c: ink, maxW: sq });
+        if (q) txt("×" + q, x, yy + sq + ty, { f: "800", s: 30 * k, c: ink });   // "×30", never a bare "30" next to the price
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), x + sq, yy + sq + ty, { f: "800", s: 26 * k, c: red, al: "right" });
+        else if (own) skPriceDraw(own, x + sq, yy + sq + ty, 26 * k, red, "800", "right");
       });
       y = Math.max(y + rows * RH, y0 + (flat ? 0 : 190)) + 10;
       if (draw) rule(M, W - M, y, 2, ink); y += 36;
@@ -5424,7 +5426,7 @@ function skSwiss(D) {
       if (draw) txt("TOTAL", M, y + 12, { f: "800", s: 24, c: red, sp: 5 });
       y += 30; const t = fmt(Math.round(D.TT.tot)), s = fitS(t, "800", 150, IW - 90, 60);
       if (draw) { const w = txt(t, M - 5, y + s * .48, { f: "800", s, c: ink, sp: -5 }); coin(M + w + s * .34, y + s * .52, s * .2); }
-      y += s * .98;
+      y += s * 1.12;   // under the comma's tail
       const sec = convs().map(k => "≈ " + btHalf(k === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k === "ring" ? "rings" : "blankets")).concat(D.units ? [fmt(D.units) + " items"] : []).join("   ");
       if (sec) { if (draw) txt(sec, M, y + 14, { f: "700", s: 28, c: mut }); y += 50; }
     }
@@ -11070,7 +11072,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 18:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 18:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
