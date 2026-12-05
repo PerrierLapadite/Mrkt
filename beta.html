@@ -943,7 +943,12 @@ body[data-tab=prev] #editor{display:none}
 /* ---------- preview ---------- */
 .pv-wrap{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
 #cv{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.pv-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:12px}
+.pv-actions{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:8px;margin-top:12px}
+.pv-actions .btn{padding-left:6px;padding-right:6px}
+.btn.botb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.1}
+.btn.botb small{font:700 11px var(--sans);opacity:.6;letter-spacing:.02em}
+.btn.botb span{white-space:nowrap}
+@media (max-width:360px){.pv-actions{grid-template-columns:1.15fr 1fr 1fr 1fr;gap:6px}.pv-actions .btn{padding-left:3px;padding-right:3px;font-size:13px}.btn.botb span{font-size:12px}}
 .pv-meta{display:flex;justify-content:space-between;color:var(--mut);font:500 13px var(--sans);margin:10px 2px 0}
 
 /* ---------- tab bar ---------- */
@@ -2086,6 +2091,7 @@ header.top{overflow-x:clip}   /* the posts row bleeds to the edges, never past t
         <button class="btn gold" id="dl">Download</button>
         <button class="btn" id="share">Share</button>
         <button class="btn" id="copy">Copy</button>
+        <button class="btn botb" id="botCopy" title="Copy the hidden line for the server's bot"><span>For bot</span><small id="botTag">||xmp||</small></button>
       </div>
       <div id="pvDesign" class="pvdesign"></div>
       <details class="pvtexts" id="pvTexts">
@@ -6333,7 +6339,8 @@ function goPostView() {
   closeDrop(); tab(full && innerWidth < 1000 ? "prev" : "items");
 }
 function selectProfile(id) { st = STATE.list.find(p => p.id === id) || STATE.list[0]; STATE.active = st.id; renderAll(); changed(); }
-function renderAll() { if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
+function renderAll() {
+  botBtnPaint(); if (st && st.nrSrc !== (st.details || "") && typeof applyNoteRules === "function") { applyNoteRules(); st.nrSrc = st.details || ""; } betaBar(); renderProfiles(); renderCats(); renderResults(); renderLists(); renderStyle(); renderDeals(); renderSummary(); scheduleDraw(); if (typeof renderOrder === "function") renderOrder(); }
 
 /* ---------- search ---------- */
 const CAT_EN = Object.assign({ pop: "Popular", recent: "Recent", all: "All", packs: "Expansion sets", ext: "Materials & tools", crops: "Crops", trees: "Trees & bushes", animal: "Animal goods" },
@@ -7602,7 +7609,7 @@ function pvGcs() {
   }
 }
 function pvShape() {
-  pvGcs();
+  pvGcs(); botBtnPaint();
   const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
   const tk = $("#pvTot"); if (tk) { tk.hidden = st.type === "trade"; tk.setAttribute("aria-checked", st.showTotal !== false ? "true" : "false"); }
   const gk = $("#pvGcol"); if (gk) { gk.hidden = st.betaOff || BT_GROUPS < 2; gk.setAttribute("aria-checked", st.bGroupC === "one" ? "false" : "true"); }
@@ -7624,7 +7631,7 @@ $("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
 $("#pvNext").onclick = () => { PV_PAGE = Math.min(PV_PAGES - 1, PV_PAGE + 1); draw(); };
 /** The hidden line sent with the picture (Discord spoiler: ||…||) so the server's bot lets it through — the server's own convention:
     ||xmp|| for a sale or a purchase, ||1:1|| for a trade (the mods check the posts themselves). */
-const botTag = () => st.type === "trade" ? "||1:1||" : "||xmp||";
+function botTag() { return st.type === "trade" ? "||1:1||" : "||xmp||"; }
 $("#share").onclick = async () => {
   if (!mpGate()) return;
   try {
@@ -7636,13 +7643,15 @@ $("#share").onclick = async () => {
 };
 $("#copy").onclick = async () => {
   if (!mpGate()) return;
-  try { if (!window.ClipboardItem) throw 0;
-    // the picture and its hidden line in the same copy
-    let tag = botTag();
-    try { await navigator.clipboard.write([new ClipboardItem(Object.assign({ "image/png": getBlob() }, tag ? { "text/plain": new Blob([tag], { type: "text/plain" }) } : {}))]); }
-    catch (e) { if (!tag) throw e; tag = ""; await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]); }
-    toast(PV_PAGES > 1 && !st.betaOff ? "Picture " + (PV_PAGE + 1) + " of " + PV_PAGES + " copied ✔ — paste it, then › for the next one (Share sends them all at once)" : "Copied" + (tag ? " with " + tag : "") + " — paste it in Discord ✔"); }
+  try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]);
+    toast(PV_PAGES > 1 && !st.betaOff ? "Picture " + (PV_PAGE + 1) + " of " + PV_PAGES + " copied ✔ — paste it, then › for the next one (Share sends them all at once)" : "Copied — paste it in Discord ✔"); }
   catch (e) { toast("Copy isn’t supported here: use Download."); }
+};
+/* "For bot": the hidden line the server's bot wants, to paste in the same message as the picture */
+function botBtnPaint() { const t = $("#botTag"); if (t) t.textContent = botTag(); }
+$("#botCopy").onclick = async () => {
+  const tag = botTag();
+  try { await navigator.clipboard.writeText(tag); toast(tag + " copied — paste it with the picture ✔"); } catch (e) { toast("Couldn’t copy the text"); }
 };
 
 /* ---------- backup ---------- */
@@ -10268,7 +10277,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 06:55";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 07:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => innerWidth < 1000 || (!appInstalled() && /(CriOS|FxiOS|EdgiOS|OPiOS)\//.test(navigator.userAgent));   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
