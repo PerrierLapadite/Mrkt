@@ -2084,6 +2084,8 @@ body #toast.act{gap:10px;padding:4px 4px 4px 14px}
 body #toast.act>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
 body #toast .tundo{flex:none;font:800 13px var(--sans);color:var(--acc);text-decoration:none;padding:6px 10px;border-radius:7px;background:color-mix(in srgb,var(--acc) 12%,transparent)}
 @media (min-width:1000px){body #toast{bottom:24px}}
+/* phone · Picture fits one screen: the page itself is held still too (iPhone ignores the body's overflow) */
+@media (max-width:999px){html.pvfit,html.pvfit body{overflow:hidden!important;overscroll-behavior:none;height:100%}}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -7199,7 +7201,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  if (t === "prev") requestAnimationFrame(pvPageFit);
+  requestAnimationFrame(pvPageFit);   // (on Picture: one screen; elsewhere: the page scrolls again)
   { const db = $("#dealsBtn"); if (db) db.classList.toggle("on", t === "deals"); }
   if (typeof pvFit === "function") { pvFit(); if (t === "prev") requestAnimationFrame(pvCvFit); }
   if (t === "prev") draw();
@@ -11433,7 +11435,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 22:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 22:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -11445,11 +11447,23 @@ tabsApply();
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
 /* phone, Picture: the page is the screen — no scrolling; the picture takes what the buttons leave */
 function pvPageFit() {
-  const pv = $("#preview"); if (!pv) return;
-  const tb = $("#tabbar"), top = pv.getBoundingClientRect().top + scrollY, tbh = tb ? tb.getBoundingClientRect().height : 0;
-  document.documentElement.style.setProperty("--pvh", Math.max(320, Math.round(innerHeight - top - tbh - 10)) + "px");
+  const pv = $("#preview"), R = document.documentElement; if (!pv) return;
+  const onPv = document.body.dataset.tab === "prev" && innerWidth < 1000;
+  if (!onPv) { R.classList.remove("pvfit"); return; }
+  if (scrollY) scrollTo(0, 0);
+  const tb = $("#tabbar"), tbh = tb ? tb.getBoundingClientRect().height : 0, top = pv.getBoundingClientRect().top + scrollY;
+  let h = Math.max(320, Math.round(innerHeight - top - tbh - 10)); R.style.setProperty("--pvh", h + "px");
+  // whatever is still over (a taller head, the phone's safe areas, a late font): taken off the picture, so the page is one screen
+  const app = $("main.app"), tTop = tb && tb.offsetParent !== null ? tb.getBoundingClientRect().top : innerHeight;
+  const over = app ? Math.ceil(app.getBoundingClientRect().bottom - tTop + 2) : 0;
+  if (over > 0) { h = Math.max(240, h - over); R.style.setProperty("--pvh", h + "px"); }
+  // nothing to scroll then: the page is held still (iPhone scrolls the page even when the body says no)
+  R.classList.toggle("pvfit", !app || app.getBoundingClientRect().bottom <= tTop + 4);
 }
 addEventListener("resize", debounce(pvPageFit, 120));
+if (window.visualViewport) visualViewport.addEventListener("resize", debounce(pvPageFit, 120));
+// the head changes height (a long post name, the profile row, fonts arriving): fit again
+if (window.ResizeObserver) { const ro = new ResizeObserver(debounce(pvPageFit, 60)); ["header.top", "#profiles", "#tabbar"].forEach(q => { const e = $(q); if (e) ro.observe(e); }); }
 function navApply() {
   // the open post on top (left: what you work on), the tools for all posts on the right, the post's tabs at the bottom
   const B = document.body, pr = $("#profiles"), top = $("header.top");
@@ -11460,7 +11474,11 @@ function navApply() {
 navApply();
 addEventListener("resize", debounce(navApply, 200));
 function renderMeMenu() {
-  const m = $("#meMenu"); if (m.hidden) return; m.textContent = "";
+  const m = $("#meMenu"); if (m.hidden) return;
+  // typing your pseudo: a change is recorded (undo) and the menu would be rebuilt — the field would lose the keyboard.
+  // Rebuilt once you leave the field instead.
+  const fa = document.activeElement; if (fa && fa.tagName === "INPUT" && m.contains(fa)) { if (!fa._rb) { fa._rb = 1; fa.addEventListener("blur", () => setTimeout(renderMeMenu, 0), { once: true }); } return; }
+  m.textContent = "";
   const go = (icon, title, sub, fn) => h("button", { class: "meit", role: "menuitem", onclick: () => { closeMe(); fn(); } }, h("span", { class: "mi" }, icon), h("span", { class: "mt" }, h("b", null, title), h("small", null, sub)), h("span", { class: "mg" }, "›"));
   const ps = h("input", { class: "inp", value: SETTINGS.pseudo || "", placeholder: "On your pictures", maxLength: 40, autocapitalize: "off", "aria-label": "Your pseudo, shown on your pictures", oninput: e => { setPseudo(e.target.value.trim()); const av = m.querySelector(".meav"); if (av) av.textContent = (SETTINGS.pseudo || "").trim() ? [...SETTINGS.pseudo.trim()][0].toUpperCase() : "👤"; } });
   const S = HIST.length ? computeStatsAll() : null;
