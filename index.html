@@ -5039,18 +5039,22 @@ function btTileCard(w, x, y, S, T, kind, idx) {
   // the item's name, small, bottom-left (Design → Quantity → Names)
   const showName = T.names && !named && !oos;
   // (as big as fits: a long name gets smaller down to a floor, then is cut)
-  if (showName) { const nm = pName(w), mw = q > 0 && T.qty !== "none" ? S * (T.qty === "big" ? .5 : .56) : S * .88, ns = Math.max(S * .075, Math.min(S * .105, S * .105 * mw / Math.max(1, measure(nm, "800", S * .105))));
-    txt(nm, x + S * .06, y + S - foot - S * .08, { f: "800", s: ns, c: T.ink, maxW: low ? S * .88 : mw }); }
+  // (the name stops before the quantity: its real width, whatever its size)
+  const qTxt = q > 0 ? (T.qty === "small" ? "×" : "") + (q < 1e4 ? String(Math.round(q)) : fmt(q)) : "", qRoom = !qTxt || T.qty === "none" || low ? 0 : T.qty === "badge" ? Math.min(measure(qTxt, "800", S * .165), S * .6) + S * .165 * 1.1 + S * .07 : T.qty === "small" ? measure(qTxt, "800", S * .14) + S * .1 : Math.min(measure(qTxt, "800", qS), S * .8) + S * .1;
+  // (a big quantity leaves no room beside it: the name goes just above it, the whole width)
+  const nmUp = !!qRoom && S * .88 - qRoom < S * .3;
+  if (showName) { const nm = pName(w), mw = nmUp || !qRoom ? S * .88 : S * .88 - qRoom, ns = Math.max(S * .075, Math.min(S * .105, S * .105 * mw / Math.max(1, measure(nm, "800", S * .105))));
+    txt(nm, x + S * .06, y + S - foot - S * .08 - (nmUp ? (T.qty === "badge" ? S * .3 : T.qty === "small" ? S * .17 : qS * .95) : 0), { f: "800", s: ns, c: T.ink, maxW: low ? S * .88 : mw }); }
   // quantity: big in the corner (default), a badge, small "×50", or not shown
   if (q > 0 && !oos && T.qty === "badge") {
-    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .165, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = low ? y + S * .05 : y + S - S * .05 - bh;
+    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), qs = S * .165, tw = Math.min(measure(t, "800", qs), S * .6), bh = qs * 1.7, bw = tw + qs * 1.1, bx = x + S - S * .05 - bw, by = low ? y + capH + S * .05 : y + S - S * .05 - bh;   // (price at the foot: the quantity up top, under a set's name)
     rr(bx, by, bw, bh, bh / 2); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
     txt(t, bx + bw / 2, by + bh / 2 + 1, { f: "800", s: qs, c: T.bandFg, al: "center", maxW: S * .6 });
   } else if (q > 0 && !oos && T.qty === "small") {
     const t = "×" + (q < 1e4 ? String(Math.round(q)) : fmt(q));
-    txt(t, x + S - S * .06, low ? y + S * .11 : y + S - S * .085, { f: "800", s: S * .14, c: T.ink, al: "right" });
+    txt(t, x + S - S * .06, low ? y + capH + S * .11 : y + S - S * .085, { f: "800", s: S * .14, c: T.ink, al: "right" });
   } else if (q > 0 && !oos && T.qty !== "none") {
-    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), bx = x + S - S * .06, by = low ? y + S * .06 + qS * .8 : y + S - S * .055;
+    const t = q < 1e4 ? String(Math.round(q)) : fmt(q), bx = x + S - S * .06, by = low ? y + capH + S * .06 + qS * .8 : y + S - S * .055;
     ctx.save(); font("800", qS); let z = qS; while (ctx.measureText(t).width > S * .8 && z > qS * .6) { z--; font("800", z); }
     ctx.textAlign = "right"; ctx.textBaseline = "alphabetic"; ctx.lineJoin = "round";
     ctx.lineWidth = z * .28; ctx.strokeStyle = T.dark ? "rgba(27,28,34,.9)" : "rgba(255,255,255,.92)"; ctx.strokeText(t, bx, by);
@@ -5369,7 +5373,11 @@ function skAbyss(D) {
     };
     const bubbles = (items, kind) => {
       if (D.dense) { PF = SANSF; y += skDenseGrid(items, M, y, IW, kind, { bg: "rgba(4,16,30,.62)", edge: btRgba(acc, .38), r: .2, ink, mut: btMix(ink, P.bg2, .25), halo: "rgba(3,12,24,.92)", pBg: acc, pFg: P.bg2, glow: btRgba(acc, .25), pic: skPZ() }, D.dcols, draw) + 44; return; }
-      const hasN = items.some(skNm), RH = sq + gap + (40 + (hasN ? 30 : 0)) * k, ty = (hasN ? 54 : 24) * k, rows = Math.ceil(items.length / per);
+      PF = SANSF;   // (measured in the labels' font, the same when measuring and when drawing)
+      const ownOf = w => kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
+      const lineW = (w, o) => { const q = skQty(w), ps = 24 * k; return (o === 1 ? measure(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), "700", ps) : o ? measure(skPriceT(o), "700", ps) + (o.unit === "mp" ? 0 : ps * 1.05) : 0) + (o && q ? measure("  ·  ", "600", ps) : 0) + (q ? measure("×" + q, "800", 26 * k) : 0); };
+      const two = items.some(w => { const o = ownOf(w); return o && skQty(w) && lineW(w, o) > sq + gap * .6; });   // (price over quantity when one line would spill out)
+      const hasN = items.some(skNm), RH = sq + gap + (40 + (hasN ? 30 : 0) + (two ? 32 : 0)) * k, ty = (hasN ? 54 : 24) * k, rows = Math.ceil(items.length / per);
       if (draw) items.forEach((w, i) => {
         const x = M + (per === 1 ? (IW - sq) / 2 : 0) + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH, r = sq * .22;
         // the glass bubble: dark water inside, a rim of light brighter at the top, a highlight, the picture
@@ -5379,11 +5387,15 @@ function skAbyss(D) {
         ctx.beginPath(); ctx.arc(x + r * 1.05, yy + r * 1.05, r * .72, Math.PI * 1.08, Math.PI * 1.42); ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 2.5; ctx.lineCap = "round"; ctx.stroke(); ctx.restore();
         ctx.save(); if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq * .5, sq * .74 * skPZ()); ctx.restore();
         // under it: the name (a set, a group), then the price · the quantity
-        PF = SANSF; const nm = skNm(w), q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null, cx = x + sq / 2, ly = yy + sq + ty;
+        PF = SANSF; const nm = skNm(w), q = skQty(w), own = ownOf(w), cx = x + sq / 2, ly = yy + sq + ty;
         if (nm) txt(nm, cx, yy + sq + 22 * k, { f: "600", s: Math.max(15, Math.min(20 * k, 20 * k * (sq + gap - 6) / Math.max(1, measure(nm, "600", 20 * k)))), c: mut, al: "center", maxW: sq + gap - 6 });
         if (w.oos) txt("Sold out", cx, ly, { f: "700", s: 22 * k, c: mut, al: "center" });
         else {
-          const qt = q ? "×" + q : "", qs = 26 * k, ps = 24 * k, sep = own && qt ? "  ·  " : "";
+          const qt = q ? "×" + q : "", qs = 26 * k, ps = 24 * k, sep = own && qt && !two ? "  ·  " : "";
+          if (two && own && qt) {   // two lines: the price, then the quantity
+            if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), cx, ly, { f: "700", s: ps, c: acc, al: "center", maxW: sq + gap * .6 }); else skPriceDraw(own, cx, ly, ps, acc, "700", "center");
+            txt(qt, cx, ly + 32 * k, { f: "800", s: qs, c: ink, al: "center", maxW: sq + gap * .6 }); return;
+          }
           const pw = own === 1 ? measure(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), "700", ps) : own ? measure(skPriceT(own), "700", ps) + (own.unit === "mp" ? 0 : ps * 1.05) : 0;
           const tw = pw + measure(sep, "600", ps) + (qt ? measure(qt, "800", qs) : 0); let lx = cx - tw / 2;
           if (own === 1) lx += txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), lx, ly, { f: "700", s: ps, c: acc });
@@ -5687,16 +5699,21 @@ function skSwiss(D) {
         if (draw) rule(M, W - M, y, 2, ink); y += 36; return;
       }
       if (draw && !flat) { txt(String(n).padStart(2, "0"), M, y + 14, { f: "800", s: 24, c: mut }); big && big(M, y + 82); if (small) wrap(small, LW, "700", 25, 3).forEach((l, i) => txt(l, M, y + 148 + i * 32, { f: "700", s: 25, c: ink, maxW: LW })); }
-      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), k = Math.max(1, Math.min(1.7, sq / 220)), RH = sq + gap + (50 + (hasN ? 34 : 0)) * k, ty = (hasN ? 66 : 32) * k;   // k: the labels grow with the pictures
+      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), k = Math.max(1, Math.min(1.7, sq / 220)), ownOf = w => kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
+      // (the price and the quantity side by side under the square — on two lines when they would touch)
+      const pwOf = (w, o) => o === 1 ? measure(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), "800", 26 * k) : o ? measure(skPriceT(o), "800", 26 * k) + (o.unit === "mp" ? 0 : 26 * k * 1.05) : 0;
+      const two = items.some(w => { const o = ownOf(w), q = skQty(w); return o && q && pwOf(w, o) + measure("×" + q, "800", 30 * k) + 14 > sq; });
+      const RH = sq + gap + (50 + (hasN ? 34 : 0) + (two ? 36 : 0)) * k, ty = (hasN ? 66 : 32) * k;   // k: the labels grow with the pictures
       if (draw) items.forEach((w, i) => {
         const x = RX + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH;
         if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .86 * skPZ()); ctx.globalAlpha = 1;
-        const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
+        const q = skQty(w), own = ownOf(w);
         rule(x, x + sq, yy + sq + 8, 2, ink);
         const nm = skNm(w); if (nm) txt(nm, x, yy + sq + 33 * k, { f: "700", s: Math.max(17, Math.min(24 * k, 24 * k * sq / Math.max(1, measure(nm, "700", 24 * k)))), c: ink, maxW: sq });
         if (q) txt("×" + q, x, yy + sq + ty, { f: "800", s: 30 * k, c: ink });   // "×30", never a bare "30" next to the price
-        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), x + sq, yy + sq + ty, { f: "800", s: 26 * k, c: red, al: "right" });
-        else if (own) skPriceDraw(own, x + sq, yy + sq + ty, 26 * k, red, "800", "right");
+        const py = two ? yy + sq + ty + 36 * k : yy + sq + ty, px = two ? x : x + sq, pal = two ? "left" : "right";
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), px, py, { f: "800", s: 26 * k, c: red, al: pal, maxW: sq });
+        else if (own) skPriceDraw(own, px, py, 26 * k, red, "800", pal);
       });
       y = Math.max(y + rows * RH, y0 + (flat ? 0 : 190)) + 10;
       if (draw) rule(M, W - M, y, 2, ink); y += 36;
@@ -5722,7 +5739,7 @@ function skSwiss(D) {
       if (sec) { if (draw) txt(sec, M, y + 14, { f: "700", s: 28, c: mut }); y += 50; }
     }
     D.deals.forEach(t => { if (draw) txt(t, M, y + 16, { f: "800", s: 30, c: red, maxW: IW }); y += 46; });
-    if (D.cta) { y += 16; const s = fitS(D.cta, "800", 70 * skCZ(), IW - 80, 30), h0 = s * 1.7; if (draw) { ctx.fillStyle = P.dark ? red : ink; ctx.fillRect(M, y, IW, h0); txt(D.cta, M + 36, y + h0 / 2 + 2, { f: "800", s, c: P.dark ? "#fff" : paper, sp: -1 }); txt("→", W - M - 36, y + h0 / 2, { f: "800", s, c: P.dark ? "#fff" : red, al: "right" }); } y += h0 + 24; }
+    if (D.cta) { y += 16; const s = fitS(D.cta, "800", 70 * skCZ(), IW - 72 - 70 * skCZ() * 1.15, 30), h0 = s * 1.7; if (draw) { ctx.fillStyle = P.dark ? red : ink; ctx.fillRect(M, y, IW, h0); txt(D.cta, M + 36, y + h0 / 2 + 2, { f: "800", s, c: P.dark ? "#fff" : paper, sp: -1 }); txt("→", W - M - 36, y + h0 / 2, { f: "800", s, c: P.dark ? "#fff" : red, al: "right" }); } y += h0 + 24; }
     { const nS = 26 * skNZ(); D.notes.forEach(t => { if (draw) txt(t, M, y + nS * .54, { f: "600", s: nS, c: mut, maxW: IW }); y += nS * 1.55; }); }
     y += 20; if (draw) { rule(M, W - M, y, 3, ink); txt(SITE_URL, M, y + 34, { f: "700", s: 24, c: ink, sp: 1 }); txt("MARKET MANAGER", W - M, y + 34, { f: "800", s: 22, c: mut, al: "right", sp: 5 }); }
     return y + 50 + M * .7;
@@ -5872,7 +5889,10 @@ function drawBeta0() {
   // title on the left, your name on the right of it; the type label under the title
   const uS = pS * 1.1, uW = user ? measure(user, "700", uS) : 0;
   const head = T.head, hp = head === "banner" || head === "ribbon" || head === "pill" ? U * .075 : head === "bubble" ? U * .09 : head === "marquee" ? U * .13 : 0, titleE = title && T.emoji ? T.emoji + " " + title : title;
-  const tS2 = title ? fit(titleE, "800", tS, (head === "center" || head === "ribbon" || head === "awning" ? IW - (head === "ribbon" ? U * .5 : 0) : head === "bubble" || head === "marquee" ? IW - U * .5 : head === "pill" ? IW - U * .3 : head === "bar" ? IW - U * .12 : IW - (user ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
+  // a long title and your name don't fit side by side: your name goes under the title (banner, underline, plain)
+  const sameLine = !!user && !(head === "center" || head === "ribbon" || head === "awning" || head === "bubble" || head === "marquee" || head === "pill" || head === "bar" || head === "mast" || head === "poster");
+  const uBelow = sameLine && !!title && measure(titleE, "800", tS * .7) > IW - uW - U * .2 - 2 * hp;   // (it would have to shrink below 70 %)
+  const tS2 = title ? fit(titleE, "800", tS, (head === "center" || head === "ribbon" || head === "awning" ? IW - (head === "ribbon" ? U * .5 : 0) : head === "bubble" || head === "marquee" ? IW - U * .5 : head === "pill" ? IW - U * .3 : head === "bar" ? IW - U * .12 : IW - (user && !uBelow ? uW + U * .2 : 0)) - 2 * hp, U * .14) : 0, ph = pS * 1.8;
   // a title says it already ("Shop open"): no SELLING label under it
   const showType = !title;
   // poster: a full-width block across the top of the picture, the title big on it
@@ -5886,7 +5906,8 @@ function drawBeta0() {
     : head === "poster" ? posterH - M + U * .16 : head === "center" ? tS * 1.12 + (user ? uS * 1.7 : 0) : head === "banner" ? tS * 1.12 + 2 * hp + U * .06
     : head === "ribbon" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "underline" ? tS * 1.12 + U * .1
     : head === "pill" ? tS * 1.12 + 2 * hp + U * .06 + (user ? uS * 1.6 : 0) : head === "bar" ? tS * 1.12 + (user ? uS * 1.55 : 0) + U * .04 : tS * 1.12;
-  let H = M + headH + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
+  const headH2 = headH + (uBelow ? uS * 1.6 : 0);
+  let H = M + headH2 + (kick ? kS * 1.5 : 0) + (showType ? ph : 0) + U * .15;
   const secS = U * .11, secH = secS * 2.3;
   const gH = U * .165, gHead = gH * 2.3;
   // a price group's heading: big (the price is what you check first), each group in its own colour
@@ -5934,7 +5955,7 @@ function drawBeta0() {
     const sh = ctx.createLinearGradient(0, 0, 0, awH + rS); sh.addColorStop(0, "rgba(0,0,0,.18)"); sh.addColorStop(.35, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.08)"); ctx.fillStyle = sh; ctx.fillRect(0, 0, W, awH);
     ctx.fillStyle = btMix(c1, "#000000", .3); ctx.fillRect(0, 0, W, Math.max(6, awH * .16)); ctx.restore();
     y = awH + rS + U * .2;
-    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.titleC, al: "center" }); y += tS * 1.12;
+    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.titleC, al: "center", maxW: IW }); y += tS * 1.12;
     if (user) { txt(user, W / 2, y + uS * .7, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.7; }
   } else if (title && head === "mast") {
     // a magazine's masthead: a rule, the title huge and centred, a double rule, your name in small capitals
@@ -5968,22 +5989,24 @@ function drawBeta0() {
   } else if (title && head === "banner") {
     // the title on a band of the price colour, your name at its right end
     rr(M, y, IW, tS * 1.12 + 2 * hp, U * .06); ctx.fillStyle = T.band; ctx.fill(); if (T.bandLine) { ctx.lineWidth = 2; ctx.strokeStyle = T.line; ctx.stroke(); }
-    const cy = y + hp + tS * .58; txt(titleE, M + hp * 1.3, cy, { f: "800", s: tS2, c: T.bandFg });
-    if (user) { ctx.save(); ctx.globalAlpha = .82; txt(user, W - M - hp * 1.3, cy, { f: "700", s: uS, c: T.bandFg, al: "right" }); ctx.restore(); }
+    const cy = y + hp + tS * .58; txt(titleE, M + hp * 1.3, cy, { f: "800", s: tS2, c: T.bandFg, maxW: IW - hp * 2.6 - (user && !uBelow ? uW + U * .2 : 0) });
+    if (user && !uBelow) { ctx.save(); ctx.globalAlpha = .82; txt(user, W - M - hp * 1.3, cy, { f: "700", s: uS, c: T.bandFg, al: "right", maxW: IW * .45 }); ctx.restore(); }
     y += headH;
+    if (uBelow) { txt(user, M, y + uS * .62, { f: "700", s: uS, c: T.mut, maxW: IW }); y += uS * 1.6; }
   } else if (title && head === "ribbon") {
     // a ribbon across: notched ends folded behind, the title centred on it, your name under it
     const bh = tS * 1.12 + 2 * hp, ins = U * .25, nt = bh * .32, x0 = M, x1 = W - M;
     ctx.save(); ctx.fillStyle = btMix(/^#/.test(T.band) ? T.band : T.acc, "#000000", .25);
     [[x0, 1], [x1, -1]].forEach(([e, d]) => { ctx.beginPath(); ctx.moveTo(e, y + bh * .22); ctx.lineTo(e + d * ins * 1.15, y + bh * .22); ctx.lineTo(e + d * ins * 1.15, y + bh * 1.12); ctx.lineTo(e, y + bh * 1.12); ctx.lineTo(e + d * nt, y + bh * .67); ctx.closePath(); ctx.fill(); });
     ctx.fillStyle = T.band; ctx.beginPath(); ctx.rect(x0 + ins * .55, y, x1 - x0 - ins * 1.1, bh); ctx.fill(); ctx.restore();
-    txt(titleE, W / 2, y + hp + tS * .58, { f: "800", s: tS2, c: T.bandFg, al: "center" });
+    txt(titleE, W / 2, y + hp + tS * .58, { f: "800", s: tS2, c: T.bandFg, al: "center", maxW: x1 - x0 - ins * 1.1 - U * .2 });
     y += bh + U * .06; if (user) { txt(user, W / 2, y + uS * .75, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.6; }
   } else if (title && head === "underline") {
-    const cy = y + tS * .55, tw = txt(titleE, M, cy, { f: "800", s: tS2, c: T.titleC }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" });
+    const cy = y + tS * .55, tw = txt(titleE, M, cy, { f: "800", s: tS2, c: T.titleC, maxW: IW - (user && !uBelow ? uW + U * .2 : 0) }); if (user && !uBelow) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right", maxW: IW * .45 });
     ctx.fillStyle = T.acc; rr(M, y + tS * 1.06, Math.min(tw, IW * .6), U * .045, U * .022); ctx.fill(); y += tS * 1.12 + U * .1;
+    if (uBelow) { txt(user, M, y + uS * .62, { f: "700", s: uS, c: T.mut, maxW: IW }); y += uS * 1.6; }
   } else if (title && head === "center") {
-    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.titleC, al: "center" }); y += tS * 1.12;
+    txt(titleE, W / 2, y + tS * .55, { f: "800", s: tS2, c: T.titleC, al: "center", maxW: IW }); y += tS * 1.12;
     if (user) { txt(user, W / 2, y + uS * .7, { f: "700", s: uS, c: T.mut, al: "center", maxW: IW }); y += uS * 1.7; }
   } else if (title && head === "pill") {
     // the title in a round pill of the accent colour, centred; your name under it
@@ -5995,10 +6018,11 @@ function drawBeta0() {
     // a thick bar of the accent colour on the left, the title and your name beside it
     const hh = tS * 1.12 + (user ? uS * 1.55 : 0);
     ctx.save(); ctx.fillStyle = T.acc; rr(M, y + tS * .08, U * .05, hh - tS * .1, U * .025); ctx.fill(); ctx.restore();
-    txt(titleE, M + U * .12, y + tS * .55, { f: "800", s: tS2, c: T.titleC });
+    txt(titleE, M + U * .12, y + tS * .55, { f: "800", s: tS2, c: T.titleC, maxW: IW - U * .12 });
     if (user) txt(user, M + U * .12, y + tS * 1.12 + uS * .62, { f: "700", s: uS, c: T.mut, maxW: IW - U * .12 });
     y += hh + U * .04;
-  } else if (title) { const cy = y + tS * .55; txt(titleE, M, cy, { f: "800", s: tS2, c: T.titleC }); if (user) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right" }); y += tS * 1.12; }
+  } else if (title) { const cy = y + tS * .55; txt(titleE, M, cy, { f: "800", s: tS2, c: T.titleC, maxW: IW - (user && !uBelow ? uW + U * .2 : 0) }); if (user && !uBelow) txt(user, W - M, cy, { f: "700", s: uS, c: T.mut, al: "right", maxW: IW * .45 }); y += tS * 1.12;
+    if (uBelow) { txt(user, M, y + uS * .5, { f: "700", s: uS, c: T.mut, maxW: IW }); y += uS * 1.6; } }
   if (kick) { txt(kick, M, y + kS * .6, { f: "600", s: kS, c: T.mut, maxW: IW }); y += kS * 1.5; }
   if (!showType) y += U * .15;
   else {
@@ -6093,7 +6117,7 @@ function drawBeta0() {
         const al = showTot ? null : "center", cx0 = showTot ? lx : CX;
         if (ctaK === "button") { const tw = measure(cta, "800", ctaS), bw = tw + ctaS * 1.6, bh = ctaS * 1.6, bx = showTot ? lx : CX - bw / 2; rr(bx, cy - bh / 2, bw, bh, bh / 2); ctx.fillStyle = T.acc; ctx.fill(); txt(cta, bx + bw / 2, cy + 1, { f: "800", s: ctaS, c: btFg(T.acc, T), al: "center" }); }
         else if (ctaK === "stamp") { const t = cta.toUpperCase(), tw = measure(t, "800", ctaS * .92) + ctaS * 1.1, bh = ctaS * 1.5, bx = showTot ? lx : CX - tw / 2; ctx.save(); ctx.translate(bx + tw / 2, cy); ctx.rotate(-.05); ctx.strokeStyle = T.acc; ctx.lineWidth = Math.max(4, ctaS * .09); rr(-tw / 2, -bh / 2, tw, bh, ctaS * .18); ctx.stroke(); txt(t, 0, 1, { f: "800", s: ctaS * .92, c: T.acc, al: "center", sp: 2 }); ctx.restore(); }
-        else txt(cta, cx0, cy + 1, { f: "800", s: ctaS, c: ctaC, al: al || "left" });
+        else txt(cta, cx0, cy + 1, { f: "800", s: ctaS, c: ctaC, al: al || "left", maxW: showTot ? BW * .52 : BW - 2 * pp });
       }
       if (showTot) {
         const pf0 = PF; PF = SANS; const rx = RX - pp * 1.6, h1 = tot1 * 1.12, h2 = sec2.length ? tot2 * 1.55 : 0, top = cy - (h1 + h2) / 2;
@@ -6118,7 +6142,7 @@ function drawBeta0() {
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(-.06); ctx.strokeStyle = T.acc; ctx.lineWidth = Math.max(5, ctaS * .1);
     rr(-bw / 2, -bh / 2, bw, bh, ctaS * .2); ctx.stroke(); ctx.lineWidth = Math.max(2, ctaS * .04); rr(-bw / 2 + ctaS * .14, -bh / 2 + ctaS * .14, bw - ctaS * .28, bh - ctaS * .28, ctaS * .14); ctx.stroke();
     txt(cta.toUpperCase(), 0, 1, { f: "800", s: ctaS * .92, c: T.acc, al: "center", maxW: bw - ctaS * .5, sp: 2 }); ctx.restore(); y += ctaS * 2.1;
-  } else if (cta) { y += UB * .16; txt(cta, CX, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center" }); y += ctaS * 1.12; }
+  } else if (cta) { y += UB * .16; txt(cta, CX, y + ctaS * .56, { f: "800", s: ctaS, c: T.titleC || T.ink, al: "center", maxW: BW }); y += ctaS * 1.12; }
   if (panH && !B.compact) {
     y += UB * .16;
     const PH = panH + 2 * pp + (TK === "receipt" ? UB * .06 : 0);
@@ -11409,7 +11433,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 21:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 22:15";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
