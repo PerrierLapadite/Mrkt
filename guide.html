@@ -187,6 +187,18 @@ table{table-layout:fixed}td:first-child{width:92px}
 .faq h3{font:650 17px var(--sans);margin:20px 0 6px}
 footer{margin:40px 0 0;padding:26px 0 60px;border-top:1px solid var(--line);color:var(--mut);font-size:14px;text-align:center}
 #engine{position:fixed;left:-9999px;top:0;width:420px;height:900px;border:0;visibility:hidden}
+.psel{display:flex;align-items:center;gap:10px;height:52px;padding:0 12px 0 8px;margin:10px 0 0;border:1.5px solid var(--line2);border-radius:14px;background:var(--card)}
+.psel .pi{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,#3b7d31 18%,transparent);font-size:18px}
+.psel div{flex:1;display:grid;line-height:1.2}.psel b{font:800 15px var(--sans)}.psel small{font:600 12px var(--sans);color:var(--mut)}
+.psel em{font:700 11.5px var(--sans);font-style:normal;color:var(--mut);background:color-mix(in srgb,var(--mut) 14%,transparent);padding:3px 8px;border-radius:999px}
+.psel .car{color:var(--mut);font-size:12px}
+.tbar{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--line2);padding-top:8px}
+.tbar span{display:grid;justify-items:center;gap:2px;font-size:20px;opacity:.55}.tbar span.on{opacity:1}
+.tbar small{font:700 11px var(--sans)}
+.mmenu{display:grid;gap:2px;margin:6px 0 12px auto;max-width:300px;padding:5px;border-radius:14px;background:var(--card);box-shadow:0 10px 26px -10px rgba(0,0,0,.4),0 0 0 1px var(--line2)}
+.mmenu span{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:9px;font:700 14px var(--sans)}
+.mmenu em{font:600 12px var(--sans);font-style:normal;color:var(--mut)}
+.hn{display:inline-flex;margin-top:8px;padding:4px 11px;border-radius:999px;border:1px dashed var(--line2);font:700 12.5px var(--sans);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -198,12 +210,13 @@ footer{margin:40px 0 0;padding:26px 0 60px;border-top:1px solid var(--line);colo
 </div></header>
 
 <nav class="toc" id="toc"><div class="wrap">
+  <a href="#screen">The screen</a>
   <a href="#start">First post</a>
   <a href="#prices">Prices</a>
   <a href="#trade">Trades</a>
   <a href="#deals-notes">Discounts</a>
   <a href="#order">Orders</a>
-  <a href="#deals">Deals</a>
+  <a href="#deals">Ongoing deals</a>
   <a href="#inventory">Inventory</a>
   <a href="#picture">The picture</a>
   <a href="#tips">Tips</a>
@@ -214,100 +227,124 @@ footer{margin:40px 0 0;padding:26px 0 60px;border-top:1px solid var(--line);colo
 
 <div class="hero">
   <h1>Your Hay Day posts,<br>made in a minute</h1>
-  <p>Market Manager turns your list of items into a clean picture for Discord. It also prices the orders people send you and keeps track of the deals you're in.</p>
+  <p>Add your items, set the prices, and the site makes a clean picture for Discord. It also prices the orders people send you and keeps track of your deals.</p>
   <div class="three">
-    <div><b>Add your items</b><small>Search by name, or read your barn</small></div>
-    <div><b>Set prices or ratios</b><small>The totals are done for you</small></div>
-    <div><b>Post the picture</b><small>Download, share or copy it</small></div>
+    <div><b>Add items</b><small>By name, a screenshot or a list</small></div>
+    <div><b>Set prices</b><small>Or ratios for a trade</small></div>
+    <div><b>Share the picture</b><small>Straight to Discord</small></div>
   </div>
   <div class="pic" data-pic="sale" style="--ar:3/4;margin-top:18px">Loading an example…</div>
   <p style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:8px">A selling post made with the site.</p>
 
   <div class="cards">
-    <a href="#start"><i>🚀</i><b>Your first post</b><small>From empty to posted</small></a>
+    <a href="#screen"><i>📱</i><b>The screen</b><small>What's where</small></a>
+    <a href="#start"><i>🚀</i><b>First post</b><small>From empty to posted</small></a>
     <a href="#prices"><i>🏷️</i><b>Prices</b><small>Selling & buying</small></a>
     <a href="#trade"><i>🔁</i><b>Trades</b><small>Ratios like 50 : 89</small></a>
     <a href="#deals-notes"><i>✂️</i><b>Discounts</b><small>Written in your notes</small></a>
     <a href="#order"><i>🧾</i><b>Orders</b><small>Price a buyer's message</small></a>
     <a href="#deals"><i>🤝</i><b>Deals</b><small>What's still to deliver</small></a>
-    <a href="#inventory"><i>📦</i><b>Inventory</b><small>Your barn from a video</small></a>
-    <a href="#picture"><i>🖼️</i><b>The picture</b><small>Layout & colours</small></a>
-    <a href="#tips"><i>💡</i><b>Tips</b><small>Shortcuts worth knowing</small></a>
+    <a href="#inventory"><i>📦</i><b>Inventory</b><small>Your barn and silo</small></a>
+    <a href="#picture"><i>🖼️</i><b>The picture</b><small>Share, copy, design</small></a>
   </div>
 </div>
+
+<!-- 0 ------------------------------------------------------------ -->
+<section id="screen">
+  <div class="ch"><span>📱</span><h2>The screen</h2></div>
+  <p class="lead">Three zones, always in the same place.</p>
+
+  <figure class="shot"><div class="screen">
+    <div class="row rel" style="justify-content:flex-end"><span class="ubtn" style="padding:0 12px">⇄ Ongoing deals</span><span class="ubtn" style="width:44px">🧮</span><span class="ubtn dark" style="width:44px">☰</span><i class="pin" style="left:-8px;top:-10px">1</i></div>
+    <div class="psel rel"><span class="pi">🏷️</span><div><b>Main shop</b><small>Selling post · 12 items</small></div><em>4 posts</em><span class="car">▾</span><i class="pin" style="left:-8px;top:-10px">2</i></div>
+    <div style="height:70px;display:grid;place-items:center;color:var(--mut);font-size:13px">your items…</div>
+    <div class="tbar rel"><span class="on">🧺<small>Items</small></span><span>🖼️<small>Picture</small></span><span>🧾<small>Order</small></span><i class="pin" style="left:-8px;top:-10px">3</i></div>
+  </div></figure>
+
+  <ol class="steps">
+    <li><div><b>Top right: for all your posts.</b> Ongoing deals, the calculator and the ☰ menu (inventory, history, backup, undo).</div></li>
+    <li><div><b>The post you're working on.</b> Tap it to see all your posts, switch to another one, or make a new one.</div></li>
+    <li><div><b>Bottom: the tabs of that post.</b> Items to fill it, Picture to share it, Order when someone answers.</div></li>
+  </ol>
+  <div class="note ok">Everything saves by itself, on your device. Changed something by mistake? <b>☰ → Undo last action</b>.</div>
+</section>
 
 <!-- 1 ------------------------------------------------------------ -->
 <section id="start">
   <div class="ch"><span>🚀</span><h2>Your first post</h2></div>
-  <p class="lead">A post is one picture for Discord. Keep as many as you like: one for selling, one for buying, one for trades.</p>
+  <p class="lead">A post is one picture for Discord. Keep as many as you want: one for selling, one for buying, one for trades…</p>
 
   <figure class="shot"><div class="screen">
-    <div class="ptabs rel"><span class="ptab">🔁 Trade</span><span class="ptab on">🏷️ Shop</span><span class="ptab">🛒 Buying</span><span class="ptab add">＋</span><i class="pin" style="left:-8px;top:-10px">1</i></div>
-    <div class="row rel"><span class="ubtn big">＋ Add items to my post</span><span class="ubtn" style="padding:0 12px">↻ Update</span><i class="pin" style="left:-8px;top:-10px">2</i></div>
+    <div class="row rel"><span class="ubtn big">＋ Add items</span><span class="ubtn" style="padding:0 12px">↻ Update post ▾</span><i class="pin" style="left:-8px;top:-10px">1</i></div>
+    <div class="fld" style="height:42px;margin:0 0 8px;color:var(--mut)">🔍 Search a product to add</div>
+    <div class="row" style="font:700 13px var(--sans);gap:6px;margin-bottom:12px"><span class="ubtn" style="flex:1;height:36px">📷 Screenshot</span><span class="ubtn" style="flex:1;height:36px">📝 Paste list</span><span class="ubtn" style="flex:1;height:36px">📦 Inventory</span></div>
     <div class="icard rel"><div class="h"><span class="gi" data-id="lobster-tail" data-e="🦞"></span><b>Lobster Tail</b><small>⋯ ✕</small></div>
-      <div class="fields"><span class="fld">1500</span><span class="unit"><i class="coin"></i>coins</span><span class="x">×</span><span class="qty"><i>−</i>20<i>+</i></span></div><i class="pin" style="right:-8px;top:-8px">3</i></div>
-    <div class="icard"><div class="h"><span class="gi" data-id="olive-oil" data-e="🫒"></span><b>Olive Oil</b><small>⋯ ✕</small></div>
-      <div class="fields"><span class="fld">900</span><span class="unit"><i class="coin"></i>coins</span><span class="x">×</span><span class="qty"><i>−</i>30<i>+</i></span></div></div>
+      <div class="fields"><span class="fld">1500</span><span class="unit"><i class="coin"></i>coins</span><span class="x">×</span><span class="qty"><i>−</i>20<i>+</i></span></div><i class="pin" style="right:-8px;top:-8px">2</i></div>
   </div><figcaption>The Items tab</figcaption></figure>
 
   <ol class="steps">
-    <li><div><b>Pick a post at the top</b>, or tap <b>＋</b> to make a new one. Choose its type (trade, selling or buying) and give it a name you'll recognise. To rename a post later, tap its tab again.</div></li>
-    <li><div><b>Tap “Add items to my post”</b> and type a few letters: <kbd>lob</kbd>, <kbd>rasp</kbd>, <kbd>bem</kbd>. Tap an item to add it. The panel closes and shows you the item in your list.</div></li>
-    <li><div><b>Set a price and a quantity</b> on each item. The next chapter explains the shortcuts.</div></li>
-    <li><div><b>Open Preview</b> (bottom right), then <b>Download</b>, <b>Share</b> or <b>Copy</b>. Paste the picture in your Discord channel.</div></li>
+    <li><div><b>Add items</b>, then type a few letters: <kbd>lob</kbd>, <kbd>rasp</kbd>, <kbd>bem</kbd>. Tap an item to add it.</div></li>
+    <li><div><b>Give each item a price and a quantity.</b> More on this in the next part.</div></li>
+    <li><div><b>Open Picture</b> (bottom), tap <b>Share</b>, or <b>Copy ▾ → Image</b>, and paste it in your Discord channel.</div></li>
   </ol>
 
-  <div class="note ok">Everything saves by itself, on your phone. Made a mistake? <b>Undo last action</b>, the small red line under the title, takes back your last change.</div>
-
-  <details><summary>More ways to add items</summary><ul>
-    <li><b>By level:</b> type <kbd>level 40-70</kbd>, <kbd>80+</kbd> or <kbd>pies 30-60</kbd>. You see everything unlocked in that range, and <b>Add all</b> puts it in your post. Crops and fruits are in their own 🌱 tab; fishing gear isn't listed because it can't be sold.</li>
-    <li><b>By group:</b> <kbd>bakery</kbd>, <kbd>jams</kbd> or <kbd>soups</kbd> lists all their goods.</li>
-    <li><b>From your inventory:</b> in the panel, 📦 <b>Your inventory</b> adds items with the quantity you have.</li>
-    <li><b>From a text:</b> 📝 <b>Text</b>, then paste a list like <kbd>lobster tail x20 1500</kbd>, one item per line.</li>
-    <li><b>From an old post:</b> ＋ next to your posts, then <b>From an old post</b>. Give it a screenshot of your Discord message or its text.</li>
+  <details><summary>Other ways to add items</summary><ul>
+    <li><b>By level:</b> search <kbd>level 40-70</kbd>, <kbd>80+</kbd> or <kbd>pies 30-60</kbd>, then <b>Add all</b>.</li>
+    <li><b>By group:</b> search <kbd>bakery</kbd>, <kbd>jams</kbd> or <kbd>soups</kbd>.</li>
+    <li><b>Screenshot:</b> a picture of your barn, your silo, or someone's post. Items and quantities are read for you.</li>
+    <li><b>Paste list:</b> one item per line, like <kbd>lobster tail x20 1500</kbd>.</li>
+    <li><b>Inventory:</b> adds items with the quantity you have.</li>
+    <li><b>From an old post:</b> tap your post at the top → <b>＋ New post</b> → <b>From an old post</b>, and give a screenshot or the text of your Discord message.</li>
   </ul></details>
 </section>
 
 <!-- 2 ------------------------------------------------------------ -->
 <section id="prices">
   <div class="ch"><span>🏷️</span><h2>Prices <small style="font:600 15px var(--sans);color:var(--mut)">selling & buying</small></h2></div>
-  <p class="lead">Each item has a price for one and a quantity. The site works out the totals.</p>
+  <p class="lead">Each item has a price for one, and a quantity. The totals are done for you.</p>
 
   <figure class="shot"><div class="screen">
     <div class="icard" style="margin:0"><div class="h"><span class="gi" data-id="strawberry-jam" data-e="🍓"></span><b>Strawberry Jam</b><small>MP 410</small></div>
-      <div class="fields rel"><span class="fld rel">5<i class="pin" style="left:-10px;top:-12px">1</i></span><span class="unit rel">×MP<i class="pin" style="right:-10px;top:-12px">2</i></span><span class="x">×</span><span class="qty rel"><i>−</i>25<i>+</i><i class="pin" style="right:-10px;top:-12px">3</i></span></div></div>
+      <div class="fields rel"><span class="fld rel">5<i class="pin" style="left:-10px;top:-12px">1</i></span><span class="unit rel">×MP<i class="pin" style="right:-10px;top:-12px">2</i></span><span class="x">×</span><span class="qty rel"><i>−</i>25<i>+</i><i class="pin" style="right:-10px;top:-12px">3</i></span></div>
+      <div class="hn rel">🕘 History · avg 4.6×MP ▾<i class="pin" style="right:-12px;top:-12px">4</i></div></div>
   </div></figure>
 
   <ol class="steps">
-    <li><div><b>The price for one item.</b> <kbd>1500</kbd>, <kbd>1.5k</kbd> and <kbd>1,500</kbd> all mean 1,500 coins.</div></li>
-    <li><div><b>The unit.</b> Tap it to switch between <b>coins</b> and <b>×MP</b> (times the item's max price in the game). Typing <kbd>5x</kbd> in the price does the same.</div></li>
-    <li><div><b>The quantity</b> you sell or want. Use − / + or tap it to type.</div></li>
+    <li><div><b>Price for one item.</b> <kbd>1500</kbd>, <kbd>1.5k</kbd> and <kbd>1,500</kbd> are the same.</div></li>
+    <li><div><b>Unit.</b> Tap it to switch between coins, <b>×MP</b> (times the item's max price in the game), rings or blankets. Typing <kbd>5x</kbd> also gives ×MP.</div></li>
+    <li><div><b>Quantity</b> you sell or want.</div></li>
+    <li><div><b>History.</b> Sold this item before? Its average price shows here; tap for your cheapest or highest. A new item starts at your average.</div></li>
   </ol>
 
   <h3>Many items at once</h3>
-  <p>Above your list, <b>＝ Prices by group</b> and <b>＝ Qty by group</b> set many items in one go. Write one rule per line: a group of items, then the value.</p>
+  <p><b>＝ Prices by group</b> above your list: one rule per line, a group then a price.</p>
   <figure class="shot"><div class="screen">
     <span class="lbl" style="margin-top:0">Prices by group</span>
     <div class="ta">everything 4x
 all jams 5x
-mussel products 6k</div>
+bread no price
+pies avg</div>
     <div style="margin-top:8px;font-size:13.5px;color:var(--mut)">→ <b style="color:var(--ink)">All jams → 5×MP</b> · 3 items<br>→ <b style="color:var(--ink)">Every item → 4×MP</b> · 9 items</div>
     <span class="ubtn pri" style="margin-top:10px">Apply to 12 items</span>
   </div></figure>
-  <p>You see which items each line catches before anything changes. Lower lines win, so put the general rule first. <b>Undo</b> appears under the list if you change your mind.</p>
+  <ul>
+    <li>You see which items each line changes before you apply. Lower lines win: put the general rule first.</li>
+    <li><kbd>avg</kbd>, <kbd>cheapest</kbd>, <kbd>highest</kbd>: the price from your history. <kbd>no price</kbd> clears it.</li>
+    <li>The same words work in <b>Paste list</b>: <kbd>cheesecake x50 avg</kbd>.</li>
+  </ul>
 
   <details><summary>More about items</summary><ul>
-    <li><b>⋯ on an item:</b> highlight it on the picture (★), add a small note under it, or mark it <b>out of stock</b> (it stays on the picture, struck through, and isn't sold).</li>
-    <li><b>A long list?</b> <b>Filter my items</b> above it finds one fast, and the ↑ ↓ buttons jump to the top or the bottom.</li>
-    <li><b>Small or detailed cards:</b> the ▤ button next to “Prices by group”.</li>
-    <li><b>A small red number</b> on an item means your inventory has less than the post offers.</li>
+    <li><b>⋯ on an item:</b> highlight it (★), add a note, or mark it <b>out of stock</b> (struck through on the picture).</li>
+    <li><b>Long list?</b> <b>Filter my items</b> finds one fast.</li>
+    <li><b>▤</b> next to “Prices by group” switches between small and detailed cards.</li>
+    <li><b>A small amber number</b> on an item's picture: your inventory has less than the post offers. Tap it to set the quantity, open your inventory, or turn these warnings off.</li>
   </ul></details>
 </section>
 
 <!-- 3 ------------------------------------------------------------ -->
 <section id="trade">
   <div class="ch"><span>🔁</span><h2>Trades</h2></div>
-  <p class="lead">Trade posts have no prices. They show what you offer, what you want, and a ratio.</p>
+  <p class="lead">No prices in a trade: what you have, what you want, and a ratio.</p>
 
   <figure class="shot"><div class="screen">
     <span class="lbl" style="margin-top:0">I have</span>
@@ -319,25 +356,24 @@ mussel products 6k</div>
   </div></figure>
 
   <ol class="steps">
-    <li><div><b>Under “I have”</b>, add what you offer, with your stock: a BEM set, an expansion set, tools…</div></li>
-    <li><div><b>Tap a ratio box</b> (or <b>+ Ratio</b> to make one), then add items: they go into that box. Items with the same ratio share a box.</div></li>
-    <li><div><b>Read the ratio as on Discord.</b> <b>50 : 89</b> means they give you 50 of the item and you give 89 of yours, here one BEM set. Offering several things? Tap the small picture in the box to choose what you give for it.</div></li>
+    <li><div><b>I have:</b> what you give, with your stock (a BEM set, tools…).</div></li>
+    <li><div><b>I want:</b> pick the ratio in <b>New items go in</b>, then add items. Items with the same ratio share a box.</div></li>
+    <li><div><b>Read it like on Discord:</b> <b>50 : 89</b> = they give you 50, you give 89 of yours (here one BEM set). Several things to give? Tap the small picture in the box.</div></li>
   </ol>
 
-  <div class="note">One set = 89 materials: <b>BEM</b> is 30 Bolt · 30 Plank · 29 Duct Tape. The site splits any amount for you (134 BEM = 45 · 45 · 44).</div>
+  <div class="note">A set = 89 materials: <b>BEM</b> is 30 Bolt · 30 Plank · 29 Duct Tape. Any amount is split for you (134 BEM = 45 · 45 · 44).</div>
 
   <details><summary>More about trades</summary><ul>
-    <li><b>A better ratio for big deals:</b> ⋯ on a box → bulk ratio, or simply write it in your notes (next chapter).</li>
-    <li><b>Ratios by group</b> above the list sets the ratio of many items at once: <kbd>all jams 45:89</kbd>.</li>
-    <li>Items without a ratio wait in a “No ratio” box.</li>
-    <li>A ratio can have decimals: <kbd>1.25 : 1</kbd>.</li>
+    <li><b>Better ratio for big deals:</b> ⋯ on a box → Bulk ratio, or write it in your notes.</li>
+    <li><b>Ratios by group</b>: <kbd>all jams 45:89</kbd>, or <kbd>everything avg</kbd> for your usual ratios.</li>
+    <li>Items with no ratio wait in a “No ratio” box. Decimals work: <kbd>1.25 : 1</kbd>.</li>
   </ul></details>
 </section>
 
 <!-- 4 ------------------------------------------------------------ -->
 <section id="deals-notes">
   <div class="ch"><span>✂️</span><h2>Discounts & bonuses</h2></div>
-  <p class="lead">Write your offer in the notes, the way you would on Discord. The site understands it and sets it up.</p>
+  <p class="lead">Write your offer in the notes, like you would on Discord. The site reads it.</p>
 
   <figure class="shot"><div class="screen">
     <span class="lbl" style="margin-top:0">Big line</span>
@@ -350,27 +386,27 @@ Paid in coins only<i class="pin" style="right:-8px;top:-10px">1</i></div>
   </div></figure>
 
   <ol class="steps">
-    <li><div><b>Write the offer on its own line.</b> Any wording works, in English or French. Other lines stay normal notes.</div></li>
-    <li><div><b>Check the green line</b> under the notes: it shows what was understood. The offer is then shown on the picture, and Order applies it when an order reaches it. Delete the line to remove it.</div></li>
+    <li><div><b>One offer per line.</b> English or French. The other lines stay normal notes.</div></li>
+    <li><div><b>The green line</b> shows what was understood. The offer goes on the picture, and Order applies it. Delete the line to remove it.</div></li>
   </ol>
 
   <table>
     <tr><th>Post</th><th>You can write</th></tr>
     <tr><td><span class="tag s">Selling</span></td><td><kbd>-10% from 300 items</kbd> <kbd>buy 300+ get 10% off</kbd> <kbd>5% off orders over 100k</kbd> <kbd>-30% if you take everything</kbd></td></tr>
     <tr><td><span class="tag b">Buying</span></td><td><kbd>+10% if you sell me 100+ items</kbd> <kbd>+15% for the full quantity</kbd> <kbd>je paie 10% en plus dès 200</kbd></td></tr>
+    <tr><td><span class="tag s">Selling</span> <span class="tag b">Buying</span></td><td>A price for a quantity: <kbd>1700 each if 50+</kbd> <kbd>2200 each if all 390</kbd> <kbd>100+ @ 1.8k</kbd> <kbd>4x if 100+</kbd></td></tr>
     <tr><td><span class="tag t">Trade</span></td><td><kbd>40:89 instead of 45:89 for 10+ sets</kbd></td></tr>
   </table>
 
-  <div class="note">Several discounts in one post are fine (<kbd>-10% from 100 items</kbd> and <kbd>-20% from 200 items</kbd>): <b>only the biggest one an order reaches applies</b>, they never add up. Under “Discount &amp; total” you can add more by hand, and ✎ changes the words the picture shows without changing the discount.</div>
-  <div class="note">“If you take everything” is special: the picture keeps your full total, then shows the discount and the price with it. In Order, it only applies when every item is taken in full.</div>
-  <div class="note">One more line is understood and stays written in your notes: <kbd>Bulk doesn't apply to diamond rings</kbd> — those items keep their price and don't count towards “from … items”. Any other line without a % (<kbd>Only partials of 20+</kbd>, <kbd>Paid in coins</kbd>…) is just a note.</div>
-  <p>The <b>Big line</b> above the notes is the large text on the picture, “DM to buy” by default. Change it to anything, or leave it empty.</p>
+  <div class="note">Several discounts are fine. <b>Only the biggest one reached applies</b>, they never add up.</div>
+  <div class="note">“If you take everything”: the picture shows the full total, then the price with the discount. In Order, it only applies when everything is taken.</div>
+  <p>The <b>Big line</b> is the large text on the picture (“DM to buy” by default). Change it, or leave it empty.</p>
 </section>
 
 <!-- 5 ------------------------------------------------------------ -->
 <section id="order">
   <div class="ch"><span>🧾</span><h2>Pricing an order</h2></div>
-  <p class="lead">Someone messages you a list. Paste it in Order: each item is priced from your post and a reply is ready to send.</p>
+  <p class="lead">Someone sends you a list. Paste it in Order: it's priced from your post and the reply is ready.</p>
 
   <div class="two">
     <figure class="shot" style="margin-bottom:0"><div class="screen rel">
@@ -389,28 +425,33 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
       <div class="oline"><span class="gi s" data-id="blanket" data-e="🛏️"></span>Blanket<span class="q">40</span><span class="v">44,000</span></div>
       <div class="otot"><span>Total</span><span>82,880 <i class="coin"></i></span></div><i class="pin" style="right:-8px;top:-8px">2</i>
       <span class="ubtn dark rel" style="margin-top:10px">Copy the reply for Discord<i class="pin" style="right:-8px;top:-10px">3</i></span>
-    </div><figcaption>The same order in the Order tab</figcaption></figure>
+    </div><figcaption>The same order in Order</figcaption></figure>
   </div>
 
   <ol class="steps">
-    <li><div><b>Copy their message</b> on Discord, open <b>Order</b> and tap <b>Paste</b>. A screenshot of the message works too (📷 Picture).</div></li>
-    <li><div><b>Check the lines.</b> Each item is matched to your post, even with typos. Tap a quantity to change it.</div></li>
-    <li><div><b>Copy the reply</b> and send it. Once it's paid, <b>✓ Mark as done</b> updates your inventory and History. Not finished yet? <b>⏳ Save for later</b> keeps it in Deals.</div></li>
+    <li><div><b>Copy their message</b>, open <b>Order</b>, tap <b>Paste</b>. A screenshot works too (📷 Picture).</div></li>
+    <li><div><b>Check the lines.</b> Typos are fine. Tap a quantity to change it. A red dot on Order means they ask for more than your post has.</div></li>
+    <li><div><b>Copy the reply</b> and send it. Paid? <b>✓ Mark as done</b> updates your inventory and history. Not yet? <b>⏳ Save for later</b> puts it in Ongoing deals.</div></li>
   </ol>
 
-  <details><summary>Ways people write orders that are understood</summary><ul>
+  <details><summary>Paid in an item instead of coins</summary><ul>
+    <li>Under the total, <b>Total in</b>: Coins, Rings, Blankets, or <b>＋ Other item</b> (necklaces, lobsters…).</li>
+    <li>One item counts at its max price in the game. You see how many to ask for, and the difference in coins.</li>
+    <li>The calculator has the same choice.</li>
+  </ul></details>
+  <details><summary>Ways people write orders</summary><ul>
     <li><kbd>x20 bread</kbd>, <kbd>bread 20</kbd>, <kbd>20 bread</kbd>, <kbd>bread (20)</kbd></li>
-    <li><kbd>10 of each</kbd>, or a quantity on its own line above a list: <kbd>10 of</kbd> then the names</li>
+    <li><kbd>10 of each</kbd>, or <kbd>10 of</kbd> on its own line above the names</li>
     <li><kbd>40+</kbd> counts as 40</li>
     <li>Their own prices: <kbd>bread x20 450 each</kbd>, <kbd>@ 5x</kbd></li>
-    <li>No message? <b>👆 Tap my items</b> builds the order by tapping your items.</li>
+    <li>No message? <b>👆 Tap my items</b>.</li>
   </ul></details>
 </section>
 
 <!-- 6 ------------------------------------------------------------ -->
 <section id="deals">
-  <div class="ch"><span>🤝</span><h2>Deals</h2></div>
-  <p class="lead">Deals are what's still in progress: an order to deliver later, a trade done over several days.</p>
+  <div class="ch"><span>🤝</span><h2>Ongoing deals</h2></div>
+  <p class="lead">Top right. Everything still in progress, from all your posts: an order to deliver later, a trade over several days.</p>
 
   <figure class="shot"><div class="screen">
     <div class="dk">
@@ -423,68 +464,63 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
   </div></figure>
 
   <ol class="steps plain">
-    <li><div><b>Add one</b> with <b>+ New deal</b> in the Deals tab, or from Order with <b>⏳ Save for later</b>.</div></li>
-    <li><div><b>Fill it in:</b> the type, who it's with, the items, and their prices or what you give for each. A ratio for all lines is one tap away.</div></li>
-    <li><div><b>Tap ✓ Done</b> when it's finished. Your inventory, History and stats follow.</div></li>
+    <li><div><b>Add one</b> with <b>+ New deal</b>, or from Order with <b>⏳ Save for later</b>.</div></li>
+    <li><div><b>Fill it in:</b> type, who, items, and prices or what you give.</div></li>
+    <li><div><b>✓ Done</b> when it's finished: inventory and history follow.</div></li>
   </ol>
-  <div class="note">An every-day trade (89 BEM a day, for example): choose <b>Every day</b>. Each day, tap <b>✓ Today done</b>. The card shows how many days your stock still covers.</div>
-  <div class="note">Several farms in your inventory? When a deal is done, a window asks which farm each item leaves (or goes to), and how many from each — one tap puts everything in the same farm.</div>
+  <div class="note">Every-day trade (89 BEM a day…)? Choose <b>Every day</b> and tap <b>✓ Today done</b> each day.</div>
 
   <h3>Regulars</h3>
-  <p>The second page of Deals: the people you trade with often — their Discord name, their farm and its #tag (copied in one tap for the game's friend search), what they usually want and what they usually bring. Their names come up as you type a name in Order, Deals and the calc, and their card counts your deals with them.</p>
-  <h3>A quick deal from the calc</h3>
-  <p>Agreed in DM without a post (“feta pie, muffin and cheesecake for 12k”)? Write it in the calc, then <b>🕘 Save this deal in my History</b>: sold or bought, with whom, the total agreed, and your inventory if you like.</p>
+  <p>Second page of Ongoing deals: the people you often trade with. Their Discord name, farm, #tag (one tap to copy), and what they usually want. Their names come up when you type in Order, Deals and the calculator.</p>
+  <h3>A quick deal from the calculator</h3>
+  <p>Agreed in DM without a post? Write it in the calculator, then <b>🕘 Save this deal in my History</b>.</p>
 </section>
 
 <!-- 7 ------------------------------------------------------------ -->
 <section id="inventory">
   <div class="ch"><span>📦</span><h2>Your inventory</h2></div>
-  <p class="lead">Your barn and silo, read from a screen recording. The site uses it to warn you when a post or a deal asks for more than you have.</p>
+  <p class="lead">Your barn and silo, read from a screen recording. Used to warn you when a post or a deal asks for more than you have.</p>
 
   <ol class="steps plain">
-    <li><div><b>Record your screen</b> in the game while you scroll your barn slowly from top to bottom. Do the same with the silo.</div></li>
-    <li><div>On the site: <b>☰</b> → <b>📦 Inventory</b> → <b>A video</b>, and pick the recording. Screenshots work too.</div></li>
-    <li><div><b>Check the lines marked ?</b> (the site wasn't sure), then save. The total at the top should match the one in the game.</div></li>
+    <li><div><b>Record your screen</b> in the game while you scroll your barn slowly. Same for the silo.</div></li>
+    <li><div><b>☰ → 📦 Inventory → A video</b>, and pick the recording. Screenshots work too.</div></li>
+    <li><div><b>Check the lines with a ?</b>, then save. The total should match the game.</div></li>
   </ol>
 
-  <h3>Update a post from your barn</h3>
+  <h3>Update a post</h3>
   <figure class="shot"><div class="screen">
-    <div class="sheet">
-      <b style="font-size:16px">Update the quantities</b>
-      <div class="pick"><i>📦</i><div><b>Barn / silo — screenshots or a video</b><small>Each item's number is read</small></div></div>
-      <div class="pick"><i>🖼️</i><div><b>Screenshots of a post</b><small>Your Discord message or a post picture</small></div></div>
-      <div class="pick"><i>📝</i><div><b>Or a text</b><small>Bolt 45 · 30 plank</small></div></div>
-    </div>
-  </div><figcaption>Items → ↻ Update</figcaption></figure>
-  <p><b>↻ Update</b>, next to “Add items”, gives new quantities to the items already in your post. It never adds items and never changes prices. You see every change before it's applied.</p>
+    <div class="row"><span class="ubtn" style="flex:1">＋ Add items</span><span class="ubtn big" style="flex:1">↻ Update post ▾</span></div>
+    <div class="mmenu"><span>📝 With text</span><span>📷 With screenshot / video of barn</span><span>📦 Follow inventory <em>All farms ▾</em></span></div>
+  </div><figcaption>Items → Update post</figcaption></figure>
+  <p>Gives new quantities to the items already in your post. Nothing is added and prices don't change. You see every change before it's applied, and can untick a line.</p>
 </section>
 
 <!-- 8 ------------------------------------------------------------ -->
 <section id="picture">
   <div class="ch"><span>🖼️</span><h2>The picture</h2></div>
-  <p class="lead">Preview has two parts: <b>Picture</b> to check and share it, <b>Design</b> to change how it looks.</p>
+  <p class="lead">The Picture tab: check it, share it. Design: change how it looks.</p>
 
   <div class="two">
     <div>
       <figure class="shot" style="margin-top:0"><div class="screen">
-        <div class="segm"><span class="on">▯ Tall</span><span>▭ Wide</span></div>
-        <div style="display:grid;gap:8px;margin:12px 0;justify-items:center"><span class="sw">Group by price <i></i></span><span class="sw">Colour per group <i></i></span><span class="sw off">Classic look <i></i></span></div>
-        <div class="row"><span class="ubtn pri" style="flex:1.3">Download</span><span class="ubtn" style="flex:1">Share</span><span class="ubtn" style="flex:1">Copy</span></div>
-      </div><figcaption>Preview → Picture</figcaption></figure>
+        <div class="pic" data-pic="sale" style="--ar:3/4;max-width:180px;margin:0 auto 10px">…</div>
+        <div class="row"><span class="ubtn pri" style="flex:1.2">Share</span><span class="ubtn" style="flex:1">Copy ▾</span><span class="ubtn" style="width:44px">⚙</span></div>
+        <div class="mmenu" style="margin-top:6px"><span>Image</span><span>For bot <em>||xmp||</em></span></div>
+      </div><figcaption>Picture</figcaption></figure>
     </div>
     <div>
       <ul style="padding-left:20px;margin-top:0">
-        <li><b>Tall</b> fits a phone screen. <b>Wide</b> is for a computer or a phone turned sideways: the items on the left, the big line, total and notes beside them; in a trade, “I have” and “I want” side by side.</li>
-        <li><b>Total</b> shows or hides the total on this post's picture.</li>
-        <li><b>Group by price</b> puts items with the same price (or ratio) together under one label.</li>
-        <li><b>Colour per group</b> gives each group its own colour, picked to go with your theme. Set one yourself in Design → Colours.</li>
-        <li><b>Copy</b> lets you paste the picture straight into Discord on a computer.</li>
+        <li><b>Share</b> sends it to Discord, or saves it to your photos.</li>
+        <li><b>Copy ▾ → Image</b> to paste it in Discord on a computer.</li>
+        <li><b>Copy ▾ → For bot</b> copies the hidden line (<kbd>||xmp||</kbd>, or <kbd>||1:1||</kbd> for a trade) some servers' bots ask for. Paste it in the same message.</li>
+        <li><b>⚙</b>: Tall or Wide, show the total or not, group by price, the texts on the picture.</li>
+        <li>An item without a price? A line under the buttons says so, <b>Fix it</b> takes you there.</li>
       </ul>
     </div>
   </div>
 
   <h3>Design</h3>
-  <p>Themes, the accent colour, the style of the item squares, text sizes. Every change shows on the picture right away. A few themes:</p>
+  <p>Ready-made looks, themes, colours, the style of the item squares. Every change shows right away.</p>
   <div class="pics">
     <figure><div class="pic" data-pic="theme_cream">…</div><figcaption>Cream</figcaption></figure>
     <figure><div class="pic" data-pic="theme_ocean">…</div><figcaption>Ocean</figcaption></figure>
@@ -494,7 +530,7 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
 
   <div class="two">
     <figure style="margin:0"><div class="pic" data-pic="trade">…</div><figcaption style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:6px">A trade post</figcaption></figure>
-    <figure style="margin:0"><div class="pic" data-pic="buy">…</div><figcaption style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:6px">A buying post with a bulk bonus</figcaption></figure>
+    <figure style="margin:0"><div class="pic" data-pic="buy">…</div><figcaption style="text-align:center;font-size:13.5px;color:var(--mut);margin-top:6px">A buying post with a bonus</figcaption></figure>
   </div>
 </section>
 
@@ -502,11 +538,11 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
 <section id="tips">
   <div class="ch"><span>💡</span><h2>Tips</h2></div>
   <table>
-    <tr><td>🧮 <b>Calculator</b></td><td>Top right. Type <kbd>10 bem set 150k ea</kbd> or <kbd>60 jams 5xmp</kbd> for a quick total.</td></tr>
-    <tr><td>↩️ <b>Undo</b></td><td>The red line under the title. Tap again to go further back; Redo puts it back.</td></tr>
-    <tr><td>☰ <b>Menu</b></td><td>Your pseudo (shown on your pictures), Inventory, History &amp; stats, Backup.</td></tr>
-    <tr><td>💾 <b>Backup</b></td><td>☰ → Backup → Export everything: one file with your posts, History, inventory, deals and regulars. On the other phone or computer: Import (add to what’s there, or replace it).</td></tr>
-    <tr><td>📲 <b>Install</b></td><td>☰ → Install as an app: it opens from your home screen and works without network.</td></tr>
+    <tr><td>🧮 <b>Calculator</b></td><td>Top right. <kbd>10 bem set 150k ea</kbd> or <kbd>60 jams 5xmp</kbd> for a quick total.</td></tr>
+    <tr><td>↶ <b>Undo</b></td><td>☰ → Undo last action. Redo appears next to it.</td></tr>
+    <tr><td>☰ <b>Menu</b></td><td>Your pseudo (on your pictures), inventory, history & stats, backup.</td></tr>
+    <tr><td>💾 <b>Backup</b></td><td>☰ → Backup → Export everything. On the other device: Import.</td></tr>
+    <tr><td>📲 <b>Install</b></td><td>☰ → Install as an app: opens from your home screen, works offline.</td></tr>
     <tr><td>⬆️ <b>Back to top</b></td><td>Tap the tab you're already on.</td></tr>
   </table>
 </section>
@@ -515,15 +551,15 @@ Blankets</div><i class="pin" style="left:-8px;top:-8px">1</i>
 <section id="faq" class="faq">
   <div class="ch"><span>❓</span><h2>Questions</h2></div>
   <h3>Where are my posts saved?</h3>
-  <p>Only on your device, in your browser. Nobody else can see them. Use the backup to move them.</p>
+  <p>Only on your device. Nobody else sees them. Use the backup to move them.</p>
   <h3>The item pictures don't show, only emojis.</h3>
-  <p>The pictures come from the Hay Day wiki, which some networks block. Try another network (Wi-Fi or mobile data). Everything else works the same.</p>
+  <p>They come from the Hay Day wiki, which some networks block. Try Wi-Fi or mobile data. Everything else works the same.</p>
   <h3>The site looks like an old version.</h3>
-  <p>It updates itself in the background. Close the tab and open it again, or pull down to refresh.</p>
-  <h3>Why is an item marked “?” after reading my barn?</h3>
-  <p>The site wasn't sure about the picture or the number. Tap it to pick the right item or fix the number. The more slowly you scroll in the recording, the fewer “?” you get.</p>
+  <p>Close the tab and open it again, or pull down to refresh. The version is at the bottom of the ☰ menu.</p>
+  <h3>An item has a “?” after reading my barn.</h3>
+  <p>The site wasn't sure. Tap it to pick the right item or fix the number. Scroll slower in the recording for fewer “?”.</p>
   <h3>Can I price items in diamond rings?</h3>
-  <p>Prices per item are in coins or ×MP. Rings and blankets are shown as a conversion of the total, which is how they're used in trades.</p>
+  <p>Yes: tap the unit next to the price and pick rings (or blankets).</p>
 </section>
 
 </main>

@@ -1980,7 +1980,7 @@ body.nav3 .tools{margin-left:0}
   body.nav3 .item{padding:7px 9px!important;border-radius:14px!important}
   body.nav3 .item .i1{gap:8px!important;min-height:0!important}
   body.nav3 .item .thumbbtn,body.nav3 .gi .thumbbtn{width:34px!important;height:34px!important;flex:none}
-  body.nav3 .item .th,body.nav3 .gi .th{width:34px!important;height:34px!important;font-size:19px!important;border-radius:9px!important}
+  body.nav3 .item .thumbbtn,body.nav3 .gi .thumbbtn{padding:3px!important;font-size:19px!important}
   body.nav3 .item .name{font-size:14.5px!important}
   body.nav3 .item .mpline{font-size:11px!important}
   body.nav3 .item .val{font-size:13.5px!important}
@@ -2022,6 +2022,10 @@ body.nav3 .undog,body.nav3 #undoFloat{display:none!important}
 .emptyl{margin:6px 2px 14px;font:500 14px/1.4 var(--sans);color:var(--mut);text-align:center}
 body.pempty #updBtn{display:none!important}
 .emptyl button{border:0;background:none;padding:0;color:var(--acc);font:700 14px var(--sans);text-decoration:underline;cursor:pointer}
+.thumbbtn{box-sizing:border-box;display:grid;place-items:center}
+.thumbbtn>.th{width:100%!important;height:100%!important;min-width:0;min-height:0;max-width:100%;max-height:100%;overflow:hidden;display:grid;place-items:center}
+.thumbbtn>.th img,.thumbbtn>.th canvas{max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain}
+.thumbbtn .sbad{top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border:0;border-radius:10px;background:#e09a1a;color:#2a1a00;font:800 11px/20px var(--sans);cursor:pointer;box-shadow:0 0 0 2px var(--surface)}
 /* ===== layout 3: a head (name · Ongoing deals · calc · menu), the open post under it (a tap: all your posts), the post's tabs at the bottom ===== */
 body.nav3 header.top{padding-bottom:10px!important}
 body.nav3 #profiles{display:flex;max-width:1280px;margin:10px auto 0!important;padding:0!important;overflow:visible;-webkit-mask-image:none!important;mask-image:none!important}
@@ -4349,7 +4353,7 @@ const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen",
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle"];
+const BT_KEYS = ["bSkin", "bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle"];
 /* groups (same price, same ratio) each in its own colour: the 1st in the price colour, then these */
 const BT_GCOLS = ["#2a6bb0", "#d0453a", "#7b4fc9", "#e8812f", "#16977a", "#c2416f", "#8a5a32"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
@@ -4410,6 +4414,11 @@ const BT_TILES = { card: "Card", sticker: "Sticker", polaroid: "Polaroid", tag: 
 /* ready-made looks: one tap sets everything (then each choice can still be changed) */
 const BT_PRESETS = [
     { g: "clean", name: "Simple", e: "", v: {} },
+  // showcase: whole pictures drawn their own way
+  { g: "show", name: "Bistro", e: "", v: { bSkin: "bistro" } },
+  { g: "show", name: "Shopfront", e: "", v: { bSkin: "shop" } },
+  { g: "show", name: "Boarding pass", e: "", v: { bSkin: "pass" } },
+  { g: "show", name: "Swiss", e: "", v: { bSkin: "swiss" } },
   // signature looks: each one a place or an object, with its own title, squares and touches you can't get by mixing the rest
   { g: "new", name: "Farm stand", e: "", v: { bTheme: "kraft", bAccent: "#c8402f", bBg: "kraft", bHead: "awning", bTile: "crate", bBand: "color", bTot: "receipt", bCta: "stamp", bFont: "slab", bShadow: "lift" } },
   { g: "new", name: "Receipt", e: "", v: { bTheme: "white", bAccent: "#1c1c1c", bBg: "grain", bHead: "mast", bTile: "ticket", bBand: "dark", bTot: "receipt", bCta: "text", bFont: "type", bShape: "square", bGStyle: "dash" } },
@@ -4436,7 +4445,7 @@ const BT_PRESETS = [
     { g: "season", name: "Valentine", e: "❤️", v: { bTheme: "rose", bBg: "hearts", bHead: "center", bTile: "scrap", bBand: "color", bTot: "card", bCta: "button", bFont: "round", bEmoji: "❤️", bTitleC: "accent" } }
 ];
 /* the ready-made looks, by kind (Design → Looks) */
-const BT_PGROUPS = [["new", "Signature looks"], ["clean", "Simple & clean"], ["cosy", "Warm & cosy"], ["bold", "Bold & night"], ["season", "Seasons"]];
+const BT_PGROUPS = [["show", "Showcase"], ["new", "Signature looks"], ["clean", "Simple & clean"], ["cosy", "Warm & cosy"], ["bold", "Bold & night"], ["season", "Seasons"]];
 const btMix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)), A = p(a), B = p(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
 const btLook = () => {
   const T0 = Object.assign({}, BT_THEMES[st.bTheme] || BT_THEMES.cream), band = BT_BANDS[st.bBand] ? st.bBand : "dark";
@@ -4911,7 +4920,416 @@ function drawBeta() {
   try { return drawBeta0(); } finally { PF = null; }
 }
 let BT_FIRST = null;
+/* =====================================================================
+   SHOWCASE LOOKS — whole pictures drawn their own way (not the squares-and-bands layout with other colours):
+   Bistro (a chalk menu board), Shopfront (wooden shelves, hanging tags), Boarding pass (a travel ticket),
+   Swiss (an editorial poster). Same post data: title, groups by price (or ratio), totals, deals, notes.
+   ===================================================================== */
+const BT_SKINS = { bistro: "Bistro", shop: "Shopfront", pass: "Boarding pass", swiss: "Swiss" };
+/** what every showcase look shows, worked out once */
+function skinData() {
+  const trade = st.type === "trade", T0 = btLook();
+  let allW = sortedWants();
+  const have = trade ? haveList() : [];
+  let G = trade ? ratioGroups(allW).map(g => ({ items: g.items, ratio: g.none ? null : g, none: g.none })) : btPriceGroups(allW).map(g => g.mix ? { items: g.items, mix: true } : { items: g.items, price: g.price });
+  if (!G.length) G = [{ items: allW, mix: !trade, solo: true }];
+  const TT = totals(), units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
+  const title = (st.title || "").trim() || { trade: "Trade", vente: "For sale", achat: "Buying" }[st.type];
+  return { trade, type: st.type, T0, allW, have, G, TT, units, title, user: (st.user || "").trim(), kick: (st.kicker || "").trim(),
+    cta: (st.cta || "").trim(), notes: picNotes(trade).split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).slice(0, 8),
+    deals: btDeals(trade, true, TT), showTot: !trade && st.showTotal !== false && TT.sub > 0, sub: (st.sub || "").trim(),
+    acc: btHex(st.bAccent) ? st.bAccent : null };
+}
+/** a price as text + unit ("4×MP", "2,000" + coin) — and drawn with its unit icon; returns the width */
+const skPrice = w => btPrice(w);
+const skPriceT = p => !p ? "" : p.unit === "mp" ? p.t + "MP" : p.t;
+function skPriceDraw(p, x, y, s, c, f, al) {
+  if (!p) return 0; const t = skPriceT(p), iw = p.unit === "mp" ? 0 : s * 1.05, tw = measure(t, f, s);
+  const x0 = al === "right" ? x - tw - iw : al === "center" ? x - (tw + iw) / 2 : x;
+  txt(t, x0, y, { f, s, c });
+  const cx = x0 + tw + iw * .58;
+  if (p.unit === "coin") coin(cx, y, s * .36); else if (p.unit === "ring") ringIcon(cx, y, s * .42); else if (p.unit === "blanket") blanketIcon(cx, y, s * .4);
+  return tw + iw;
+}
+/** a trade group's ratio: "60 : 89" + what you give (its little pictures) */
+function skRatioDraw(g, x, y, s, c, f, al) {
+  const t = fmtRt(num(g.rb)) + " : " + fmtRt(num(g.ra)), parts = giveParts(giveItem(g.items[0])).slice(0, 3), iz = s * 1.25, iw = parts.length ? iz * (1 + (parts.length - 1) * .6) + s * .3 : 0;
+  const tw = measure(t, f, s), x0 = al === "right" ? x - tw - iw : al === "center" ? x - (tw + iw) / 2 : x;
+  txt(t, x0, y, { f, s, c });
+  parts.forEach((it, k) => icon(picState(it), it.e, x0 + tw + s * .3 + iz / 2 + k * iz * .6, y, iz, 1));
+  return tw + iw;
+}
+const skIcon = (w, cx, cy, z) => icon(picState(w), w.e, cx, cy, z, 1);
+const skQty = w => num(w.q) > 0 ? fmt(num(w.q)) : "";
+function skDots(x1, x2, y, c, r, gap) { ctx.fillStyle = c; for (let x = x1; x < x2; x += gap) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
+/** the groups' label: "4×MP each", "Other prices", "60 : 89" */
+const skGroupName = (g, D) => g.price ? null : g.ratio ? null : g.mix && !g.solo ? "Other prices" : g.none ? "No ratio yet" : null;
+
+function drawSkin() {
+  const K = st.bSkin, D = skinData(), PF0 = PF;
+  BT_GROUPS = 0; BT_GLIST = [];
+  try { ({ bistro: skBistro, shop: skShop, pass: skPass, swiss: skSwiss }[K] || skBistro)(D); } finally { PF = PF0; }
+  pvPager(1, 0); PV_PAGE = 0; pvShape();
+  const mc = $("#miniCv"); if (mc) { const k = mc.width / cv.width; if (mc.height !== Math.round(SKH * k)) mc.height = Math.round(SKH * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
+  $("#pvSize").textContent = cv.width + " × " + SKH + " px · " + BT_SKINS[K];
+  $("#pvCount").textContent = D.allW.length + (D.allW.length > 1 ? " items" : " item") + (D.showTot ? " · " + fmt(D.TT.tot) + " coins" : "");
+}
+/** run a layout twice: once to measure (nothing drawn), once to draw on a canvas of the right height */
+let SKH = 0;   // the picture's height while a showcase look is drawn (in its own units)
+function skRun(W, fn) {
+  SKH = Math.round(fn(false));   // measured: nothing drawn
+  cvFit(W, SKH); ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over"; ctx.shadowColor = "transparent"; fn(true);
+}
+
+/* ---------- Bistro: a chalk menu board — rows with dotted leaders, the price of each section in gold ---------- */
+function skBistro(D) {
+  const W = 1080, M = 70, IW = W - 2 * M, SER = "Georgia, 'Times New Roman', serif", SANSF = "'Zilla Slab', Georgia, serif";
+  const bg = "#1d2a24", ink = "#f1e9d6", mut = "rgba(241,233,214,.62)", gold = D.acc || "#e3b553", line = "rgba(241,233,214,.28)";
+  const all = D.G.reduce((a, g) => a + g.items.length, 0) + D.have.length, cols = all > 14 ? 2 : 1, colW = cols === 2 ? (IW - 50) / 2 : IW;
+  const rowH = cols === 2 ? 74 : 86, iz = rowH * .78, nS = cols === 2 ? 28 : 34, qS = nS * .95;
+  skRun(W, draw => {
+    let y = M;
+    if (draw) {
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, SKH);
+      // chalk dust: soft smudges, then fine specks
+      seed = 7; ctx.save(); for (let i = 0; i < 26; i++) { const x = rnd() * W, yy = rnd() * SKH, r = 80 + rnd() * 220, g = ctx.createRadialGradient(x, yy, 0, x, yy, r); g.addColorStop(0, "rgba(255,255,255,.045)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(x - r, yy - r, 2 * r, 2 * r); } ctx.restore();
+      btGrain(W, SKH, 300, true, .5);
+      // the board's frame: a thin double line with corner flourishes
+      ctx.strokeStyle = "rgba(241,233,214,.55)"; ctx.lineWidth = 3; ctx.strokeRect(26, 26, W - 52, SKH - 52); ctx.lineWidth = 1.5; ctx.strokeStyle = "rgba(241,233,214,.3)"; ctx.strokeRect(38, 38, W - 76, SKH - 76);
+      [[38, 38], [W - 38, 38], [38, SKH - 38], [W - 38, SKH - 38]].forEach(([x, yy]) => { ctx.save(); ctx.translate(x, yy); ctx.rotate(Math.PI / 4); ctx.fillStyle = gold; ctx.fillRect(-7, -7, 14, 14); ctx.restore(); });
+    }
+    PF = SER;
+    // the top: who — the title in italics — a divider with a diamond
+    y += 18;
+    if (D.user || D.kick) { if (draw) txt(((D.kick || D.user) + "").toUpperCase(), W / 2, y + 16, { f: "700", s: 26, c: gold, al: "center", sp: 7, maxW: IW }); y += 46; }
+    const tS = Math.min(104, fitS(D.title, "700i", 104, IW, 50));
+    if (draw) txt(D.title, W / 2, y + tS * .55, { f: "700i", s: tS, c: ink, al: "center", maxW: IW });
+    y += tS * 1.15;
+    if (D.kick && D.user) { if (draw) txt("by " + D.user, W / 2, y + 14, { f: "500i", s: 28, c: mut, al: "center", maxW: IW }); y += 44; }
+    if (draw) { rule(M + IW * .18, W / 2 - 22, y + 14, 2, line); rule(W / 2 + 22, M + IW * .82, y + 14, 2, line); ctx.save(); ctx.translate(W / 2, y + 14); ctx.rotate(Math.PI / 4); ctx.fillStyle = gold; ctx.fillRect(-8, -8, 16, 16); ctx.restore(); }
+    y += 54;
+    // a section: its heading (the price, or the ratio), then its rows
+    const section = (head, items, kind) => {
+      if (head) {
+        if (draw) {
+          PF = SER; const hw = head(M, y + 30);
+          rule(M + hw + 22, W - M, y + 32, 2, line);
+        }
+        y += 74;
+      }
+      const per = Math.ceil(items.length / cols);
+      items.forEach((w, i) => {
+        const c = cols === 2 ? Math.floor(i / per) : 0, r = cols === 2 ? i % per : i, x = M + c * (colW + 50), yy = y + r * rowH;
+        if (!draw) return;
+        skIcon(w, x + iz / 2, yy + rowH / 2, iz);
+        PF = SANSF;
+        const own = kind === "mix" ? skPrice(w) : kind === "tradeOne" && hasRatio(w) ? "r" : null, q = skQty(w);
+        const qt = q ? "× " + q : "", qw = qt ? measure(qt, "700", qS) : 0;
+        const pw = own === "r" ? measure(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), "700", qS) : own ? measure(skPriceT(own), "700", qS) + (own.unit === "mp" ? 0 : qS) : 0;
+        const nx = x + iz + 18, nameMax = colW - iz - 18 - qw - pw - (pw ? 30 : 0) - 40;
+        const nw = txt(pName(w), nx, yy + rowH / 2, { f: "600", s: nS, c: w.oos ? mut : ink, maxW: nameMax });
+        let rx = x + colW;
+        if (own === "r") { const t = fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)); txt(t, rx, yy + rowH / 2, { f: "700", s: qS, c: gold, al: "right" }); rx -= measure(t, "700", qS) + 24; }
+        else if (own) { rx -= skPriceDraw(own, rx, yy + rowH / 2, qS, gold, "700", "right") + 24; }
+        if (qt) { txt(qt, rx, yy + rowH / 2, { f: "700", s: qS, c: own ? ink : gold, al: "right" }); rx -= qw; }
+        skDots(nx + nw + 16, rx - 14, yy + rowH / 2 + nS * .28, "rgba(241,233,214,.4)", 2.2, 11);
+        if (w.oos) rule(nx, nx + nw, yy + rowH / 2, 3, gold);
+      });
+      y += per * rowH + 30;
+    };
+    if (D.have.length) section((x, yy) => txt("I have", x, yy, { f: "700i", s: 46, c: gold }), D.have, "have");
+    D.G.forEach(g => {
+      const head = g.price ? (x, yy) => { const w1 = skPriceDraw(g.price, x, yy, 50, gold, "700i"); return w1 + txt(" each", x + w1, yy + 4, { f: "500i", s: 30, c: mut }); }
+        : g.ratio ? (x, yy) => skRatioDraw(g.ratio, x, yy, 46, gold, "700i")
+        : g.mix && !g.solo ? (x, yy) => txt("Other prices", x, yy, { f: "700i", s: 46, c: gold })
+        : g.none && D.G.length > 1 ? (x, yy) => txt("No ratio yet", x, yy, { f: "700i", s: 46, c: gold }) : D.trade ? (x, yy) => txt("I want", x, yy, { f: "700i", s: 46, c: gold }) : null;
+      section(head, g.items, g.mix ? "mix" : D.trade && !g.ratio ? "tradeOne" : "");
+    });
+    // the bottom: the call in italics between two rules, the total like the last line of a menu, the deals, the notes
+    PF = SER;
+    if (D.cta) { y += 10; const cS = fitS(D.cta, "700i", 76, IW * .8, 40); if (draw) { txt(D.cta, W / 2, y + cS * .55, { f: "700i", s: cS, c: ink, al: "center" }); const cw = measure(D.cta, "700i", cS); rule(M, W / 2 - cw / 2 - 30, y + cS * .58, 2, line); rule(W / 2 + cw / 2 + 30, W - M, y + cS * .58, 2, line); } y += cS * 1.3; }
+    if (D.showTot) {
+      y += 16; const s = 46;
+      if (draw) { txt("Total", M, y + s * .55, { f: "700i", s, c: gold }); const tw = measure(fmt(Math.round(D.TT.tot)), "700", s) + s * 1.1; skDots(M + measure("Total", "700i", s) + 20, W - M - tw - 20, y + s * .7, "rgba(241,233,214,.45)", 2.6, 13); txt(fmt(Math.round(D.TT.tot)), W - M - s * 1.1, y + s * .55, { f: "700", s, c: ink, al: "right" }); coin(W - M - s * .45, y + s * .55, s * .36); }
+      y += s * 1.4;
+      const sec = convs().map(k => "≈ " + btHalf(k === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k === "ring" ? "rings" : "blankets")).concat(D.units ? [fmt(D.units) + " items"] : []).join("  ·  ");
+      if (sec) { if (draw) txt(sec, W - M, y + 14, { f: "500i", s: 28, c: mut, al: "right" }); y += 46; }
+    }
+    if (D.deals.length) { y += 10; D.deals.forEach(t => { if (draw) txt("✦  " + t, W / 2, y + 18, { f: "600i", s: 32, c: gold, al: "center", maxW: IW }); y += 48; }); }
+    if (D.notes.length) { y += 10; PF = SANSF; D.notes.forEach(t => { if (draw) txt(t, W / 2, y + 16, { f: "500", s: 28, c: mut, al: "center", maxW: IW }); y += 42; }); }
+    y += 30; if (draw) { PF = SER; txt(SITE_URL, W / 2, y + 12, { f: "600i", s: 26, c: "rgba(241,233,214,.5)", al: "center", sp: 2 }); }
+    return y + 30 + M;
+  });
+}
+/** the biggest size up to s0 at which t fits in maxW */
+function fitS(t, f, s0, maxW, min) { let z = s0; while (z > min && measure(t, f, z) > maxW) z -= 2; return z; }
+
+/* ---------- Shopfront: a hanging wooden sign, items standing on shelves, a kraft price tag per shelf ---------- */
+function skShop(D) {
+  const W = 1080, M = 60, IW = W - 2 * M, SL = "'Zilla Slab', Georgia, serif";
+  const wall = "#efe2c8", wood = "#9a6a3e", woodD = "#6e4826", woodL = "#b98756", ink = "#3a2716", mut = "#7a6146", acc = D.acc || "#c4442f";
+  const per = D.allW.length + D.have.length > 24 ? 5 : 4, slot = IW / per, iz = slot * .74;
+  skRun(W, draw => {
+    let y = 0;
+    if (draw) {
+      ctx.fillStyle = wall; ctx.fillRect(0, 0, W, SKH);
+      // wallpaper: soft vertical stripes and a tiny repeating flower dot
+      ctx.fillStyle = "rgba(160,110,60,.06)"; for (let x = 0; x < W; x += 54) ctx.fillRect(x, 0, 22, SKH);
+      seed = 3; ctx.fillStyle = "rgba(160,110,60,.12)"; for (let yy = 30; yy < SKH; yy += 60) for (let x = 38; x < W; x += 108) { ctx.beginPath(); ctx.arc(x + (yy / 60 % 2) * 54, yy, 3, 0, 7); ctx.fill(); }
+      btGrain(W, SKH, 300, false, .6);
+    }
+    PF = SL;
+    // the sign: two ropes from the top, a plank with grain, the title burnt in
+    const tS = fitS(D.title, "800", 92, IW * .78, 46), sw = Math.min(IW, measure(D.title, "800", tS) + 140), sh = tS * 1.55 + 40, sx = (W - sw) / 2, sy = 70;
+    if (draw) {
+      ctx.strokeStyle = "#8b6b45"; ctx.lineWidth = 5; [[sx + 50, 0], [sx + sw - 50, 0]].forEach(([x]) => { ctx.beginPath(); ctx.moveTo(x - 30, 0); ctx.lineTo(x, sy + 16); ctx.stroke(); });
+      ctx.save(); ctx.shadowColor = "rgba(60,35,10,.35)"; ctx.shadowBlur = 24; ctx.shadowOffsetY = 12; rr(sx, sy, sw, sh, 18); ctx.fillStyle = wood; ctx.fill(); ctx.restore();
+      ctx.save(); rr(sx, sy, sw, sh, 18); ctx.clip(); const gr = ctx.createLinearGradient(0, sy, 0, sy + sh); gr.addColorStop(0, woodL); gr.addColorStop(1, wood); ctx.fillStyle = gr; ctx.fillRect(sx, sy, sw, sh);
+      seed = 11; ctx.strokeStyle = "rgba(70,40,15,.25)"; ctx.lineWidth = 2; for (let i = 0; i < 9; i++) { const yy = sy + 10 + rnd() * (sh - 20); ctx.beginPath(); ctx.moveTo(sx, yy); ctx.bezierCurveTo(sx + sw * .3, yy + rnd() * 10 - 5, sx + sw * .7, yy + rnd() * 10 - 5, sx + sw, yy); ctx.stroke(); }
+      ctx.restore(); rr(sx + 10, sy + 10, sw - 20, sh - 20, 12); ctx.lineWidth = 3; ctx.strokeStyle = "rgba(60,35,10,.35)"; ctx.stroke();
+      [[sx + 50, sy + 16], [sx + sw - 50, sy + 16]].forEach(([x, yy]) => { ctx.beginPath(); ctx.arc(x, yy, 7, 0, 7); ctx.fillStyle = "#4a3018"; ctx.fill(); });
+      txt(D.title, W / 2 + 2, sy + sh / 2 + 4, { f: "800", s: tS, c: "rgba(40,20,5,.55)", al: "center" }); txt(D.title, W / 2, sy + sh / 2 + 1, { f: "800", s: tS, c: "#fff4e0", al: "center" });
+    }
+    y = sy + sh + 26;
+    if (D.user) { const nw = measure(D.user, "700", 30) + 50; if (draw) { ctx.save(); ctx.translate(W / 2, y + 26); ctx.rotate(-.025); ctx.shadowColor = "rgba(0,0,0,.15)"; ctx.shadowBlur = 8; ctx.shadowOffsetY = 4; ctx.fillStyle = "#fffdf6"; ctx.fillRect(-nw / 2, -26, nw, 52); ctx.restore(); txt(D.user, W / 2, y + 27, { f: "700", s: 30, c: ink, al: "center" }); } y += 76; }
+    y += 20;
+    // a shelf: items standing on a plank, the shelf's price on a tag hanging from its edge
+    const shelf = (label, items, kind) => {
+      const rows = Math.ceil(items.length / per);
+      for (let r = 0; r < rows; r++) {
+        const row = items.slice(r * per, r * per + per), py = y + iz + 26;
+        if (draw) {
+          row.forEach((w, i) => {
+            const cx = M + slot * i + slot / 2;
+            ctx.save(); ctx.fillStyle = "rgba(60,35,10,.18)"; ctx.beginPath(); ctx.ellipse(cx, py - 2, iz * .36, 9, 0, 0, 7); ctx.fill(); ctx.restore();
+            if (w.oos) ctx.globalAlpha = .35; skIcon(w, cx, py - iz / 2 - 6, iz); ctx.globalAlpha = 1;
+            const q = skQty(w);
+            if (q) { const qw = Math.max(54, measure(q, "800", 28) + 26); rr(cx + iz * .2, py - 58, qw, 42, 21); ctx.fillStyle = "#fffdf6"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = woodD; ctx.stroke(); txt(q, cx + iz * .2 + qw / 2, py - 36, { f: "800", s: 28, c: ink, al: "center" }); }
+            // its own price (other prices): a little tag hanging under the shelf
+            const own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? { t: fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), unit: "mp", raw: 1 } : null;
+            if (own) { const tw = Math.max(90, (own.raw ? measure(own.t, "800", 26) : measure(skPriceT(own), "800", 26) + (own.unit === "mp" ? 0 : 28)) + 30); ctx.strokeStyle = "#8b6b45"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, py + 30); ctx.lineTo(cx, py + 46); ctx.stroke();
+              rr(cx - tw / 2, py + 46, tw, 40, 8); ctx.fillStyle = "#d8b98a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#9b7a4e"; ctx.stroke();
+              if (own.raw) txt(own.t, cx, py + 67, { f: "800", s: 26, c: ink, al: "center" }); else skPriceDraw(own, cx, py + 67, 26, ink, "800", "center"); }
+          });
+          // the plank: top face, front face, shadow under it, brackets
+          ctx.save(); ctx.shadowColor = "rgba(60,35,10,.35)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 10; ctx.fillStyle = woodD; ctx.fillRect(M - 20, py + 6, IW + 40, 24); ctx.restore();
+          ctx.fillStyle = woodL; ctx.fillRect(M - 20, py - 4, IW + 40, 12); ctx.fillStyle = wood; ctx.fillRect(M - 20, py + 8, IW + 40, 22);
+          ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(M - 20, py - 4, IW + 40, 3);
+        }
+        y = py + 30 + (kind === "mix" || kind === "trade1" ? 70 : 0) + 34;
+      }
+    };
+    const head = (lab, sub) => {
+      // a tag pinned on the wall above the shelf, slightly turned
+      const s = 46, tw = lab.w + 90, th = 76;
+      if (draw) { ctx.save(); ctx.translate(M + 10, y); ctx.rotate(-.03);
+        ctx.shadowColor = "rgba(60,35,10,.25)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 5;
+        ctx.beginPath(); ctx.moveTo(0, th / 2); ctx.lineTo(34, 0); ctx.lineTo(tw, 0); ctx.lineTo(tw, th); ctx.lineTo(34, th); ctx.closePath(); ctx.fillStyle = acc; ctx.fill(); ctx.restore();
+        ctx.save(); ctx.translate(M + 10, y); ctx.rotate(-.03); ctx.beginPath(); ctx.arc(30, th / 2, 8, 0, 7); ctx.fillStyle = wall; ctx.fill(); lab.d(62, th / 2 + 2, s); ctx.restore();
+        if (sub) txt(sub, M + tw + 34, y + th / 2, { f: "700", s: 30, c: mut }); }
+      y += th + 26;
+    };
+    PF = SL;
+    if (D.have.length) { head({ w: measure("I have", "800", 46), d: (x, yy, s) => txt("I have", x, yy, { f: "800", s, c: "#fff" }) }); shelf(null, D.have, "have"); }
+    D.G.forEach(g => {
+      if (g.price) head({ w: measure(skPriceT(g.price), "800", 46) + (g.price.unit === "mp" ? 0 : 48), d: (x, yy, s) => skPriceDraw(g.price, x, yy, s, "#fff", "800") }, "each · " + plural(g.items.length, "item"));
+      else if (g.ratio) { const t = fmtRt(num(g.ratio.rb)) + " : " + fmtRt(num(g.ratio.ra)); head({ w: measure(t, "800", 46) + 70, d: (x, yy, s) => skRatioDraw(g.ratio, x, yy, s, "#fff", "800") }); }
+      else if (g.mix && !g.solo) head({ w: measure("Other prices", "800", 40), d: (x, yy) => txt("Other prices", x, yy, { f: "800", s: 40, c: "#fff" }) });
+      else if (D.trade) head({ w: measure(g.none ? "No ratio" : "I want", "800", 46), d: (x, yy, s) => txt(g.none ? "No ratio" : "I want", x, yy, { f: "800", s, c: "#fff" }) });
+      shelf(null, g.items, g.mix ? "mix" : D.trade && !g.ratio ? "trade1" : "");
+    });
+    // the bottom: a chalk A-board with the call, a till receipt with the total
+    if (D.cta) {
+      const cS = fitS(D.cta, "800", 64, IW * .7, 34), bw = Math.min(IW, measure(D.cta, "800", cS) + 120), bh = cS * 1.5 + 50, bx = (W - bw) / 2;
+      if (draw) { ctx.save(); ctx.shadowColor = "rgba(60,35,10,.3)"; ctx.shadowBlur = 16; ctx.shadowOffsetY = 8; rr(bx, y, bw, bh, 12); ctx.fillStyle = wood; ctx.fill(); ctx.restore(); rr(bx + 12, y + 12, bw - 24, bh - 24, 6); ctx.fillStyle = "#26302b"; ctx.fill();
+        txt(D.cta, W / 2, y + bh / 2 + 2, { f: "800", s: cS, c: "#f5efe0", al: "center" }); }
+      y += bh + 30;
+    }
+    if (D.showTot || D.deals.length) {
+      const rw = 640, rx = (W - rw) / 2, rh = 40 + (D.showTot ? 122 : 0) + D.deals.length * 50 + 24;
+      if (draw) {
+        ctx.save(); ctx.translate(W / 2, y + rh / 2); ctx.rotate(.012); ctx.translate(-W / 2, -(y + rh / 2));
+        ctx.shadowColor = "rgba(60,35,10,.25)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+        ctx.beginPath(); ctx.moveTo(rx, y); ctx.lineTo(rx + rw, y); ctx.lineTo(rx + rw, y + rh); for (let x = rx + rw; x > rx; x -= 20) { ctx.lineTo(x - 10, y + rh - 10); ctx.lineTo(x - 20, y + rh); } ctx.closePath(); ctx.fillStyle = "#fffdf7"; ctx.fill(); ctx.restore();
+        let yy = y + 44; PF = "'Courier New', Courier, monospace";
+        if (D.showTot) { txt("TOTAL", rx + 40, yy, { f: "700", s: 30, c: mut, sp: 4 }); txt(fmt(Math.round(D.TT.tot)), rx + rw - 80, yy, { f: "800", s: 44, c: ink, al: "right" }); coin(rx + rw - 50, yy, 16); yy += 52;
+          const sec = convs().map(k => "≈ " + btHalf(k === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k === "ring" ? "rings" : "blankets")).join("  ");
+          txt(sec + (D.units ? "  ·  " + fmt(D.units) + " items" : ""), rx + 40, yy, { f: "700", s: 24, c: mut, maxW: rw - 80 }); yy += 50;
+          for (let x = rx + 30; x < rx + rw - 30; x += 18) rule(x, x + 9, yy - 20, 2, "#c9b9a0"); yy += 10; }
+        D.deals.forEach(t => { txt(t, rx + 40, yy, { f: "700", s: 26, c: acc, maxW: rw - 80 }); yy += 50; });
+        PF = SL;
+      }
+      y += rh + 40;
+    }
+    if (D.notes.length) { D.notes.forEach(t => { if (draw) txt(t, W / 2, y + 16, { f: "600", s: 28, c: mut, al: "center", maxW: IW }); y += 42; }); y += 10; }
+    if (draw) txt(SITE_URL, W / 2, y + 16, { f: "700", s: 26, c: "rgba(58,39,22,.55)", al: "center" });
+    return y + 50 + M * .6;
+  });
+}
+
+/* ---------- Boarding pass: a ticket on a navy desk — a stub with FROM / TO, the groups as rows, the fare torn off below ---------- */
+function skPass(D) {
+  const W = 1080, M = 54, TW = W - 2 * M, SANSF = SANS, MONO = "'Courier New', Courier, monospace";
+  const navy = "#14213a", paper = "#fbfaf6", ink = "#16213a", mut = "#7b8499", acc = D.acc || "#ff6b4a", line = "#d9dce4";
+  const per = D.allW.length > 20 ? 6 : 5, gap = 14, sq = (TW - 80 - (per - 1) * gap) / per;
+  const nm = { vente: "SELLING", achat: "BUYING", trade: "TRADE" }[D.type];
+  skRun(W, draw => {
+    let y = M;
+    const X = M + 40, IW = TW - 80;
+    // the stub, then the body, then the fare: three parts of one ticket, notched where they tear
+    const parts = [];
+    // part 1 — the header
+    const p1 = y;
+    y += 40;
+    PF = SANSF;
+    if (draw) { txt("MARKET MANAGER", X, y + 14, { f: "800", s: 24, c: acc, sp: 6 }); txt("BOARDING PASS", X + IW, y + 14, { f: "800", s: 24, c: mut, al: "right", sp: 6 }); }
+    y += 56;
+    const tS = fitS(D.title, "800", 84, IW, 40);
+    if (draw) txt(D.title, X, y + tS * .5, { f: "800", s: tS, c: ink, maxW: IW });
+    y += tS * 1.1 + 14;
+    // FROM → TO, like a flight
+    const fS = 26, cS = 58;
+    if (draw) {
+      txt("FROM", X, y + 12, { f: "800", s: fS, c: mut, sp: 4 }); txt("TO", X + IW, y + 12, { f: "800", s: fS, c: mut, sp: 4, al: "right" });
+      PF = MONO; txt((D.user || "ME").toUpperCase().slice(0, 12), X, y + 58, { f: "800", s: cS, c: ink, maxW: IW * .4 }); txt("YOU", X + IW, y + 58, { f: "800", s: cS, c: ink, al: "right" }); PF = SANSF;
+      const ax1 = X + IW * .42, ax2 = X + IW * .78, ay = y + 50; ctx.setLineDash([10, 10]); ctx.strokeStyle = line; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(ax1, ay); ctx.lineTo(ax2, ay); ctx.stroke(); ctx.setLineDash([]);
+      ctx.save(); ctx.translate((ax1 + ax2) / 2, ay); ctx.fillStyle = acc; ctx.beginPath(); ctx.moveTo(22, 0); ctx.lineTo(-14, -16); ctx.lineTo(-8, 0); ctx.lineTo(-14, 16); ctx.closePath(); ctx.fill(); ctx.restore();
+    }
+    y += 96;
+    // class · date · items
+    const meta = [["CLASS", nm], ["DATE", new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }).toUpperCase()], ["ITEMS", String(D.allW.length + D.have.length)]];
+    if (draw) meta.forEach(([k, v], i) => { const x = X + i * IW / 3; txt(k, x, y + 12, { f: "800", s: 22, c: mut, sp: 4 }); PF = MONO; txt(v, x, y + 50, { f: "800", s: 40, c: i === 0 ? acc : ink }); PF = SANSF; });
+    y += 86;
+    parts.push([p1, y]);
+    // part 2 — the items, a row of seats per group
+    const p2 = y; y += 34;
+    const grp = (label, items, kind) => {
+      if (label) { if (draw) label(X, y + 22); y += 58; }
+      const rows = Math.ceil(items.length / per);
+      if (draw) items.forEach((w, i) => {
+        const x = X + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * (sq + gap + 40);
+        rr(x, yy, sq, sq, 14); ctx.fillStyle = "#f0f1f5"; ctx.fill();
+        if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .78); ctx.globalAlpha = 1;
+        const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
+        PF = MONO;
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) + (q ? " ×" + q : ""), x + sq / 2, yy + sq + 22, { f: "800", s: 24, c: acc, al: "center", maxW: sq + gap });
+        else if (own) { const t = skPriceT(own) + (q ? " ×" + q : ""); txt(t, x + sq / 2, yy + sq + 22, { f: "800", s: 24, c: ink, al: "center", maxW: sq + gap }); }
+        else if (q) txt("×" + q, x + sq / 2, yy + sq + 22, { f: "800", s: 28, c: ink, al: "center" });
+        PF = SANSF;
+      });
+      y += rows * (sq + gap + 40) + 10;
+    };
+    const gLabel = (t, sub) => (x, yy) => { const w = txt(t, x, yy, { f: "800", s: 40, c: acc }); if (sub) txt(sub, x + w + 16, yy + 4, { f: "800", s: 22, c: mut, sp: 3 }); };
+    if (D.have.length) grp(gLabel("YOU GET", "· FROM ME"), D.have, "have");
+    D.G.forEach(g => {
+      if (g.price) grp((x, yy) => { PF = MONO; const w = skPriceDraw(g.price, x, yy, 44, acc, "800"); PF = SANSF; txt("EACH", x + w + 16, yy + 4, { f: "800", s: 22, c: mut, sp: 4 }); }, g.items, "");
+      else if (g.ratio) grp((x, yy) => { PF = MONO; skRatioDraw(g.ratio, x, yy, 42, acc, "800"); PF = SANSF; }, g.items, "");
+      else grp(g.mix && !g.solo ? gLabel("OTHER PRICES") : D.trade ? gLabel(g.none ? "NO RATIO" : "I WANT") : null, g.items, g.mix ? "mix" : D.trade && !g.ratio ? "trade1" : "");
+    });
+    y += 10;
+    parts.push([p2, y]);
+    // part 3 — the fare (total), the deals, the call — and a barcode
+    const p3 = y; y += 40;
+    if (D.showTot) {
+      if (draw) { txt("TOTAL FARE", X, y + 12, { f: "800", s: 22, c: mut, sp: 5 }); }
+      y += 40;
+      PF = MONO; const s = fitS(fmt(Math.round(D.TT.tot)), "800", 84, IW * .62, 40);
+      if (draw) { const w = txt(fmt(Math.round(D.TT.tot)), X, y + s * .5, { f: "800", s, c: ink }); coin(X + w + s * .45, y + s * .5, s * .32); }
+      y += s * 1.05; PF = SANSF;
+      const sec = convs().map(k => "≈ " + btHalf(k === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k === "ring" ? "rings" : "blankets")).concat(D.units ? [fmt(D.units) + " items"] : []).join("  ·  ");
+      if (sec) { if (draw) txt(sec, X, y + 14, { f: "700", s: 26, c: mut }); y += 46; }
+    }
+    D.deals.forEach(t => { if (draw) txt("▸ " + t, X, y + 16, { f: "800", s: 28, c: acc, maxW: IW * .66 }); y += 44; });
+    if (D.cta) { y += 10; const s = fitS(D.cta.toUpperCase(), "800", 46, IW * .62, 26); if (draw) { const w = measure(D.cta.toUpperCase(), "800", s) + 60; rr(X, y, w, s * 1.7, s * .85); ctx.fillStyle = ink; ctx.fill(); txt(D.cta.toUpperCase(), X + 30, y + s * .87, { f: "800", s, c: paper, sp: 2 }); } y += s * 1.7 + 20; }
+    D.notes.forEach(t => { if (draw) txt(t, X, y + 14, { f: "600", s: 26, c: mut, maxW: IW * .66 }); y += 40; });
+    const p3min = p3 + 300; y = Math.max(y + 30, p3min);
+    // the barcode, on the right of the fare
+    if (draw) { seed = 5; const bx = X + IW - 220, by = p3 + 50, bh = Math.min(200, y - p3 - 100); let x = bx; while (x < X + IW) { const w = 2 + Math.floor(rnd() * 7); ctx.fillStyle = ink; ctx.fillRect(x, by, w, bh); x += w + 3 + Math.floor(rnd() * 5); } PF = MONO; txt("MM " + String(Math.round(D.TT.tot || D.allW.length)).slice(-6), bx + 110, by + bh + 26, { f: "700", s: 22, c: mut, al: "center", sp: 3 }); PF = SANSF; }
+    parts.push([p3, y]);
+    if (draw) {
+      // the ticket itself, drawn under what's above (destination-over), notched at each tear line
+      ctx.save(); ctx.globalCompositeOperation = "destination-over";
+      const top = parts[0][0], bot = parts[2][1];
+      ctx.beginPath(); rr(M, top, TW, bot - top, 28); ctx.fillStyle = paper; ctx.fill();
+      ctx.restore();
+      [parts[1][0], parts[2][0]].forEach(yy => { ctx.save(); ctx.globalCompositeOperation = "destination-out"; ctx.beginPath(); ctx.arc(M, yy, 24, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(M + TW, yy, 24, 0, 7); ctx.fill(); ctx.restore(); ctx.setLineDash([4, 12]); ctx.lineCap = "round"; ctx.strokeStyle = "#c3c8d4"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(M + 40, yy); ctx.lineTo(M + TW - 40, yy); ctx.stroke(); ctx.setLineDash([]); ctx.lineCap = "butt"; });
+      ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.fillStyle = "rgba(255,255,255,.07)"; for (let yy = 20; yy < SKH; yy += 36) for (let x = 20; x < W; x += 36) { ctx.beginPath(); ctx.arc(x, yy, 2, 0, 7); ctx.fill(); }
+      ctx.fillStyle = navy; ctx.fillRect(0, 0, W, SKH); ctx.restore();
+      txt(SITE_URL, W / 2, y + 44, { f: "700", s: 24, c: "rgba(255,255,255,.55)", al: "center", sp: 2 });
+    }
+    return y + 90;
+  });
+}
+
+/* ---------- Swiss: an editorial poster — one red, big numbers, a strict grid, nothing boxed ---------- */
+function skSwiss(D) {
+  const W = 1080, M = 72, IW = W - 2 * M, SANSF = "Inter, " + SANS;
+  const paper = "#f3f1ec", ink = "#111111", mut = "#6d6a63", red = D.acc || "#e0261b";
+  const LW = 270, RX = M + LW + 30, RW = W - M - RX, per = D.allW.length > 20 ? 4 : 3, gap = 18, sq = (RW - (per - 1) * gap) / per;
+  skRun(W, draw => {
+    if (draw) { ctx.fillStyle = paper; ctx.fillRect(0, 0, W, SKH); btGrain(W, SKH, 300, false, .4); }
+    PF = SANSF; let y = M;
+    // the head: a thick rule, the kind in small caps, the title huge and tight, the name
+    if (draw) rule(M, W - M, y, 12, ink);
+    y += 34;
+    if (draw) { txt({ vente: "SELLING", achat: "BUYING", trade: "TRADE" }[D.type], M, y + 12, { f: "800", s: 24, c: red, sp: 5 }); if (D.user) txt(D.user.toUpperCase(), W - M, y + 12, { f: "800", s: 24, c: ink, al: "right", sp: 5 }); }
+    y += 40;
+    const words = wrap(D.title, IW, "800", 120, 2), tS = words.length > 1 ? 104 : fitS(D.title, "800", 132, IW, 60);
+    wrap(D.title, IW, "800", tS, 2).forEach(l => { if (draw) txt(l, M - 4, y + tS * .46, { f: "800", s: tS, c: ink, sp: -3 }); y += tS * .98; });
+    y += 30; if (draw) rule(M, W - M, y, 3, ink); y += 40;
+    // a block per group: the number on the left (huge, red), the items in a grid on the right
+    let n = 0;
+    const block = (big, small, items, kind) => {
+      n++; const y0 = y;
+      if (draw) { txt(String(n).padStart(2, "0"), M, y + 14, { f: "800", s: 24, c: mut }); big && big(M, y + 82); if (small) txt(small, M, y + 150, { f: "700", s: 26, c: ink, maxW: LW }); }
+      const rows = Math.ceil(items.length / per);
+      if (draw) items.forEach((w, i) => {
+        const x = RX + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * (sq + gap + 50);
+        if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .86); ctx.globalAlpha = 1;
+        const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
+        rule(x, x + sq, yy + sq + 8, 2, ink);
+        if (q) txt(q, x, yy + sq + 32, { f: "800", s: 30, c: ink });
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), x + sq, yy + sq + 32, { f: "800", s: 26, c: red, al: "right" });
+        else if (own) skPriceDraw(own, x + sq, yy + sq + 32, 26, red, "800", "right");
+      });
+      y = Math.max(y + rows * (sq + gap + 50), y0 + 190) + 10;
+      if (draw) rule(M, W - M, y, 2, ink); y += 36;
+    };
+    const bigT = (t, s) => (x, yy) => txt(t, x - 3, yy, { f: "800", s: s || fitS(t, "800", 96, LW, 40), c: red, sp: -3 });
+    if (D.have.length) block(bigT("Have"), "what I give", D.have, "have");
+    D.G.forEach(g => {
+      if (g.price) block((x, yy) => { const t = g.price.unit === "mp" ? g.price.t : g.price.t, s = fitS(t, "800", 110, LW - (g.price.unit === "mp" ? 0 : 50), 40); const w = txt(t, x - 3, yy, { f: "800", s, c: red, sp: -4 });
+          if (g.price.unit === "coin") coin(x + w + 26, yy + 6, 20); else if (g.price.unit === "ring") ringIcon(x + w + 30, yy + 6, 24); else if (g.price.unit === "blanket") blanketIcon(x + w + 30, yy + 6, 22); },
+        g.price.unit === "mp" ? "max price, each" : "each", g.items, "");
+      else if (g.ratio) block((x, yy) => skRatioDraw(g.ratio, x, yy, fitS(fmtRt(num(g.ratio.rb)) + ":" + fmtRt(num(g.ratio.ra)), "800", 72, LW - 80, 34), red, "800"), giveName(giveItem(g.items[0]) || {}), g.items, "");
+      else block(bigT(g.mix && !g.solo ? "Other" : D.trade ? (g.none ? "No ratio" : "Want") : "Items"), g.mix && !g.solo ? "own prices" : "", g.items, g.mix ? "mix" : D.trade && !g.ratio ? "trade1" : "");
+    });
+    // the bottom: the total huge, the deals in red, the call in a black block
+    if (D.showTot) {
+      if (draw) txt("TOTAL", M, y + 12, { f: "800", s: 24, c: red, sp: 5 });
+      y += 30; const t = fmt(Math.round(D.TT.tot)), s = fitS(t, "800", 150, IW - 90, 60);
+      if (draw) { const w = txt(t, M - 5, y + s * .48, { f: "800", s, c: ink, sp: -5 }); coin(M + w + s * .34, y + s * .52, s * .2); }
+      y += s * .98;
+      const sec = convs().map(k => "≈ " + btHalf(k === "ring" ? D.TT.rings : D.TT.blankets) + " " + (k === "ring" ? "rings" : "blankets")).concat(D.units ? [fmt(D.units) + " items"] : []).join("   ");
+      if (sec) { if (draw) txt(sec, M, y + 14, { f: "700", s: 28, c: mut }); y += 50; }
+    }
+    D.deals.forEach(t => { if (draw) txt(t, M, y + 16, { f: "800", s: 30, c: red, maxW: IW }); y += 46; });
+    if (D.cta) { y += 16; const s = fitS(D.cta, "800", 70, IW - 80, 36), h0 = s * 1.7; if (draw) { ctx.fillStyle = ink; ctx.fillRect(M, y, IW, h0); txt(D.cta, M + 36, y + h0 / 2 + 2, { f: "800", s, c: paper, sp: -1 }); txt("→", W - M - 36, y + h0 / 2, { f: "800", s, c: red, al: "right" }); } y += h0 + 24; }
+    D.notes.forEach(t => { if (draw) txt(t, M, y + 14, { f: "600", s: 26, c: mut, maxW: IW }); y += 40; });
+    y += 20; if (draw) { rule(M, W - M, y, 3, ink); txt(SITE_URL, M, y + 34, { f: "700", s: 24, c: ink, sp: 1 }); txt("MARKET MANAGER", W - M, y + 34, { f: "800", s: 22, c: mut, al: "right", sp: 5 }); }
+    return y + 50 + M * .7;
+  });
+}
+/** the deal lines under the total: bulk bonus, discounts reached, prices for a quantity (total hidden: what it comes to) */
+function btDeals(trade, lastPg, TT) {
+  const totOff = st.showTotal === false || !(TT.sub > 0);
+  return trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").flatMap(t => {
+    // total hidden: a discount everyone gets (on everything / taking everything) says what the whole post comes to with it
+    const tot = totOff && TT.sub > 0 ? (t.u === "all" && TT.allD === t.pct ? TT.dtot : t.u === "" && TT.disc === t.pct ? TT.tot : 0) : 0;
+    return tot && Math.round(tot) < Math.round(TT.sub) ? [discLine(t), "→ " + fmt(Math.round(tot)) + " coins instead of " + fmt(Math.round(TT.sub))] : [discLine(t)]; }), ptiers().map(t => ptText(t))));
+}
 function drawBeta0() {
+  if (st.bSkin && BT_SKINS[st.bSkin]) return drawSkin();   // a showcase look: drawn its own way
   const T = btLook(); BT_FIRST = null; BT_GROUPS = 0;
   const type = st.type || "trade", trade = type === "trade";
   // (items at one price together before the list is cut into pictures: each price group stays in one run)
@@ -4928,10 +5346,7 @@ function drawBeta0() {
   const user = ((st.user || "").trim() + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
   // (total hidden: the discounts it would carry — "−5% on everything", "−15% if you take everything" — are deal lines too)
   const totOff = st.showTotal === false || !(TT.sub > 0);
-  const BT = trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").flatMap(t => {
-    // total hidden: a discount everyone gets (on everything / taking everything) says what the whole post comes to with it
-    const tot = totOff && TT.sub > 0 ? (t.u === "all" && TT.allD === t.pct ? TT.dtot : t.u === "" && TT.disc === t.pct ? TT.tot : 0) : 0;
-    return tot && Math.round(tot) < Math.round(TT.sub) ? [discLine(t), "→ " + fmt(Math.round(tot)) + " coins instead of " + fmt(Math.round(TT.sub))] : [discLine(t)]; }), ptiers().map(t => ptText(t))));
+  const BT = btDeals(trade, lastPg, TT);
   const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
@@ -5445,6 +5860,7 @@ function betaBar() {
   };
   const th = BT_THEMES[st.bTheme] ? st.bTheme : "cream", T = BT_THEMES[th], L = btLook();
   const cats = st.betaOff ? [["paper", "Paper"], ["layout", "Layout"], ["texts", "Texts"], ["more", "All posts"]]
+    : st.bSkin ? [["presets", "✨ Looks"]]   // a showcase look is drawn its own way: colours, squares… don't apply to it
     : [["presets", "✨ Looks"], ["colours", "Colours"], ["texts", "Text"], ["shape", "Squares"], ["bottom", "Bottom"], ["layout2", "Layout"]];
   if (!cats.some(c => c[0] === DCAT)) DCAT = cats[0][0];
   const O = h("div", { class: "dopts" });
@@ -5464,7 +5880,7 @@ function betaBar() {
       h("button", { type: "button", class: "btn dashed", onclick: () => { BT_KEYS.forEach(k => delete st[k]); betaBar(); changed(); } }, "Back to the default look")); };
   const cardish = L.tile === "card" || L.tile === "solid";
   if (DCAT === "presets") {
-    O.append(h("p", { class: "dhint" }, "One tap changes the whole look. Fine-tune it in the other tabs."));
+    O.append(h("p", { class: "dhint" }, st.bSkin ? "Showcase looks are made as they are. Pick another look to change colours, squares and texts." : "One tap changes the whole look. Fine-tune it in the other tabs."));
     // each look drawn with YOUR post (its top part), so you see what you'll get — by kind
     const thumbs = btPresetThumbs();
     BT_PGROUPS.forEach(([g, gn]) => {
@@ -6271,7 +6687,7 @@ function tab(t) {
   if (t === "search") { tab("inv"); $("#srCard").open = true; requestAnimationFrame(() => $("#srCard").scrollIntoView({ behavior: "smooth", block: "start" })); return; }   // Search is a card of the inventory page
   document.body.dataset.tab = t;
   $$("#tabbar [data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
-  if (t === "prev") requestAnimationFrame(pvFit);
+  if (t === "prev") requestAnimationFrame(pvPageFit);
   { const db = $("#dealsBtn"); if (db) db.classList.toggle("on", t === "deals"); }
   if (typeof pvFit === "function") { pvFit(); if (t === "prev") requestAnimationFrame(pvCvFit); }
   if (t === "prev") draw();
@@ -7805,7 +8221,7 @@ function pvShape() {
   if (gb) { let can = false; if (!st.betaOff && st.type !== "trade") { const k = st.bGroup; delete st.bGroup; try { can = btPriceGroups(sortedWants()).length > 0; } catch (e) {} if (k !== undefined) st.bGroup = k; }
     gb.hidden = !can; gb.setAttribute("aria-checked", st.bGroup === "off" ? "false" : "true"); }
   const box = $("#pvShape"); if (!box) return;
-  box.hidden = !!st.betaOff;
+  box.hidden = !!st.betaOff || !!st.bSkin;   // (a showcase look has one shape)
   $$("#pvShape button").forEach(b => b.classList.toggle("on", (+b.dataset.w === 1) === !!st.bWide));
   $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
 }
@@ -10076,13 +10492,27 @@ const saveInv = () => { INV.t = Date.now(); store.set("hd5_inv", INV); invChange
 const invChanged = debounce(() => { if (typeof renderProfiles !== "function" || !st) return; renderProfiles(); if (document.body.dataset.tab === "items") renderLists(); }, 60);
 /** What your post offers but your inventory doesn't have (selling posts, and "I have" in trades). */
 function stockNeed(it, p) {
-  p = p || st; if (!invAny() || !it.ref || !CAT.byId[it.ref]) return null;
+  p = p || st; if (SETTINGS.stockWarn === false || !invAny() || !it.ref || !CAT.byId[it.ref]) return null;
   const gives = p.type === "vente" ? p.wants.includes(it) : p.type === "trade" ? p.have.includes(it) : false; if (!gives) return null;
   const pk = isPackRef(it.ref), q = num(it.q) > 0 ? num(it.q) : 1, need = pk ? Math.round(q * SET_N) : Math.max(1, Math.round(q)), have = invQty(it);  // a set: 89 materials each
-  return have < need ? { need, have, pk } : null;
+  // (none at all: probably not in what you scanned — no warning, it would only be noise)
+  return have > 0 && have < need ? { need, have, pk } : null;
 }
-function stockBadge(it) { const s = stockNeed(it); if (!s) return null; const u = n => s.pk ? fmtR(n / SET_N) + " sets (" + fmt(n) + " materials)" : fmt(n);
-  return h("b", { class: "sbad", title: "Your inventory: " + u(s.have) + (num(it.q) ? " — this post says " + u(s.need) : "") }, s.have ? short(s.pk ? Math.floor(s.have / SET_N) : s.have) : "0"); }
+/* not enough in your inventory: a small amber mark on the picture — tap it: what it means, and what to do */
+function stockBadge(it) {
+  const s = stockNeed(it); if (!s) return null;
+  const n = s.have ? short(s.pk ? Math.floor(s.have / SET_N) : s.have) : "0";
+  return h("button", { type: "button", class: "sbad", title: "Your inventory has less than this post offers — tap", "aria-label": "Only " + n + " in your inventory — tap for details", onclick: e => { e.stopPropagation(); stockSheet(it, s); } }, n);
+}
+function stockSheet(it, s) {
+  const u = n => s.pk ? fmtR(n / SET_N) + " sets" : fmt(n), canSet = s.have > 0;
+  openSheet(pName(it), h("div", { class: "stack" },
+    h("p", null, "Your inventory has ", h("b", null, u(s.have)), ", this post offers ", h("b", null, u(s.need)), "."),
+    h("p", { class: "hint" }, "The amber number on the picture is what you have. Update your inventory, or change the quantity here."),
+    canSet ? h("button", { class: "btn pri full", onclick: () => { undoHint("Quantity"); it.q = String(s.pk ? Math.floor(s.have / SET_N) : s.have); closeSheet(); renderLists(); changed(); toast(pName(it) + " → " + it.q); } }, "Set the quantity to " + u(s.have)) : null,
+    h("button", { class: "btn full", onclick: () => { closeSheet(); tab("inv"); } }, "📦 Open my inventory"),
+    h("button", { class: "btn full dashed", onclick: () => { SETTINGS.stockWarn = false; saveSettings(); closeSheet(); renderLists(); toast("Stock warnings off · ☰ → Inventory to turn them back on"); } }, "Don't show these warnings")));
+}
 const postShort = p => p.type === "vente" ? p.wants.some(it => stockNeed(it, p)) : p.type === "trade" ? p.have.some(it => stockNeed(it, p)) : false;
 function renderItemsScan() { const box = $("#itemsScan"); if (!box) return; const y = window.scrollY, h0 = box.offsetHeight; box.style.minHeight = h0 ? h0 + "px" : ""; box.textContent = ""; if (PS.scan) { box.append(scanCard("post")); if (!PS.scan.busy && !PS.scan.shown) { PS.scan.shown = true; box.style.minHeight = ""; box.scrollIntoView({ behavior: "smooth", block: "start" }); return; } } box.style.minHeight = ""; window.scrollTo(0, y); }
 /** Silo = crops of the fields; everything else goes to the barn. */
@@ -10374,6 +10804,7 @@ function renderInv() {
   const scope = all ? "all" : F.id;
   out.append(h("div", { class: "card fieldset" },
     h("div", { class: "ch" }, h("h2", null, "Inventory")), chips,
+    h("label", { class: "switch sm" }, "Warn me when a post offers more than I have", h("input", { type: "checkbox", checked: SETTINGS.stockWarn !== false, onchange: e => { SETTINGS.stockWarn = e.target.checked; saveSettings(); renderLists(); } })),
     h("div", { class: "kpis" },
       kpi("Barn", fmt(invUnits("barn", scope)), plural(invCount("barn", scope), "item")),
       kpi("Silo", fmt(invUnits("silo", scope)), plural(invCount("silo", scope), "item"))),
@@ -10483,7 +10914,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 13:05";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 14:50";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -10494,12 +10925,12 @@ tabsApply();
 /* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
 /* phone, Picture: the page is the screen — no scrolling; the picture takes what the buttons leave */
-function pvFit() {
+function pvPageFit() {
   const pv = $("#preview"); if (!pv) return;
   const tb = $("#tabbar"), top = pv.getBoundingClientRect().top + scrollY, tbh = tb ? tb.getBoundingClientRect().height : 0;
   document.documentElement.style.setProperty("--pvh", Math.max(320, Math.round(innerHeight - top - tbh - 10)) + "px");
 }
-addEventListener("resize", debounce(pvFit, 120));
+addEventListener("resize", debounce(pvPageFit, 120));
 function navApply() {
   // the open post on top (left: what you work on), the tools for all posts on the right, the post's tabs at the bottom
   const B = document.body, pr = $("#profiles"), top = $("header.top");
