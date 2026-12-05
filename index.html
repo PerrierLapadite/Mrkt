@@ -4856,7 +4856,7 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     bigQ(x + S * .95, y + cut - S * .05, null, "rgba(255,255,255,.95)");
   } else if (T.tile === "scrap") {
     // a photo stuck in a scrapbook: the print, a strip of washi tape across its top
-    ctx.restore(); btTileAlt(w, x, y, S, Object.assign({}, T, { tile: "polaroid" }), kind, idx);
+    ctx.restore(); btTileAlt(w, x, y, S, Object.assign({}, T, { tile: "polaroid", _cap: S * .2 }), kind, idx);
     const tc = T.edge || T.acc, rot = (((idx * 7) % 5) - 2) * .05, tw = S * .44, th = S * .12, z = th / 4;
     ctx.save(); ctx.translate(x + S / 2, y + S * .03); ctx.rotate(rot); ctx.globalAlpha = .78; ctx.beginPath(); ctx.moveTo(-tw / 2, -th / 2);
     for (let k = 0; k < 4; k++) ctx.lineTo(tw / 2 - (k % 2 ? z * .6 : 0), -th / 2 + (k + 1) * z);
@@ -4871,12 +4871,22 @@ function btTileAlt(w, x, y, S, T, kind, idx) {
     bigQ(x + S * .96, y + S * .7);
   }
   ctx.restore();
+  // a group ("First Page Jams", "All Bars", a set) with its price at the foot: its name on a small label on top — the pictures alone don't say which jams
+  if (showName && L) btNameCap(nm, x + S / 2, y + (T._cap || S * .085), S, T);
   if (oos) {
     const lab = st.type === "achat" || kind === "trade" || kind === "tq" ? "NOT NEEDED" : kind === "have" ? "GONE" : "SOLD OUT";
     ctx.save(); ctx.translate(x + S / 2, y + S * .45); ctx.rotate(-.18);
     rr(-S * .48, -S * .1, S * .96, S * .2, S * .03); ctx.fillStyle = lab === "NOT NEEDED" ? "#4a5263" : "#c0392b"; ctx.fill();
     txt(lab, 0, 1, { f: "800", s: S * .13, c: "#ffffff", al: "center", sp: 1, maxW: S * .9 }); ctx.restore();
   }
+}
+/** an item's name on a small rounded label centred on (cx, cy): readable on any picture */
+function btNameCap(t, cx, cy, S, T) {
+  let s = S * .082; const mw = S * .9 - S * .07; while (s > S * .058 && measure(t, "800", s) > mw) s -= .5;
+  const w = Math.min(S * .94, measure(t, "800", s) + S * .07), hh = s * 1.55;
+  ctx.save(); rr(cx - w / 2, cy - hh / 2, w, hh, hh * .3); ctx.fillStyle = T.dark ? "rgba(16,16,20,.84)" : "rgba(255,255,255,.93)"; ctx.fill();
+  ctx.lineWidth = Math.max(1.5, S * .006); ctx.strokeStyle = T.dark ? "rgba(255,255,255,.18)" : "rgba(0,0,0,.12)"; ctx.stroke(); ctx.restore();
+  txt(t, cx, cy + 1, { f: "800", s, c: T.dark ? "#ffffff" : T.ink || "#222222", al: "center", maxW: mw });
 }
 /** a rounded label: { x, y (top), h, w } → background + edge */
 function btChip(x, y, w, hh, bg, edge) { rr(x, y, w, hh, hh / 2); ctx.fillStyle = bg; ctx.fill(); if (edge) { ctx.lineWidth = Math.max(1.5, hh * .045); ctx.strokeStyle = edge; ctx.stroke(); } }
@@ -5052,6 +5062,8 @@ function skRatioDraw(g, x, y, s, c, f, al) {
   return tw + iw;
 }
 const skIcon = (w, cx, cy, z) => icon(picState(w), w.e, cx, cy, z, 1);
+/** a group or a set ("First Page Jams", "All Bars", "BEM Set") or an item with no picture: its name, written under it — the pictures alone don't say it */
+const skNm = w => { const P0 = w.ref && CAT.byId[w.ref]; return (P0 && (P0.parts || P0.mix || P0.id === "help")) || (!P0 && (w.name || "").trim()) ? pName(w) : ""; };
 const skQty = w => num(w.q) > 0 ? fmt(num(w.q)) : "";
 function skDots(x1, x2, y, c, r, gap) { ctx.fillStyle = c; for (let x = x1; x < x2; x += gap) { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); } }
 /** the groups' label: "4×MP each", "Other prices", "60 : 89" */
@@ -5189,7 +5201,7 @@ function skShop(D) {
     const shelf = (label, items, kind) => {
       const rows = Math.ceil(items.length / per);
       for (let r = 0; r < rows; r++) {
-        const row = items.slice(r * per, r * per + per), py = y + iz + 26;
+        const row = items.slice(r * per, r * per + per), py = y + iz + 26, tagH = kind === "mix" || kind === "trade1" ? 70 : 0, rowN = row.some(skNm);
         if (draw) {
           row.forEach((w, i) => {
             const cx = M + slot * i + slot / 2;
@@ -5202,13 +5214,18 @@ function skShop(D) {
             if (own) { const tw = Math.max(90, (own.raw ? measure(own.t, "800", 26) : measure(skPriceT(own), "800", 26) + (own.unit === "mp" ? 0 : 28)) + 30); ctx.strokeStyle = "#8b6b45"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, py + 30); ctx.lineTo(cx, py + 46); ctx.stroke();
               rr(cx - tw / 2, py + 46, tw, 40, 8); ctx.fillStyle = "#d8b98a"; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = "#9b7a4e"; ctx.stroke();
               if (own.raw) txt(own.t, cx, py + 67, { f: "800", s: 26, c: ink, al: "center" }); else skPriceDraw(own, cx, py + 67, 26, ink, "800", "center"); }
+            // its name (a group, a set): on a little paper label under the shelf
+            const nm = skNm(w);
+            if (nm) { const ny = py + 30 + tagH + 14, ns = Math.max(18, Math.min(25, 25 * (slot - 30) / Math.max(1, measure(nm, "800", 25)))), nw = Math.min(slot - 8, measure(nm, "800", ns) + 24);
+              ctx.save(); ctx.shadowColor = "rgba(60,35,10,.15)"; ctx.shadowBlur = 6; ctx.shadowOffsetY = 3; ctx.fillStyle = "#fffdf6"; ctx.fillRect(cx - nw / 2, ny, nw, 40); ctx.restore();
+              txt(nm, cx, ny + 21, { f: "800", s: ns, c: ink, al: "center", maxW: nw - 12 }); }
           });
           // the plank: top face, front face, shadow under it, brackets
           ctx.save(); ctx.shadowColor = "rgba(60,35,10,.35)"; ctx.shadowBlur = 18; ctx.shadowOffsetY = 10; ctx.fillStyle = woodD; ctx.fillRect(M - 20, py + 6, IW + 40, 24); ctx.restore();
           ctx.fillStyle = woodL; ctx.fillRect(M - 20, py - 4, IW + 40, 12); ctx.fillStyle = wood; ctx.fillRect(M - 20, py + 8, IW + 40, 22);
           ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(M - 20, py - 4, IW + 40, 3);
         }
-        y = py + 30 + (kind === "mix" || kind === "trade1" ? 70 : 0) + 34;
+        y = py + 30 + tagH + (rowN ? 58 : 0) + 34;
       }
     };
     const head = (lab, sub) => {
@@ -5297,19 +5314,20 @@ function skPass(D) {
     const p2 = y; y += 34;
     const grp = (label, items, kind) => {
       if (label) { if (draw) label(X, y + 22); y += 58; }
-      const rows = Math.ceil(items.length / per);
+      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), RH = sq + gap + 40 + (hasN ? 30 : 0), ty = hasN ? 52 : 22;
       if (draw) items.forEach((w, i) => {
-        const x = X + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * (sq + gap + 40);
+        const x = X + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH;
         rr(x, yy, sq, sq, 14); ctx.fillStyle = "#f0f1f5"; ctx.fill();
         if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .78 * skPZ()); ctx.globalAlpha = 1;
         const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
+        const nm = skNm(w); if (nm) txt(nm, x + sq / 2, yy + sq + 21, { f: "800", s: Math.max(16, Math.min(21, 21 * (sq + gap - 6) / Math.max(1, measure(nm, "800", 21)))), c: ink, al: "center", maxW: sq + gap - 6 });
         PF = MONO;
-        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) + (q ? " ×" + q : ""), x + sq / 2, yy + sq + 22, { f: "800", s: 24, c: acc, al: "center", maxW: sq + gap });
-        else if (own) { const t = skPriceT(own) + (q ? " ×" + q : ""); txt(t, x + sq / 2, yy + sq + 22, { f: "800", s: 24, c: ink, al: "center", maxW: sq + gap }); }
-        else if (q) txt("×" + q, x + sq / 2, yy + sq + 22, { f: "800", s: 28, c: ink, al: "center" });
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)) + (q ? " ×" + q : ""), x + sq / 2, yy + sq + ty, { f: "800", s: 24, c: acc, al: "center", maxW: sq + gap });
+        else if (own) { const t = skPriceT(own) + (q ? " ×" + q : ""); txt(t, x + sq / 2, yy + sq + ty, { f: "800", s: 24, c: ink, al: "center", maxW: sq + gap }); }
+        else if (q) txt("×" + q, x + sq / 2, yy + sq + ty, { f: "800", s: 28, c: ink, al: "center" });
         PF = SANSF;
       });
-      y += rows * (sq + gap + 40) + 10;
+      y += rows * RH + 10;
     };
     const gLabel = (t, sub) => (x, yy) => { const w = txt(t, x, yy, { f: "800", s: 40, c: acc }); if (sub) txt(sub, x + w + 16, yy + 4, { f: "800", s: 22, c: mut, sp: 3 }); };
     if (D.have.length) grp(gLabel("YOU GET", "· FROM ME"), D.have, "have");
@@ -5375,18 +5393,19 @@ function skSwiss(D) {
     let n = 0;
     const block = (big, small, items, kind) => {
       n++; const y0 = y;
-      if (draw && !flat) { txt(String(n).padStart(2, "0"), M, y + 14, { f: "800", s: 24, c: mut }); big && big(M, y + 82); if (small) txt(small, M, y + 150, { f: "700", s: 26, c: ink, maxW: LW }); }
-      const rows = Math.ceil(items.length / per);
+      if (draw && !flat) { txt(String(n).padStart(2, "0"), M, y + 14, { f: "800", s: 24, c: mut }); big && big(M, y + 82); if (small) wrap(small, LW, "700", 25, 3).forEach((l, i) => txt(l, M, y + 148 + i * 32, { f: "700", s: 25, c: ink, maxW: LW })); }
+      const rows = Math.ceil(items.length / per), hasN = items.some(skNm), RH = sq + gap + 50 + (hasN ? 34 : 0), ty = hasN ? 66 : 32;
       if (draw) items.forEach((w, i) => {
-        const x = RX + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * (sq + gap + 50);
+        const x = RX + (i % per) * (sq + gap), yy = y + Math.floor(i / per) * RH;
         if (w.oos) ctx.globalAlpha = .3; skIcon(w, x + sq / 2, yy + sq / 2, sq * .86 * skPZ()); ctx.globalAlpha = 1;
         const q = skQty(w), own = kind === "mix" ? skPrice(w) : kind === "trade1" && hasRatio(w) ? 1 : null;
         rule(x, x + sq, yy + sq + 8, 2, ink);
-        if (q) txt(q, x, yy + sq + 32, { f: "800", s: 30, c: ink });
-        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), x + sq, yy + sq + 32, { f: "800", s: 26, c: red, al: "right" });
-        else if (own) skPriceDraw(own, x + sq, yy + sq + 32, 26, red, "800", "right");
+        const nm = skNm(w); if (nm) txt(nm, x, yy + sq + 33, { f: "700", s: Math.max(17, Math.min(24, 24 * sq / Math.max(1, measure(nm, "700", 24)))), c: ink, maxW: sq });
+        if (q) txt(q, x, yy + sq + ty, { f: "800", s: 30, c: ink });
+        if (own === 1) txt(fmtRt(num(w.rb)) + ":" + fmtRt(num(w.ra)), x + sq, yy + sq + ty, { f: "800", s: 26, c: red, al: "right" });
+        else if (own) skPriceDraw(own, x + sq, yy + sq + ty, 26, red, "800", "right");
       });
-      y = Math.max(y + rows * (sq + gap + 50), y0 + (flat ? 0 : 190)) + 10;
+      y = Math.max(y + rows * RH, y0 + (flat ? 0 : 190)) + 10;
       if (draw) rule(M, W - M, y, 2, ink); y += 36;
     };
     const bigT = (t, s) => (x, yy) => txt(t, x - 3, yy, { f: "800", s: s || fitS(t, "800", 96, LW, 40), c: red, sp: -3 });
@@ -5395,7 +5414,9 @@ function skSwiss(D) {
       if (g.price) block((x, yy) => { const t = g.price.unit === "mp" ? g.price.t : g.price.t, s = fitS(t, "800", 110, LW - (g.price.unit === "mp" ? 0 : 50), 40); const w = txt(t, x - 3, yy, { f: "800", s, c: red, sp: -4 });
           if (g.price.unit === "coin") coin(x + w + 26, yy + 6, 20); else if (g.price.unit === "ring") ringIcon(x + w + 30, yy + 6, 24); else if (g.price.unit === "blanket") blanketIcon(x + w + 30, yy + 6, 22); },
         g.price.unit === "mp" ? "max price, each" : "each", g.items, "");
-      else if (g.ratio) block((x, yy) => skRatioDraw(g.ratio, x, yy, fitS(fmtRt(num(g.ratio.rb)) + ":" + fmtRt(num(g.ratio.ra)), "800", 72, LW - 80, 34), red, "800"), giveName(giveItem(g.items[0]) || {}), g.items, "");
+      // the ratio, then in words who gives what — "50 of each / for 89 BEM" (never just "BEM" under it: it read as the item wanted)
+      else if (g.ratio) block((x, yy) => skRatioDraw(g.ratio, x, yy, fitS(fmtRt(num(g.ratio.rb)) + " : " + fmtRt(num(g.ratio.ra)), "800", 72, LW - 110, 34), red, "800"),
+        fmtRt(num(g.ratio.rb)) + " of each\nfor " + fmtRt(num(g.ratio.ra)) + "\u00a0" + giveName(giveItem(g.items[0]) || {}), g.items, "");
       else block(bigT(g.mix && !g.solo ? "Other" : D.trade ? (g.none ? "No ratio" : "Want") : "Items"), g.mix && !g.solo ? "own prices" : "", g.items, g.mix ? "mix" : D.trade && !g.ratio ? "trade1" : "");
     });
     // the bottom: the total huge, the deals in red, the call in a black block
@@ -11049,7 +11070,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "5 Dec 2026 · 17:30";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "5 Dec 2026 · 18:10";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
