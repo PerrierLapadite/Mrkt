@@ -2072,14 +2072,6 @@ body[data-ptype=trade] #ratioBox .sec-h{margin-top:0}
   html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvpager{order:2}
   html:not(.pvlock) body.nav3[data-tab=prev] #preview .pvtabs{order:0}
 }
-/* phone · Design while typing: the editor is the part above the keyboard — a small picture, then the choices */
-@media (max-width:999px){
-  html.dkb #preview[data-pv=design]{padding-top:6px;padding-bottom:4px}
-  html.dkb #preview[data-pv=design] .pvtabs,html.dkb #preview[data-pv=design] .dbot,html.dkb #preview[data-pv=design] .pvpager{display:none!important}
-  html.dkb #preview[data-pv=design] .cvbox{flex:0 0 32%;min-height:80px;padding:4px}
-  html.dkb #preview[data-pv=design] .pvdesign{flex:1 1 auto;max-height:none}
-  html.dkb #preview[data-pv=design] .dopts{flex:1 1 auto;padding-bottom:10px}
-}
 /* Design: the topics on their own line, Save changes under them */
 .dbot{flex-direction:column;align-items:stretch!important;gap:6px!important}
 .dbot .dcats{width:100%}
@@ -6359,26 +6351,6 @@ function pvCvFit() {
   c.style.width = Math.floor(c.width * k) + "px"; c.style.height = Math.floor(c.height * k) + "px";
 }
 addEventListener("resize", debounce(pvFit, 80));
-/* phone, Design: typing in a field → the editor fits the part of the screen the keyboard leaves (iPhone keeps the
-   fixed editor full height under the keyboard: the field and the choices ended up hidden and nothing could be tapped).
-   While typing: a small picture on top, the choices under it; the tabs and the topics come back when the keyboard closes. */
-const D_TXT = "input:not([type=range]):not([type=color]):not([type=checkbox]):not([type=radio]):not([type=button]):not([type=file]),textarea,select,[contenteditable=true]";
-function dKbFit() {
-  const p = $("#preview"), R = document.documentElement, vv = window.visualViewport; if (!p) return;
-  const a = document.activeElement;
-  const on = !!(vv && p.dataset.pv === "design" && R.classList.contains("pvlock") && a && p.contains(a) && a.matches(D_TXT) && innerHeight - vv.height > 120);
-  const was = R.classList.contains("dkb");
-  R.classList.toggle("dkb", on);
-  if (on) { p.style.top = Math.round(vv.offsetTop) + "px"; p.style.height = Math.round(vv.height) + "px"; p.style.bottom = "auto"; }
-  else if (was || p.style.height) { p.style.top = p.style.height = p.style.bottom = ""; if (R.classList.contains("pvlock") && scrollY) scrollTo(0, 0); }
-  if (on !== was) requestAnimationFrame(pvCvFit); else pvCvFit();
-  // the field in the middle of the choices, never under the keyboard
-  if (on) requestAnimationFrame(() => { const o = a.closest(".dopts"); if (!o) return; const r = a.getBoundingClientRect(), b = o.getBoundingClientRect();
-    if (r.top < b.top + 6 || r.bottom > b.bottom - 6) o.scrollTop += r.top - b.top - Math.max(6, (b.height - r.height) / 2); });
-}
-document.addEventListener("focusin", e => { if (e.target.closest && e.target.closest("#preview")) setTimeout(dKbFit, 0); });
-document.addEventListener("focusout", e => { if (e.target.closest && e.target.closest("#preview")) setTimeout(dKbFit, 60); });
-if (window.visualViewport) { visualViewport.addEventListener("resize", dKbFit); visualViewport.addEventListener("scroll", dKbFit); }
 /* Design is a draft: Save changes keeps it; leaving without saving puts the look back as it was (a message says so,
    with a way to keep it anyway) */
 let DSN = null;
@@ -6386,10 +6358,7 @@ const designNow = P => DESIGN_KEYS.map(k => P[k] === undefined ? undefined : JSO
 const designSig = v => JSON.stringify(v.map(x => x === undefined ? null : x));
 function designBegin() { DSN = { pid: st.id, raw: designNow(st) }; DSN.sig = designSig(DSN.raw); }
 const designDirty = () => !!DSN && DSN.pid === st.id && designSig(designNow(st)) !== DSN.sig;
-function designSave() { if (!DSN) return; DSN.raw = designNow(st); DSN.sig = designSig(DSN.raw); designPaint();
-  // saved = done: the keyboard closes and you are back on the picture
-  const a = document.activeElement; if (a && a.blur && $("#preview").contains(a)) a.blur();
-  pvTab("pic"); toast("Design saved ✔"); }
+function designSave() { if (!DSN) return; DSN.raw = designNow(st); DSN.sig = designSig(DSN.raw); designPaint(); toast("Design saved ✔"); }
 function designPaint() { const b = $("#dSave"); if (!b) return; const d = designDirty(); b.classList.toggle("dirty", d); b.textContent = d ? "Save changes" : "Saved ✓"; }
 const designPut = (P, v) => DESIGN_KEYS.forEach((k, i) => { if (v[i] === undefined) delete P[k]; else P[k] = v[i]; });
 function designLeave() {
@@ -6404,7 +6373,7 @@ function pvTab(t) {
   if (t === "design" && (PVTAB !== "design" || !DSN)) designBegin();
   PVTAB = t; $("#preview").dataset.pv = t;
   $$("#pvTabs button").forEach(b => b.classList.toggle("on", b.dataset.pv === t));
-  betaBar(); pvFit(); if (typeof dKbFit === "function") dKbFit(); scheduleDraw(); requestAnimationFrame(pvCvFit);
+  betaBar(); pvFit(); scheduleDraw(); requestAnimationFrame(pvCvFit);
 }
 $$("#pvTabs button").forEach(b => b.onclick = () => pvTab(b.dataset.pv));
 function fontReady() { const F = BT_FONTS[st.bFont]; if (F && st.bFont !== "bold" && document.fonts && document.fonts.load) document.fonts.load("700 40px " + F.css.split(",")[0]).then(scheduleDraw).catch(() => {}); }
@@ -11588,7 +11557,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "6 Dec 2026 · 01:40";   // shown at the bottom of the ☰ menu: tells which version the phone has
+const APP_VER = "6 Dec 2026 · 02:00";   // shown at the bottom of the ☰ menu: tells which version the phone has
 /** Tabs at the bottom, or at the top: iPhone browsers other than Safari draw their bar over the bottom of the page. */
 const tabsTop = () => false;   // the post's tabs at the bottom, under the thumb (a computer: beside the picture)   // phone: the sections on top, the posts at the bottom   // by itself: top where the browser's bar would hide them; installed: no bar
 function tabsApply() {
@@ -15515,7 +15484,7 @@ function mselRead(t, items, trade) {
   if (!s) return { items: null };
   if (!trade) { const m = s.match(/(?:^|\s)(?:×|x|qty\s*)\s*(\d[\d,]*)(?=\s|$)/i); if (m) { q = String(Math.round(num(m[1].replace(/,/g, "")))); s = (s.slice(0, m.index) + " " + s.slice(m.index + m[0].length)).trim(); } }
   const P = s ? spPrice(s, trade) : null, rest = P ? P.rest : s;
-  const price = P && !P.hist && !P.none && (trade ? P.ra > 0 && P.rb > 0 : P.p > 0) ? P : null;
+  const price = P && !P.hist && !P.none && (trade ? P.ra > 0 && P.rb > 0 : P.p > 0 && (!P.pu || P.pu === "coin" || P.pu === "xmp")) ? P : null;   // (a price in coins or ×MP — never rings / blankets)
   let found = null, how = "";
   if (rest) {
     const parts = spSplit(rest), E = parts.length ? parts.map(e => spEl(e, items)) : [Object.assign(spTarget(rest, items), { el: rest })], hit = E.filter(e => e.items.length);   // ("everything", "all": a word spSplit drops)
@@ -15551,17 +15520,17 @@ function mselPick() {
     put = v => { if (v.rb) { rb.value = v.rb; rb.dataset.d = 1; } if (v.ra) { ra.value = v.ra; ra.dataset.d = 1; } };
     [rb, ra].forEach(e => e.addEventListener("input", () => { e.dataset.d = 1; }));
   } else {
-    const ub = unitBtn(tmp, "pu", ["coin", "xmp", "ring", "blanket"], () => {});
+    const ub = unitBtn(tmp, "pu", ["coin", "xmp"], () => {})   // (coins or ×MP only);
     const p = inp("Price", "decimal", "Price each"), q = inp("Qty", "numeric", "Quantity");
     p.addEventListener("input", () => { p.dataset.d = 1; const m = p.value.match(/^\s*(\d+(?:[.,]\d+)?)\s*(?:x|×)\s*(?:mp)?\s*$/i); if (m) { tmp.pu = "xmp"; p.value = m[1]; ub.repaint(); } });
     q.addEventListener("input", () => { q.dataset.d = 1; });
     fields = h("div", { class: "msrow2" }, h("div", { class: "msin" }, p, ub), h("span", { class: "msx" }, "×"), q);
     read = () => ({ p: num(p.value.replace(",", ".")) > 0 ? String(num(p.value.replace(",", "."))) : "", pu: tmp.pu, q: num(q.value) > 0 ? String(Math.round(num(q.value))) : "" });
     fill = same => {   // all the ticked items already share a value: shown, until you type
-      if (!p.dataset.d) { const pu = same(w => num(w.p) > 0 ? w.pu || "coin" : ""), pv = same(w => num(w.p) > 0 ? w.p : ""); p.value = pv && pu ? pv : ""; if (pv && pu) { tmp.pu = pu; ub.repaint(); } }
+      if (!p.dataset.d) { const pu = same(w => num(w.p) > 0 ? w.pu || "coin" : ""), pv = same(w => num(w.p) > 0 ? w.p : ""); p.value = pv && pu ? pv : ""; if (pv && (pu === "coin" || pu === "xmp")) { tmp.pu = pu; ub.repaint(); } else if (pv) p.value = ""; }
       if (!q.dataset.d) q.value = same(w => num(w.q) > 0 ? w.q : "");
     };
-    put = v => { if (v.p) { p.value = v.p; p.dataset.d = 1; tmp.pu = v.pu || "coin"; ub.repaint(); } if (v.q) { q.value = v.q; q.dataset.d = 1; } };
+    put = v => { if (v.p && (!v.pu || v.pu === "coin" || v.pu === "xmp")) { p.value = v.p; p.dataset.d = 1; tmp.pu = v.pu || "coin"; ub.repaint(); } if (v.q) { q.value = v.q; q.dataset.d = 1; } };
   }
   const clearDirty = () => fields.querySelectorAll("input").forEach(e => { delete e.dataset.d; });
   const apply = h("button", { type: "button", class: "btn pri msend", onclick: () => {
