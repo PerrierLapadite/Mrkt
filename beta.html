@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- const APP_VER = "22 Dec 2026 · 06:20 beta" -->
+<!-- const APP_VER = "22 Dec 2026 · 20:49 beta" -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -38,7 +38,7 @@
   --cin:#1c55b5;--cout:#b84e23;--coin:#eab52b;--coin2:#a06c06;--scrim:rgba(12,18,16,.46);
   --f12:12px;--f13:13px;--f15:15px;--f17:17px;--f22:22px;--f28:28px;
   --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
-  --r:4px;--r2:8px;--hit:44px;--head:56px;--nav:56px;--dock:64px;--pad:16px;
+  --r:4px;--r2:8px;--hit:44px;--head:56px;--nav:56px;--bar:64px;--pad:16px;
   --pop:0 1px 2px rgba(12,18,16,.08),0 12px 32px rgba(12,18,16,.16);
   --sans:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
   --ease:cubic-bezier(.2,.7,.2,1);--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--kb:0px;--edh:0px;
@@ -104,7 +104,7 @@ canvas{font-variant-numeric:normal;-webkit-font-smoothing:auto}
 .linkbtn .ic{width:20px;height:20px}.botnote .linkbtn{min-width:var(--hit);justify-content:flex-end}
 .ib{width:var(--hit);height:var(--hit);display:grid;place-items:center;border-radius:var(--r);color:var(--ink);flex:none}
 .ib:active{background:var(--surface2)}
-.ib.on{color:var(--acc)}.ib.star:not(.on){color:var(--mut)}.ib.star.on .ic,.edh .ib.on .ic,.cmk .ic:first-child{fill:currentColor}
+.ib.on{color:var(--acc)}#invBtn span{display:none}.ib.star:not(.on){color:var(--mut)}.ib.star.on .ic,.edh .ib.on .ic,.cmk .ic:first-child{fill:currentColor}
 .inp,.sel,.ta,.dnum,.tsel,.ddsel{width:100%;min-width:0;min-height:var(--hit);border:1px solid var(--line2);border-radius:var(--r);background:var(--surface);padding:0 var(--s3);font-size:16px;outline:0;transition:border-color .12s}
 .ta{padding:10px var(--s3);line-height:1.45;resize:vertical;display:block}
 .inp:focus,.sel:focus,.ta:focus,.dnum:focus,.box:focus-within,.rin:focus-within{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
@@ -178,16 +178,20 @@ body[data-tab=prev] #editor{display:none}
 #preview{display:none}
 .jump{position:fixed;right:var(--s2);bottom:calc(var(--nav) + var(--safe-b) + var(--s4));z-index:20;display:grid;gap:1px;border:1px solid var(--line2);border-radius:var(--r);background:var(--bg);opacity:0;pointer-events:none;transition:opacity .2s}
 .jump.show,.jump:focus-within{opacity:1;pointer-events:auto}.jump button{width:var(--hit);height:var(--hit);display:grid;place-items:center}.jump button+button{border-top:1px solid var(--line)}
-body[data-tab=items] .jump{bottom:calc(var(--nav) + var(--dock) + var(--safe-b) + var(--s4))}body.editing .jump{display:none}
+body[data-tab=items] .jump{bottom:calc(var(--nav) + var(--bar) + var(--safe-b) + var(--s4))}body.editing .jump{display:none}
 
 /* =====================================================================
    5. POST — add, tools, the grid of items
    ===================================================================== */
-#p-items{padding-top:var(--s3)}
-.addrow{display:flex;border:1px solid var(--ink);border-radius:var(--r);background:var(--surface)}
+#p-items{padding-top:var(--s2)}#p-items>.postbody{margin-top:0}
+/* what adds, always in reach: above the tabs on a phone, under the header on a computer */
+.sbar{display:contents}
+.addbar{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe-b));z-index:27;height:var(--bar);padding:var(--s2) var(--pad);background:var(--bg);border-top:1px solid var(--line2)}
+body[data-tab=items]{padding-bottom:calc(var(--nav) + var(--bar) + var(--safe-b) + var(--s5))}body.editing .addbar{display:none}
+.addrow{display:flex;border:1px solid var(--ink);border-radius:var(--r);background:var(--surface);overflow:hidden}
 .addmain{flex:1;min-width:0;height:46px;display:flex;align-items:center;gap:var(--s2);padding:0 var(--s3);font-weight:650;font-size:16px;white-space:nowrap}
-.addway{width:46px;height:46px;display:grid;place-items:center;border-left:1px solid var(--line);color:var(--mut)}.addrow.go{border-color:var(--acc)}.addrow.go .addmain{background:var(--acc);color:var(--acc-ink)}
-.addmain:active,.addway:active{background:var(--surface2)}
+.addway{width:46px;height:46px;display:grid;place-items:center;border-left:1px solid var(--line);color:var(--mut)}.addmain.go{background:var(--acc);color:var(--acc-ink)}.addmain+.addmain{border-left:1px solid var(--ink)}.addrow:has(.addway){border-color:var(--acc)}
+.addmain:not(.go):active,.addway:active{background:var(--surface2)}
 .sec-h{display:flex;align-items:baseline;gap:var(--s2);margin-bottom:var(--s3)}.sec-h h2{font-size:var(--f17)}.sec-h span{color:var(--mut);font-size:var(--f13)}
 .sect{margin-top:var(--s5)}#haveBox{margin-top:0}
 body:not([data-ptype=trade]) #wantBox{margin-top:var(--s4)}body:not([data-ptype=trade]) #wantBox>.sec-h{display:none}
@@ -277,13 +281,6 @@ body:not([data-ptype=trade]) #wantBox{margin-top:var(--s4)}body:not([data-ptype=
 #textPick{display:grid;gap:var(--s2)}#textPick[hidden]{display:none}#pasteOut:empty{display:none}
 .pline{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:var(--s2) 0;border-top:1px solid var(--line)}.pline.bad{background:var(--bad-soft);margin:0 calc(-1*var(--s3));padding-inline:var(--s3)}.pline .pv{text-align:right;font-weight:650;white-space:nowrap}.pline .pv small{display:block;font-weight:400;color:var(--mut)}.psec{padding:var(--s3) 0 4px;font-weight:650}
 
-/* ---------- phone: the picture and Share stay in reach ---------- */
-.dock{display:none}
-body[data-tab=items]:not(.dropopen):not(.editing) .dock{position:fixed;left:0;right:0;bottom:calc(var(--nav) + var(--safe-b));z-index:27;display:flex;align-items:center;gap:var(--s3);height:var(--dock);padding:0 var(--pad);background:var(--bg);border-top:1px solid var(--line2)}
-body[data-tab=items]{padding-bottom:calc(var(--nav) + var(--dock) + var(--safe-b) + var(--s5))}
-.dockpv{flex:1;min-width:0;height:100%;display:flex;align-items:center;gap:var(--s3)}.dockpv canvas{width:40px;height:48px;object-fit:cover;object-position:top;outline:1px solid var(--line2);background:var(--surface2)}.dockpv span{min-width:0;display:grid;line-height:1.25}.dockpv small{font-size:var(--f13);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dockpv small.warn{color:var(--warn);font-weight:550}
-.dock .btn{padding:0 var(--s5)}
-
 /* ---------- the editor of an item ---------- */
 .ed{position:fixed;left:0;right:0;bottom:0;z-index:35;background:var(--surface2);border-top:1px solid var(--line2);padding-bottom:var(--safe-b);animation:up .16s var(--ease)}
 @keyframes up{from{transform:translateY(12px);opacity:.4}}
@@ -304,13 +301,13 @@ body.editing{padding-bottom:calc(var(--edh) + var(--s6))}body.editing .tabbar{vi
    ===================================================================== */
 body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) + var(--safe-t));bottom:calc(max(var(--nav) + var(--safe-b),var(--kb)));display:flex;flex-direction:column}
 #preview{flex-direction:column;background:var(--bg);min-height:0}
-.pvhead{flex:none;display:flex;align-items:center;padding:6px var(--pad) 6px 0}.pvtabs{flex:1}
+.pvhead{flex:none;padding:6px var(--pad)}
 .cvbox{flex:1 1 0;min-height:0;padding:var(--s3);background:var(--surface2);border-block:1px solid var(--line)}#cv{width:100%;height:100%;object-fit:contain}
-.pv-meta{display:none}.pvpager{flex:none;display:flex;align-items:center;justify-content:center;gap:var(--s3);font-weight:550}
+.pv-meta{display:none}
 .pvopts{flex:none;display:flex;align-items:center;flex-wrap:wrap;gap:var(--s1) var(--s4);padding:var(--s2) var(--pad)}
 .pvshape small{display:none}.pvshape .seg button{padding:0 var(--s3)}.pvshape .dshape{display:inline-grid;place-items:center;background:none;width:auto;height:auto}.dshape b{display:block;width:11px;height:16px;border:1.75px solid currentColor}.dshape.w b{width:18px;height:12px}
 .pvlinks{display:contents}.pvgcs{flex:1 1 100%;min-width:0}.pvsw{display:inline-flex;align-items:center;gap:var(--s2);min-height:var(--hit);font-size:14px;font-weight:550;white-space:nowrap}.pvsw i{width:36px;height:22px;border-radius:11px}.pvsw i::after{width:16px;height:16px}.pvsw[aria-checked=true] i::after{transform:translateX(14px)}
-.pvgcs{display:grid;gap:var(--s2)}.pvgcs>*{min-width:0}.pvgrow>*,.pvgpal>*{flex:none}.pvgrow,.pvgpal{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--pad));padding:3px var(--pad)}.pvgc{display:inline-flex;align-items:center;gap:6px;min-height:var(--hit);padding:0 10px;border:1px solid var(--line2);border-radius:22px;font-size:var(--f13);font-weight:550;white-space:nowrap}.pvgc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.pvgc i{width:16px;height:16px;border-radius:50%;background:var(--c)}
+.pvgcs{display:grid;gap:var(--s2)}.pvgcs>*{min-width:0}.pvgrow>*,.pvgpal>*{flex:none}.pvgrow,.pvgpal{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*var(--pad));padding:3px var(--pad)}.pvgc{display:inline-flex;align-items:center;gap:6px;min-height:var(--hit);padding:0 10px;border:1px solid var(--line2);border-radius:22px;font-size:var(--f13);font-weight:550;white-space:nowrap}.pvgc.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.pvgc i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px var(--line2)}
 .botnote{flex:none;display:flex;align-items:center;gap:var(--s2);margin:0;padding:0 var(--pad);font-size:14px;font-weight:550;color:var(--warn)}.botnote span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.botnote .ic{width:20px;height:20px}
 .pv-actions{flex:none;display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s2);padding:var(--s2) var(--pad) var(--s3)}.pv-actions .btn{width:100%}.pv-actions .btn .ic:last-child:not(:first-child){width:16px;height:16px}
 .cpwrap{position:relative}.cpmenu,.ddpop,.mepop{background:var(--surface);border:1px solid var(--line2);border-radius:var(--r2);box-shadow:var(--pop)}
@@ -367,10 +364,10 @@ body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) 
 .sheet{position:fixed;left:0;right:0;bottom:var(--kb);z-index:51;max-height:calc(90dvh - var(--kb));display:flex;flex-direction:column;background:var(--bg);border-radius:var(--r2) var(--r2) 0 0;transform:translateY(105%);visibility:hidden;transition:transform .22s var(--ease),visibility 0s .22s}.sheet.open{transform:none;visibility:visible;transition:transform .22s var(--ease)}
 .sheet:focus{outline:0}.sheet-h{flex:none;display:flex;align-items:center;min-height:56px;padding:0 var(--s1) 0 var(--pad);border-bottom:1px solid var(--line)}.sheet-h h2{flex:1;min-width:0;font-size:var(--f17);overflow:hidden;text-overflow:ellipsis}
 .sheet-b{overflow:auto;padding:var(--s4) var(--pad) calc(var(--s5) + var(--safe-b));display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3);align-content:start;overscroll-behavior:contain}.sheet-b .menu{border-top:0}
-#toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--dock) + var(--safe-b) + var(--s3));z-index:60;transform:translate(-50%,8px);width:max-content;max-width:min(440px,calc(100vw - 32px));min-height:var(--hit);padding:10px var(--s4);display:flex;align-items:center;gap:10px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:550;font-size:14px;box-shadow:var(--pop);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility 0s .15s}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + var(--bar) + var(--safe-b) + var(--s3));z-index:60;transform:translate(-50%,8px);width:max-content;max-width:min(440px,calc(100vw - 32px));min-height:var(--hit);padding:10px var(--s4);display:flex;align-items:center;gap:10px;border-radius:var(--r);background:var(--ink);color:var(--bg);font-weight:550;font-size:14px;box-shadow:var(--pop);opacity:0;visibility:hidden;transition:opacity .15s,transform .15s,visibility 0s .15s}
 #toast{pointer-events:none}#toast.act{pointer-events:auto}.btn[aria-busy=true]{pointer-events:none}.btn .spin{width:18px;height:18px;border-width:2px}
 #toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .15s,transform .15s}#toast .ic{width:20px;height:20px}#toast.act{padding-right:4px}.tundo{min-height:36px;padding:0 var(--s3);font-weight:700;text-decoration:underline;text-underline-offset:3px}body.editing #toast{bottom:calc(var(--edh) + var(--s3))}
-#newVer{position:fixed;left:50%;bottom:calc(var(--nav) + var(--dock) + var(--safe-b) + var(--s3));z-index:59;transform:translateX(-50%);min-height:var(--hit);padding:0 var(--s4);border-radius:var(--r);background:var(--acc);color:var(--acc-ink);font-weight:600;white-space:nowrap}
+#newVer{position:fixed;left:50%;bottom:calc(var(--nav) + var(--bar) + var(--safe-b) + var(--s3));z-index:59;transform:translateX(-50%);min-height:var(--hit);padding:0 var(--s4);border-radius:var(--r);background:var(--acc);color:var(--acc-ink);font-weight:600;white-space:nowrap}
 .bigprev{display:flex;align-items:center;gap:var(--s3)}.bigprev .th{width:56px;height:56px}.bigprev b,.bigprev small{display:block}.bigprev small{color:var(--mut)}
 .nptypes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}.npt{display:grid;align-content:start;gap:var(--s2);min-height:116px;padding:var(--s3);border:1px solid var(--line2);border-radius:var(--r)}.npt b,.npt small{display:block}.npt small{color:var(--mut);font-size:var(--f13);line-height:1.3}.npt .npi{color:var(--t-trade)}.npt[data-type=vente] .npi{color:var(--t-vente)}.npt[data-type=achat] .npi{color:var(--t-achat)}.npt.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .isteps{padding:0;list-style:none;display:grid;gap:var(--s2)}
@@ -449,18 +446,18 @@ body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) 
   .tabbar{position:static;display:flex;justify-content:flex-start;border:0;padding:0;background:none}.tabbar button{display:inline-flex;align-items:center;gap:var(--s2);height:var(--head);padding:0 var(--s4);font-size:var(--f15)}.tabbar button.on{box-shadow:inset 0 -2px var(--ink)}.tabbar .ic{width:20px;height:20px}.tbdg{position:static}
   .app{display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,34vw,520px);align-items:start}
   #preview,body[data-tab=prev] #preview{position:sticky;top:calc(var(--head) + 1px);height:calc(100dvh - var(--head) - 1px);display:flex;border-left:1px solid var(--line)}
-  .pvhead{padding:var(--s3) var(--s4)}#pvBack{display:none}.cvbox{padding:var(--s4)}
+  .pvhead{padding:var(--s3) var(--s4)}.cvbox{padding:var(--s4)}
   .pvopts{flex-wrap:wrap;gap:var(--s2) var(--s4);overflow:visible;padding:var(--s3) var(--s4) 0}.pvopts>*{flex:0 1 auto}.pvlinks{flex-wrap:wrap;gap:0 var(--s4)}.pvgrow,.pvgpal{flex-wrap:wrap;margin-inline:0;padding-inline:3px}.pvclassic{padding-inline:var(--s4)}.pv-actions{padding:var(--s3) var(--s4) var(--s4)}.botnote{padding:var(--s2) var(--s4) 0}.dopts,.dbot{padding-left:var(--s4);padding-right:var(--s4)}
   #preview[data-pv=design] .cvbox{flex:0 0 42%}
   body[data-tab]:is([data-tab=deals],[data-tab=inv],[data-tab=hist],[data-tab=stats],[data-tab=style],[data-tab=imp]) .app{display:block}body:is([data-tab=deals],[data-tab=inv],[data-tab=hist],[data-tab=stats],[data-tab=style],[data-tab=imp]) #preview{display:none}
   #p-items{padding:var(--s5) var(--pad) var(--s6)}.panel{padding:var(--s5) var(--pad) var(--s6)}
-  .addrow{max-width:none}.dock,body[data-tab=items]:not(.dropopen):not(.editing) .dock{display:none}
+  .addbar,body.editing .addbar{position:sticky;display:block;top:calc(var(--head) + 1px);bottom:auto;z-index:6;height:auto;margin:calc(var(--s5)*-1) calc(var(--pad)*-1) 0;padding:var(--s4) var(--pad) var(--s3);border:0}.tabbar [data-t=prev]{display:none}#invBtn{width:auto;display:inline-flex;align-items:center;gap:var(--s2);padding:0 var(--s3);font-size:var(--f15);font-weight:550}#invBtn span{display:inline}
   .setts{max-width:640px}
   .sdrop{position:static;min-height:calc(100dvh - var(--head) - 80px)}body.dropopen .postbody,body.dropopen #addRow{display:none}.sdrop .sdhead,.sdrop .target,.srcseg,.sdbody,.sdfoot{padding-left:0;padding-right:0;margin-left:0;margin-right:0}.sdbody{overflow:visible}.sdbody .chips{margin:0 0 var(--s3);padding:0;flex-wrap:wrap}.sdfoot{position:sticky;bottom:0;padding:var(--s3) 0}.srcseg{max-width:520px}.cells{margin:0;border-left:1px solid var(--line)}.lvlhead,.lvlfin,.lvltip{padding-left:var(--s3);padding-right:var(--s3)}.sdfoot .btn{max-width:320px}
   .grp-h{margin:0;padding-left:var(--s3)}.grp-h>.rin{max-width:320px}.grp-h .ib{margin-left:auto}.pkgrid{margin:0;border-left:1px solid var(--line)}
   .ed{left:auto;right:calc(clamp(400px,34vw,520px) + 40px);margin:0;bottom:var(--s5);border:1px solid var(--line2);border-radius:var(--r2);width:400px}body.editing .tabbar{visibility:visible}
   #toast,body.editing #toast{bottom:var(--s5)}.jump{display:none}
-  .btn:hover:not(:disabled):not(.main):not(.pri):not(.gold):not(.solid),.ib:hover,.ltool:hover,.addmain:hover,.addway:hover,.cell:hover:not(.on),.menu button:hover{background:var(--surface2)}.btn.main:hover:not(:disabled),.btn.gold:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 90%,#000)}.tabbar button:hover,.dcats button:hover{color:var(--ink)}
+  .btn:hover:not(:disabled):not(.main):not(.pri):not(.gold):not(.solid),.ib:hover,.ltool:hover,.addmain:not(.go):hover,.addway:hover,.cell:hover:not(.on),.menu button:hover{background:var(--surface2)}.btn.main:hover:not(:disabled),.btn.gold:hover:not(:disabled){background:color-mix(in srgb,var(--acc) 90%,#000)}.tabbar button:hover,.dcats button:hover{color:var(--ink)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 </style>
@@ -472,13 +469,14 @@ body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) 
   <div class="profiles" id="profiles"></div>
   <nav class="tabbar" id="tabbar" aria-label="Sections">
     <button type="button" data-t="items"><svg class="ic" aria-hidden="true"><use href="#i-post"/></svg><span>Post</span></button>
+    <button type="button" data-t="prev"><svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span>Preview</span></button>
     <button type="button" data-t="order"><svg class="ic" aria-hidden="true"><use href="#i-order"/></svg><span>Order</span></button>
     <button type="button" data-t="deals" id="dealsBtn"><svg class="ic" aria-hidden="true"><use href="#i-swap"/></svg><span>Deals</span></button>
-    <button type="button" data-t="inv"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
   </nav>
   <div class="tools">
     <div class="undog" hidden><button type="button" class="ib" id="undoBtn" aria-label="Undo"><svg class="ic" aria-hidden="true"><use href="#i-undo"/></svg></button><button type="button" class="ib" id="redoBtn" aria-label="Redo" hidden><svg class="ic" aria-hidden="true"><use href="#i-redo"/></svg></button></div>
     <button type="button" class="ib" id="calcBtn" aria-label="Quick calc" title="Quick calc"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></button>
+    <button type="button" class="ib" id="invBtn" data-t="inv" aria-label="Inventory" title="Inventory"><svg class="ic" aria-hidden="true"><use href="#i-box"/></svg><span>Inventory</span></button>
     <button type="button" class="ib" id="meBtn" aria-label="Menu" title="Menu" aria-haspopup="menu" aria-expanded="false"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
   </div>
 </header>
@@ -492,7 +490,7 @@ body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) 
     <!-- POST: the items of the open post -->
     <section class="panel" id="p-items" aria-label="Post">
       <div class="sbar" id="sbar">
-        <div class="addrow" id="addRow"></div>
+        <div class="addbar" id="addRow"></div>
         <div class="sdrop" id="sdrop" hidden>
           <div class="sdhead">
             <button type="button" class="ib" id="sdback" aria-label="Back to the post"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button>
@@ -633,13 +631,12 @@ body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) 
 
   <!-- PREVIEW: the picture, always beside the post on a computer, one tap away on a phone -->
   <aside id="preview" data-pv="pic" aria-label="Preview">
-    <div class="pvhead"><button type="button" class="ib" id="pvBack" aria-label="Back to the items"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><div class="seg pvtabs" id="pvTabs"><button type="button" data-pv="pic" class="on">Picture</button><button type="button" data-pv="design">Design</button></div></div>
+    <div class="pvhead"><div class="seg pvtabs" id="pvTabs"><button type="button" data-pv="pic" class="on">Picture</button><button type="button" data-pv="design">Design</button></div></div>
     <div class="cvbox"><canvas id="cv" width="1080" height="1600" role="img" aria-label="The picture of your post"></canvas></div>
-    <div class="pvpager" id="pvPager" hidden><button type="button" class="ib" id="pvPrev" aria-label="Previous picture"><svg class="ic" aria-hidden="true"><use href="#i-left"/></svg></button><span id="pvPg"></span><button type="button" class="ib" id="pvNext" aria-label="Next picture"><svg class="ic" aria-hidden="true"><use href="#i-right"/></svg></button></div>
     <div class="pv-meta"><span id="pvSize"></span><span id="pvCount"></span></div>
     <div class="pvopts" id="pvOpts">
       <div class="pvshape" id="pvShape"><div class="seg"><button type="button" data-w="0"><i class="dshape"><b></b></i>Tall</button><button type="button" data-w="1"><i class="dshape w"><b></b></i>Wide</button></div><small id="pvShapeHint"></small></div>
-      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><i></i><span>Group by price</span></button><button type="button" class="pvsw" id="pvGcol" role="switch"><i></i><span>Colour per group</span></button><button type="button" class="pvsw" id="pvMany" role="switch"><i></i><span>Many items</span></button><button type="button" class="pvsw" id="pvTot" role="switch"><i></i><span>Total</span></button></div>
+      <div class="pvlinks"><button type="button" class="pvsw" id="pvGroup" role="switch"><i></i><span>Group by price</span></button><button type="button" class="pvsw" id="pvGcol" role="switch"><i></i><span>Colour per group</span></button><button type="button" class="pvsw" id="pvTot" role="switch"><i></i><span>Total</span></button></div>
       <div class="pvgcs" id="pvGcs" hidden></div>
     </div>
     <p class="botnote" id="botNote"></p>
@@ -672,7 +669,6 @@ body[data-tab=prev] #preview{position:fixed;left:0;right:0;top:calc(var(--head) 
 </main>
 
 <!-- phone: the picture and Share, always in reach under the items -->
-<div class="dock" id="dock"><button type="button" class="dockpv" id="dockPv" aria-label="See the picture"><canvas id="miniCv" width="96" height="120" aria-hidden="true"></canvas><span><b>Preview</b><small id="dockSay"></small></span></button><button type="button" class="btn main" id="dockShare">Share</button></div>
 <!-- one editor for the item you tap: price, quantity, then the next one -->
 <div class="ed" id="ed" role="dialog" aria-label="Edit the item" hidden></div>
 
@@ -2629,13 +2625,11 @@ const cv = $("#cv"), ctx = cv.getContext("2d");
    phone a few hundred ms per drawing, and each game picture that arrives used to redraw it — the page froze for seconds.
    Hidden: it is just marked to redo. Shown: redrawn at most every ~2× what the last drawing cost (pictures arriving in a burst = one drawing). */
 let drawRq = 0, drawDirty = false, drawCost = 0, drawEnd = 0;
-const cvShown = () => innerWidth >= WIDE || document.body.dataset.tab === "prev" || (document.body.dataset.tab === "items" && !document.body.classList.contains("dropopen"));
+const cvShown = () => document.body.dataset.tab === "prev" || innerWidth >= WIDE;
 function scheduleDraw() {
   if (!cvShown()) { drawDirty = true; return; }
   if (drawRq) return;
-  // under the items (phone) the picture is a thumbnail: it follows a moment after you stop typing
-  const mini = document.body.dataset.tab === "items" && innerWidth < WIDE ? 260 : 0;
-  const wait = mini + Math.max(0, drawEnd + Math.min(1500, drawCost * 2) - performance.now());
+  const wait = Math.max(0, drawEnd + Math.min(1500, drawCost * 2) - performance.now());
   drawRq = setTimeout(() => requestAnimationFrame(() => { drawRq = 0; if (cvShown()) draw(); else drawDirty = true; }), wait) || 1;
 }
 addEventListener("resize", debounce(() => { if (drawDirty && cvShown()) scheduleDraw(); }, 200));
@@ -2743,7 +2737,7 @@ const BT_BGS = { plain: "Plain", grain: "Paper", kraft: "Kraft", linen: "Linen",
 const BT_ACCENTS = [["#d93f2e", "Tomato"], ["#ef6c4a", "Coral"], ["#f08c2e", "Pumpkin"], ["#e7b02a", "Honey"], ["#c9a227", "Gold"], ["#8fb339", "Lime"], ["#3f9a4a", "Clover"], ["#1d9a84", "Teal"],
   ["#2b8bc6", "Lagoon"], ["#2f5fb3", "Blue"], ["#5a4fcf", "Indigo"], ["#8a4fc9", "Violet"], ["#c2459a", "Magenta"], ["#e2588a", "Pink"], ["#a5603a", "Cinnamon"], ["#6b4a2e", "Cocoa"], ["#4a5560", "Slate"], ["#1c1c1c", "Ink"]];
 const BT_EMOJIS = ["", "🌻", "🐔", "🐄", "🍓", "⭐", "🔥", "💎", "🎁", "🎄", "❤️", "✨"];
-const BT_KEYS = ["bSkin", "bSkinP", "bSkinD", "bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "showTitle", "showUser", "bPages", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle", "bDense", "bbScene", "bbMotif", "bbMasc"];
+const BT_KEYS = ["bSkin", "bSkinP", "bSkinD", "bTheme", "bBand", "bFont", "bShape", "bBg", "bAccent", "bQty", "bPrice", "bNames", "bShadow", "bFrame", "bHead", "bEmoji", "bCols", "bTitleC", "bPic", "bBorder", "bCta", "bSpace", "showTotal", "showTitle", "showUser", "bGroup", "bWide", "bTile", "bSize", "bGroupC", "bGcol", "bTot", "bPicZ", "bCtaZ", "bTitleZ", "bNoteZ", "bGStyle", "bbScene", "bbMotif", "bbMasc"];
 let BT_GROUPS = 0;   // how many groups the picture shows (Picture → "Colour per group" is offered from 2)
 let BT_GLIST = [];   // those groups: { key, label, c } — Design → Colours lets you set each one's colour
 const btHex = c => /^#[0-9a-f]{6}$/i.test(c || "");
@@ -2985,22 +2979,6 @@ function btPrice(w) {
   if (w.pu === "ring" || w.pu === "blanket") return { t: fmtRt(p), unit: w.pu };
   return { t: btShort(p), unit: "coin" };
 }
-/** The pictures of a long list: ≤ ~24 items each (balanced), or one picture (Design → Squares → Long lists). */
-let PV_PAGE = 0, PV_PAGES = 1;
-function pvPager(n, i) {
-  PV_PAGES = n; const b = $("#pvPager"); if (!b) return;
-  b.hidden = n <= 1; if (n <= 1) return;
-  $("#pvPg").textContent = "Picture " + (i + 1) + " of " + n;
-  $("#pvPrev").disabled = i <= 0; $("#pvNext").disabled = i >= n - 1;
-}
-function btPages(list, trade) {
-  const n = list.length, per = 24;
-  const split = st.bPages === "split" ? n > 30 : st.bPages === "one" ? false : n > 60;   // "" = Auto: one picture, but a really long list is split so it stays readable (a phone shrinks a huge single picture)
-  if (!split || (trade && st.have && st.have.length > 1)) return { n: 1, cut: [0, n], max: n };
-  const k = Math.ceil(n / per), sz = Math.ceil(n / k), cut = [];
-  for (let i = 0; i <= k; i++) cut.push(Math.min(n, i * sz));
-  return { n: k, cut, max: sz };
-}
 /** Selling with many items at a few prices ("4×MP" on 80 squares): the price written once per group instead of on each
  *  square. Only when it really says less: ≥ 10 items, ≤ 4 prices, and no price alone on a single item mostly. */
 function btPriceGroups(list) {
@@ -3049,7 +3027,7 @@ function btLabelW0(L, w, s) {
    (bottom right, big) and its name (bottom left, small). Many columns, small gaps, so the picture stays about square and
    Discord shows it big: on a phone every item stays readable. Every look draws it in its own colours. ---------- */
 /** dense grid on for n items: Design → Big lists (auto from 31 items, or always / never) */
-const btDenseOn = n => st.bDense === "on" ? n >= 8 : st.bDense !== "off" && n > 30;
+const btDenseOn = n => n > 30;
 /** the columns of a dense grid: about square overall */
 const btDenseCols = n => Math.max(6, Math.min(10, Math.round(Math.sqrt(n * 1.6)) + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0)));
 /** "2700" → "2.7k": the short price a dense square has room for */
@@ -3403,7 +3381,8 @@ function btTileCard(w, x, y, S, T, kind, idx) {
 /** The picture's size in pixels, capped: past a certain size a phone (an iPhone above all) gives a blank / black picture
     and can crash the page — a very big post is then drawn a little smaller (same layout, all sharp enough for Discord). */
 const CV_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const CV_MAXPX = CV_IOS ? 5e6 : 12e6, CV_MAXSIDE = CV_IOS ? 4096 : 8000;
+const CV_FULL = CV_IOS ? 5e6 : 12e6, CV_MAXSIDE = CV_IOS ? 4096 : 8000;
+let CV_MAXPX = CV_FULL;   // lowered while the looks' small pictures are drawn
 function cvFit(W, H) {
   const k = Math.min(1, Math.sqrt(CV_MAXPX / (W * H)), CV_MAXSIDE / W, CV_MAXSIDE / H);
   const w = Math.max(1, Math.round(W * k)), hh = Math.max(1, Math.round(H * k));
@@ -3463,7 +3442,7 @@ function skinData() {
   const title = st.showTitle === false ? "" : (st.bEmoji ? st.bEmoji + " " : "") + ((st.title || "").trim() || { trade: "Trade", vente: "For sale", achat: "Buying" }[st.type]);
   return { trade, type: st.type, T0, allW, have, G, TT, units, title, user: st.showUser === false ? "" : (st.user || "").trim(), kick: (st.kicker || "").trim(),
     cta: (st.cta || "").trim(), notes: picNotes().split("\n").map(l => l.trim().replace(/^[-•*·–]\s*/, "")).filter(Boolean).slice(0, 8),
-    deals: trade ? bulkLines(ratioGroups(allW)) : btDeals(trade, true, TT), showTot: !trade && st.showTotal !== false && TT.sub > 0 && st.wants.some(w => ((w.name || "").trim() || w.ref) && !w.oos && num(w.q) > 0), sub: (st.sub || "").trim(),
+    deals: trade ? bulkLines(ratioGroups(allW)) : btDeals(trade, TT), showTot: !trade && st.showTotal !== false && TT.sub > 0 && st.wants.some(w => ((w.name || "").trim() || w.ref) && !w.oos && num(w.q) > 0), sub: (st.sub || "").trim(),
     acc: btHex(st.bAccent) ? st.bAccent : null, dense, dcols: btDenseCols(allW.length + have.length) };
 }
 /** a showcase look's big list: dense squares in its own colours, `cols` across `AW`; returns the height */
@@ -3499,8 +3478,7 @@ function drawSkin() {
   // Lapadite: its two fonts, fetched the first time it's shown, then drawn again
   if (K === "abyss" && !SK_FONTS && document.fonts && document.fonts.load) { SK_FONTS = 1; Promise.all(["700 40px 'Cormorant Garamond'", "italic 600 30px 'Cormorant Garamond'", "700 30px Cinzel", "500 20px Cinzel"].map(f => document.fonts.load(f))).then(() => scheduleDraw()).catch(() => {}); }
   try { ({ bistro: skBistro, shop: skShop, pass: skPass, swiss: skSwiss, abyss: skAbyss }[K] || skBistro)(D); } finally { PF = PF0; }
-  pvPager(1, 0); PV_PAGE = 0; pvShape();
-  const mc = $("#miniCv"); if (mc) { const k = mc.width / cv.width; if (mc.height !== Math.round(SKH * k)) mc.height = Math.round(SKH * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
+  pvShape();
   $("#pvSize").textContent = cv.width + " × " + SKH + " px · " + BT_SKINS[K];
   $("#pvCount").textContent = D.allW.length + (D.allW.length > 1 ? " items" : " item") + (D.showTot ? " · " + fmt(D.TT.tot) + " coins" : "");
 }
@@ -4111,9 +4089,9 @@ function skSwiss(D) {
 /** a trade's better ratios for big deals, one line each (where they aren't written with their ratio): "3+ sets · 50 : 89 (Olive Oil)" */
 const bulkLines = GR => GR.filter(g => g.bulk && !g.none && g.items.some(w => !w.oos)).slice(0, 4).map(g => fmtR(num(g.bulk.at)) + "+ " + bulkUnit(g) + "  ·  " + fmtRt(num(g.bulk.rb)) + " : " + fmtRt(num(g.bulk.ra)) + (GR.length > 1 ? "  (" + (g.items.length > 1 ? "for " + fmtRt(num(g.rb)) + " : " + fmtRt(num(g.ra)) : pName(g.items[0])) + ")" : ""));
 /** the deal lines under the total: bulk bonus, discounts reached, prices for a quantity (total hidden: what it comes to) */
-function btDeals(trade, lastPg, TT) {
+function btDeals(trade, TT) {
   const totOff = st.showTotal === false || !(TT.sub > 0);
-  return trade || !lastPg ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").flatMap(t => {
+  return trade ? [] : (L0 => L0.length && exLine() ? L0.concat(exLine()) : L0)(bulkTiers().map(t => "+" + fmtR(t.pct) + "%  ·  " + bulkText(t)).concat((totOff ? discTiers() : TT.cond || []).filter(t => totOff || t.u === "items" || t.u === "coins").flatMap(t => {
     // total hidden: a discount everyone gets (on everything / taking everything) says what the whole post comes to with it
     const tot = totOff && TT.sub > 0 ? (t.u === "all" && TT.allD === t.pct ? TT.dtot : t.u === "" && TT.disc === t.pct ? TT.tot : 0) : 0;
     return tot && Math.round(tot) < Math.round(TT.sub) ? [discLine(t), "→ " + fmt(Math.round(tot)) + " coins instead of " + fmt(Math.round(TT.sub))] : [discLine(t)]; }), ptiers().map(t => ptText(t))));
@@ -4162,28 +4140,22 @@ function drawBeta0() {
   if (st.bSkin && BT_SKINS[st.bSkin]) return drawSkin();   // a showcase look: drawn its own way
   const T = btLook(); BT_FIRST = null; BT_GROUPS = 0;
   const type = st.type || "trade", trade = type === "trade";
-  // (items at one price together before the list is cut into pictures: each price group stays in one run)
-  let allW = sortedWants(); const have = trade ? haveList() : [];
-  if (!trade) { const g0 = btPriceGroups(allW); if (g0.length > 1) allW = g0.flatMap(g => g.items); }
+  const wants = sortedWants(), have = trade ? haveList() : [];
   const TT = totals();
-  // a long list: several pictures of ~24 items (Discord shows each one big enough to read), the total and the notes on
-  // the last one; the same columns on all of them
-  const PG = btPages(allW, trade), pi = Math.min(PV_PAGE, PG.n - 1), lastPg = pi === PG.n - 1;
-  const wants = PG.n > 1 ? allW.slice(PG.cut[pi], PG.cut[pi + 1]) : allW;
   const DENSE = !st.bWide && btDenseOn(wants.length + have.length), DS = DENSE ? btDenseStyle(T) : null;   // a big list: the tight grid
-  let S = 300; const G = DENSE ? (st.bSpace === "airy" ? 16 : st.bSpace === "compact" ? 3 : 6) : st.bSpace === "compact" ? 4 : st.bSpace === "airy" ? 40 : (!st.bSpace && allW.length > 40) ? 8 : T.tile === "polaroid" || T.tile === "sticker" ? 22 : 14, M = DENSE ? (st.bSpace === "airy" ? 56 : st.bSpace === "compact" ? 16 : 26) : st.bSpace === "airy" ? 76 : st.bSpace === "compact" ? 28 : 40;
+  let S = 300; const G = DENSE ? (st.bSpace === "airy" ? 16 : st.bSpace === "compact" ? 3 : 6) : st.bSpace === "compact" ? 4 : st.bSpace === "airy" ? 40 : (!st.bSpace && wants.length > 40) ? 8 : T.tile === "polaroid" || T.tile === "sticker" ? 22 : 14, M = DENSE ? (st.bSpace === "airy" ? 56 : st.bSpace === "compact" ? 16 : 26) : st.bSpace === "airy" ? 76 : st.bSpace === "compact" ? 28 : 40;
   T.gap = G;
-  const cta = lastPg ? (st.cta || "").trim() : "", notes = lastPg ? picNotes() : "", sub = lastPg ? (st.sub || "").trim() : "", title = st.showTitle === false ? "" : (st.title || "").trim(), kick = (st.kicker || "").trim();
-  const user = ((st.showUser === false ? "" : (st.user || "").trim()) + (PG.n > 1 ? "   " + (pi + 1) + "/" + PG.n : "")).trim();
+  const cta = (st.cta || "").trim(), notes = picNotes(), sub = (st.sub || "").trim(), title = st.showTitle === false ? "" : (st.title || "").trim(), kick = (st.kicker || "").trim();
+  const user = st.showUser === false ? "" : (st.user || "").trim();
   // (total hidden: the discounts it would carry — "−5% on everything", "−15% if you take everything" — are deal lines too)
   const totOff = st.showTotal === false || !(TT.sub > 0);
-  const units = allW.reduce((a, w) => a + (num(w.q) || 0), 0);
+  const units = wants.reduce((a, w) => a + (num(w.q) || 0), 0);
   // trade: items with the same ratio together, the ratio written once above them (one per square when every item has its own)
   let GR = trade ? ratioGroups(wants) : btPriceGroups(wants);
   // a trade: one block per ratio (default), or the ratio on each square (Design → Layout) — items with no ratio at all: just the squares
   const noRatio = trade && GR.every(g => g.none), onTile = trade && !noRatio && st.bGroup === "off";
   const grouped = trade ? !onTile && !noRatio && GR.length > 0 : GR.length > 0;
-  const BT = onTile && lastPg ? bulkLines(GR) : btDeals(trade, lastPg, TT);
+  const BT = onTile ? bulkLines(GR) : btDeals(trade, TT);
   if (!grouped) GR = [{ items: trade ? GR.flatMap(g => g.items) : wants, solo: true }];
   const gBox = grouped && st.bGStyle !== "line";
   // (the squares alone at their price — or still without a ratio — at the end: no group colour)
@@ -4201,11 +4173,13 @@ function drawBeta0() {
     Hc += (cta ? Uc * .6 : 0) + (!trade && TT.sub > 0 ? Uc * .42 : 0) + BT.length * Uc * .2 + (notes ? Math.min(12, notes.split("\n").length) * Uc * .19 + Uc * .14 : 0) + Uc * .22 + M;
     return { Wc, Hc };
   };
-  const most = Math.max(1, have.length, ...GR.map(g => g.items.length), PG.n > 1 ? PG.max : 0);
+  const most = Math.max(1, have.length, ...GR.map(g => g.items.length));
   let C = Math.min(most, 2);
   // (at most 4 side by side unless the list is long: Discord shrinks the picture to the phone's width, and at 5 the
   //  numbers come out tiny)
-  const cMax = DENSE ? 12 : (PG.n > 1 ? PG.max : wants.length) > 24 || have.length > 24 ? 6 : 4;
+  // a big list: about square, then taller as it grows — a phone shows it whole and its squares stay as big as they can
+  const tall = Math.min(1.6, 1.15 + Math.max(0, wants.length + have.length - 45) * .01);
+  const cMax = DENSE ? 16 : wants.length > 24 || have.length > 24 ? 6 : 4;
   const wide = !!st.bWide;
   const secK = trade ? .15 : .11;   // the section titles (HAVE, NEED): a trade is read from them
   const fit = (t, f, s0, max, min) => { let z = s0; font(f, z); while (t && ctx.measureText(t).width > max && z > min) { z -= 1; font(f, z); } return z; };
@@ -4214,7 +4188,7 @@ function drawBeta0() {
   const bm = (UB, BW) => {
     const ctaK = T.cta, ctaS = cta ? fit(cta, "800", (ctaK === "button" ? UB * .3 : ctaK === "stamp" ? UB * .3 : UB * .39) * ctaZ, ctaK === "text" ? BW : BW * .78, UB * .15 * Math.min(1, ctaZ)) : 0;
     const parts = [cta ? UB * .16 + ctaS * (ctaK === "button" ? 2 : ctaK === "stamp" ? 2.1 : 1.12) : 0];
-    const showTot = !trade && lastPg && st.showTotal !== false && TT.sub > 0, totS = UB * .16;
+    const showTot = !trade && st.showTotal !== false && TT.sub > 0, totS = UB * .16;
     const sec2 = convs().map(k => ({ t: "≈ " + btHalf(k === "ring" ? TT.rings : TT.blankets), k })).concat(units ? [{ t: fmt(units) + " items" }] : []);
     const tot1 = fit(fmt(TT.tot) + "00", "800", UB * .23, BW * .9, UB * .13), tot2 = UB * .145, totH = tot1 * 1.15 + (sec2.length ? tot2 * 1.5 : 0);
     // one panel: the total, what it is in rings and blankets, and the bulk bonus
@@ -4250,7 +4224,7 @@ function drawBeta0() {
     const sTall = c => Math.max(300, Math.floor((air - 2 * M - (c - 1) * G) / c));
     let best = null;
     if (!wide) {
-      const cMax = Math.min(most, DENSE ? 12 : hn + nw > 24 ? 7 : 5), lim = DENSE ? 1.2 : 1.45;
+      const cMax = Math.min(most, DENSE ? 12 : hn + nw > 24 ? 7 : 5), lim = DENSE ? tall : 1.45;
       if (T.cols) { let c = Math.min(T.cols, most); do best = plan(c, 0, sTall(c)); while (best.r > 5 && c++ < most); }
       else {
         for (let c = 2; c <= cMax; c++) { const p = plan(c, 0, sTall(c)); if (!best || p.r < best.r) best = p; if (p.r <= lim) break; }
@@ -4264,9 +4238,11 @@ function drawBeta0() {
     }
     TP = best.L; C = best.c; Ch = best.ch; S = TP.S; W = best.w; IW = best.iw; U = best.u; UB = best.ub; BW = IW; GUT = best.gut;
   } else if (!wide) {
-    for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= (DENSE ? 1.15 : 1.75) || C >= most) break; }   // (a big list: about square)
+    for (; C < cMax; C++) { const e = est(C); if (e.Hc / e.Wc <= (DENSE ? tall : 1.75) || C >= most) break; }
     // no lonely square on the last row: one more column if the picture doesn't get too flat
     if (!grouped && C >= 2 && C < cMax && wants.length > C && wants.length % C === 1) { const e = est(C + 1); if (e.Hc / e.Wc >= .5) C++; }
+    const lone = c => GR.some(g => g.items.length > c && g.items.length % c === 1);
+    if (DENSE && lone(C)) { const e = est(C - 1); if (!lone(C - 1) && e.Hc / e.Wc <= 1.85) C--; else if (!lone(C + 1) && C < cMax) C++; }
     if (T.cols) { C = Math.max(1, Math.min(T.cols, most)); while (C < most) { const e = est(C); if (e.Hc / e.Wc <= 5) break; C++; } }   // Design → Squares → Per row (and older posts' fixed columns)
     // Design → Squares → Size: smaller / bigger squares than the automatic choice
     else if (st.bSize) C = Math.max(Math.min(2, most), Math.min(most, C + ({ s: 1, l: -1, xl: -2 }[st.bSize] || 0)));
@@ -4281,7 +4257,7 @@ function drawBeta0() {
   } else {
     // Wide (Design → Wide): a picture for a screen held sideways, about 16:9 — the squares on the left, the rest (big line,
     // total, deals, notes) in a column on their right, a trade's "I have" and "I want" side by side. Same look, any style.
-    const mostW = Math.max(1, ...GR.map(g => g.items.length), PG.n > 1 ? PG.max : 0), mostH = Math.max(1, have.length);
+    const mostW = Math.max(1, ...GR.map(g => g.items.length)), mostH = Math.max(1, have.length);
     const lay = (u, cFix) => {
       const ub = u, bwS = Math.round(Math.max(u * 2.25, 700)), gut = Math.round(Math.max(M, u * .2)), b0 = bm(ub, bwS), sd = b0.h > 0;
       const secH0 = u * .11 * 2.3, gHead0 = u * .165 * 2.3, pgHead0 = s => Math.max(u * .165 * 1.5, s * .32) * 2.05, bw = (c, s) => c * s + (c - 1) * G;
@@ -4692,11 +4668,10 @@ function drawBeta0() {
   { ctx.save(); ctx.globalAlpha = .78; const uMax = T.bgp === "bubu" && st.bbMasc !== "off" ? W * .85 - U * .66 : IW, uS2 = Math.min(urlS, urlS * uMax / Math.max(1, measure(SITE_URL, "800", urlS)));
     txt(SITE_URL, W / 2, H - M * .75 - urlS * .5, { f: "800", s: uS2, c: T.ink, al: "center", maxW: IW }); ctx.restore(); }
   btFrame(T, W, H, U, M);
-  pvPager(PG.n, pi); pvShape();
+  pvShape();
 
-  const mc = $("#miniCv"); if (mc) { const k = mc.width / W; if (mc.height !== Math.round(H * k)) mc.height = Math.round(H * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
   $("#pvSize").textContent = cv.width + " × " + cv.height + " px · " + (Ch ? Ch + " + " : "") + C + (C + Ch > 1 ? " columns" : " column") + (wide ? " · wide" : "") + (mpMissing().length ? " · max prices loading" : "");
-  $("#pvCount").textContent = allW.length + (allW.length > 1 ? " items" : " item") + (PG.n > 1 ? " in " + PG.n + " pictures" : "") + (!trade && TT.tot ? " · " + fmt(TT.tot) + " coins" : "");
+  $("#pvCount").textContent = wants.length + (wants.length > 1 ? " items" : " item") + (!trade && TT.tot ? " · " + fmt(TT.tot) + " coins" : "");
 }
 function draw() {
   const t = performance.now(); drawDirty = false;
@@ -4750,6 +4725,7 @@ function btPresetThumbs() {
   // a few at a time (a phone draws the 28 looks in well over a second): the page stays responsive, the pictures come in
   if (BTPT.key !== key) BTPT = { key, list: [] };
   const save = {}; BT_KEYS.forEach(k => { save[k] = st[k]; }); const list = BTPT.list, t0 = performance.now();
+  const all = st.wants; CV_MAXPX = 1.5e6; st.wants = sortedWants().slice(0, 40);   // (only the top shows)
   try {
     for (const P of BT_PRESETS.slice(list.length)) {
       if (list.length && performance.now() - t0 > 70) break;
@@ -4763,8 +4739,11 @@ function btPresetThumbs() {
       g.drawImage(m, 0, 0, m.width, m.height, 0, 0, tw, Math.min(th, sh * k));
       list.push(c.toDataURL("image/jpeg", .9));
     }
-  } catch (e) { list.push(""); } finally { BT_KEYS.forEach(k => { if (save[k] === undefined) delete st[k]; else st[k] = save[k]; }); draw(); }
-  if (list.length < BT_PRESETS.length) setTimeout(() => { if (PVTAB === "design" && DCAT === "presets" && BTPT.key === key) betaBar(); }, 30);
+  } catch (e) { list.push(""); } finally { CV_MAXPX = CV_FULL; st.wants = all; BT_KEYS.forEach(k => { if (save[k] === undefined) delete st[k]; else st[k] = save[k]; }); draw(); }
+  if (list.length < BT_PRESETS.length) setTimeout(() => {
+    if (PVTAB !== "design" || DCAT !== "presets" || BTPT.key !== key) return;
+    btPresetThumbs(); $$("#pvDesign .dwait").forEach(w => { const src = BTPT.list[+w.dataset.i]; if (src) w.replaceWith(h("img", { src, alt: "" })); });
+  }, 60);
   return list;
 }
 // Squares → Style: each style drawn with your first items and your colours (cached until the post or the look changes)
@@ -4843,7 +4822,7 @@ function betaBar() {
       O.append(h("div", { class: "dgrp" }, h("h5", null, gn), h("div", { class: "dprow" }, LL.map(([P, i]) => {
         const v = P.v, nz = x => x === undefined || x === "" || x === 0 ? undefined : x, on = BT_KEYS.every(k => nz(st[k]) === nz(v[k]));
         return h("button", { type: "button", class: "dpre" + (on ? " on" : ""), "aria-pressed": on ? "true" : "false", onclick: () => { BT_KEYS.forEach(k => delete st[k]); Object.assign(st, v); fontReady(); betaBar(); changed(); scheduleDraw(); } },
-          thumbs[i] ? h("img", { src: thumbs[i], alt: "" }) : h("i", { class: "dwait" }), h("span", null, P.name));
+          thumbs[i] ? h("img", { src: thumbs[i], alt: "" }) : h("i", { class: "dwait", "data-i": i }), h("span", null, P.name));
       }))));
     });
     O.append(allPosts());
@@ -4858,7 +4837,6 @@ function betaBar() {
     O.append(h("div", { class: "dgrp" }, h("h5", null, "Accent"), h("div", { class: "dsqs" }, sw(P0.acc, "The look's own", !acc, () => pick("bAccent", ""), h("small", null, "A")), BT_ACCENTS.map(([c, nm]) => sw(c, nm, acc === c, () => pick("bAccent", c))))));
     O.append(lrow(K === "bistro" ? "Rows" : "Items", opts("bSize", "", [["s", K === "bistro" ? "2 columns" : "Smaller"], ["", "Auto"], ["l", K === "bistro" ? "1 column" : "Bigger"]], v => h("i", { class: "dfont", style: "font-size:" + (v === "s" ? 13 : v === "l" ? 22 : 17) + "px;font-weight:800" }, "▦"))));
     O.append(slide("Item pictures", 70, 130, 5, () => Math.round((+st.bPicZ || 1) * 100), v => v + "%", v => { if (v === 100) delete st.bPicZ; else st.bPicZ = v / 100; }));
-    O.append(lrow("Many items mode", opts("bDense", "", [["", "Auto (30+)"], ["on", "On"], ["off", "Off"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800;letter-spacing:-1px" }, v === "off" ? "▢ ▢" : "▦"))));
     O.append(lrow("Decorations", [chip(st.bSkinD !== 1, () => { delete st.bSkinD; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-size:18px" }, "✦"), "On"), chip(st.bSkinD === 1, () => { st.bSkinD = 1; betaBar(); changed(); }, h("i", { class: "dfont", style: "font-size:18px" }, "○"), "Off")]));
   }
   else if (DCAT === "colours") {
@@ -4946,8 +4924,6 @@ function betaBar() {
     if (grp) O.append(lrow(trade ? "Ratio groups" : "Price groups", opts("bGStyle", "", [["", "Boxes"], ["dash", "Dashed"], ["line", "Lines"]], v => h("i", { class: "dgb g-" + (v || "box"), style: `--a:${L.acc}` }, h("b"), h("u"), h("u")))));
     let canG = trade && st.wants.some(hasRatio); if (!trade) { const k = st.bGroup; delete st.bGroup; try { canG = btPriceGroups(sortedWants()).length > 0; } catch (e) {} if (k !== undefined) st.bGroup = k; }
     if (canG) O.append(lrow(trade ? "The ratio" : "Same price on many items", opts("bGroup", "", [["", trade ? "Once per ratio" : "Once per group"], ["off", "On each square"]], v => h("i", { class: "dfont", style: "font-size:13px;font-weight:800" }, trade ? (v ? "1:2 1:2" : "1:2 ▦") : v ? "4× 4× 4×" : "4× ▦"))));
-    if (nW > 30 && !(trade && st.have.length > 1)) O.append(lrow("Long lists (30+ items)", opts("bPages", "", [["", "Auto"], ["one", "One picture"], ["split", "A few pictures"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800" }, v === "split" ? "▯▯" : v === "one" ? "▯" : "auto"))));
-    if (!st.bWide && nW + (trade ? st.have.length : 0) > 7) O.append(lrow("Many items mode", opts("bDense", "", [["", "Auto (30+)"], ["on", "On"], ["off", "Off"]], v => h("i", { class: "dfont", style: "font-size:15px;font-weight:800;letter-spacing:-1px" }, v === "off" ? "▢ ▢" : "▦"))));
   }
   else if (DCAT === "paper") { if (D_KEEP[1]) O.append(D_KEEP[1]); }
   else if (DCAT === "layout") { if (D_KEEP[2]) O.append(D_KEEP[2]); }
@@ -5209,7 +5185,7 @@ function grain(T) {
 }
 
 function drawClassic() {
-  pvPager(1, 0); pvShape();
+  pvShape();
   const T = THEMES[st.theme] || THEMES.grange;
   let W = 1080; const M = 76, type = st.type || "trade", trade = type === "trade";
   const wants = sortedWants();
@@ -5635,7 +5611,6 @@ function drawClassic() {
     txt(SITE_URL, W / 2, ly, { f: "700", s, c: T.mut, al: "center", sp: 1.5 });
     rule(W / 2 - tw / 2 - g - l, W / 2 - tw / 2 - g, ly + 1, 1.5, T.mut); rule(W / 2 + tw / 2 + g, W / 2 + tw / 2 + g + l, ly + 1, 1.5, T.mut);
   }
-  const mc = $("#miniCv"); if (mc) { const k = mc.width / W; if (mc.height !== Math.round(H * k)) mc.height = Math.round(H * k); mc.getContext("2d").drawImage(cv, 0, 0, mc.width, mc.height); }
   $("#pvSize").textContent = cv.width + " × " + cv.height + " px";
   $("#pvCount").textContent = wants.length + (wants.length > 1 ? " items" : " item") + (!trade && TT.tot ? " · " + fmt(TT.tot) + " coins" : "");
 }
@@ -5645,7 +5620,7 @@ function drawClassic() {
    ===================================================================== */
 let SHEET_BACK = null;   // what a sheet borrowed from the page, put back when it closes
 /* a sheet from the bottom (a phone) or a window in the middle (a computer): the page behind can't be reached while it is open */
-const BEHIND = ["header.top", "main.app", "#dock", "#ed"];
+const BEHIND = ["header.top", "main.app", "#ed"];
 let sheetFrom = null;
 function openSheet(title, body) {
   if (SHEET_BACK) { const f = SHEET_BACK; SHEET_BACK = null; f(); }
@@ -5688,7 +5663,7 @@ function askText(title, label, value, fn) {
   openSheet(title, [h("label", { class: "fl" }, h("span", null, label), i), h("button", { class: "btn main full", onclick: ok }, "Save")]);
   i.focus({ preventScroll: true }); i.select();
 }
-/* ---------- the screens: Post, Order, Deals, Inventory — and, from the menu, History, Stats, Backup, Import ---------- */
+/* ---------- the screens: Post, Preview, Order, Deals — Inventory at the top — and, from the menu, History, Stats, Backup, Import ---------- */
 const WIDE = 1000;   // from this width the picture stands beside the post
 function tab(t) {
   const phone = innerWidth < WIDE;
@@ -5697,7 +5672,7 @@ function tab(t) {
   if (t === "prev" && !phone) t = "items";   // a computer: the picture is always beside
   closeEditor();
   document.body.dataset.tab = t;
-  $$("#tabbar [data-t]").forEach(b => { const on = b.dataset.t === t || (t === "prev" && b.dataset.t === "items"); b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  $$("header [data-t]").forEach(b => { const on = b.dataset.t === t; b.classList.toggle("on", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (t === "prev") draw();
   if (t === "items" && drawDirty) scheduleDraw();
   if (t === "order") renderOrder();
@@ -5712,9 +5687,9 @@ function tab(t) {
   requestAnimationFrame(updJump);
   scrollTo({ top: 0 });
 }
-/* bottom bar: each tab remembers where you were; tap the open tab again to go back to the top */
+/* each tab remembers where you were; tap the open tab again to go back to the top */
 const TABY = {};
-$$("#tabbar [data-t]").forEach(b => b.onclick = () => {
+$$("header [data-t]").forEach(b => b.onclick = () => {
   const t = b.dataset.t, cur = document.body.dataset.tab;
   if (t === cur && t !== "me") { scrollTo({ top: 0, behavior: "smooth" }); if (t === "items" && !$("#sdrop").hidden) closeDrop(); return; }
   TABY[cur] = scrollY; tab(t);
@@ -6367,18 +6342,19 @@ function flashItem(u) { const el = document.querySelector(`[data-uid="${u}"]`); 
 function goEl(el) {
   setTimeout(() => {
     if (!el.isConnected) return;
-    const r = el.getBoundingClientRect(), top = $("header.top").getBoundingClientRect().bottom + 8, eb = $("#ed"), dk = $("#dock");
-    const low = !eb.hidden ? eb.getBoundingClientRect().top : dk.offsetParent ? dk.getBoundingClientRect().top : innerHeight;
+    // "Add items" stands above the tabs on a phone, under the header on a computer
+    const r = el.getBoundingClientRect(), bar = $("#addRow").getBoundingClientRect(), phone = innerWidth < WIDE, eb = $("#ed");
+    const top = Math.max($("header.top").getBoundingClientRect().bottom, phone ? 0 : bar.bottom) + 8, low = !eb.hidden ? eb.getBoundingClientRect().top : phone && bar.height ? bar.top : innerHeight;
     if (r.top < top) scrollBy({ top: r.top - top, behavior: "smooth" }); else if (r.bottom > low - 8) scrollBy({ top: r.bottom - low + 8, behavior: "smooth" });
   }, 0);
 }
 
-/** What the post is worth, above the items; and what is still missing, beside the small picture. */
+/** What the post is worth, above the items. */
 const lacks = it => it.oos ? "" : st.type === "trade" ? "" : !(num(it.p) > 0) ? "price" : !(num(it.q) > 0) ? "quantity" : "";
 function renderSummary() {
   const w = st.wants.filter(x => (x.name || "").trim() || x.ref), s = $("#summary"); s.textContent = "";
-  const trade = st.type === "trade", miss = w.filter(it => !it.oos && (trade ? !hasRatio(it) : !(num(it.p) > 0))).length;
-  if (!trade && w.length) {
+  const n = postCount(st);
+  if (st.type !== "trade" && w.length) {
     const T = totals(), bmax = bulkTiers().reduce((m, t) => Math.max(m, t.pct), 0), cm = (T.cond || []).reduce((m, t) => Math.max(m, t.pct), T.allD || 0);
     s.append(h("b", null, fmt(T.tot || 0)), h("span", { class: "su" }, "coins"),
       ...[T.disc ? h("span", { class: "tag" }, "−" + fmtR(T.disc) + "%") : cm ? h("span", { class: "tag" }, "up to −" + fmtR(cm) + "%") : null, bmax ? h("span", { class: "tag" }, "bulk +" + fmtR(bmax) + "%") : null].filter(Boolean),
@@ -6386,9 +6362,6 @@ function renderSummary() {
   }
   $("#wantN").textContent = w.length ? plural(w.length, "item") : "";
   $("#haveN").textContent = st.have.length ? plural(st.have.length, "item") : "";
-  const say = $("#dockSay"), n = postCount(st);
-  say.textContent = !n ? "Add items first" : miss ? plural(miss, trade ? "ratio" : "price") + " missing" : trade ? "Ready to share" : plural(w.length, "item") + ", ready to share";
-  say.classList.toggle("warn", !!miss && !!n); $("#dockShare").disabled = !n;
   { const sm = document.querySelector(".pchip small"); if (sm) sm.textContent = ((TYPES[st.type] || {}).name || "Post") + ", " + (n ? plural(n, "item") : "empty"); }
 }
 
@@ -6419,36 +6392,37 @@ function itemCell(it, list) {
 }
 const cellOf = it => document.querySelector('.cell[data-uid="' + it.uid + '"]');
 const paintCell = it => { const c = cellOf(it); if (c && c.paint) c.paint(); };
-/** The row that adds: the search, and the three other ways. In a trade, each side has its own. */
-function addRow(to) {
-  const lab = to === "have" ? "Add to “I have”" : to === "want" ? "Add to “I want”" : "Add items";
-  const way = (v, i, n) => h("button", { class: "addway", "aria-label": lab + ": " + n, title: n, onclick: () => addTo(to, v) }, ic(i));
-  return [h("button", { class: "addmain", id: to ? null : "addBtn", onclick: () => addTo(to, "cat") }, ic("plus"), lab), way("pic", "cam", "from a screenshot or a video"), way("text", "paste", "from a pasted list"), way("inv", "box", "from your inventory")];
+/** What adds, always in reach: the search and the three other ways; in a trade, one button for each side. Green: the thing to do next. */
+function addBar() {
+  const main = (to, lab, go) => h("button", { class: "addmain" + (go ? " go" : ""), id: to === "have" ? null : "addBtn", "aria-label": to ? "Add to “" + lab + "”" : lab, onclick: () => addTo(to, "cat") }, ic("plus"), lab);
+  if (st.type === "trade") return h("div", { class: "addrow" }, main("have", "I have", !st.have.length), main("want", "I want", !!st.have.length && !st.wants.length));
+  const way = (v, i, n) => h("button", { class: "addway", "aria-label": "Add items " + n, title: "Add items " + n, onclick: () => addTo("", v) }, ic(i));
+  return h("div", { class: "addrow" }, main("", "Add items", true), way("pic", "cam", "from a screenshot or a video"), way("text", "paste", "from a pasted list"), way("inv", "box", "from your inventory"));
 }
 function renderLists() {
   renderImpNote();
-  const trade = st.type === "trade", grid = gridView(), top = $("#addRow"), end = $("#postEnd"), n = postCount(st);
+  const trade = st.type === "trade", grid = gridView(), end = $("#postEnd");
   document.body.dataset.ptype = st.type; document.body.classList.toggle("asgrid", grid);
-  VAL_UPD = []; top.textContent = ""; if (!trade) top.append(...addRow("")); top.hidden = trade; top.classList.toggle("go", !n);
-  $("#haveBox").hidden = !trade; $("#wantH").textContent = TYPES[st.type].list;
+  VAL_UPD = []; $("#addRow").replaceChildren(addBar());
+  // the two blocks of a trade are emptied and hidden on every other type: nothing of the last post stays on screen
+  $("#haveBox").hidden = !trade; $("#ratioBox").hidden = !trade || !st.wants.length; $("#haveList").textContent = ""; $("#ratioList").textContent = "";
+  $("#wantH").textContent = TYPES[st.type].list;
   const lt = $("#ltools"); lt.textContent = ""; if (st.wants.length && !trade) lt.append(listTools());
   const cells = (L, list) => h("div", { class: "cells" }, L.map(it => { const c = itemCell(it, list); VAL_UPD.push(c.paint); return c; }));
   const wl = $("#wantList"); wl.textContent = "";
   if (trade) {
-    const hl = $("#haveList"); hl.textContent = "";
-    hl.append(h("div", { class: "addrow" + (st.have.length ? "" : " go") }, addRow("have")));   // green: the one thing to do next
+    const hl = $("#haveList");
     if (st.have.length) hl.append(grid ? cells(st.have, st.have) : h("div", { class: "rows" }, st.have.map(haveCard))); else hl.append(h("p", { class: "empty" }, "What you offer goes here."));
     // where new "I want" items go: the ratio, one tap to change it
-    wl.append(h("div", { class: "rselrow" }, h("span", null, "New items go in"), h("button", { class: "rsel2", "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); markTargetGroup(); } ratioPop(r); } }, h("b", { class: "rsv" }, ratioCurLbl()), ic("down"))),
-      h("div", { class: "addrow" + (st.have.length && !st.wants.length ? " go" : "") }, addRow("want")));
+    wl.append(h("div", { class: "rselrow" }, h("span", null, "New items go in"), h("button", { class: "rsel2", "aria-haspopup": "menu", onclick: e => { const r = e.currentTarget.getBoundingClientRect(); if (SETTINGS.to === "have") { SETTINGS.to = "wants"; saveSettings(); renderTarget(); markTargetGroup(); } ratioPop(r); } }, h("b", { class: "rsv" }, ratioCurLbl()), ic("down"))));
     if (!st.wants.length) wl.append(h("p", { class: "empty" }, "Choose the ratio, then add what you want for it."));
-    const rl = $("#ratioList"), GR = ratioGroups(st.wants); rl.textContent = ""; if (st.wants.length) rl.append(listTools());
+    const rl = $("#ratioList"), GR = ratioGroups(st.wants); if (st.wants.length) rl.append(listTools());
     GR.forEach(g => rl.append(groupCard(g, grid)));
-    $("#ratioN").textContent = GR.length ? plural(GR.length, "group") : ""; $("#ratioBox").hidden = !st.wants.length;
+    $("#ratioN").textContent = GR.length ? plural(GR.length, "group") : "";
     rl.append(h("button", { class: "btn full newgrp", onclick: () => newRatioSheet() }, "＋ New ratio group"));
     markTargetGroup();
   } else if (st.wants.length) wl.append(grid ? cells(listSorted(), st.wants) : h("div", { class: "rows" }, listSorted().map(itemCard)));
-  else wl.append(h("div", { class: "empty first" }, h("p", null, "This post is empty. Add items above, or start from a post you already have."), h("button", { class: "btn", onclick: () => tab("imp") }, "📥 Import a post")));
+  else wl.append(h("div", { class: "empty first" }, h("p", null, "This post is empty. Add items, or start from a post you already have."), h("button", { class: "btn", onclick: () => tab("imp") }, "📥 Import a post")));
   end.textContent = ""; if (st.wants.length > 1) end.append(clearAllBtn());
   $("#lfilter").hidden = st.wants.length + st.have.length < 13;
   if ($("#lfilter").hidden) $("#lf").value = ""; else applyListFilter();
@@ -7027,7 +7001,17 @@ const resetPost = () => { undoHint("Post “" + (st.name || "") + "” reset"); 
 
 /* ---------- export ---------- */
 const fname = () => (slug(st.name || "post") || "post") + ".png";
-function getBlob() { draw(); return new Promise((res, rej) => { try { cv.toBlob(b => b ? res(b) : rej(new Error("blob")), "image/png"); } catch (e) { rej(e); } }); }
+const MAX_FILE = 9.5e6;   // Discord takes 10 MB per file without Nitro
+const pngOf = c => new Promise((ok, no) => { try { c.toBlob(b => b ? ok(b) : no(new Error("blob")), "image/png"); } catch (e) { no(e); } });
+/** The picture as one PNG file; too heavy for Discord (a very long list, a detailed background): made a little smaller until it fits. */
+async function getBlob() {
+  draw(); let c = cv, b = await pngOf(c);
+  for (let i = 0; i < 5 && b.size > MAX_FILE; i++) {
+    const k = Math.min(.94, Math.sqrt(MAX_FILE / b.size) * .98), d = h("canvas", { width: Math.round(c.width * k), height: Math.round(c.height * k) }), x = d.getContext("2d");
+    x.imageSmoothingQuality = "high"; x.drawImage(c, 0, 0, d.width, d.height); c = d; b = await pngOf(c);
+  }
+  return b;
+}
 function saveBlob(b, name) { const u = URL.createObjectURL(b), a = h("a", { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 /** The picture's total needs every max price: items still waiting for theirs (wiki slow / offline) → said before it's sent.
     A second tap within 6 s sends it anyway. */
@@ -7038,24 +7022,12 @@ function mpGate() {
   mpGoT = Date.now(); toast("⏳ Max price not loaded yet for " + miss.slice(0, 3).join(", ") + (miss.length > 3 ? " +" + (miss.length - 3) : "") + " — the total would be too low. Wait a moment (connection?), or tap again to send it anyway.");
   return false;
 }
-/** all the pictures of the post (a long list = several), each as a PNG file */
-async function getFiles() {
-  const keep = PV_PAGE, out = [];
-  await picsReady(st.wants.concat(st.have), 3000);   // a picture still loading would leave its 📦 in the file
-  draw(); const n = st.betaOff ? 1 : PV_PAGES;
-  try { for (let i = 0; i < n; i++) { PV_PAGE = i; const b = await getBlob(); out.push(new File([b], n > 1 ? fname().replace(/\.png$/, "-" + (i + 1) + ".png") : fname(), { type: "image/png" })); } }
-  finally { PV_PAGE = keep; draw(); }
-  return out;
-}
+/** The picture of the post as a file, once the pictures of its items are there (or can't be). */
+async function getFile() { await picsReady(st.wants.concat(st.have), 3000); return new File([await getBlob()], fname(), { type: "image/png" }); }
 async function download() {
   if (!mpGate()) return;
-  try {
-    const fs = await getFiles();
-    // several pictures on a phone: the share sheet saves them all at once ("Save N images"); else one download each
-    if (fs.length > 1 && navigator.canShare && navigator.canShare({ files: fs }) && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ files: fs }); return; }
-    for (const f of fs) { saveBlob(f, f.name); await new Promise(r => setTimeout(r, 350)); }
-    toast(fs.length > 1 ? fs.length + " pictures downloaded ✔" : "Image downloaded ✔");
-  } catch (e) { if (!e || e.name !== "AbortError") toast("⚠ Export failed. Reload the page and try again."); }
+  try { const f = await getFile(); saveBlob(f, f.name); toast("Picture saved ✔"); }
+  catch (e) { toast("⚠ Export failed. Reload the page and try again."); }
 }
 // Copy ▾: a small menu — the picture, or the hidden line for the bot
 { const m = $("#cpMenu"), b = $("#copyMenu"), close = () => { m.hidden = true; b.setAttribute("aria-expanded", "false"); };
@@ -7087,9 +7059,6 @@ function pvShape() {
   pvGcs(); botBtnPaint();
   const lk = $("#pvLook"); if (lk) lk.setAttribute("aria-checked", st.betaOff ? "true" : "false");
   const tk = $("#pvTot"); if (tk) { tk.hidden = st.type === "trade"; tk.setAttribute("aria-checked", st.showTotal !== false ? "true" : "false"); }
-  // many items: the tight grid (on by itself from 31 items) — offered from 8 items
-  const mk = $("#pvMany"), mn = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0);
-  if (mk) { mk.hidden = !!st.betaOff || mn < 8; mk.setAttribute("aria-checked", !st.bWide && btDenseOn(mn) ? "true" : "false"); }
   const gk = $("#pvGcol"); if (gk) { gk.hidden = st.betaOff || BT_GROUPS < 2; gk.setAttribute("aria-checked", st.bGroupC === "one" ? "false" : "true"); }
   // price groups: offered when the post has them (≥ 10 items at ≤ 4 prices)
   const gb = $("#pvGroup");
@@ -7101,17 +7070,10 @@ function pvShape() {
   $("#pvShapeHint").textContent = st.bWide ? "Best on a computer, or a phone turned sideways." : "Best on a phone held upright.";
 }
 $("#pvTot").onclick = () => { st.showTotal = st.showTotal === false; pvShape(); changed(); scheduleDraw(); renderDeals(); if (PVTAB === "design") betaBar(); toast(st.showTotal ? "Total shown on the picture" : "Total hidden on this post"); };
-$("#pvMany").onclick = () => {
-  const n = (st.wants || []).length + (st.type === "trade" ? (st.have || []).length : 0), on = !st.bWide && btDenseOn(n);
-  if (on) st.bDense = "off"; else { if (n > 30) delete st.bDense; else st.bDense = "on"; delete st.bWide; }
-  pvShape(); changed(); scheduleDraw(); if (PVTAB === "design") betaBar();
-};
 $("#pvGroup").onclick = () => { if (st.bGroup === "off") delete st.bGroup; else st.bGroup = "off"; pvShape(); changed(); scheduleDraw(); };
 $("#pvGcol").onclick = () => { if (st.bGroupC === "one") delete st.bGroupC; else st.bGroupC = "one"; pvShape(); changed(); scheduleDraw(); };
 $("#pvLook").onclick = () => { if (st.betaOff) delete st.betaOff; else st.betaOff = true; DCAT = ""; betaBar(); pvShape(); changed(); scheduleDraw(); renderStyle(); };
 $$("#pvShape button").forEach(b => b.onclick = () => { if (+b.dataset.w) st.bWide = 1; else delete st.bWide; pvShape(); changed(); scheduleDraw(); });
-$("#pvPrev").onclick = () => { PV_PAGE = Math.max(0, PV_PAGE - 1); draw(); };
-$("#pvNext").onclick = () => { PV_PAGE = Math.min(PV_PAGES - 1, PV_PAGE + 1); draw(); };
 /** The hidden line sent with the picture (Discord spoiler: ||…||) so the server's bot lets it through — the server's own convention:
     ||xmp|| for a sale or a purchase, ||1:1|| for a trade (the mods check the posts themselves). */
 /* "Text table": the current post as an aligned monospace table, in a Discord code block (the ``` fences included, the link
@@ -7185,7 +7147,7 @@ function postLines() {
     }
     L.push(dash(W));
     if (totShown) { const tt = fmt(Math.round(TT.tot)); L.push(padR("TOTAL", Math.max(6, W - tt.length)) + tt); }
-    try { const shd = t => t.replace(/from (\S+) items in one order/, "≥ $1 items").replace(/on orders of (\S+)\+ coins/, "≥ $1 coins").replace(/if (?:you|they) take everything/, "whole lot").replace(/for the full quantity/, "whole lot").replace(/(?:the )?full quantity at once/, "whole order").replace(/→ (\S+) coins instead of (\S+)/, "→ $1 (was $2)"); btDeals(false, true, TT).forEach(t => L.push(...fold(shd(t), W))); } catch (e) {}
+    try { const shd = t => t.replace(/from (\S+) items in one order/, "≥ $1 items").replace(/on orders of (\S+)\+ coins/, "≥ $1 coins").replace(/if (?:you|they) take everything/, "whole lot").replace(/for the full quantity/, "whole lot").replace(/(?:the )?full quantity at once/, "whole order").replace(/→ (\S+) coins instead of (\S+)/, "→ $1 (was $2)"); btDeals(false, TT).forEach(t => L.push(...fold(shd(t), W))); } catch (e) {}
   }
   return L;
 }
@@ -7217,25 +7179,25 @@ $("#copyTxt").onclick = async () => {
 };
 function botTag() { return st.type === "trade" ? "||1:1||" : "||xmp||"; }
 /** A button at work: it says so, and a second tap does nothing. */
-async function busy(btns, say, fn) {
-  if (btns.some(b => b.getAttribute("aria-busy") === "true")) return;
-  const was = btns.map(b => [...b.childNodes]); btns.forEach(b => b.setAttribute("aria-busy", "true"));
-  const t = setTimeout(() => btns.forEach(b => b.replaceChildren(h("span", { class: "spin" }), say)), 150);
-  try { return await fn(); } finally { clearTimeout(t); btns.forEach((b, i) => { b.replaceChildren(...was[i]); b.removeAttribute("aria-busy"); }); }
+async function busy(b, say, fn) {
+  if (b.getAttribute("aria-busy") === "true") return;
+  const was = [...b.childNodes]; b.setAttribute("aria-busy", "true");
+  const t = setTimeout(() => b.replaceChildren(h("span", { class: "spin" }), say), 150);
+  try { return await fn(); } finally { clearTimeout(t); b.replaceChildren(...was); b.removeAttribute("aria-busy"); }
 }
-$("#share").onclick = () => busy([$("#share"), $("#dockShare")], "Preparing", async () => {
+$("#share").onclick = () => busy($("#share"), "Preparing", async () => {
   if (!mpGate()) return;
   try {
-    const fs = await getFiles(), tag = botTag(), d = { files: fs };
+    const f = await getFile(), fs = [f], tag = botTag(), d = { files: fs };
     if (tag && navigator.canShare && navigator.canShare({ files: fs, text: tag })) d.text = tag;
     if (navigator.canShare && navigator.canShare({ files: fs })) await navigator.share(d);
-    else { for (const f of fs) { saveBlob(f, f.name); await new Promise(r => setTimeout(r, 350)); } toast("Sharing unavailable: " + (fs.length > 1 ? "pictures" : "image") + " downloaded"); }
+    else { saveBlob(f, f.name); toast("Sharing isn’t available here: the picture is saved instead"); }
   } catch (e) { if (!e || e.name !== "AbortError") toast("Couldn’t share"); }
 });
 $("#copy").onclick = async () => {
   if (!mpGate()) return;
   try { if (!window.ClipboardItem) throw 0; await navigator.clipboard.write([new ClipboardItem({ "image/png": getBlob() })]);
-    toast(PV_PAGES > 1 && !st.betaOff ? "Picture " + (PV_PAGE + 1) + " of " + PV_PAGES + " copied ✔ — paste it, then › for the next one (Share sends them all at once)" : "Copied — paste it in Discord ✔"); }
+    toast("Copied — paste it in Discord ✔"); }
   catch (e) { toast("⚠ This browser can’t copy a picture. Use Copy, then Save the picture."); }
 };
 /* "For bot": the hidden line the server's bot wants, to paste in the same message as the picture */
@@ -7249,9 +7211,6 @@ function botBtnPaint() {
     h("button", { class: "linkbtn", onclick: () => { tab("items"); if (gridView()) openEditor(miss[0], null, true); else flashItem(miss[0].uid); } }, "Fix"));
 }
 $("#savePic").onclick = download;
-$("#dockPv").onclick = () => tab("prev");
-$("#pvBack").onclick = () => tab("items");
-$("#dockShare").onclick = () => $("#share").click();
 $("#botCopy").onclick = async () => {
   const tag = botTag();
   try { await navigator.clipboard.writeText(tag); toast(tag + " copied — paste it with the picture ✔"); } catch (e) { toast("Couldn’t copy the text"); }
@@ -9991,7 +9950,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "22 Dec 2026 · 06:20 beta";   // shown at the bottom of the menu: tells which version the phone has
+const APP_VER = "22 Dec 2026 · 20:49 beta";   // shown at the bottom of the menu: tells which version the phone has
 /* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
 function renderMeMenu() {
