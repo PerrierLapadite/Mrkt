@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- const APP_VER = "22 Dec 2026 · 20:49 beta" -->
+<!-- const APP_VER = "22 Dec 2026 · 22:37 beta" -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -9950,7 +9950,7 @@ function openMe() {
   renderMeMenu();
 }
 function closeMe() { const m = $("#meMenu"); if (m.hidden) return; m.hidden = true; $("#meBtn").classList.remove("open"); $("#meBtn").setAttribute("aria-expanded", "false"); }
-const APP_VER = "22 Dec 2026 · 20:49 beta";   // shown at the bottom of the menu: tells which version the phone has
+const APP_VER = "22 Dec 2026 · 22:37 beta";   // shown at the bottom of the menu: tells which version the phone has
 /* phone: the posts are what matters most — they go in a bar at the bottom, under the thumb (one tap to switch);
    the sections of the open post (Items, Order, Deals, Preview) are tabs on top. A computer keeps its layout. */
 function renderMeMenu() {
@@ -10483,7 +10483,7 @@ const hueHist = (get, n) => {                          // 12 hues × 2 + 4 greys
   if (t) for (let i = 0; i < 28; i++) hh[i] /= t;
   return hh;
 };
-/** A game picture, trimmed and drawn HC px high (×0.92 / 1 / 1.08), with its colours. */
+/** A game picture, trimmed and drawn HC px high (×0.92 / 1 / 1.08), with its colours — and whole, as post generators draw it. */
 function iconFeat(id, el) {
   if (SCN.feats.has(id)) return SCN.feats.get(id);
   let f = null;
@@ -10494,21 +10494,18 @@ function iconFeat(id, el) {
     const D = g.getImageData(0, 0, c.width, c.height).data; let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
     for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (D[(y * c.width + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
     if (x1 < 0) { SCN.feats.set(id, null); return null; }
-    const tw = x1 - x0 + 1, th = y1 - y0 + 1, sc = {};
-    [.92, 1, 1.08].forEach(s => {
-      const H2 = Math.round(HC * s), W2 = Math.max(1, Math.round(H2 * tw / th)), q = document.createElement("canvas"); q.width = W2; q.height = H2;
+    const tw = x1 - x0 + 1, th = y1 - y0 + 1;
+    const at = (H, L) => { const o = {}; L.forEach(s => {
+      const H2 = Math.round(H * s), W2 = Math.max(1, Math.round(H2 * tw / th)), q = document.createElement("canvas"); q.width = W2; q.height = H2;
       const qg = q.getContext("2d", { willReadFrequently: true }); qg.imageSmoothingQuality = "high"; qg.drawImage(c, x0, y0, tw, th, 0, 0, W2, H2);
-      sc[s] = { w: W2, h: H2, d: qg.getImageData(0, 0, W2, H2).data }; q.width = q.height = 0;
-    });
-    const hi = {};
-    [.95, 1, 1.05].forEach(s => {
-      const H2 = Math.round(HC2 * s), W2 = Math.max(1, Math.round(H2 * tw / th)), q = document.createElement("canvas"); q.width = W2; q.height = H2;
-      const qg = q.getContext("2d", { willReadFrequently: true }); qg.imageSmoothingQuality = "high"; qg.drawImage(c, x0, y0, tw, th, 0, 0, W2, H2);
-      hi[s] = { w: W2, h: H2, d: qg.getImageData(0, 0, W2, H2).data }; q.width = q.height = 0;
-    });
-    c.width = c.height = 0;
-    const b = sc[1];
-    f = { id, sc, hi, asp: tw / th, hist: hueHist(i => b.d[i * 4 + 3] > 128 ? [b.d[i * 4], b.d[i * 4 + 1], b.d[i * 4 + 2]] : null, b.w * b.h) };
+      o[s] = { w: W2, h: H2, d: qg.getImageData(0, 0, W2, H2).data }; q.width = q.height = 0;
+    }); return o; };
+    const sc = at(HC, [.92, 1, 1.08]), hi = at(HC2, [.95, 1, 1.05]), b = sc[1];
+    // the whole picture in its square, margins included
+    const m = Math.max(w0, h0), q = document.createElement("canvas"); q.width = q.height = HF;
+    const qg = q.getContext("2d", { willReadFrequently: true }); qg.imageSmoothingQuality = "high"; qg.drawImage(c, (m - w0) / 2 / m * HF, (m - h0) / 2 / m * HF, w0 / m * HF, h0 / m * HF);
+    const full = qg.getImageData(0, 0, HF, HF).data; q.width = q.height = 0; c.width = c.height = 0;
+    f = { id, sc, hi, full, asp: tw / th, hist: hueHist(i => b.d[i * 4 + 3] > 128 ? [b.d[i * 4], b.d[i * 4 + 1], b.d[i * 4 + 2]] : null, b.w * b.h) };
   } catch (e) { f = null; }                             // a picture we can't read (no CORS) → skipped
   SCN.feats.set(id, f); return f;
 }
@@ -10538,7 +10535,7 @@ function iconCost(S, f, fine, quick) {
   let best = 9; const set = fine ? f.hi : f.sc, hc = S.hc || HC, st = 1, sh = quick ? 0 : 2;
   // the wiki's pictures are sometimes drawn the other way round in the barn (a lamb chop, a tool): both ways are tried
   // (the game's own pictures and your corrections are already the right way)
-  for (const mir of f.game || f.learned ? [0] : [0, 1])
+  for (const mir of f.game || f.learned || f.emoji ? [0] : [0, 1])
   for (const s of quick ? [1] : fine ? [.95, 1, 1.05] : [.92, 1, 1.08]) {
     const C = set[s], dyBase = Math.round((hc - C.h) / 2);
     for (let dy = -sh; dy <= sh; dy += st) for (let dx = -sh; dx <= sh; dx += st) {
@@ -10590,7 +10587,61 @@ function iconMatch(o, pool) {
     top.forEach(x => { x.c = (x.c + iconCost(S2, x.f, true) - .08 * x.h - bonus(x.f)) / 2; }); top.sort((a, b) => a.c - b.c);
     const lim = top[top.length - 1].c; out = top.concat(res.slice(8).map(x => Object.assign(x, { c: Math.max(x.c, lim + .001) })));
   }
-  return out.filter(x => !seen.has(x.ref) && seen.add(x.ref)).slice(0, 6).map(x => ({ ref: x.ref, c: x.c }));
+  return out.filter(x => !seen.has(x.ref) && seen.add(x.ref)).slice(0, 6).map(x => Object.assign({ ref: x.ref, c: x.c }, x.f.deco ? { deco: true } : {}, x.f.shared ? { shared: true } : {}));
+}
+/* ---------- the squares of a post generator ----------
+   They all draw the game's own picture whole, centred in a square of the same size: only WHERE it is drawn has to be
+   found once for the whole picture; then every item is laid exactly there and compared, whatever the numbers hide. */
+const HF = 48;
+/** The square of each tile, HF × HF: its colours and what can be seen of it (not the numbers, not the frame). */
+function tileGrid(P, t) {
+  const { W, H, d } = P, b = t.cell || t.box, w = b.x1 - b.x0, h = b.y1 - b.y0, s = Math.min(w, h), ox = b.x0 + (w - s) / 2, oy = b.y0 + (h - s) / 2;
+  const rgb = new Float32Array(HF * HF * 3), vis = new Uint8Array(HF * HF), st = s / HF, r = Math.max(0, st / 2 - .5);
+  for (let j = 0; j < HF; j++) for (let i = 0; i < HF; i++) {
+    const cx = ox + (i + .5) * st, cy = oy + (j + .5) * st, g = j * HF + i;
+    if (i < 2 || j < 2 || i > HF - 3 || j > HF - 3) continue;                                    // the frame
+    if (t.occ.some(o => cx >= o.x0 && cx <= o.x1 && cy >= o.y0 && cy <= o.y1)) continue;         // the price, the quantity
+    let R = 0, G = 0, B = 0, n = 0;
+    for (let y = Math.round(cy - r); y <= cy + r; y++) for (let x = Math.round(cx - r); x <= cx + r; x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const k = (y * W + x) * 4; R += d[k]; G += d[k + 1]; B += d[k + 2]; n++; }
+    if (!n) continue; vis[g] = 1; rgb[g * 3] = R / n; rgb[g * 3 + 1] = G / n; rgb[g * 3 + 2] = B / n;
+  }
+  const ink = new Uint8Array(HF * HF); for (let g = 0; g < HF * HF; g++) if (vis[g] && Math.abs(rgb[g * 3] - t.bg[0]) + Math.abs(rgb[g * 3 + 1] - t.bg[1]) + Math.abs(rgb[g * 3 + 2] - t.bg[2]) > 40) ink[g] = 1;
+  return { rgb, vis, ink, bg: t.bg };
+}
+/** How far a whole game picture is from the square, laid at a scale and an offset (0 = the same); one point out of `step`. */
+function tileCost(T, F, s, dx, dy, step, stop) {
+  let sum = 0, n = 0; const c = HF / 2, { rgb, vis, ink, bg } = T;
+  for (let j = 2 + (step > 1 ? 1 : 0); j < HF - 2; j += step) {
+    const v = Math.round((j + .5 - c - dy) / s + c - .5);
+    for (let i = 2 + (step > 1 ? 1 : 0); i < HF - 2; i += step) {
+      const g = j * HF + i; if (!vis[g]) continue;
+      const u = Math.round((i + .5 - c - dx) / s + c - .5), k = (v * HF + u) * 4, a = u >= 0 && v >= 0 && u < HF && v < HF ? F[k + 3] / 255 : 0;
+      const w = Math.max(a > .15 ? a : 0, ink[g]); if (!w) continue;
+      const er = (a ? a * F[k] + (1 - a) * bg[0] : bg[0]) - rgb[g * 3], eg = (a ? a * F[k + 1] + (1 - a) * bg[1] : bg[1]) - rgb[g * 3 + 1], eb = (a ? a * F[k + 2] + (1 - a) * bg[2] : bg[2]) - rgb[g * 3 + 2];
+      sum += w * Math.min(1, Math.sqrt(er * er + eg * eg + eb * eb) / 220); n += w;
+    }
+  }
+  return n * step * step > HF * HF * .05 ? sum / n : 9;            // (too little of it to be seen: nothing to compare)
+}
+/** Every tile → its closest items [{ ref, c }], closest first. */
+async function tileMatch(P, tiles, pool, say) {
+  const F = pool.filter(f => f.full && !f.game && !f.learned), G = tiles.map(t => tileGrid(P, t)); if (!F.length || !tiles.length) return tiles.map(() => []);
+  // 1. where the pictures are drawn: the place that suits the most squares (a few squares, their closest items, every place)
+  const pick = G.map((g, i) => ({ g, i, n: g.ink.reduce((a, b) => a + b, 0) })).sort((a, b) => b.n - a.n).slice(0, 14).map(x => x.g);
+  const near = []; for (const [k, g] of pick.entries()) { if (k % 3 === 0) await sleep(0);
+    const best = F.map(f => { let c = 9; for (const s of [.88, 1]) for (const [x, y] of [[0, 0], [-4, -4], [4, 4], [-4, 4], [4, -4]]) c = Math.min(c, tileCost(g, f.full, s, x, y, 3)); return { f, c }; }).sort((a, b) => a.c - b.c).slice(0, 14); near.push({ g, best }); }
+  const place = (S, D, step) => { let top = null; for (const s of S) for (const dx of D[0]) for (const dy of D[1]) { const v = near.map(({ g, best }) => Math.min(...best.map(b => tileCost(g, b.f.full, s, dx, dy, step)))).sort((a, b) => a - b), k = Math.ceil(v.length * .7), m = v.slice(0, k).reduce((a, b) => a + b, 0) / k; if (!top || m < top.m) top = { m, s, dx, dy }; } return top; };
+  let L = place([.7, .76, .82, .88, .94, 1, 1.06], [[-8, -6, -4, -2, 0, 2, 4, 6, 8], [-8, -6, -4, -2, 0, 2, 4, 6, 8]], 3); await sleep(0);
+  L = place([L.s - .03, L.s, L.s + .03], [[L.dx - 1, L.dx, L.dx + 1], [L.dy - 1, L.dy, L.dy + 1]], 2); await sleep(0);
+  // 2. every square against every item, laid there; the closest ones again in full, give or take a point
+  const out = [];
+  for (const [i, g] of G.entries()) {
+    if (i % 4 === 0) { if (say) say(i); await sleep(0); }
+    const c1 = F.map(f => ({ f, c: tileCost(g, f.full, L.s, L.dx, L.dy, 2) })).sort((a, b) => a.c - b.c).slice(0, 10);
+    c1.forEach(x => { let c = 9; for (const s of [L.s - .02, L.s, L.s + .02]) for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) c = Math.min(c, tileCost(g, x.f.full, s, L.dx + dx, L.dy + dy, 1)); x.c = c; });
+    out.push(c1.sort((a, b) => a.c - b.c).slice(0, 6).map(x => ({ ref: x.f.ref || x.f.id, c: x.c })));
+  }
+  out.place = L; return out;
 }
 
 /* ---------- the reading, step by step (Inventory → 📷 Read screenshots) ---------- */
@@ -10634,7 +10685,7 @@ function smallPic(id, ms, size) {
 }
 let FEATS_IDB = null;   // features saved on the phone, loaded once
 /** All game pictures ready to compare (+ the ones learned from your corrections). */
-const FEAT_V = "v3:";   // v2: + the fine grid; v3: computed again from your own pictures pack (as in the tests)
+const FEAT_V = "v4:";   // v2: + the fine grid; v3: computed again from your own pictures pack (as in the tests)
 async function scanPool(onProg) {
   const ids = CAT.list.filter(p => !isVirt(p) && !p.custom && p.cat !== "perso" && p.cat !== "packs").map(p => p.id);
   if (!FEATS_IDB) { FEATS_IDB = await IDB.featAll(); FEATS_IDB.forEach((f, k) => { if (k.startsWith(FEAT_V) && f && !SCN.feats.has(k.slice(FEAT_V.length))) SCN.feats.set(k.slice(FEAT_V.length), f); }); }
@@ -10652,6 +10703,9 @@ async function scanPool(onProg) {
   };
   await Promise.all(Array.from({ length: 8 }, worker));
   const pool = ids.map(id => { const f = SCN.feats.get(id); if (f) f.ref = id; return f; }).filter(Boolean);
+  // the generators draw an older, paler platinum bar
+  { const f0 = SCN.feats.get("platinum-bar"); if (f0 && !SCN.feats.has("V:platinum-bar")) { const im = await smallPic("platinum-bar", 6000); if (im) { const c = document.createElement("canvas"); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height; const g = c.getContext("2d", { willReadFrequently: true }); try { g.drawImage(im, 0, 0); const D = g.getImageData(0, 0, c.width, c.height), d = D.data; for (let i = 0; i < d.length; i += 4) { const l = .3 * d[i] + .59 * d[i + 1] + .11 * d[i + 2], b = l + (255 - l) * .38; for (let j = 0; j < 3; j++) d[i + j] = b + (d[i + j] - l) * .3; } g.putImageData(D, 0, 0); const f = iconFeat("V:platinum-bar", c); if (f) f.ref = "platinum-bar"; } catch (e) { SCN.feats.set("V:platinum-bar", null); } c.width = c.height = 0; } }
+    const f = SCN.feats.get("V:platinum-bar"); if (f) pool.push(f); }
   pool.left = Math.max(0, todo.length - k);   // pictures not ready in time (slow network): said in the result, read again later
   // the barn's own pictures: drawn exactly as on your screenshots (same art, same pose — a shovel, a hammer, a bouquet
   // the wiki shows another way), so they count as much as your own corrections; the wiki pictures stay for the rest
@@ -11496,8 +11550,57 @@ const EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu;
 const EMOS_RE = /\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*/gu;
 let EMOJI_ITEM = null, EMOJI_N = 0;
 function emojiChar(ch) {
+  if (isDeco(ch)) return null;
   if (!EMOJI_ITEM || EMOJI_N !== CAT.list.length) { const c = new Map(); CAT.list.forEach(p => { if (!p.e || p.custom || p.e === "📦" || p.e === "⭐") return; const k = p.e.replace(/\uFE0F/g, ""); c.set(k, c.has(k) ? null : p.id); }); EMOJI_ITEM = c; EMOJI_N = CAT.list.length; }
   return EMOJI_ITEM.get(String(ch).replace(/\uFE0F/g, "")) || null;
+}
+/* Emojis several items share: the plain product (🥛 → Milk), when nothing else on the line names an item. */
+const EMO_BASE = { "🥛": "milk", "🍓": "strawberry", "🥔": "potato", "🍅": "tomato", "🍍": "pineapple", "🍉": "watermelon", "🍇": "grapes", "🍎": "apple", "🍫": "chocolate", "🫐": "blueberry", "🫒": "olive", "🍋": "lemon", "🍊": "orange", "🍑": "peach", "🥭": "mango", "🍯": "honey", "🍞": "bread", "🍕": "pizza", "🧀": "cheese", "🍿": "popcorn", "🍔": "hamburger", "🌾": "wheat", "🌽": "corn", "🥕": "carrot", "🪚": "saw", "🔨": "hammer", "🧱": "brick", "🪨": "stone-block", "🗺": "map-piece", "🥬": "lettuce", "🍚": "rice" };
+/* Emojis that only decorate a post: never an item. */
+const EMO_DECO = [..."🔴🟠🟡🟢🔵🟣🟤⚫⚪🟥🟧🟨🟩🟦🟪⬛⬜🧡💛💚🩵💙💜🤎🖤🤍🩷💗💖💕💓💞💝💀🔥⭐🌟✨💫⚡💥✅❌❎❗❓📌📍🚨📢📣🔔👉👈👇👆🙏👍👎👋🤝💪👀😀😁😂🤣😊😍🥰😎😭😅😉🙂🙃😋🤔😴🥺🥹😡🤩🤗🫡🫶😇😏🎉🎊🎁🎄⛄🎅🌈🌸🌷🌹🌼💐🍀🌙💬💭📩📨📦🛒💰💵💸🪙💎👑🏆🆕🆓🆗💯⏰⌛🐶🐱🐷🐮🐔🐣🐤🐥🦊🐰🐻🐝🦋🐞🚜🏡🏠"].concat(["❤️", "☠️", "☑️", "✔️", "⚠️", "‼️", "➡️", "⬅️", "⬇️", "⬆️", "▶️", "✌️", "❄️", "☃️", "☀️", "☁️", "✉️", "🛍️", "♻️", "1️⃣", "2️⃣", "3️⃣"]);
+const EMO_NUM = { "💥": "tnt-barrel", "📌": "nail", "🌸": "lily" };   // "60 💥": an item after a number
+const emoKey = ch => String(ch).replace(/\uFE0F/g, "");
+const isDeco = ch => { if (!isDeco.s) isDeco.s = new Set(EMO_DECO.map(emoKey)); return isDeco.s.has(emoKey(ch)); };
+/** The phone's own emojis, drawn small, to compare with the ones of a screenshot (🥚 is not one of the game's pictures, ❤️ is no item). */
+function emojiFeats() {
+  if (SCN.emoji) return SCN.emoji;
+  const draw = ch => { const c = document.createElement("canvas"); c.width = c.height = 96; const g = c.getContext("2d", { willReadFrequently: true }); g.font = "68px 'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, 48, 52); return c; };
+  const sum = c => { const d = c.getContext("2d").getImageData(0, 0, 96, 96).data; let s = 0, col = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 60) { s = (s * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7 + i) % 1e9; if (d[i] + d[i + 1] + d[i + 2] > 30) col++; } return [s, col]; };
+  const out = [], none = sum(draw("\u{1FFFE}"))[0], add = (ch, f0) => { const c = draw(ch), [s, col] = sum(c); if (col > 40 && s !== none) { const f = iconFeat("E:" + ch, c); if (f) out.push(Object.assign(f, { emoji: true }, f0)); } c.width = c.height = 0; };
+  try {
+    EMO_DECO.forEach(ch => add(ch, { ref: "~" + ch, deco: true }));
+    const seen = new Set(); CAT.list.forEach(p => { if (!p.e || p.custom || isDeco(p.e) || seen.has(p.e)) return; seen.add(p.e); const id = emojiChar(p.e) || EMO_BASE[emoKey(p.e)]; if (id && CAT.byId[id]) add(p.e, { ref: id, shared: !emojiChar(p.e) }); });
+  } catch (e) { /* no canvas: the game's pictures alone */ }
+  return SCN.emoji = out;
+}
+/** A flat sign in one colour — a disc, a heart, a square: decoration, even when this phone draws its emojis another way. */
+function flatSign(o) {
+  const b = o.box, w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1; if (Math.max(w, h) / Math.min(w, h) > 1.25) return false;
+  const hue = new Float32Array(36); let n = 0, grey = 0, ink = 0; const hit = [0, 0, 0], tot = [0, 0, 0];
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    const on = o.m[y * o.w + x], u = (x - b.x0 + .5) / w * 2 - 1, v = (y - b.y0 + .5) / h * 2 - 1, X = u * 1.139, Y = .12 - v * 1.1, S = [u * u + v * v <= 1, (X * X + Y * Y - 1) ** 3 - X * X * Y * Y * Y <= 0, true];
+    S.forEach((s, k) => { if (s && on) hit[k]++; if (s || on) tot[k]++; });
+    if (!on) continue; ink++; const i = ((y + o.y0) * o.P.W + x + o.x0) * 4, d = o.P.d, r = d[i], g = d[i + 1], l = d[i + 2], mx = Math.max(r, g, l), c = mx - Math.min(r, g, l);
+    if (c < 40) { grey++; continue; } let q = mx === r ? ((g - l) / c + 6) % 6 : mx === g ? (l - r) / c + 2 : (r - g) / c + 4; hue[Math.floor(q * 6) % 36]++; n++;
+  }
+  if (n < ink * .6) return false;                                   // (white and grey ones are left to the comparison)
+  let best = 0; for (let k = 0; k < 36; k++) best = Math.max(best, hue[k] + hue[(k + 1) % 36] + hue[(k + 2) % 36] + hue[(k + 3) % 36]);
+  return best > n * .93 && hit.some((v, k) => v / tot[k] > (k === 1 ? .84 : .9));
+}
+/** 🥚 drawn by any phone: a plain pale oval, taller than wide, no hole, no shine of colour. */
+function eggLike(o) {
+  const b = o.box, w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1; if (h / w < 1.12 || h / w > 1.5) return false;
+  let hit = 0, tot = 0, pale = 0, ink = 0, l0 = 255, l1 = 0;
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) { const on = o.m[y * o.w + x], u = (x - b.x0 + .5) / w * 2 - 1, v = (y - b.y0 + .5) / h * 2 - 1, s = u * u + v * v <= 1; if (s && on) hit++; if (s || on) tot++; if (!on) continue; ink++; const i = ((y + o.y0) * o.P.W + x + o.x0) * 4, d = o.P.d; if (sat(d, i) < 70) pale++; if (u * u + v * v < .5) { const l = lum(d, i); l0 = Math.min(l0, l); l1 = Math.max(l1, l); } }
+  return hit / tot > .88 && pale / ink > .85 && l0 > 135 && l1 - l0 < 95;
+}
+/** What an emoji of the text is: { ref } an item, { deco } decoration, or neither (to pick). */
+function emoPick(o, m) {
+  const a = m[0], b = a && m.find(x => x.ref !== a.ref && !(a.deco && x.deco)); if (!a) return {};
+  if (!(a.c < .12) && eggLike(o)) return { ref: "egg" };
+  if (a.deco && (a.c < .2 || (a.c < .28 && b && b.c - a.c > .05))) return { deco: true };
+  if (!a.deco && (a.c < .175 || (a.c < .3 && (!b || b.c - a.c > .055)))) return { ref: a.ref, shared: a.shared };
+  return flatSign(o) ? { deco: true } : {};
 }
 /** Emojis → the item names ("💍" → Diamond Ring, ":hd_mayo:" → Mayonnaise), the others go: "💍 🫒 4k each" → "Diamond Ring, Olive Oil 4k each". */
 /** What Discord adds around a message: mentions, channel links, web links, invisible / direction characters, spoilers,
@@ -11533,7 +11636,7 @@ function parseBuyList(text) {
     if (/^(?:shop\s+open|open|dm(?:\s+me)?|ping(?:\s+me)?|dm\s*\/\s*ping|thanks?|thx|ty|bulk\b.*|ratio\b.*|prices?)\s*[!.:]*$/i.test(s.replace(/[^\w\s:!./+%-]/g, "").trim())) return;   // "Shop open 🎉", "DM me"
     // "all jams 3x and all bars 2x": "and" after a price starts a new item
     s = s.replace(/(\d\s*(?:[x×](?:\s*mp)?|k|m|coins?|each|ea|rings?|blankets?))\s+and\s+/gi, "$1, ");
-    s = s.replace(/^(?:i\s*am\s*|i'?m\s*)?(?:buying|selling|wtb|wts|for\s+sale|looking\s+for|lf|need(?:ing)?|paying)\b\s*:?\s*/i, "");           // "Buying 💍, 🦞 5k" → the items
+    s = s.replace(/^(?:i\s*am\s*|i'?m\s*)?(?:buying|selling|sell|buy|wtb|wts|for\s+sale|looking\s+for|lf|need(?:ing)?|paying)\b\s*:?\s*/i, "");           // "Buying 💍, 🦞 5k" → the items
     let lineQ = null, lineP = null;
     if ((m = s.match(/^\(\s*(\d+)\s*\+?\s*\)\s*/))) { lineQ = +m[1]; s = s.slice(m[0].length); }
     if ((m = s.match(/^(\d+(?:[.,]\d+)?\s*[km])\s*(?:each|ea|apiece)?\b[\s:,\-–]*/i))) { lineP = num(m[1].replace(/\s/g, "")); s = s.slice(m[0].length); }
@@ -12604,13 +12707,13 @@ const sat = (d, i) => Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 
 const cdist = (d, i, c) => Math.abs(d[i] - c[0]) + Math.abs(d[i + 1] - c[1]) + Math.abs(d[i + 2] - c[2]);
 
 /* ---------- 1. reading a screenshot ---------- */
-async function impReadImage(img, pool, say) {
-  const P = scanPixels(img, 1500), { W, H, d } = P;
+async function impReadImage(img, pool, say, up) {
+  const P = Object.assign(scanPixels(img, up ? 2000 : 1500), { up: !!up }), { W, H, d } = P;
   const corners = [[2, 2], [W - 3, 2], [2, H - 3], [W - 3, H - 3]].map(([x, y]) => (y * W + x) * 4);
   // the background: the corners when they agree; else (rounded or cropped corners, white on a dark Discord screenshot) the most common colour
   const cAgree = corners.every(i => corners.every(j => Math.abs(d[i] - d[j]) + Math.abs(d[i + 1] - d[j + 1]) + Math.abs(d[i + 2] - d[j + 2]) < 40));
   const bg = cAgree ? [0, 1, 2].map(k => corners.reduce((a, i) => a + d[i + k], 0) / 4) : regBg(P, { x0: 0, y0: 0, x1: W - 1, y1: H - 1 }), dark = (bg[0] + bg[1] + bg[2]) / 3 < 128;
-  const textLike = i => sat(d, i) < 48 && (dark ? lum(d, i) > 150 : lum(d, i) < 105);
+  const textLike = i => (sat(d, i) < 48 && (dark ? lum(d, i) > 150 : lum(d, i) < 105)) || (dark && d[i + 2] > 205 && d[i + 2] - d[i] < 95 && d[i] <= d[i + 1] + 6 && lum(d, i) > 150);
   // a) pictures inside the message (post generators): big blocks unlike the background
   const CS = 8, GW = Math.ceil(W / CS), GH = Math.ceil(H / CS), busy = new Uint8Array(GW * GH);
   for (let gy = 0; gy < GH; gy++) for (let gx = 0; gx < GW; gx++) {
@@ -12630,6 +12733,8 @@ async function impReadImage(img, pool, say) {
   const pre = (await ocrRead(maskCanvas(P, 0, 0, W, H, (i, x, y) => textLike(i) && !inReg(x, y), 2), 4)).map(L => { const f = v => Math.round(v / 2); ["x0", "y0", "x1", "y1"].forEach(k => L[k] = f(L[k])); L.words.forEach(w => ["x0", "y0", "x1", "y1"].forEach(k => w[k] = f(w[k]))); return L; });
   const med = a => { a = a.sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
   const lh = med(pre.filter(L => L.conf >= 60).map(L => L.y1 - L.y0)) || W * .03;
+  if (!up && lh < 39 && lh > 7 && pre.some(L => L.conf >= 60)) { const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height, k = Math.min(2.4, 47 / lh, 2000 / W, Math.sqrt(7e6 / (W * H)));
+    if (k > 1.15) { const c = mkCanvas(W * k, H * k), g = c.getContext("2d"); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, iw, ih, 0, 0, c.width, c.height); try { return await impReadImage(c, pool, say, true); } finally { c.width = c.height = 0; } } }
   const wh = med(pre.flatMap(L => L.words).filter(w => w.conf >= 70 && /[a-z]{3}/i.test(w.t)).map(w => w.y1 - w.y0)) || lh * .8;
   // (a "word" as tall as a picture is a picture the reader tried to read: 🥈 → "an")
   const sure = pre.flatMap(L => L.words).filter(w => w.y1 - w.y0 <= Math.max(lh, wh * 1.25) && ((w.conf >= 60 && /[a-z]{2}|\d/i.test(w.t)) || (w.conf >= 50 && /\d+[:.]\d+/.test(w.t)) || (w.conf >= 85 && /\w/.test(w.t))));
@@ -12655,13 +12760,17 @@ async function impReadImage(img, pool, say) {
       // each piece emoji-sized (letters of a big title are narrower, and many more than 3)
       const ps = (parts.get(c.id) || []).filter(r => { const rh = r.y1 - r.y0 + 1, rw = r.x1 - r.x0 + 1; return fits(r) && r.n >= 40 && rh >= mh * .6 && rh <= mh * 1.6 && rw >= mw * .6 && rw <= mw * 1.6; });
       if (ps.length >= 2 && ps.length <= 3) { ps.forEach(r => { r.n = r.n || 0; }); ecomps.splice(i, 1, ...ps); } } }
+  // a solid block somewhere in it, wider than any stroke of a letter
+  const inner = c => { let s = 0, s2 = 0, n = 0; for (let y = c.y0 + 1; y < c.y1; y++) for (let x = c.x0 + 1; x < c.x1; x++) { const p = y * W + x; if (!em[p] || !em[p - 1] || !em[p + 1] || !em[p - W] || !em[p + W] || !em[p - W - 1] || !em[p + W + 1] || !em[p - W + 1] || !em[p + W - 1]) continue; const l = lum(d, p * 4); s += l; s2 += l * l; n++; } return n > 12 ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0; };
+  const solid = c => { const k = Math.max(5, Math.round(Math.max(wh * .4, Math.min(c.x1 - c.x0, c.y1 - c.y0) * .4))); if ( c.y1 - c.y0 < k || c.x1 - c.x0 < k) return false; const w = c.x1 - c.x0 + 1, run = new Uint16Array(w); for (let y = c.y0; y <= c.y1; y++) { let n = 0; for (let x = 0; x < w; x++) { run[x] = em[y * W + c.x0 + x] ? run[x] + 1 : 0; n = run[x] >= k ? n + 1 : 0; if (n >= k) return true; } } return false; };
   const emo = ecomps.filter(c => c.n > (c.x1 - c.x0 + 1) * (c.y1 - c.y0 + 1) * .14)
     .map(c => { let s = 0, s2 = 0, n = 0, hs = new Set(), col = 0;
       for (let y = c.y0; y <= c.y1; y += 2) for (let x = c.x0; x <= c.x1; x += 2) { const i = (y * W + x) * 4; if (!em[y * W + x]) continue; const l = lum(d, i); s += l; s2 += l * l; n++; const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]); if (mx - mn > 50) col++; if (mx - mn > 40) { const hu = mx === d[i] ? ((d[i + 1] - d[i + 2]) / (mx - mn) + 6) % 6 : mx === d[i + 1] ? (d[i + 2] - d[i]) / (mx - mn) + 2 : (d[i] - d[i + 1]) / (mx - mn) + 4; hs.add(Math.floor(hu * 2)); } }
-      const sd = n ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0; return Object.assign(c, { sd, hues: hs.size, col: n ? col / n : 0 }); })
+      const sd = n ? Math.sqrt(Math.max(0, s2 / n - (s / n) ** 2)) : 0; return Object.assign(c, { sd, hues: hs.size, col: n ? col / n : 0, core: solid(c), isd: inner(c) }); })
     // text is white/grey: a colourful blob is a picture even when the reader took it for a letter (💍 → "O")
     // grey ones must also stand taller than the letters (a saw, 📄, a silver bar — not "st")
-    .filter(c => c.col > .12 || (!inSure(c) && c.y1 - c.y0 + 1 > wh * 1.18 && (c.sd > 9 || c.hues >= 1)));
+    .filter(c => c.col > .08 || c.core || (c.isd > 15 && !inSure(c) && c.y1 - c.y0 + 1 > wh * 1.18 && (c.sd > 9 || c.hues >= 1)));
+  if (pool.length) for (let i = emo.length - 1; i >= 0; i--) { const c = emo[i]; if (c.core || c.col > .12) continue; const o = emoObj(P, c, bg); if (!o.box || !emoPick(o, iconMatch(o, pool.concat(emojiFeats()))).ref) emo.splice(i, 1); }
   // a row of small squares, each a picture with its number in the corner (a list pasted as one picture under the message):
   // cut into its squares — never read as text, never as one big blob
   const strips = [];
@@ -12688,6 +12797,20 @@ async function impReadImage(img, pool, say) {
   say("Reading the text…");
   const tc = maskCanvas(P, 0, 0, W, H, keepTxt, 2);
   const lines = (await ocrRead(tc, 4)).map(L => { const f = v => Math.round(v / 2); ["x0", "y0", "x1", "y1"].forEach(k => L[k] = f(L[k])); L.words.forEach(w => ["x0", "y0", "x1", "y1"].forEach(k => w[k] = f(w[k]))); return L; });
+  // each line of ink again when it was skipped or badly read, the name on top of each message, the numbers
+  await rowsAgain(P, keepTxt, lines, lh);
+  const heads = [], tops = avs.slice();
+  // no avatar seen (a dark one on the dark page, or cut off): the first line, when it ends with a time, is a name all the same
+  { const l0 = lines[0]; if (!avs.length && l0 && /\d{1,2}[:.]\d{2}\s*$/.test(l0.words.map(w => w.t).join(" "))) { const xs = emo.filter(c => (c.y0 + c.y1) / 2 > l0.y0 - lh && (c.y0 + c.y1) / 2 < l0.y1 + lh * .4 && c.y1 - c.y0 < lh * 1.7).map(c => c.x0).concat(l0.x0); tops.push({ x0: 0, x1: Math.max(0, Math.min(...xs) - 12), y0: l0.y0 - lh * .1, y1: l0.y1 + lh * .8 }); } }
+  for (const a of tops) { const h = await headAgain(P, a, bg, lh); if (h && h.words.some(w => /[a-z]{2}/i.test(w.t))) heads.push(h); }
+  heads.forEach(h => { for (let i = lines.length - 1; i >= 0; i--) { const c = (lines[i].y0 + lines[i].y1) / 2; if (c >= h.y0 - 3 && c <= h.y1 + 3) lines.splice(i, 1); } lines.push(Object.assign(h, { head: true, conf: 90, x0: Math.min(...h.words.map(w => w.x0)), x1: Math.max(...h.words.map(w => w.x1)) })); });
+  lines.sort((a, b) => a.y0 - b.y0);
+  // "(modifié)", "(edited)": Discord writes it in grey, fainter than the message
+  { const bl = lum(bg, 0), ct = w => { const v = []; for (let y = w.y0; y <= w.y1; y++) for (let x = w.x0; x <= w.x1; x++) if (keepTxt((y * W + x) * 4, x, y)) v.push(Math.abs(lum(d, (y * W + x) * 4) - bl)); v.sort((a, b) => a - b); return v.length > 8 ? v[Math.floor(v.length * .85)] : 0; };
+    const body = lines.filter(L => !L.head), all = body.flatMap(L => L.words).map(ct).filter(Boolean).sort((a, b) => a - b), md = all[Math.floor(all.length * .6)] || 0;
+    body.forEach(L => { for (let k = 0; k < 2 && L.words.length; k++) { const w = L.words[L.words.length - 1], c = ct(w); if (c && c < md * .78 && w.t.replace(/[^a-zéü]/gi, "").length >= 3) L.words.pop(); else break; } });
+    for (let i = lines.length - 1; i >= 0; i--) if (!lines[i].words.length) lines.splice(i, 1); }
+  await numbersRead(P, keepTxt, lines, (i, x, y) => textLike(i) && !inReg(x, y) && !inEmo(x, y), w => { const h = w.y1 - w.y0, S = strikes.filter(s => s.y > w.y0 + h * .2 && s.y < w.y1 - h * .15 && Math.min(s.x1, w.x1) - Math.max(s.x0, w.x0) > (w.x1 - w.x0) * .4).map(s => s.y); return S.length ? [Math.min(...S), Math.max(...S)] : null; });
   // e) ~~struck~~ words: a strike line across the middle of the word
   const struck = w => { if (strikes.some(s => s.y > w.y0 + (w.y1 - w.y0) * .2 && s.y < w.y1 - (w.y1 - w.y0) * .15 && Math.min(s.x1, w.x1) - Math.max(s.x0, w.x0) > (w.x1 - w.x0) * .5)) return true;
     const wd = w.x1 - w.x0; if (wd < 8) return false; let best = 0;
@@ -12695,8 +12818,8 @@ async function impReadImage(img, pool, say) {
     return best >= wd * .8; };
   lines.forEach(L => L.words.forEach(w => { w.strike = struck(w); }));
   // ratios matter most: read each one again alone, bigger, digits only (50:39 → 50:89)
-  for (const L of lines) for (const w of L.words) {
-    if (!/\d/.test(w.t) || !/[:.;]/.test(w.t) || w.x1 - w.x0 < 10) continue;
+  for (const L of lines) if (!L.head) for (const w of L.words) {
+    if (w.sure || !/\d/.test(w.t) || !/[:.;]/.test(w.t) || w.x1 - w.x0 < 10) continue;
     // read twice (two sizes) and compared with the first reading: two that agree win (a bold 4 seen as 1 once is outvoted)
     const x0 = Math.max(0, w.x0 - 4), y0 = Math.max(0, w.y0 - 4), cw = Math.min(W - 1, w.x1 + 4) - x0, ch = Math.min(H - 1, w.y1 + 4) - y0, votes = [];
     const first = (w.t.match(RAT) || [])[0]; if (first) votes.push(first);
@@ -12712,16 +12835,22 @@ async function impReadImage(img, pool, say) {
   // g) which item each emoji is (emojis inside the tiles belong to the tiles)
   say("Finding the items…");
   // the header of each message: the first line beside the top of an avatar
-  avs.forEach(a => { const L = lines.filter(L => L.x0 > a.x1 - 4 && (L.y0 + L.y1) / 2 >= a.y0 - lh * .4 && (L.y0 + L.y1) / 2 <= a.y0 + (a.y1 - a.y0) * .6).sort((x, y) => x.y0 - y.y0)[0]; if (L) L.head = true; });
+  avs.forEach(a => { if (heads.some(h => h.y0 >= a.y0 - lh && h.y0 <= a.y1)) return; const L = lines.filter(L => L.x0 > a.x1 - 4 && (L.y0 + L.y1) / 2 >= a.y0 - lh * .4 && (L.y0 + L.y1) / 2 <= a.y0 + (a.y1 - a.y0) * .6).sort((x, y) => x.y0 - y.y0)[0]; if (L) L.head = true; });
+  const SEEN = [], small = o => { const N = 12, v = new Float32Array(N * N * 3), b = o.box, w = b.x1 - b.x0 + 1, h = b.y1 - b.y0 + 1; for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let R = 0, G = 0, B = 0, n = 0; for (let q = 0; q < 2; q++) for (let r = 0; r < 2; r++) { const k = ((o.y0 + b.y0 + Math.floor((j + (q + .5) / 2) * h / N)) * W + o.x0 + b.x0 + Math.floor((i + (r + .5) / 2) * w / N)) * 4; R += d[k]; G += d[k + 1]; B += d[k + 2]; n++; } const g = (j * N + i) * 3; v[g] = R / n; v[g + 1] = G / n; v[g + 2] = B / n; } return { v, w, h }; };
+  const sameAgain = o => { const s = o.sig = small(o); for (const x of SEEN) { if (Math.abs(x.s.w - s.w) > 2 || Math.abs(x.s.h - s.h) > 2) continue; let e = 0, mx = 0; for (let i = 0; i < s.v.length; i++) { const q = Math.abs(s.v[i] - x.s.v[i]); e += q; if (q > mx) mx = q; } if (e / s.v.length < 7 && mx < 90) return x.m; } return null; };
+  const seenAs = (o, m) => { SEEN.push({ s: o.sig, m }); return m; };
   const toks = lines.filter(L => !inTile((L.x0 + L.x1) / 2, (L.y0 + L.y1) / 2)).map(L => ({ y0: L.y0, y1: L.y1, conf: L.conf, head: !!L.head, toks: L.words.map(w => ({ x: w.x0, w: w.t, strike: w.strike, conf: w.conf })) }));
   const E = emo.filter(c => !inTile((c.x0 + c.x1) / 2, (c.y0 + c.y1) / 2));
   for (const [i, c] of E.entries()) {
     if (i % 3 === 0) { say("Finding the items… " + (i + 1) + " / " + (E.length + tiles.length)); await sleep(0); }   // the screen stays alive
-    const o = emoObj(P, c, bg), m = pool.length && o.box ? iconMatch(o, pool) : [];
+    const o = emoObj(P, c, bg), m0 = pool.length && o.box ? sameAgain(o) || seenAs(o, iconMatch(o, pool.concat(emojiFeats()))) : [], W0 = emoPick(o, m0), m = m0.filter(x => !x.deco);
+    if (W0.deco) { c.deco = m.length ? { x: c.x0, x1: c.x1, emo: null, m, view: cropView(P, c), learn: o.box ? scanCrops(o).learn : null } : true; }
     const cy = (c.y0 + c.y1) / 2; let L = null, bd = 1e9;
     toks.forEach(l => { const dd = Math.abs((l.y0 + l.y1) / 2 - cy); if (dd < bd && dd <= Math.max(l.y1 - l.y0, c.y1 - c.y0) * .75) { bd = dd; L = l; } });
+    // a heart, a disc: not an item — unless it stands alone before a ratio or a price (another phone's emoji: to pick)
+    if (c.deco) { const tw = L ? L.toks.filter(t => t.w).map(t => t.w).join(" ") : ""; if (c.deco !== true && L && !L.head && /^\W*(?:\d[\d.,]*\s*x?\s*)?(?:\d[\d.,]*\s*[:\/]\s*\d|\d[\d.,]*\s*k?\s*(?:ea|each|xmp)\b)/i.test(tw) && !E.some(o => o !== c && !o.deco && Math.abs((o.y0 + o.y1) / 2 - cy) < lh * .6)) L.toks.push(c.deco); continue; }
     if (!L) { L = { y0: c.y0, y1: c.y1, toks: [], conf: 99 }; toks.push(L); }
-    L.toks.push({ x: c.x0, emo: m[0] && m[0].c < .34 ? m[0].ref : null, m, view: cropView(P, c), learn: o.box ? scanCrops(o).learn : null });
+    L.toks.push({ x: c.x0, x1: c.x1, emo: W0.ref || null, shared: W0.shared, m, view: cropView(P, c), learn: o.box ? scanCrops(o).learn : null });
   }
   // the squares of a row: the number in each corner (one reading for the whole row), then the picture
   for (const S0 of strips) {
@@ -12758,12 +12887,127 @@ async function impReadImage(img, pool, say) {
     if (L.toks.length && L.toks.filter(t => t.q).length >= L.toks.length / 2) toks.push(L);   // a row of squares has its numbers
   }
   toks.sort((a, b) => a.y0 - b.y0).forEach(L => L.toks.sort((a, b) => a.x - b.x));
-  for (const [i, t] of tiles.entries()) { if (i % 3 === 0) { say("Finding the items… " + (E.length + i + 1) + " / " + (E.length + tiles.length)); await sleep(0); } const o = emoObj(P, t.box, t.bg, t.occ), mm = pool.length && o.box ? iconMatch(o, pool) : []; Object.assign(t, { ref: mm[0] && mm[0].c < .34 ? mm[0].ref : null, m: mm, view: cropView(P, t.box), learn: o.box ? scanCrops(o).learn : null }); }
+  { const M = pool.length ? await tileMatch(P, tiles, pool, i => say("Finding the items… " + (E.length + i + 1) + " / " + (E.length + tiles.length))) : [];
+    // a square with no item in it, alone in its row or its column (the avatar, the total under the grid): not one of them
+    { const it = tiles.map((t, i) => ({ t, i, ok: !!(M[i] && M[i][0] && M[i][0].c < .3), x: (t.box.x0 + t.box.x1) / 2, y: (t.box.y0 + t.box.y1) / 2, s: t.box.x1 - t.box.x0 })), good = it.filter(o => o.ok);
+      if (good.length >= 3) it.filter(o => !o.ok && !(good.some(g => Math.abs(g.y - o.y) < o.s / 2) && (good.some(g => Math.abs(g.x - o.x) < o.s / 2) || !M[o.i][0] || (o.t.px && o.t.q && M[o.i][0].c < .45)))).reverse().forEach(o => { tiles.splice(o.i, 1); M.splice(o.i, 1); }); }
+    tiles.forEach((t, i) => { const m = M[i] || [], gap = m[1] ? m[1].c - m[0].c : 1, sure = m[0] && (m[0].c < .16 || (m[0].c < .24 && gap > .008) || (m[0].c < .3 && gap > .03)), o = emoObj(P, t.box, t.bg, t.occ); Object.assign(t, { ref: sure ? m[0].ref : null, m, view: cropView(P, t.box), learn: o.box ? scanCrops(o).learn : null }); });
+    IMP.dbgT = { place: M.place, m: M.map(m => m.slice(0, 3)) }; }
   // text written on the pictures ("Partial 50+", "I can provide blankets")
   const noteLines = [];
   for (const r of regs) { const rb = regBg(P, r), light = lum(rb, 0) > 128; const rl = await ocrRead(maskCanvas(P, r.x0, r.y0, r.x1 - r.x0 + 1, r.y1 - r.y0 + 1, (i, x, y) => (light ? lum(d, i) < 90 : lum(d, i) > 200) && sat(d, i) < 60 && !inTile(x, y), 2), 4); rl.filter(L => L.conf >= 60).forEach(L => noteLines.push(L.words.map(w => w.t).join(" "))); }
-  IMP.dbg = { lh, wh, strips: strips.map(S0 => [S0.box.x0, S0.box.y0, S0.box.x1, S0.box.y1, S0.pitch, S0.cells.length]), emo: emo.map(c => [c.x1 - c.x0 + 1, c.y1 - c.y0 + 1, c.y0]), regs, tiles: tiles.map(t => [t.px, t.q, t.box.x0, t.box.y0]), lines: toks.map(L => L.toks.map(t => t.w ? (t.strike ? "~" + t.w + "~" : t.w) : "[" + (t.emo || "?") + "]").join(" ")) };
+  IMP.dbg = { lh, wh, strips: strips.map(S0 => [S0.box.x0, S0.box.y0, S0.box.x1, S0.box.y1, S0.pitch, S0.cells.length]), emo: emo.map(c => [c.x1 - c.x0 + 1, c.y1 - c.y0 + 1, c.y0, +c.col.toFixed(2), c.core, Math.round(c.isd), Math.round(c.sd)]), regs, tiles: tiles.map(t => [t.px, t.q, t.box.x0, t.box.y0]), lines: toks.map(L => L.toks.map(t => t.w ? (t.strike ? "~" + t.w + "~" : t.w) : "[" + (t.emo || "?") + "]").join(" ")) };
   return { lines: toks, tiles, picNotes: noteLines };
+}
+/** The lines of ink, one by one: a line the reader skipped or read badly (it drops some between pictures) is read alone, bigger. */
+async function rowsAgain(P, keep, lines, lh) {
+  const { W, H } = P, M = new Uint8Array(W * H), ink = new Uint16Array(H);
+  for (let y = 0, p = 0; y < H; y++) for (let x = 0; x < W; x++, p++) if (keep(p * 4, x, y)) { M[p] = 1; ink[y]++; }
+  const rows = []; for (let y = 0; y < H; y++) { if (ink[y] < 2) continue; const l = rows[rows.length - 1]; if (l && y - l.y1 <= Math.max(1, Math.round(lh * .08))) { l.y1 = y; l.n += ink[y]; } else rows.push({ y0: y, y1: y, n: ink[y] }); }
+  let left = 45;
+  for (const r of rows) {
+    const h = r.y1 - r.y0 + 1; if (h < lh * .4 || h > lh * 1.9 || r.n < lh * 1.5) continue;
+    const cols = new Uint8Array(W); let x0 = W, x1 = -1; for (let x = 0; x < W; x++) for (let y = r.y0; y <= r.y1; y++) if (M[y * W + x]) { cols[x] = 1; if (x < x0) x0 = x; x1 = x; break; }
+    const mine = lines.filter(L => { const c = (L.y0 + L.y1) / 2; return c >= r.y0 - 2 && c <= r.y1 + 2; }), ws = mine.flatMap(L => L.words);
+    const seen = X => { let n = 0, t = 0; for (let x = x0; x <= x1; x++) if (cols[x]) { t++; if (X.some(w => x >= w.x0 - 3 && x <= w.x1 + 3)) n++; } return t ? n / t : 1; };
+    const conf = X => { let s = 0, n = 0; X.forEach(w => { const k = (w.t.match(/[a-z0-9]/gi) || []).length || .5; s += Math.max(0, w.conf) * k; n += k; }); return n ? s / n : 0; };
+    const c0 = ws.length ? seen(ws) : 0; if (ws.length && c0 > .93 && !ws.some(w => /[a-z0-9]/i.test(w.t) && w.conf < 70)) continue;
+    if (left-- <= 0) break;
+    const bx = Math.max(0, x0 - 8), by = Math.max(0, r.y0 - 6), k = Math.max(2, Math.min(4, 90 / h)), bw = Math.min(W - 1, x1 + 8) - bx, bh = Math.min(H - 1, r.y1 + 6) - by;
+    const R = (await ocrRead(maskCanvas(P, bx, by, bw, bh, (i, x, y) => M[y * W + x] === 1 && y >= r.y0 && y <= r.y1, k), 7)).flatMap(L => L.words).map(w => ({ t: w.t, conf: w.conf, x0: Math.round(bx + w.x0 / k), x1: Math.round(bx + w.x1 / k), y0: Math.round(by + w.y0 / k), y1: Math.round(by + w.y1 / k) })).filter(w => /\S/.test(w.t));
+    if (!R.length) continue;
+    const c1 = seen(R), q0 = c0 * conf(ws), q1 = c1 * conf(R); if (ws.length && q1 <= q0 * 1.02) continue;
+    mine.forEach(L => lines.splice(lines.indexOf(L), 1));
+    R.sort((a, b) => a.x0 - b.x0); for (let i = R.length - 1; i > 0; i--) if (R[i].x0 - R[i - 1].x1 < h * .2 && /[a-z]$/i.test(R[i - 1].t) && /^[a-z)]/i.test(R[i].t)) { R[i - 1].t += R[i].t; R[i - 1].x1 = R[i].x1; R.splice(i, 1); }
+    lines.push({ words: R, conf: conf(R), x0, x1, y0: r.y0, y1: r.y1, gap: mine[0] && mine[0].gap });
+  }
+  lines.sort((a, b) => a.y0 - b.y0);
+}
+/** The name on top of a message (any colour, even a dark green that is no "text" for the rest). */
+async function headAgain(P, a, bg, lh, stop) {
+  const { W, H, d } = P, x0 = a.x1 + 6, y0 = Math.max(0, Math.round(a.y0 - lh * .7)), y1 = Math.min(H - 1, Math.round(a.y0 + (a.y1 - a.y0) * .62)), on = i => cdist(d, i, bg) > 85;
+  let r = null; for (let y = y0; y <= y1; y++) { let n = 0; for (let x = x0; x < W * .97; x += 2) if (on((y * W + x) * 4)) n++; if (n > 3) { if (!r) r = { y0: y, y1: y }; r.y1 = y; } else if (r) { if (r.y1 - r.y0 >= lh * .5) break; r = null; } }
+  if (!r || r.y1 - r.y0 < lh * .5 || r.y1 - r.y0 > lh * 2.4) return null; if (stop && r.y0 > stop) return null;
+  const h = r.y1 - r.y0 + 1, k = Math.max(2, Math.min(4, 90 / h)), by = Math.max(0, r.y0 - 6), w = (await ocrRead(maskCanvas(P, x0, by, Math.round(W * .97) - x0, Math.min(H - 1, r.y1 + 6) - by, on, k), 7)).flatMap(L => L.words).sort((p, q) => p.x0 - q.x0);
+  return w.length ? { y0: r.y0, y1: r.y1, words: w.map(o => ({ t: o.t, conf: o.conf, x0: Math.round(x0 + o.x0 / k), x1: Math.round(x0 + o.x1 / k), y0: r.y0, y1: r.y1 })) } : null;
+}
+/** The numbers of a post matter most: each is read again alone, at two sizes; two readings that agree win. */
+async function numbersRead(P, keep, lines, raw, strikeOf) {
+  const { W, H } = P, OK = /^[~(]?\d+(?:[.,]\d+)*(?:[:\/]\d+(?:[.,]\d+)?)?(?:\+|x|k|m)?(?:ea|each|xmp|mp)?\)?[,.:]?$/i;
+  for (const L of lines) { if (L.head) continue;
+    for (const w of L.words) {
+      if (/^[il|]k(?:\s?ea)?$/i.test(w.t)) { const R = shapeRead(P, keep, w); w.t = (R && R.out[0].t && /\d/.test(R.out[0].t) ? R.out[0].t : "1") + w.t.slice(1); w.sure = true; continue; }
+      const ys = strikeOf ? strikeOf(w) : null;
+      // struck: read by its shapes, the strike line left out
+      if (ys && w.x1 - w.x0 >= 5 && w.t.length <= 8) { const R = shapeRead(P, raw || keep, w, ys), f = R && shapeFix(w.t, R); if (f) { w.t = f; w.sure = true; continue; } }
+      const t = w.t; if (!/\d/.test(t) && !/^[{(\[]?[OoIl|SZB]{1,2}[O0]{2}/.test(t)) {
+        // "40x" under its strike line, read "NOx"
+        if (!/^[A-Z|]{1,4}x$/.test(t) || w !== L.words[0]) continue; const V = []; for (const k of [2, 3, 4]) { const x0 = Math.max(0, w.x0 - 5), y0 = Math.max(0, w.y0 - 5); V.push((await ocrRead(maskCanvas(P, x0, y0, Math.min(W - 1, w.x1 + 5) - x0, Math.min(H - 1, w.y1 + 5) - y0, raw || keep, k), 8, "0123456789")).flatMap(l => l.words).map(x => x.t).join("")); }
+        const v = V.filter(x => /^\d{1,4}$/.test(x)).sort((a, b) => V.filter(y => y === b).length - V.filter(y => y === a).length || b.length - a.length)[0]; if (v) w.t = v + "x"; continue; }
+      if (!/[a-z]{4}/i.test(t.replace(/each/gi, "")) && !/[+=].*[\d=]/.test(t) && w.x1 - w.x0 >= 5) { const R = shapeRead(P, keep, w), f = R && shapeFix(t, R); if (f) { w.t = f + (/[^)\w]$/.test(t) && !/[:.]$/.test(t) && !f.endsWith(t.slice(-1)) ? t.slice(-1) : /[:]$/.test(t) && !f.includes(":") ? ":" : ""); w.sure = true; continue; } }
+      if (/[a-z]{3}/i.test(t.replace(/each|xmp|kea/gi, "")) || w.x1 - w.x0 < 5) continue;
+      if (OK.test(t) && w.conf >= 95 && !/^\d{1,3}$/.test(t) && !/[:\/\-]/.test(t)) continue;
+      const x0 = Math.max(0, w.x0 - 5), y0 = Math.max(0, w.y0 - 5), cw = Math.min(W - 1, w.x1 + 5) - x0, ch = Math.min(H - 1, w.y1 + 5) - y0, V = [];
+      for (const k of [3, 4.5]) { const r = await ocrRead(maskCanvas(P, x0, y0, cw, ch, keep, k), 7, "0123456789.,:/+%-()xkmpeach="); const s = r.flatMap(l => l.words).map(x => x.t).join(""); if (s) V.push(s); }
+      const key = s => s.toLowerCase().replace(/[\s(){}\[\]~,.:]+$|^[\s(){}\[\]~]+/g, "").replace(/;/g, ":").replace(/(\d)[-–](89|178|267|356)$/, "$1:$2"), good = V.filter(s => OK.test(key(s)));
+      const first = key(t);
+      // the ratios keep their own vote (done before): here only what isn't one, or a ratio read with a dash
+      // (a reading that only lost figures of the first one is a box cut short, never better)
+      if (good.length === 2 && key(good[0]) === key(good[1])) { if (key(good[0]) !== first && !(OK.test(first) && first.includes(key(good[0])))) w.t = t.replace(/^([~(]*).*?([),]*)$/, (m, a, b) => a + key(good[0]) + b); }
+      else if (!OK.test(first) && good.length) w.t = key(good[0]);
+    } }
+}
+/* The digits of Discord's own font, learned from real screenshots (upright, then slanted): 20 points high, each 0–9.
+   The text reader mistakes its thin 7 for a 1, a 2 or a "{". */
+const DGT = ["0140000359933000000079866997000004972003794000795000000795009900000000971393000000003933930000000039379300000000398982000000001799600000000006996000000000069982000000002897930000000039739300000000393393000000003930990000000096003950000007950004973113794000007997799500000003377330000", "106000399002799028999379469995069720069000069000069000069000069000069000069000069000069000069000069000069000069000069000069", "212000339933000015996699510079530035970299000000991393000000393131000000393000000000393000000000593000000004971000000049930000000299400000016873000000479510000002994000000059700000000099300000000395000000000393000000000797666666666999999999999", "31300013793310000179866799500059720013982028900000029602730000000960000000000096000000000009600000000008930000002337940000000699952000000023599820000000000298200000000003930000000000398240000000039959300000003932890000000982059933033995001799969997100001339331000", "812000249953000017996699710079930035970099100000992199000000393299000000393099000000791059400002960004973379620002799997200028973339820299100001992393000000395893000000069993000000069593000000289399000000593079932035990017998699950000337933000", "512039999999994039666666662079000000000099000000000099000000000095000000000393000000000393239933000395866689510399500029970022000001991000000000493000000000393000000000397000000000393200000000694982000002991299330239930046996898310000339532000", "91300013793310000157976997510059931033995028920000049715930000000393993000000039396000000003999930000000393595000000059339900000049710597200029950015986668982000039997796000000000397000000000099200000000049900000000009710000000006940000000004870000000000991000000", "415000000006993000000000028993000000000059993000000000397393000000000793393000000006940393000000049820393000000069200393000000795000393000002960000393000028940000393000049600000393000397000000393000797666666797662999999999999999000000000393000000000000393000000000000393000000000000393000000000000393000", "k1096000000009600000000960000000096000000009600000000960000000096000000009600000583960000597096002982009600892000962892000097799200009982892000994029600096000595009600007710960000289096000006929600000397", "(050005700570028400671009400293006710066000760009600096000760006600067100093000860005710028400059000057", "/080000009500000493000006900000095000002930000069000000850000029200000690000008500000292000006900000085000002920000069000000930000029200000690000009300000092000000", "61300000069700000000028820000000006920000000003970000000001992000000000395000000000097100000000179999993000049986668951006972000299503990000004971595000000059399300000003939600000000399993000000039359300000007933994000004971059933033993001579969973100001338331000", "712999999999999666666666699000000000495000000000982000000004920000000039300000000099000000000499000000000693000000003960000000003960000000009940000000009900000000049900000000069400000000069300000000069300000000069300000000289300000000399300000", "p1395025999931009928999999700999500002596099400000028939900000000697990000000008599000000000969900000000197990000000009699000000004989920000000693998200000289399996202699209926999998200990033933200099000000000009900000000000990000000000099000000000009900000000000", ")057500007500048200176000490003920017600066000670006900069000670006600176003900068001750048200950075000", "015000000239733000000017998799710000079932135970000695100000992002982000000393017900000000394039500000000398099100000000393199000000000393393000000000393393000000000793993000000000990960000000003970960000000005820960000000049600593000000289000395000001794000099531239820000037997899400000000337532000000", "10700014970014895016999426956829950690620177000027500004840000582000069000017700002750000484000058200006900001770000275000048400005820000690000", "215000000134983200000003798679731000048741024783000289200000793000393000000393000131000001482000000000001572000000000003751000000000038720000000000499300000000014983000000000378520000000026873000000000289510000000005970000000000029820000000000157300000000000275100000000000697666666666100999999999999000", "3140000001478331000003897668973000378410127840027920000028700273000000096000000000002850000000000048400000000005951000000233695100000006999520000000023699720000000000159610000000000275100000000002882240000000039906820000001482048500000049610379531237972001699978997200000133933100000", "41600000000000029990000000000017997000000000007999300000000007979930000000004971971000000007950496000000017970069000000007971006900000007950003970000017940000596000007970000099200006990000009900002982000006970002898666666897662599999999999999300000000009600000000000004960000000000000690000000000000287000000000000039300000", "51600000059999999990000029866666666000006920000000000001780000000000000594000000000000099000000000000039500000000000005823375310000002986866897100000699520025970000002400000069000000000000006940000000000000692000000000000069000000000000017900024000000003950009970000004991000289731137982000003699779962000000003597330000000", "61300000000179600000000148610000000048510000000028710000000019920000000014840000000004851000000015899999510003898666896200697200029951497000001596277300000027759510000002757710000000289993000000039368200000017825972000026851379531237951014799789741000013383310000", "71329999999999972666666666795000000000277200000000078300000000049200000000148200000000049500000000027940000000005841000000003960000000001485000000000497200000000059400000000038920000000006940000000001782000000000277200000000048510000000027941000000003993000000000", "8140000001379531000000599767991000049951016970000992000017900069600000069000690000001790006900000039500029600002891000049733597200002399999200000289733398200028510000196001960000000993039300000009930393000000099309930000002960039400000059300299510339940000599769997000000133933100000", "91300003399732000026996689830028973002798204980000003951790000000069395000000006939300000000699930000000179593000000059739700000049930697200139960036986679994000035993797100000000599000000000699200000000089500000000799200000000598200000002595200000002897000000000"].map(s => { const w = +s.slice(1, 3), v = Float32Array.from(s.slice(3), c => +c / 9); return { c: s[0], w, v, n: v.reduce((a, b) => a + b, 0) }; });
+/** A number read by the shape of its characters, or "" when one of them is unknown (another font). */
+function shapeRead(P, keep, w, ys) {
+  const { W, H } = P, h0 = w.y1 - w.y0 + 1, X0 = Math.max(0, Math.round(w.x0 - h0)), X1 = Math.min(W - 1, Math.round(w.x1 + h0)), Y0 = Math.max(0, w.y0 - 4), Y1 = Math.min(H - 1, w.y1 + 4), cw = X1 - X0 + 1, chh = Y1 - Y0 + 1;
+  if (h0 < 9 || cw < 4) return null; const m = new Uint8Array(cw * chh); for (let y = 0; y < chh; y++) for (let x = 0; x < cw; x++) if (keep(((y + Y0) * W + x + X0) * 4, x + X0, y + Y0)) m[y * cw + x] = 1;
+  const s0 = ys ? ys[0] - 2 - Y0 : -9, s1 = ys ? ys[1] + 2 - Y0 : -9; if (ys) for (let y = Math.max(0, s0); y <= Math.min(chh - 1, s1); y++) m.fill(0, y * cw, (y + 1) * cw);
+  const S = scanLabel(m, cw, chh, 2); let all = S.comps.sort((a, b) => a.x0 - b.x0); all.forEach(c => { c.ids = [c.id]; });
+  // cut in two by the strike line: the pieces one above the other are one character
+  if (ys) all = all.reduce((A, c) => { const p = A[A.length - 1]; if (p && c.x0 <= p.x1 - 1) { p.x1 = Math.max(p.x1, c.x1); p.y0 = Math.min(p.y0, c.y0); p.y1 = Math.max(p.y1, c.y1); p.ids.push(c.id); } else A.push(c); return A; }, []);
+  const a0 = w.x0 - X0, a1 = w.x1 - X0;
+  // the characters in the word's box, and the ones right against it (a box cut too short)
+  let C = all.filter(c => (c.x0 + c.x1) / 2 >= a0 - 1 && (c.x0 + c.x1) / 2 <= a1 + 1); if (!C.length) return null;
+  const mh = Math.max(...C.map(c => c.y1 - c.y0 + 1)); if (mh < 9) return null;
+  for (let go = true; go;) { go = false; const l = Math.min(...C.map(c => c.x0)), r = Math.max(...C.map(c => c.x1)); all.forEach(c => { if (!C.includes(c) && ((c.x0 >= r && c.x0 - r <= mh * .2) || (c.x1 <= l && l - c.x1 <= mh * .2))) { C.push(c); go = true; } }); }
+  C.sort((a, b) => a.x0 - b.x0);
+  const out = [], base = Math.max(...C.filter(c => c.y1 - c.y0 + 1 >= mh * .8).map(c => c.y1)), used = new Set();
+  for (const c of C) { if (used.has(c)) continue;
+    const ch = c.y1 - c.y0 + 1, wd = c.x1 - c.x0 + 1;
+    if (ch < mh * .35 && wd < mh * .35) { // dots: two, one above the other = ":", one on the line = "."
+      const o = C.find(d => d !== c && !used.has(d) && Math.abs((d.x0 + d.x1) / 2 - (c.x0 + c.x1) / 2) < mh * .22 && d.y1 - d.y0 + 1 < mh * .35 && Math.abs(d.y0 - c.y0) > mh * .2);
+      if (o) { used.add(o); out.push({ t: ":", c }); } else if (c.y1 >= base - mh * .12) out.push({ t: ".", c }); else out.push({ t: null, c }); continue; }
+    if (ch < mh * .8 || ch < 9) { out.push({ t: null, c, low: true }); continue; }
+    const k = 20 / ch, W2 = Math.max(2, Math.round(wd * k)); if (W2 > 20) { out.push({ t: null, c }); continue; }
+    const v = new Float32Array(20 * W2); let n = 0; for (let y = 0; y < 20; y++) for (let x = 0; x < W2; x++) { let s = 0; for (let b = 0; b < 3; b++) for (let a = 0; a < 3; a++) { const X = Math.min(c.x1, c.x0 + Math.floor((x + (a + .5) / 3) * wd / W2)), Y = Math.min(c.y1, c.y0 + Math.floor((y + (b + .5) / 3) / k)); if (c.ids.includes(S.lab[Y * cw + X])) s++; } v[y * W2 + x] = s / 9; n += s / 9; }
+    const off = y => ys && c.y0 + y / k >= s0 - 1 && c.y0 + y / k <= s1 + 1, tn = T => { if (!ys) return T.n; let q = 0; for (let y = 0; y < 20; y++) if (!off(y)) for (let x = 0; x < T.w; x++) q += T.v[y * T.w + x]; return q; };
+    const R = {}; for (const T of DGT) { if (T.w - W2 > (ys ? 5 : 2) || W2 - T.w > 2) continue; for (const dx of [-1, 0, 1]) { let d = 0; for (let y = 0; y < 20; y++) if (!off(y)) for (let x = Math.min(0, dx); x < Math.max(W2, T.w + dx); x++) d += Math.abs((x >= 0 && x < W2 ? v[y * W2 + x] : 0) - (x - dx >= 0 && x - dx < T.w ? T.v[y * T.w + x - dx] : 0)); d /= n + tn(T); if (!(R[T.c] <= d)) R[T.c] = d; } }
+    const b = Object.entries(R).sort((p, q) => p[1] - q[1]); out.push({ t: b[0] && b[0][1] < .3 && (!b[1] || b[1][1] - b[0][1] > .05) ? b[0][0] : null, c, d: b[0] && b[0][1] });
+  }
+  return { out, x0: X0 + C[0].x0, x1: X0 + Math.max(...C.map(c => c.x1)) };
+}
+/** The reader's word put right with the shapes: "{00ea" → "700ea", "13" → "73". */
+function shapeFix(t, R) {
+  const o = R.out, i0 = o.findIndex(c => /\d/.test(c.t || "")); if (i0 < 0) return "";
+  let i = i0, s = ""; while (i < o.length && o[i].t && /[\d:.\/]/.test(o[i].t)) s += o[i++].t;
+  if (o.slice(0, i0).some(c => c.t !== "(" && !(c.t === null && !c.low && c.d == null))) return "";
+  const tail = o.slice(i); s = s.replace(/[.:\/]+$/, "");
+  if (!/^\d+(?:\.\d+)?(?:[:\/]\d+(?:\.\d+)?)?$|^\d{1,3}(?:\.\d{3})+$/.test(s)) return "";
+  const pre = o.slice(0, i0).some(c => c.t === "(") ? "(" : "";
+  if (!tail.length || tail.every(c => c.t === ".")) return pre + s;
+  if (tail[0].t === ")" && tail.length === 1) return pre + s + ")";
+  let w = (t.match(/([a-z+]+)\W*$/i) || ["", ""])[1].toLowerCase(); const k = tail[0].t === "k"; if (k) { w = w.replace(/^k/, ""); s += "k"; if (tail.length === 1) return pre + s; }
+  const left = tail.length - (k ? 1 : 0);
+  if (/^(?:ea|each|xmp|mp|x|m|\+)$/.test(w) && (w.length === left || w === "+")) return pre + s + w;
+  const lows = tail.slice(k ? 1 : 0), dh = o[i0].c.y1 - o[i0].c.y0 + 1, wide = lows.length ? lows[lows.length - 1].c.x1 - lows[0].c.x0 + 1 : 0;
+  if (lows.length && lows.every(c => c.low) && wide < dh * .8 && !k) return pre + s + "x";            // (an x cut in pieces by a strike line)
+  if (left === 2 && lows.every(c => c.low)) return pre + s + "ea";           // two low letters after a price
+  if (left >= 3 && !k && tail[tail.length - 1].t === "p" && tail.slice(0, -1).every(c => c.low)) return pre + s + "xmp";
+  if (left === 1 && tail[tail.length - 1].low && !k) return pre + s + "x";
+  return "";
 }
 /** A long thin blob → its squares, when it is a row of equal squares split by thin lines (the lines repeat at one step). */
 function stripCells(P, c) {
@@ -12859,6 +13103,7 @@ async function impGridLabels(P, lines, regs) {
 /** Both ways, put together: the squares read one by one, and the labels read at once.
     When they disagree on a square, the other reading is kept aside: the picture's total (if it shows one) decides. */
 async function impGrid(P, lines, regs, img) {
+  if (!regs.length && lines.filter(L => { const s = L.words.map(w => w.t).join(" "); return /^\W*\d+\s*x\b/i.test(s) && /\d\s*k?\s*(?:ea|each|xmp)\b|[a-z]{4,}/i.test(s); }).length >= 2) return [];
   const A = await impGridCells(P, lines, regs, img), B = await impGridLabels(P, lines, regs);
   const ctr = t => [(t.box.x0 + t.box.x1) / 2, (t.box.y0 + t.box.y1) / 2];
   const same = (a, b) => { const [ax, ay] = ctr(a), [bx, by] = ctr(b), s = Math.min(a.box.x1 - a.box.x0, b.box.x1 - b.box.x0) * .5; return Math.abs(ax - bx) < s && Math.abs(ay - by) < s; };
@@ -12877,13 +13122,111 @@ async function impGrid(P, lines, regs, img) {
   const p = M[0].box.y1 - M[0].box.y0;
   return M.sort((a, b) => Math.round(a.box.y0 / p) - Math.round(b.box.y0 / p) || a.box.x0 - b.box.x0);
 }
+/** Every number of the squares, read together. The generator writes them all in one font and size: identical characters are put
+    together and averaged, so each shape is read once, clean (and the first quick reading votes too); then the quantities are read
+    again by laying those shapes on their line, from the right — a digit stuck to a white part of the picture (a cup, a popcorn
+    bucket) is still found, a white stripe of the picture is never a "1".
+    G: [{ tile, g (tight's characters), t0 (the first reading) }] → each gets .t (the text) and .chars[i].S (its shape). */
+async function readShapes(G, wl) {
+  const med = a => { a = a.slice().sort((x, y) => x - y); return a.length ? a[a.length >> 1] : 0; };
+  const list = []; G.forEach(o => o.g.chars.forEach((ch, i) => list.push({ o, ch, i })));
+  if (!list.length) return [];
+  // one character alone: its whiteness, one point of margin around it
+  const patch = (g, c) => { const w = c.x1 - c.x0 + 3, h = c.y1 - c.y0 + 3, v = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const X = c.x0 - 1 + x, Y = c.y0 - 1 + y; if (X < 0 || Y < 0 || X >= g.w || Y >= g.h) continue; const p = Y * g.w + X; v[y * w + x] = g.m[p] && g.lab[p] !== c.id ? 0 : g.I[p]; } return { w, h, v }; };
+  // two shapes: how much of their ink differs, give or take one point — and never a whole spot (the gap that makes a 6 of an 8)
+  const diff = (a, b) => { let best = 9; const W = Math.max(a.w, b.w) + 2, H = Math.max(a.h, b.h) + 2, z = Math.max(3, Math.round(H / 7)), D = new Float32Array((W + 1) * (H + 1));
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { let d = 0, n = 0;
+      for (let y = 0; y < H; y++) { let row = 0; for (let x = 0; x < W; x++) { const X = x - 1, Y = y - 1, p = X >= 0 && Y >= 0 && X < a.w && Y < a.h ? a.v[Y * a.w + X] : 0, U = X - dx, V = Y - dy, q = U >= 0 && V >= 0 && U < b.w && V < b.h ? b.v[V * b.w + U] : 0, e = Math.abs(p - q); d += e; n += p + q; row += e; D[(y + 1) * (W + 1) + x + 1] = D[y * (W + 1) + x + 1] + row; } }
+      let spot = 0; for (let y = z; y <= H; y++) for (let x = z; x <= W; x++) spot = Math.max(spot, D[y * (W + 1) + x] - D[(y - z) * (W + 1) + x] - D[y * (W + 1) + x - z] + D[(y - z) * (W + 1) + x - z]);
+      const v = spot / (z * z) > .42 ? 9 : d / (n || 1); if (v < best) best = v; } return best; };
+  const shift = (a, b) => { let top = { d: 1e9, dx: 0, dy: 0 }; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { let d = 0; for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const X = x - dx, Y = y - dy, q = X >= 0 && Y >= 0 && X < b.w && Y < b.h ? b.v[Y * b.w + X] : 0; d += Math.abs(a.v[y * a.w + x] - q); } if (d < top.d) top = { d, dx, dy }; } return top; };
+  let S = [];
+  const add = (s, p, n) => { const { dx, dy } = shift(s, p); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const X = x - dx, Y = y - dy, q = X >= 0 && Y >= 0 && X < p.w && Y < p.h ? p.v[Y * p.w + X] : 0; s.v[y * s.w + x] = (s.v[y * s.w + x] * s.n + q * n) / (s.n + n); } s.n += n; };
+  list.forEach(e => { e.p = patch(e.o.g, e.ch.c); let best = null; for (const s of S) { if (Math.abs(s.w - e.p.w) > 2 || Math.abs(s.h - e.p.h) > 2) continue; const d = diff(s, e.p); if (d < .2 && (!best || d < best.d)) best = { d, s }; }
+    if (best) { add(best.s, e.p, 1); e.s = best.s; } else { e.s = { w: e.p.w, h: e.p.h, v: e.p.v.slice(), n: 1, votes: {} }; S.push(e.s); } });
+  // the averages again, together when they turned out to be the same
+  for (let again = true; again;) { again = false; S.sort((a, b) => b.n - a.n);
+    out: for (let i = 0; i < S.length; i++) for (let j = i + 1; j < S.length; j++) { const a = S[i], b = S[j]; if (Math.abs(a.w - b.w) > 2 || Math.abs(a.h - b.h) > 2) continue; if (diff(a, b) < .17) { add(a, b, b.n); list.forEach(e => { if (e.s === b) e.s = a; }); S.splice(j, 1); again = true; break out; } } }
+  const bh = med(list.filter(e => e.s.n > 1).map(e => e.s.h - 2)) || med(list.map(e => e.s.h - 2));
+  // what the quick reading of the whole picture said, character by character
+  G.forEach(o => { const t = String(o.t0 || "").replace(/[^0-9kx]/gi, "").toLowerCase(); if (t.length === o.g.chars.length) o.g.chars.forEach((ch, i) => { const e = list.find(e => e.ch === ch); e.s.votes[t[i]] = (e.s.votes[t[i]] || 0) + 45; }); });
+  // each shape read alone, at three sizes
+  for (const s of S) {
+    const W = s.w - 2, H = s.h - 2;
+    if (/x/i.test(wl) && H < bh * .84) { s.t = "x"; continue; }
+    if (W / H < .5) { s.t = "1"; continue; }                          // a narrow one is a "1"
+    for (const z of s.n > 1 ? [44, 60, 84] : [52]) {
+      const k = z / s.h, c = mkCanvas(s.w * k + z, s.h * k + z), g = c.getContext("2d"), D = g.createImageData(c.width, c.height);
+      const at = (x, y) => x >= 0 && y >= 0 && x < s.w && y < s.h ? s.v[y * s.w + x] : 0;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) { const u = (x - z / 2) / k - .5, v = (y - z / 2) / k - .5, a = Math.floor(u), b = Math.floor(v), fu = u - a, fv = v - b, q = at(a, b) * (1 - fu) * (1 - fv) + at(a + 1, b) * fu * (1 - fv) + at(a, b + 1) * (1 - fu) * fv + at(a + 1, b + 1) * fu * fv, j = (y * c.width + x) * 4, o = 255 - Math.round(255 * Math.min(1, Math.max(0, (q - .3) / .4))); D.data[j] = D.data[j + 1] = D.data[j + 2] = o; D.data[j + 3] = 255; }
+      g.putImageData(D, 0, 0);
+      const ws = (await ocrRead(c, 10, wl)).flatMap(l => l.words), t = ws.map(w => w.t).join("").replace(/[^0-9kx]/gi, "").toLowerCase();
+      if (t.length === 1) s.votes[t] = (s.votes[t] || 0) + Math.max(20, ws[0].conf);
+    }
+    const b = Object.entries(s.votes).sort((u, v) => v[1] - u[1])[0]; s.t = b ? b[0] : "?"; s.sure = b && b[1] > 60;
+  }
+  G.forEach(o => { o.t = o.g.chars.map(ch => { const e = list.find(e => e.ch === ch); ch.t = e.s.t; ch.S = e.s; return e.s.t + (ch.dot && e.s.t !== "x" && e.s.t !== "k" ? "." : ""); }).join(""); });
+  return S;
+}
+/** The quantities laid again with the shapes of readShapes (see there). */
+function numbersAgain(QG, S) {
+  if (QG.length < 4) return;
+  const med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
+  const T = {}; S.forEach(s => { if (!/^\d$/.test(s.t) || (s.n < 2 && !s.sure)) return; if (!T[s.t] || s.n > T[s.t].n) T[s.t] = s; });
+  const D = Object.entries(T); if (!D.length) return;
+  const ink = {}; D.forEach(([d, s]) => { ink[d] = s.v.reduce((a, b) => a + b, 0); });
+  const base = med(QG.map(q => q.g.Y0 + q.g.y1 - q.g.cy)), edge = med(QG.map(q => q.g.X0 + Math.max(...q.g.chars.map(o => o.c.x1)) - q.g.cx)), bh = med(QG.map(q => q.g.bh));
+  for (const { tile: t, g } of QG) {
+    const yb = Math.round(g.cy + base - g.Y0), xr = Math.round(g.cx + edge - g.X0), I = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h ? g.I[y * g.w + x] : 0;
+    const fit = (s, x0, yb1) => { let v = 0; const y0 = yb1 - (s.h - 2); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.v[y * s.w + x], q = I(x0 + x, y0 + y); v += p - 2.2 * Math.max(0, p - q) - .75 * Math.max(0, q - p); } return v; };
+    let x = xr, out = "", rs = [];
+    while (out.length < 5) {
+      let top = null; const first = !out;
+      for (const [d, s] of D) for (let e = x + (first ? 2 : 0); e >= x - (first ? 3 : bh * .4); e--) for (let dy = -1; dy <= 1; dy++) { const x0 = e - (s.w - 2); if (x0 < -1) continue; const v = fit(s, x0, yb + dy); if (!top || v > top.v) top = { d, v, x0, r: v / ink[d] }; }
+      if (!top || top.r < (first ? .45 : .55)) break;
+      out = top.d + out; rs.push(top.r); x = top.x0;
+    }
+    // the two readings: character by character (its shape seen elsewhere on the picture), and laid on the line
+    if (!out || /^0/.test(out) || out === t.q) continue;
+    const seen = g.chars.length === t.q.length && g.chars.every(c => c.S && c.S.n >= 3 && c.S.t !== "?");
+    let keep = seen && t.q.length === out.length;
+    if (seen && t.q.length > out.length && t.q.endsWith(out)) keep = g.chars.slice(0, t.q.length - out.length).every(({ c, S: s }) => { let r = -9; for (let dy = -1; dy <= 1; dy++) for (let dx = -2; dx <= 1; dx++) r = Math.max(r, fit(s, c.x0 + dx, yb + dy) / (s.v.reduce((p, q) => p + q, 0) || 1)); return r > .3; });
+    const lo = keep ? out : t.q; if (!keep) t.q = out;
+    t.altQ = [lo].concat(t.altQ || []).filter((v, i, A) => v && v !== t.q && A.indexOf(v) === i);
+  }
+}
+/** The prices that make no sense ("3" among thousands) or weren't read: laid again from the left with the picture's own characters. */
+function pricesAgain(PG, S, coins, get, put) {
+  if (PG.length < 4) return;
+  const med = a => { a = a.slice().sort((x, y) => x - y); return a[a.length >> 1]; };
+  const T = {}; S.forEach(s => { if (!/^[\dkx]$/.test(s.t) || (s.n < 2 && !s.sure && s.t !== "k" && s.t !== "x")) return; if (!T[s.t] || s.n > T[s.t].n) T[s.t] = s; });
+  const D = Object.entries(T); if (!D.length) return;
+  const ink = {}; D.forEach(([d, s]) => { ink[d] = s.v.reduce((a, b) => a + b, 0); });
+  const good = PG.filter(q => get(q.tile)), V = good.map(q => num(get(q.tile))), mv = V.length ? med(V) : 0; if (good.length < 3) return;
+  const base = med(good.map(q => q.g.Y0 + q.g.y1 - q.g.cy)), edge = med(good.map(q => q.g.X0 + Math.min(...q.g.chars.map(o => o.c.x0)) - q.g.cx)), bh = med(good.map(q => q.g.bh));
+  for (const { tile, g } of PG) {
+    const v0 = num(get(tile)); if (v0 > 0 && !(coins && tile.coin && v0 < 20 && mv >= 200)) continue;
+    const yb = Math.round(g.cy + base - g.Y0), I = (x, y) => x >= 0 && y >= 0 && x < g.w && y < g.h ? g.I[y * g.w + x] : 0;
+    const fit = (s, x0, yb1) => { let v = 0; const y0 = yb1 - (s.h - 2); for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) { const p = s.v[y * s.w + x], q = I(x0 + x, y0 + y); v += p - 2.2 * Math.max(0, p - q) - .6 * Math.max(0, q - p); } return v; };
+    let x = Math.round(g.cx + edge - g.X0), out = "";
+    while (out.length < 7) {
+      const first = !out; if (/[kx]$/.test(out)) break;
+      let top = null; for (const [d, s] of D) { if (first && /[kx]/.test(d)) continue; for (let e = x - (first ? 3 : 1); e <= x + (first ? 3 : bh * .62); e++) for (let dy = -1; dy <= 1; dy++) { const v = fit(s, e - 1, yb + dy); if (!top || v > top.v) top = { d, v, x0: e, r: v / ink[d], w: s.w - 2 }; } }
+      if (!top || top.r < .5) break;
+      if (!first && top.x0 - x > bh * .18) { let q = 0; for (let y = yb - Math.round(bh * .22); y <= yb; y++) for (let k = x; k < top.x0; k++) if (I(k, y) > .6) q++; if (q >= bh * bh * .012) out += "."; else if (top.x0 - x > bh * .42) break; }
+      out += top.d; x = top.x0 + top.w;
+    }
+    if (coins ? /^\d+(?:\.\d+)?k$|^\d{3,6}$/.test(out) : /^\d+(?:\.\d+)?x$/.test(out)) put(tile, out); else if (v0 > 0) put(tile, "");                    // no price rather than a wrong one
+  }
+}
 /** Tiles of a post-generator picture (jjcuber and the like): a grid of squares, the price at the top left
     ("5x", or "2.9k" + a coin), the quantity at the bottom right (white, outlined).
     1. a first read of the white labels finds the grid (its step and where it starts);
     2. every square of the grid is then read on its own, bigger: price band and quantity corner. */
 async function impGridCells(P, lines, regs, img) {
   const { W, H, d } = P;
-  const white = i => d[i] > 205 && d[i + 1] > 205 && d[i + 2] > 205 && sat(d, i) < 38;
+  const WH = P.up ? 172 : 205, white = i => d[i] > WH && d[i + 1] > WH && d[i + 2] > WH && sat(d, i) < (P.up ? 48 : 38);
   // real text lines (words with letters) are not labels
   const txtBoxes = lines.filter(L => L.words.filter(w => /[a-z]{3}/i.test(w.t) && (w.conf == null || w.conf >= 70)).length >= 2);
   const inTxt = (x, y) => txtBoxes.some(L => x >= L.x0 - 4 && x <= L.x1 + 4 && y >= L.y0 - 3 && y <= L.y1 + 3);
@@ -12896,14 +13239,20 @@ async function impGridCells(P, lines, regs, img) {
   const coinAfter = w => coinAt(w.x1 + 1, w.y0, w.x1 + (w.y1 - w.y0) * 1.5, w.y1);
   const PRICE = /^\d+(?:\.\d+)?k?$/i;
   let A = words.filter(w => /^\d+(?:\.\d+)?x$/i.test(w.t));
-  if (!A.length) A = words.filter(w => PRICE.test(w.t) && w.t !== "0" && coinAfter(w)).map(w => Object.assign(w, { coin: true }));
-  const N = words.filter(w => /^\d{1,4}$/.test(w.t) && !A.includes(w));
+  { const C = words.filter(w => PRICE.test(w.t) && w.t !== "0" && coinAfter(w)); if (C.length > A.length) A = C.map(w => Object.assign(w, { coin: true })).concat(A); }
   if (!A.length) return [];
+  // the prices of a grid share their size (the total under it, a title: another one)
+  // (measured on the first figure itself: the reader's boxes often take in a piece of the picture)
+  { const first = w => { const x0 = Math.max(0, Math.round(w.x0) - 3), y0 = Math.max(0, Math.round(w.y0) - 3), cw = Math.min(W - 1, Math.round(w.x0 + (w.y1 - w.y0))) - x0 + 1, ch = Math.min(H - 1, Math.round(w.y1) + 3) - y0 + 1; if (cw < 3 || ch < 5) return 0;
+      const m = new Uint8Array(cw * ch); for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) m[y * cw + x] = white(((y + y0) * W + x + x0) * 4) ? 1 : 0; const c = scanLabel(m, cw, ch, 6).comps.filter(c => c.y0 <= 9 && c.x0 <= 9).sort((a, b) => a.x0 - b.x0)[0]; if (c) { w.y0 = y0 + c.y0; w.x0 = x0 + c.x0; } return c ? c.y1 - c.y0 + 1 : 0; };
+    A.forEach(w => { w.fh = first(w); }); const hs = A.map(w => w.fh).filter(Boolean).sort((a, b) => a - b), hm = hs[hs.length >> 1] || 0; if (hm) { A = A.filter(w => Math.abs(w.fh - hm) <= Math.max(3, hm * .25)); A.forEach(w => { w.y1 = w.y0 + w.fh; }); } }
+  if (!A.length) return [];
+  let N = words.filter(w => /^\d{1,4}$/.test(w.t) && !A.includes(w));
   // the labels read again one by one, from the picture at full size, cropped tight around their digits
   const Q = img && (img.naturalWidth || img.width) > W * 1.05 ? scanPixels(img, Math.min(3200, img.naturalWidth || img.width)) : P, f = Q.W / W;
-  const whiteQ = i => Q.d[i] > 205 && Q.d[i + 1] > 205 && Q.d[i + 2] > 205 && sat(Q.d, i) < 38;
-  let lastTB = null;
-  const tight = async (x0, y0, x1, y1, side, wl, hMin, hMax) => {
+  const whiteQ = i => Q.d[i] > WH && Q.d[i + 1] > WH && Q.d[i + 2] > WH && sat(Q.d, i) < (P.up ? 48 : 38);
+  let lastTB = null, lastG = null;
+  const tight = async (x0, y0, x1, y1, side, wl, hMin, hMax, dry) => {
     lastTB = null;
     const X0 = Math.max(0, Math.round(x0 * f)), Y0 = Math.max(0, Math.round(y0 * f)), X1 = Math.min(Q.W - 1, Math.round(x1 * f)), Y1 = Math.min(Q.H - 1, Math.round(y1 * f)), w = X1 - X0 + 1, h = Y1 - Y0 + 1;
     if (w < 8 || h < 8) return null;
@@ -12927,6 +13276,11 @@ async function impGridCells(P, lines, regs, img) {
     const cx0 = Math.min(bx0, ...ex.map(c => c.x0)), cx1 = Math.max(bx1, ...ex.map(c => c.x1));
     // where the label is (on the picture: kept out of the item's picture when it is recognised), with its outline
     { const o = bh * .35; lastTB = { x0: (X0 + cx0 - o) / f, y0: (Y0 + by0 - o) / f, x1: (X0 + cx1 + o) / f, y1: (Y0 + by1 + o) / f }; }
+    if (dry) {
+      const I = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = ((y + Y0) * Q.W + x + X0) * 4; I[y * w + x] = Math.min(1, Math.max(0, (Math.min(Q.d[i], Q.d[i + 1], Q.d[i + 2]) - 90) / 150)); }
+      const inDot = (o, nx) => ex.some(e => e.x0 >= o.x1 - 1 && e.x1 <= nx.x0 + 1 && (e.y0 + e.y1) / 2 > by0 + (by1 - by0) * .55 && (e.y1 - e.y0 + 1) < bh * .4);
+      lastG = { m, I, lab: SL.lab, w, h, X0, Y0, y1: by1, bh, cx: dry.x0 * f, cy: dry.y0 * f, chars: g.map((c, i) => ({ c, dot: !!(g[i + 1] && inDot(c, g[i + 1])) })) }; return null;
+    }
     // each character alone (the labels' digits never touch): a narrow one is a "1"; a small blob low between two is the dot
     const chars = [];
     for (const c of g) {
@@ -12961,7 +13315,10 @@ async function impGridCells(P, lines, regs, img) {
     const g = [];
     A.forEach(a => A.forEach(b => { const dd = axis === "x" ? b.x0 - a.x0 : b.y0 - a.y0, other = axis === "x" ? Math.abs(a.y0 - b.y0) : Math.abs(a.x0 - b.x0); if (dd > hh * 2.2 && other < hh * .7) g.push(dd); }));
     if (!g.length) return 0;
-    const p0 = Math.min(...g); return med(g.map(x => x / Math.max(1, Math.round(x / p0))));
+    // the longest step most of the gaps are a whole number of times
+    const score = p => g.filter(x => { const k = Math.round(x / p); return k > 0 && Math.abs(x - k * p) < Math.max(3, p * .045); }).length;
+    const S = g.map(p => [p, score(p)]), mx = Math.max(...S.map(s => s[1])), p0 = Math.max(...S.filter(s => s[1] >= mx * .92).map(s => s[0]));
+    return med(g.filter(x => { const k = Math.round(x / p0); return k > 0 && Math.abs(x - k * p0) < Math.max(3, p0 * .045); }).map(x => x / Math.round(x / p0)));
   };
   let px = step("x"), py = step("y"); const fromLabels = !!px;
   // one label per row: the step from the picture itself (its squares repeat: the strongest repeat of the edges)
@@ -12999,14 +13356,18 @@ async function impGridCells(P, lines, regs, img) {
       }
     }
     if (!px) px = period(a0.y0 + hh * .2, a0.y0 + hh * 4, reg.x0, reg.x1, hh * 2.5, hh * 9); }
+  // squares: a step twice the other one jumped a row (or a column)
+  if (px && py && fromLabels) { if (py / px > 1.6) py /= Math.round(py / px); else if (px / py > 1.6) px /= Math.round(px / py); }
   if (!px && !py) px = py = hh * 3.6; else if (!px) px = py; else if (!py) py = px;
   // where the grid starts (labels sit just inside the top-left corner of their square)
   const inset = px * .05;
   const circ = (vals, p) => { const r0 = vals[0], res = vals.map(v => { let k = (v - r0) % p; if (k > p / 2) k -= p; if (k < -p / 2) k += p; return k; }); return r0 + med(res); };
   let ox = bordX != null ? bordX : circ(A.map(a => a.x0 - inset), px), oy = circ(A.map(a => a.y0 - inset), py);
+  { const dev = (v, o, p) => { const k = Math.abs((v - o) / p - Math.round((v - o) / p)); return k; }, ok = A.filter(a => dev(a.x0 - inset, ox, px) < .16 && dev(a.y0 - inset, oy, py) < .16); if (ok.length >= 2 && ok.length < A.length) { N = N.concat([]); A = ok; } }
   while (ox - px > -px * .3) ox -= px; while (oy - py > -py * .3) oy -= py;
   const colOf = x => Math.floor((x - ox) / px), rowOf = y => Math.floor((y - oy) / py);
   const cells = new Map(), key = (r, c) => r + ":" + c;
+  const coinGrid = A.filter(a => a.coin).length * 2 > A.length;
   const cell = (r, c) => { const k = key(r, c); if (!cells.has(k)) cells.set(k, { r, c, a: null, n: null }); return cells.get(k); };
   A.forEach(a => { const C = cell(rowOf(a.y0 + 2), colOf(a.x0 + 2)); if (!C.a) C.a = a; });
   N.forEach(n => { const r = rowOf(n.y1 - 2), c = colOf(n.x1 - 2); const C = cells.get(key(r, c)); if (C && !C.n) C.n = n; else if (!C) { const D = cell(r, c); D.n = n; D.loose = true; } });
@@ -13022,9 +13383,9 @@ async function impGridCells(P, lines, regs, img) {
   const r0 = Math.min(...rs), r1 = Math.max(...rs), c0 = Math.min(...cs), c1 = Math.max(...cs);
   for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) { const C = cells.get(key(r, c)); if (!C && filled(boxOf(r, c))) cell(r, c).pic = true; }
   // squares next to the known ones (their labels missed by the first read): one with a price is an item too
-  const coinMode = A[0].coin === true, PRx = coinMode ? /^\d+(?:\.\d+)?k?$/i : /^\d+(?:\.\d+)?x$/i;
+  const coinMode = coinGrid, PRx = coinMode ? /^\d+(?:\.\d+)?[kx]?$/i : /^\d+(?:\.\d+)?x$/i;
   const inside = (r, c) => { const rx0 = ox + c * px, ry0 = oy + r * py; return rx0 >= -px * .15 && ry0 >= -py * .15 && rx0 + px <= W + px * .15 && ry0 + py <= H + py * .15; };
-  const hasPrice = async (r, c) => { if (!inside(r, c) || !filled(boxOf(r, c))) return false; const b = boxOf(r, c); const t = await tight(b.x0, b.y0, b.x0 + px * .85, b.y0 + py * .32, "left", coinMode ? "0123456789k." : "0123456789x.", py * .07, py * .3); return !!(t && PRx.test(t)); };
+  const hasPrice = async (r, c) => { if (!inside(r, c) || !filled(boxOf(r, c))) return false; const b = boxOf(r, c); const t = await tight(b.x0, b.y0, b.x0 + px * .85, b.y0 + py * .32, "left", coinMode ? "0123456789kx." : "0123456789x.", py * .07, py * .3); return !!(t && PRx.test(t)); };
   let R0 = r0, R1 = r1, C0 = c0, C1 = c1;
   for (let r = R0; r <= R1; r++) {
     for (let c = C0 - 1, k = 0; k < 12 && await hasPrice(r, c); c--, k++) { cell(r, c).pic = true; if (c < C0) C0 = c; }
@@ -13044,32 +13405,39 @@ async function impGridCells(P, lines, regs, img) {
     if (C.loose && !C.a && !filled(boxOf(C.r, C.c))) continue;
     // a square cut off by the edge of the picture is not one (text above or below the grid)
     { const rx0 = ox + C.c * px, ry0 = oy + C.r * py; if (rx0 < -px * .15 || ry0 < -py * .15 || rx0 + px > W + px * .15 || ry0 + py > H + py * .15) continue; }
-    const b = boxOf(C.r, C.c), coin = A[0].coin === true;
+    const b = boxOf(C.r, C.c); let coin = coinGrid;
     // price band: the top third, left part
     // (the first read wins; the closer read fills a gap, or adds the "k" / decimals the first one lost)
-    let pt = C.a ? C.a.t : ""; const altP = [];
-    const PR = coin ? /^\d+(?:\.\d+)?k?$/i : /^\d+(?:\.\d+)?x$/i;
-    const tp = await tight(b.x0, b.y0, b.x0 + px * .85, b.y0 + py * .32, "left", coin ? "0123456789k." : "0123456789x.", py * .07, py * .3), tpBox = lastTB;
-    if (tp && PR.test(tp)) { if (pt && pt !== tp) altP.push(pt); pt = tp; }
-    else { const pw = (await rd(b.x0, b.y0, b.x0 + px * .82, b.y0 + py * .3, coin ? "0123456789k." : "0123456789x.")).sort((u, v) => u.x0 - v.x0);
-      const pm = pw.map(w => w.t.match(PR)).find(Boolean);
-      if (pm) { const t = pm[0], digits = x => x.replace(/\D/g, ""); if (!pt || (digits(t).startsWith(digits(pt)) && t.length > pt.length) || (/k/i.test(t) && !/k/i.test(pt) && digits(t) === digits(pt))) pt = t; } }
-    // quantity: the bottom-right corner
-    let qt = C.n ? C.n.t : ""; const altQ = [];
-    const tq = await tight(b.x0 + px * .25, b.y0 + py * .45, b.x1 + 1, b.y1 + 1, "right", "0123456789", py * .12, py * .5), tqBox = lastTB;
-    if (tq && /^\d{1,5}$/.test(tq) && +tq) { if (qt && qt !== tq) altQ.push(qt); qt = tq; }
-    if (!qt) { const old = (await rd(b.x0 + px * .2, b.y0 + py * .52, b.x1, b.y1, "0123456789")).map(w => w.t).join("").replace(/\D/g, ""); if (old && +old && old.length <= 4) qt = old; }
-    if (!qt) { const qw = (await rd(b.x0 + px * .3, b.y0 + py * .55, b.x1 + 1, b.y1 + 1, "0123456789")).filter(w => /^\d{1,4}$/.test(w.t)).sort((u, v) => v.x1 - u.x1 || v.y1 - u.y1); if (qw[0] && +qw[0].t) qt = qw[0].t; }
-    const occ = [C.a, C.n].filter(Boolean).map(w => ({ x0: w.x0 - 3, y0: w.y0 - 3, x1: w.x1 + 3, y1: w.y1 + 3 }));
+    await tight(b.x0, b.y0, b.x0 + px * .85, b.y0 + py * .32, "left", "", py * .07, py * .3, b); const tpBox = lastTB, tpG = lastG;
+    await tight(b.x0 + px * .25, b.y0 + py * .45, b.x1 + 1, b.y1 + 1, "right", "", py * .12, py * .5, b); const tqBox = lastTB, tqG = lastG;
+    let pt = C.a ? C.a.t : ""; const qt = C.n ? C.n.t : "";
+    if (!coin) pt = pt.replace(/k$/i, "x");
+    const occ = [tpBox ? null : C.a, tqBox ? null : C.n].filter(w => w && w.y1 - w.y0 < py * .45 && w.x1 - w.x0 < px * .85).map(w => ({ x0: w.x0 - 3, y0: w.y0 - 3, x1: w.x1 + 3, y1: w.y1 + 3 }));
     occ.push({ x0: b.x0, y0: b.y0, x1: b.x0 + px * .82, y1: b.y0 + py * .27 });                 // the price band is never part of the picture
     // nor the quantity written over it (white digits on a bottle made the juices unrecognisable)
     if (tqBox) occ.push(tqBox); else if (qt) occ.push({ x0: b.x0 + px * .5, y0: b.y0 + py * .66, x1: b.x1, y1: b.y1 });
     if (tpBox) occ.push(tpBox);
-    const pv = t => coin ? toPrice(t) : (t.match(/[\d.]+/) || [""])[0];
-    if (!pt && !qt) continue;                                      // nothing written on it: not an item square
-    if (!C.a && !qt) continue;                                     // found by the grid only: it needs its quantity
-    tiles.push({ box: b, px: pv(pt), coin, q: qt ? String(+qt) : "", altP: altP.map(pv).filter(Boolean), altQ: altQ.map(x => String(+x)).filter(x => +x), occ, bg: regBg(P, { x0: b.x0 + 3, y0: b.y0 + 3, x1: b.x1 - 3, y1: b.y1 - 3 }) });
+    if (!pt && !qt && !tpG && !tqG) continue;                      // nothing written on it: not an item square
+    if (!C.a && !qt && !tqG) continue;                             // found by the grid only: it needs its quantity
+    tiles.push({ box: b, px: "", coin, q: "", altP: [], altQ: [], occ, bg: regBg(P, { x0: b.x0 + 3, y0: b.y0 + 3, x1: b.x1 - 3, y1: b.y1 - 3 }), rd: { b, pt, qt, tpG, tqG } });
   }
+  // the numbers: all the prices together, all the quantities together
+  { const QG = tiles.filter(t => t.rd.tqG).map(t => ({ tile: t, g: t.rd.tqG, t0: t.rd.qt })), PG = tiles.filter(t => t.rd.tpG).map(t => ({ tile: t, g: t.rd.tpG, t0: t.rd.pt }));
+    const SQ = await readShapes(QG, "0123456789"), SP = await readShapes(PG, coinGrid ? "0123456789kx" : "0123456789x");
+    const PR = coinGrid ? /^\d+(?:\.\d+)?[kx]?$/i : /^\d+(?:\.\d+)?x$/i, pv = t => /x$/i.test(t) || !coinGrid ? (t.match(/[\d.]+/) || [""])[0] : toPrice(t, true);
+    const pick = (v, first, ok) => { const A = [v, first].filter(x => x && ok(x)); return { t: A[0] || "", alt: A.slice(1).filter(x => x !== A[0]) }; };
+    for (const t of tiles) {
+      const { b, pt, qt } = t.rd, qg = QG.find(o => o.tile === t), pg = PG.find(o => o.tile === t);
+      const q = pick(qg && qg.t, qt, x => /^\d{1,5}$/.test(x) && +x > 0), p = pick(pg && pg.t, pt, x => PR.test(x) && num(x) > 0);
+      if (!q.t) { const old = (await rd(b.x0 + px * .2, b.y0 + py * .52, b.x1, b.y1, "0123456789")).map(w => w.t).join("").replace(/\D/g, ""); if (old && +old && old.length <= 4) q.t = old; }
+      if (!p.t) { const w = (await rd(b.x0, b.y0, b.x0 + px * .82, b.y0 + py * .3, coinGrid ? "0123456789kx." : "0123456789x.")).map(w => w.t.match(PR)).find(Boolean); if (w) p.t = w[0]; }
+      t.q = q.t ? String(+q.t) : ""; t.altQ = q.alt.map(x => String(+x)); t.px = pv(p.t); t.altP = p.alt.map(pv).filter(Boolean); t.coin = coinGrid && !/x$/i.test(p.t);
+    }
+    numbersAgain(QG, SQ); pricesAgain(PG, SP, coinGrid, t => t.px, (t, s) => { if (t.px) t.altP.push(t.px); t.px = pv(s); t.coin = coinGrid && !/x$/i.test(s); });
+    // "5x" on every square: a label that can't be read says the same
+    if (!coinGrid) { const c = new Map(); tiles.forEach(t => { if (t.px) c.set(t.px, (c.get(t.px) || 0) + 1); }); const b = [...c.entries()].sort((x, y) => y[1] - x[1])[0]; if (b && b[1] >= 6 && b[1] >= tiles.filter(t => t.px).length * .9) tiles.forEach(t => { if (!t.px && t.q && t.rd.tpG) t.px = b[0]; }); }
+    tiles.forEach(t => { delete t.rd; });
+    for (let i = tiles.length - 1; i >= 0; i--) if (!tiles[i].px && !tiles[i].q) tiles.splice(i, 1); }
   // a real grid: most squares have both their price and their quantity (an app screenshot with numbers and coins does not)
   const both = tiles.filter(t => t.px && t.q).length;
   if (tiles.length >= 2 && both < tiles.length * .6) return [];
@@ -13382,12 +13750,123 @@ function textLines(text) {
       if (m === "~~") { strike = !strike; return m; }
       const en = e1 || e2;
       if (en) { const p = emojiItem(en); toks.push({ x: x++, emo: p ? p.id : null, ename: en, strike }); }
-      else if (w && /^\p{Extended_Pictographic}/u.test(w)) { const id = emojiChar(w); if (id) toks.push({ x: x++, emo: id, ename: w, strike }); }
+      else if (w && /^\p{Extended_Pictographic}/u.test(w)) { const pn = toks[toks.length - 1], id = emojiChar(w) || (pn && pn.w && /^x?\d+k?x?$/i.test(pn.w) ? EMO_NUM[emoKey(w)] : null), id2 = id || (isDeco(w) ? null : EMO_BASE[emoKey(w)]); if (id2 && CAT.byId[id2]) toks.push(Object.assign({ x: x++, emo: id2, ename: w, strike }, id ? {} : { shared: true })); }
       else if (w) toks.push({ x: x++, w, strike });
       return m;
     });
     return { toks };
   }).reduce((acc, L) => { if (!L.toks.length) { acc.blank = true; return acc; } if (acc.blank) { L.gap = true; acc.blank = false; } acc.push(L); return acc; }, Object.assign([], { blank: false }));
+}
+/* ---------- how people really write a post ----------
+   (from real Discord posts: every rule here comes from one of them) */
+/** "YOUR RINGS/BLANKETS", "you provide rings or blankets": who brings the rings / blankets of the deal — never items of the post. */
+function payLine(s) {
+  if (/\d/.test(s)) return null;
+  const w = String(s).toLowerCase().replace(/[’']/g, "'").split(/[^a-z!'0]+/).filter(Boolean).map(x => x.replace(/!/g, "t"));
+  const is = (x, k, n) => x.length >= 4 && Math.abs(x.length - k.length) <= 1 && lev(x, k) <= n;
+  const ring = w.some(x => /^(?:rings?|drs?|diamondrings?)$/.test(x) || is(x, "rings", 1)), bl = w.some(x => /^(?:blankets?|bls?)$/.test(x) || is(x, "blankets", 2) || is(x, "blanket", 1));
+  if ((!ring && !bl) || w.length > 9) return null;
+  const t = " " + w.join(" ") + " ", what = [ring && "rings", bl && "blankets"].filter(Boolean).join(" or ");
+  if (/ (?:your|ur|yr|yours) | (?:you|u|buyers?|sellers?) (?:must |need to |have to |should |can |will |to |guys )*(?:provide|provides|bring|brings|give|gives|supply|supplies|use|uses|pay|pays|send|sends) |(?:provided|supplied|brought) by (?:you|u|buyer|seller) | on you /.test(t)) return "You provide " + what;
+  if (/ (?:my|mine) | i (?:can |could |will |may |ll )*(?:provide|bring|supply|pay with) |(?:provided|supplied) by me /.test(t)) return "I provide " + what;
+  return null;
+}
+/** Lines as people write them → lines the reading below understands: "I have … i only need …" on one line, "1/1" and
+    "2500 A for 1000 B or 220/100", the tag "(edited)", decorations, letters misread. Adds the notes it finds to R. */
+function impNorm(lines, R) {
+  const VOC = impNorm.voc || (impNorm.voc = new Set(CAT.list.flatMap(p => norm(p.en).split(/[^a-z]+/)).filter(w => w.length >= 4).concat("rings blankets have need want selling buying each ratio trade".split(" "))));
+  const SWAP = [["t", "f"], ["l", "i"], ["c", "e"], ["u", "v"], ["h", "b"], ["rn", "m"], ["o", "0"], ["i", "1"], ["l", "1"], ["s", "5"]];
+  const word = L => L.toks.filter(t => t.w), txt = L => word(L).map(t => t.w).join(" ").trim();
+  const num0 = v => num(String(v).replace(",", "."));
+  lines = lines.map(L => {
+    if (L.head || L.strip) return L;
+    let T = L.toks.slice();
+    // "(modifié)", "(edited)" that Discord adds in small after an edited message
+    for (let k = 0; k < 2; k++) { const l = T[T.length - 1]; if (!l || !l.w) break; const c = l.w.toLowerCase().replace(/[^a-zé]/g, ""); if (/[()]/.test(l.w) || l.conf != null ? c.length >= 5 && ["modifié", "modifie", "edited", "editado", "bearbeitet", "modificato", "bewerkt"].some(k2 => lev(c, k2) <= (l.conf != null && k2.length > 6 ? 3 : 1)) : /^\((?:modifié|edited|editado|bearbeitet|modificato|bewerkt)\)$/i.test(l.w)) T.pop(); else break; }
+    // a link to a channel, "# ❁ | selling-chat": one word
+    { const i = T.findIndex(t => t.w && /^#/.test(t.w)), j = i < 0 ? -1 : T.findIndex((t, k) => k > i && k <= i + 3 && t.w && /[a-z]{3}/i.test(t.w)); if (i >= 0 && T[i].w.length <= 3 && j > 0) T.splice(i, j - i + 1, Object.assign({}, T[j], { w: "#" + T[j].w.replace(/^[^a-z]+/i, "") })); }
+    T = T.map((t, i) => { if (!t.w) return t; let w = t.w; const nx = T[i + 1], pv = T[i - 1];
+      if (w === "|" && nx && nx.w && /^[a-z]/i.test(nx.w)) w = "I";                                    // "otherwise | might": the reader's I
+      if (/^\[?have$/i.test(w) && pv && pv.w === "|") w = "have";
+      w = w.replace(/^(\d[\d.,]*k?)[ec][ao]$/i, "$1ea").replace(/^(\d+(?:[.,]\d+)?)(k?)(ea|each|xmp)$/i, "$1$2 $3");
+      if (t.conf != null && t.conf < 92 && /^[a-z01]{4,}$/i.test(w) && !VOC.has(w.toLowerCase())) { const lw = w.toLowerCase(), c = new Set(); SWAP.forEach(([a, b]) => [[a, b], [b, a]].forEach(([x, y]) => { for (let k = lw.indexOf(x); k >= 0; k = lw.indexOf(x, k + 1)) { const v = lw.slice(0, k) + y + lw.slice(k + x.length); if (VOC.has(v)) c.add(v); } })); if (c.size === 1) w = [...c][0]; }
+      if (t.conf != null && /^mein$/i.test(w)) w = "me in";
+      return w === t.w ? t : Object.assign({}, t, { w }); });
+    T = T.flatMap(t => t.w && / /.test(t.w) ? t.w.split(" ").map((w, i) => Object.assign({}, t, { w, x: t.x + i * .01 })) : [t]);
+    // "80 : 89", "100: 300" in pieces: one ratio
+    for (let i = 0; i < T.length - 1; i++) { const a = T[i], b = T[i + 1], c = T[i + 2]; if (!a.w || !b.w || !/^\(?\d+(?:[.,]\d+)?[:：]?$/.test(a.w)) continue;
+      const two = /[:：]$/.test(a.w); if (two ? /^\d+(?:[.,]\d+)?[)\]]?[.,;]?$/.test(b.w) : /^[:：]$/.test(b.w) && c && c.w && /^\d+(?:[.,]\d+)?[)\]]?[.,;]?$/.test(c.w)) T.splice(i, two ? 2 : 3, Object.assign({}, a, { w: a.w + (two ? "" : ":") + (two ? b : c).w })); else if (!two && /^[:：]\d+(?:[.,]\d+)?$/.test(b.w)) T.splice(i, 2, Object.assign({}, a, { w: a.w + b.w })); }
+    // an emoji several items share (🍓), beside a name: the name says which one
+    if (T.some(t => t.shared) && namedItems(T.filter(t => t.w).map(t => t.w)).some(x => x.ref)) T = T.filter(t => !t.shared);
+    return Object.assign({}, L, { toks: T });
+  }).filter(L => L.toks.length);
+  // "I have these ingredients, i only need" / "have last 8000 🪏 need 🥈": two lines
+  lines = lines.flatMap(L => {
+    if (L.head || L.strip || !HAVE_RE.test(txt(L).replace(/^[^\w(]+/, ""))) return [L];
+    const j = L.toks.findIndex((t, i) => i > 0 && t.w && /^(?:need|needs|want|wants|wtb|lf|looking)[:.,]?$/i.test(t.w) && L.toks.slice(0, i).some(x => !x.w || /[a-z]{3}/i.test(x.w) && !/^(?:have|got|i)$/i.test(x.w)));
+    if (j < 1) return [L]; const pv = L.toks[j - 1]; if (pv.w && /^(?:you|u|they|all|what|whatever|everything|if|don'?t|not|ur|your|people)$/i.test(pv.w)) return [L];
+    let a = j; while (a > 1 && L.toks[a - 1].w && /^(?:i|only|just|and|but|also|now|really|&|\/|\||,|;|-|–|—|=|->|→|we|am|i'?m)$/i.test(L.toks[a - 1].w)) a--;
+    const A = L.toks.slice(0, a).map((t, i) => i === a - 1 && t.w ? Object.assign({}, t, { w: t.w.replace(/[,;]+$/, "") }) : t);
+    return [Object.assign({}, L, { toks: A }), Object.assign({}, L, { toks: L.toks.slice(j), gap: false })];
+  });
+  // "also selling Bems 🔩🪵🩹 each set at" / "89k COINS": the price wrapped onto the next line
+  lines = lines.reduce((acc, L) => { const P = acc[acc.length - 1], s = txt(L);
+    if (P && !P.head && !L.head && !L.strip && /\b(?:at|for|=|@|:|price)\s*$/i.test(txt(P)) && /^\s*@?\s*\d[\d.,]*\s*[km]?\s*(?:coins?|each|ea|per|rings?|blankets?|xmp|$)/i.test(s) && !RAT.test(s)) { const n = P.toks.length; P.toks = P.toks.concat(L.toks.map((t, i) => Object.assign({}, t, { x: 3e5 + n + i }))); if (L.y1 != null) P.y1 = L.y1; return acc; }
+    acc.push(L); return acc; }, []);
+  // "Need 🍯 80:89 🫒 45:89": one line per ratio ("🥣 100:300 🪏 1:3" is one ratio, said twice)
+  lines = lines.flatMap(L => { if (L.head || L.strip) return [L]; const out = []; let cur = [], r0 = null, item = false;
+    L.toks.forEach((t, i) => { const m = t.w && t.w.match(/^\(?(\d+(?:[.,]\d+)?)[:：](\d+(?:[.,]\d+)?)\)?[,;]?$/);
+      if (m) { const r = num0(m[1]) / num0(m[2]); if (r0 != null && item && Math.abs(r / r0 - 1) > .02) { const k = cur.map((x, j) => x.cut ? j : -1).filter(j => j >= 0).pop() + 1; out.push(cur.slice(0, k)); cur = cur.slice(k); } cur.push(Object.assign({}, t, { cut: 1 })); r0 = r; item = false; return; }
+      if (r0 != null && (t.emo || (t.w && /^[a-z]{3,}/i.test(t.w) && !/^(?:for|or|if|bulk|sets?|and|more|from|over|when|with|each|min|max|only|per|dm|ping|partial|partials|ok|you|me|items?|trade)$/i.test(t.w)))) item = true; cur.push(t); });
+    if (!out.length) return [L]; out.push(cur); const nd = NEED_RE.test(txt(L).replace(/^[^\w(]+/, "")), hv = HAVE_RE.test(txt(L).replace(/^[^\w(]+/, "")); if (hv || !out.every(T => T.some(t => t.emo) || namedItems(T.filter(t => t.w).map(t => t.w)).some(x => x.ref))) return [L];
+    return out.map((T, i) => Object.assign({}, L, { toks: T, gap: i ? false : L.gap, need: nd })); });
+  // ---- ratios written "220/100", and "2500 A for 1000 B"
+  const isT = lines.some(L => !L.head && HAVE_RE.test(txt(L).replace(/^[^\w(]+/, ""))) && (lines.some(L => !L.head && NEED_RE.test(txt(L).replace(/^[^\w(]+/, ""))) || lines.some(L => !L.head && RAT.test(txt(L))));
+  if (!isT) return lines;
+  const SL = /^\(?(\d+(?:[.,]\d+)?k?)\/(\d+(?:[.,]\d+)?k?)\)?[.,;]?$/i, slash = t => { const m = t.w && t.w !== "24/7" ? t.w.match(SL) : null; return m && num0(m[1]) > 0 && num0(m[2]) > 0 ? [num0(m[1]), num0(m[2])] : null; };
+  // a line in pieces: numbers, items (pictures or names), ratios, words
+  const seq = L => { const out = []; for (let i = 0; i < L.toks.length; i++) { const t = L.toks[i], r = slash(t);
+      if (!t.w) { if (t.emo) out.push({ k: "i", ref: t.emo, t: [t] }); continue; }
+      if (r) { out.push({ k: "r", r, t: [t] }); continue; }
+      if (/^\d+(?:[.,]\d+)?k?$/i.test(t.w)) { out.push({ k: "n", v: num0(t.w), t: [t] }); continue; }
+      let hit = null; for (let n = Math.min(3, L.toks.length - i); n > 0 && !hit; n--) { const T = L.toks.slice(i, i + n); if (T.every(x => x.w && /^[a-z'&-]+[,.]?$/i.test(x.w))) { const p = importMatch(T.map(x => x.w.replace(/[,.]$/, "")).join(" ")); if (p) hit = { k: "i", ref: p.id, t: T }; } }
+      if (hit) { out.push(hit); i += hit.t.length - 1; } else out.push({ k: "w", w: t.w, t: [t] }); }
+    return out.filter((o, i) => !(o.k === "i" && i && out[i - 1].k === "i" && out[i - 1].ref === o.ref)); };
+  const mine = new Set(); lines.forEach(L => { if (!L.head && HAVE_RE.test(txt(L).replace(/^[^\w(]+/, ""))) seq(L).forEach(o => { if (o.k === "i") { mine.add(o.ref); const p = CAT.byId[o.ref]; if (p && p.parts) p.parts.forEach(r => mine.add(r)); } }); });
+  // "2500 A for 1000 B": what is given and what is wanted
+  const deal = S => { const f = S.findIndex(o => o.k === "w" && /^for$/i.test(o.w)); if (f < 2) return null; const a = S.slice(0, f), b = S.slice(f + 1), side = X => { const i = X.findIndex((o, k) => o.k === "n" && X[k + 1] && X[k + 1].k === "i"); return i < 0 ? null : { n: X[i].v, it: X[i + 1] }; }, A = side(a), B = side(b); if (!A || !B || A.it.ref === B.it.ref) return null; return mine.has(B.it.ref) && !mine.has(A.it.ref) ? { give: B, want: A } : { give: A, want: B }; };
+  // which side comes first in this post's "220/100": the sentences around it say it ("2500 mine for 1000 theirs or 220/100")
+  let me = 0, them = 0; const SQ = lines.map(L => L.head || L.strip ? [] : seq(L));
+  SQ.forEach(S => { const r = (S.find(o => o.k === "r") || {}).r; if (!r || r[0] === r[1]) return; const D = deal(S);
+    if (D) { const k = Math.log(D.give.n / D.want.n) * Math.log(r[0] / r[1]); if (k > 0) me++; else if (k < 0) them++; return; }
+    const n = S.find((o, i) => o.k === "n" && S[i + 1] && S[i + 1].k === "i" && !mine.has(S[i + 1].ref)); if (n && n.v === r[1]) me++; else if (n && n.v === r[0]) them++; });
+  const need = r => me > them ? r[1] + ":" + r[0] : r[0] + ":" + r[1], W = (w, t) => Object.assign({}, t, { w, emo: undefined, m: undefined }); let last = null;
+  const out = [];
+  lines.forEach((L, li) => {
+    const S = SQ[li]; let rt = S.filter(o => o.k === "r");
+    const D = S.length && (rt.length || lines.slice(0, li).some(x => !x.head && HAVE_RE.test(txt(x).replace(/^[^\w(]+/, "")))) ? deal(S) : null;
+    if (!rt.length && !D) { out.push(L); if (S.some(o => o.k === "i") && !HAVE_RE.test(txt(L))) last = null; return; }
+    const base = L.toks.find(t => t.w) || L.toks[0], set = T => { L.toks = T.map((t, i) => { const c = Object.assign({}, t, { x: i }); if (c.w === undefined) delete c.w; if (c.w) { delete c.emo; delete c.m; } return c; }); };
+    if (D) {                                                     // "2500 🪏 for 1000 🍯 or 220/100": the small ratio, and the better one for the big deal
+      const big = D.want.n + ":" + D.give.n, r = rt[0] ? need(rt[0].r) : big;
+      set([...D.want.it.t, W(r, base)].concat(rt[0] ? [W("//", base), W(big, base), W("for", base), W(D.give.n + "+", base)] : []));
+      out.push(L); last = { L, ref: D.want.it.ref, r }; return;
+    }
+    // "1000 🥈 i give more 100 = 1100/1000", after "🥈 1/1": the better ratio of the same item
+    const n = S.find((o, i) => o.k === "n" && S[i + 1] && S[i + 1].k === "i"), it = S.find(o => o.k === "i"), R0 = need(rt[0].r), [nd, hv] = R0.split(":").map(Number);
+    if (last && it && last.ref === it.ref && n && (n.v === nd || n.v === hv)) { const x = last.L.toks.length; last.L.toks.push(...["//", R0, "for", hv + "+"].map((w, i) => Object.assign(W(w, base), { x: x + i }))); last.L.toks.forEach(t => { if (t.w) { delete t.emo; delete t.m; } }); return; }
+    let used = false;
+    set(L.toks.filter(t => !(t.w && /^[=~]+$/.test(t.w))).flatMap(t => { const r = slash(t); if (!r) return [t]; if (used) return []; used = true; return [W(R0, t)]; }));
+    out.push(L); last = it ? { L, ref: it.ref, r: R0 } : null;
+  });
+  return out;
+}
+/** A priced line: "ea, 50+ = 400 ea" (a price from 50), "1000 ea have 700" (the quantity said last). */
+function candFix(s) {
+  let q = "", tier = null, m;
+  if ((m = s.match(/^(.*?\d\s*k?\s*(?:ea|each|xmp|coins?)\b.*?|.*[a-z)]\s+)[\s,(;-]*\b(?:i\s+)?(?:have|got|need|needs|want|stock|in\s+stock|left|available)\s*[:=]?\s*(\d[\d.,]*\s?k?)\s*(?:left|in\s+stock|available|pcs)?\s*\)?\s*$/i)) || (m = s.match(/^(.*?\d\s*k?\s*(?:ea|each|xmp|coins?)\b.*?)[\s,(;-]+(\d[\d.,]*\s?k?)\s*(?:left|in\s+stock|available)\s*\)?\s*$/i))) { q = String(nrNum(m[2])); s = m[1].trim(); }
+  if ((m = s.match(/^(.*?)[\s,;(]*\b(\d+)\s*\+\s*[=:@\-–>]*\s*(\d[\d.,]*\s?k?)\s*(ea|each|xmp)?\s*\)?\s*$/i)) && /[a-z]{3}/i.test(m[1])) { tier = { at: m[2], p: m[3].replace(/\s/g, "") + (/xmp/i.test(m[4] || "") ? "xmp" : "") }; s = m[1].replace(/(^|[^\dk\s]\s*|,\s*)\b(?:ea|each)\s*,?\s*$/i, "$1").replace(/[\s,;(]+$/, ""); }
+  return { s, q, tier };
 }
 /** A Discord emoji name (hd_mayo, DiamondRing, bem…) → the game item. */
 function emojiItem(n) {
@@ -13399,7 +13878,7 @@ function emojiItem(n) {
   const al = ALIASES[slug(s)]; if (al && CAT.byId[al]) return CAT.byId[al];
   const r = findMatches(s, CAT.list, p => p.en); return r.length && r[0].sc >= 3 ? r[0].x : null;
 }
-const HAVE_RE = /^(?:i\s*have|have|offering|giving|got)\b/i, NEED_RE = /^(?:need|needs|wtb|looking\s*for|lf|want|wanted)\b/i, SELL_RE = /\b(?:selling|wts|for\s*sale)\b/i, BUY_RE = /^(?:buying)\b/i;
+const HAVE_RE = /^(?:i\s*(?:also\s*)?have|have|offering|giving|got)\b/i, NEED_RE = /^(?:need|needs|wtb|looking\s*for|lf|want|wanted)\b/i, SELL_RE = /\b(?:selling|wts|for\s*sale)\b/i, BUY_RE = /^(?:buying)\b/i;
 const NOISE = /^(?:[•*\-–—·>|]+|dm|ping|&|and|or|the|a|my|for|of|at|set|sets|each|ea|pls|please)$/i;
 /** Words → items named in the text ("BEM Sets", "rings", "olive oil"…), the rest kept as text. */
 function namedItems(words) {
@@ -13415,7 +13894,7 @@ function namedItems(words) {
     x = x.replace(/\b([a-z0-9|]{2,5})(\s*sets?)\b/i, (m0, w, st) => { const k = norm(w).replace(/rn/g, "m").replace(/[1|]/g, "l").replace(/0/g, "o"), C = ["bem", "sem", "lem", "tem"];
       if (C.includes(k)) return k + st; const near = C.filter(c => lev(k, c) <= 1 && k.length === 3); return near.length === 1 ? near[0] + st : m0; });
     const p = importMatch(x.replace(/[.]+/g, " ").trim());
-    const it = p ? { ref: p.id } : { name: x.replace(/[.,]+$/, "").replace(/\s+/g, " ") };
+    const it = p ? Object.assign({ ref: p.id }, p.mix && /\bmix/i.test(x) ? { mixed: 1 } : {}) : { name: x.replace(/[.,]+$/, "").replace(/\s+/g, " ") };
     if (q) it.q = String(num(q)); if (notes.length) it.note = notes.join(" · ");
     out.push(it);
   });
@@ -13555,7 +14034,7 @@ function impParse(lines, tiles, picNotes, text) {
     const out = [];
     L.toks.forEach((t, i) => {
       if (!t.w) { out.push(t); return; }
-      let w = t.w; if (/^[~@'"`^_|°]+$/.test(w)) return;
+      let w = t.w; if (t.conf != null && w === "|" && L.toks[i + 1] && /^[a-z]{2,}/.test(L.toks[i + 1].w || "") && (!i || /[a-z.,]$/i.test(L.toks[i - 1].w || ""))) w = "I"; if (/^[~@'"`^_|°]+$/.test(w)) return;
       const nx = L.toks[i + 1], sp = w.match(/^(and|or|&|\+)(\d.*)$/i); if (sp) { out.push(Object.assign({}, t, { w: sp[1] })); w = sp[2]; }
       if (nx && !nx.w && /^\d+[oO]$/.test(w)) w = w.slice(0, -1);
       const nm = w.match(/^[(\[]?(\d+(?:[.,]\d+)?k?)[,;.)\]]*$/i); if (nm) w = nm[1];
@@ -13564,6 +14043,7 @@ function impParse(lines, tiles, picNotes, text) {
     });
     return Object.assign({}, L, { toks: out });
   }).filter(L => L.toks.length);
+  lines = impNorm(lines, R);
   // a list post (rules on top, one item a line): read here, the rest goes on as usual
   const LPR = tiles && tiles.length ? null : impListPost(lines);
   if (LPR) { R.list = LPR.priced; lines = lines.map((L, i) => LPR.head && LPR.head.i === i ? Object.assign({}, L, { toks: [{ x: 0, w: LPR.head.s }] }) : LPR.drop.has(i) ? null : L).filter(Boolean); }
@@ -13592,7 +14072,8 @@ function impParse(lines, tiles, picNotes, text) {
   if (lines.filter(L => L.bullet).length >= 3) lines = lines.reduce((acc, L) => { const pv = acc[acc.length - 1];
     if (pv && pv.bullet && !L.bullet && L.toks.length && !L.toks.some(t => t.emo !== undefined) && !/(\d\s*k|each|ea|\d{3,})\s*\.?$/i.test(txt(pv)) && !/^(buying|selling|have|need|i have)\b/i.test(txt(L))) { pv.toks.push(...L.toks.map(t => Object.assign({}, t, { x: t.x + 1e5 }))); return acc; }
     acc.push(L); return acc; }, []);
-  const cand = [], stripItems = [];
+  const cand = [], stripItems = [], wanted = new Set(); let listed = false;
+  const refsOf = x => { const p = x && CAT.byId[x]; return p && p.parts ? [x, ...p.parts] : [x]; };
   lines.forEach((L, li) => {
     // a row of squares (picture + number): items, each with its number as the quantity — placed once the post is read
     if (L.strip) { stripItems.push(...L.toks.filter(t => t.emo !== undefined).map(t => Object.assign(eItem(t), t.q ? { q: String(t.q) } : {}))); return; }
@@ -13617,13 +14098,23 @@ function impParse(lines, tiles, picNotes, text) {
       R.author = keep.join(" "); return;
     }
     s = s.replace(/^(?:[^\w\s(]+|[eo¢©®])\s+/i, "").replace(/^[•*\-–—·>|\s]+/, "").replace(/^(?:also|plus|and|\+)\s+(?=(?:i\s+)?(?:need|want|have|looking)\b)/i, "");
-    if (BUY_RE.test(s)) buying = true; if (SELL_RE.test(s)) selling = true;
+    if (tiles && tiles.length >= 4 && /^\W*\d{1,3}(?:[.,\s]\d{3})+\b.*\s\(?\d[\d,.]*\s*\W?[il1][a-z]{3,6}\b/i.test(s)) return;   // the total under the squares
+    // "YOUR RINGS/BLANKETS", "you provide rings or blankets": the person answering brings them
+    { const pl = RAT.test(s) || emos.some(t => t.emo && !/^(?:diamond-ring|blanket)$/.test(t.emo)) ? null : payLine(L.toks.map(t => t.w || (t.emo === "diamond-ring" ? "rings" : t.emo === "blanket" ? "blankets" : "")).join(" ")); if (pl) { if (!R.notes.includes(pl)) R.notes.push(pl); lastNote = null; return; } }
+    if (BUY_RE.test(s)) buying = true; if (SELL_RE.test(s) || /^sell\b/i.test(s)) selling = true;
+    // "also selling Bems 🔩🪵🩹 each set at 89k coins" under a trade: a price of its own, never an item of the last ratio
+    if (R.groups.length && !RAT.test(s) && /^(?:(?:also|or|plus|and|i'?m|i\s+am|can)\s+)*(?:selling|sell|wts)\b/i.test(s) && /\d/.test(s)) {
+      const c = s.replace(/^.*?\b(?:selling|sell|wts)\b\s*:?\s*/i, ""), pr = c.match(/(\d[\d.,]*)\s*([km]?)\s*(?:coins?|each|ea|per\b|\/|$)/i), its = packify([...emos.map(eItem), ...namedItems(c.replace(/\b(?:each|per|every)\s+(?:sets?|one|item)\b.*$/i, "").replace(pr ? pr[0] : "\u0000", " ").replace(/\b(?:at|for|each|ea|coins?)\b/gi, " ").split(/\s+/))], c), one = its.pk ? [its.pk] : its.items.filter(x => x.ref);
+      if (pr && one.length) { R.list = (R.list || []).concat(one.map(x => ({ ref: x.ref, name: "", q: x.q || "", p: String(nrNum(pr[1] + pr[2])), pu: "coin" }))); lastNote = null; return; } }
     // "10% off everything", "+10% for 100+ items": discounts and bonuses → notes (read when the post is made)
     if (!RAT.test(s) && /\d\s*%/.test(s) && /off|discount|disc\b|bonus|extra|bulk|r[ée]duc|\+\s*\d+(?:[.,]\d+)?\s*%/i.test(s)) { R.notes.push(cleanNote(s)); lastNote = null; return; }
     // "1700 each if 50+", "2200 each if all 390": a price for a quantity → a note too (the post sets it up from its notes)
-    if (!RAT.test(s) && !emos.length && ptLine(s)) { R.notes.push(cleanNote(s)); lastNote = null; return; }
+    { const T = !RAT.test(s) && !emos.length ? ptLine(s) : null, c = cand[cand.length - 1];
+      if (T && c && c.li === li - 1 && !T.items.length) { if (T.all && T.at > 0 && !c.q) c.q = String(T.at); c.tiers.push(cleanNote(s).replace(/^(?:i\s+)?can\s+do\s+/i, "")); lastNote = null; return; }
+      if (T) { R.notes.push(cleanNote(s)); lastNote = null; return; } }
     if (HAVE_RE.test(s)) {
-      sec = "have"; const rest = s.replace(HAVE_RE, "").replace(/^\s*[:\-–=]\s*/, "");
+      sec = "have"; let rest = s.replace(HAVE_RE, "").replace(/^\s*[:\-–=]\s*/, "").replace(/\b(?:last|only|about|around|still|remaining|some|lots?\s+of|plenty(?:\s+of)?|a\s+few|over|approx(?:imately)?)\s+(?=\d|$|[a-z]*\s*$)/gi, "");
+      { const g = rest.replace(/\b(?:(?:all\s+)?(?:these|those|this|the\s+following|following|the\s+below|below)(?:\s+(?:ingredients?|items?|foods?|stuff|things|goods|products|list))?|(?:ingredients?|items?|foods?|stuff|things)\s+(?:below|listed|in\s+(?:the\s+)?list))\b/gi, " ").replace(/[\s,;.:]+$/, "").trim(); if (g !== rest.trim() && !/[a-z]{3}/i.test(g)) { listed = true; rest = g; } }
       let items = [...emos.map(t => emoQ(L, t, eItem(t))), ...namedItems(rest.split(/\s+/))];
       // "Have BEM Sets 🩹🪵🔩" → the set (its material pictures, recognised or not, are just decoration)
       const PK = packify(items, rest); items = PK.items; let pk = PK.pk;
@@ -13645,7 +14136,7 @@ function impParse(lines, tiles, picNotes, text) {
       if (items.some(x => x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts) || /\bor\b|\//i.test(s)) giveCnt = 1; else giveCnt = R.have.length - giveIdx + items.length;
       R.have.push(...items); return;
     }
-    if (haveOpen) { haveOpen = false; if (R.have.length === giveIdx) R.have.push({ unknown: { view: null }, name: "" }); }
+    if (haveOpen) { haveOpen = false; if (R.have.length === giveIdx && !listed) R.have.push({ unknown: { view: null }, name: "" }); }
     if (NEED_RE.test(s)) needSeen = true;
     if (NEED_RE.test(s) && !RAT.test(s)) {
       const rest = s.replace(NEED_RE, "").replace(/^\s*[:\-–=]\s*/, "").trim(); let items = [...emos.map(t => emoQ(L, t, eItem(t))), ...namedItems(rest.split(/\s+/))];
@@ -13653,6 +14144,9 @@ function impParse(lines, tiles, picNotes, text) {
       // "Need 10 or 20 of each item, partials 50+" (no item, a sentence) → a note
       if (!emos.length && !items.some(x => x.ref) && /\d/.test(rest)) { R.notes.push(s); lastNote = { s, li }; return; }
       const named = namedItems(rest.split(/\s+/));
+      // "Need 100: 🫙🫙🫙": that many in all (one item: its quantity)
+      { const nq = rest.match(/^\(?\s*(\d[\d.,]*\s?k?)\s*\+?\s*\)?\s*(?:of)?\s*:?\s*$/i); if (nq && emos.length === 1) { if (!items[0].q) items[0].q = String(nrNum(nq[1])); } else if (nq && emos.length > 1) { const g = R.have[giveIdx], p = g && CAT.byId[g.ref]; R.notes.push("Need " + nq[1] + (p ? " for " + p.en : "")); } }
+      items.forEach(x => { if (x.ref) wanted.add(x.ref); });
       sec = "need"; pend.push(...items); lastNote = { s: "", li, need: true, txt: rest, n: named.length }; return;
     }
     // the line after "Need …": "chocolate" (after a comma) = more items; "Peach jam" after "… up to" = the same words, carried on
@@ -13673,11 +14167,22 @@ function impParse(lines, tiles, picNotes, text) {
       if (pk) { R.have = []; giveIdx = 0; giveCnt = 1; R.have.push(...nm.filter(x => x.ref && (x === pk || !CAT.byId[pk.ref].parts.includes(x.ref)))); sec = "have"; haveOpen = true; lastNote = null; return; }
     }
     if (rm && (sec || R.have.length || emos.length)) {
-      const before = s.slice(0, rm.index).replace(NEED_RE, "").replace(/\b(?:ratios?|rate|rates)\b\s*[:=]?/gi, " ").replace(/\b(?:pm|dm|ping|msg|message)\b.*$/i, " "), ratioTok = L.toks.find(t => t.w && RAT.test(t.w)) || L.toks.find(t => t.w && /\d/.test(t.w));
+      const before = s.slice(0, rm.index).replace(NEED_RE, "").replace(/\b(?:ratios?|rate|rates)\b\s*[:=]?/gi, " ").replace(/\b(?:pm|dm|ping|msg|message)\b.*$/i, " "), wt = L.toks.filter(t => t.w), ratioTok = wt.find((t, i) => { const j = wt.slice(i, i + 3).map(x => x.w).join(" "), m = j.match(RAT); return m && m.index < t.w.length && num(m[1]) === num(rm[1]) && num(m[2]) === num(rm[2]); }) || L.toks.find(t => t.w && RAT.test(t.w)) || L.toks.find(t => t.w && /\d/.test(t.w));
       // "Bulk 10+ sets 55:89" on its own line → the better ratio of the group just above
       if (!emos.length && !pend.length && R.groups.length && /^[\s\w:+()\-–]*$/.test(before) && /bulk|\d\s*\+|or more|\bsets?\b/i.test(before) && !/[a-z]{3}/i.test(before.replace(/\b(?:bulk|for|from|over|sets?|or|more|if|you|take|bem|sem|lem|tem)\b/gi, ""))) {
         const B2 = bulkOf(s); if (B2.bulk) { const pg = R.groups[R.groups.length - 1]; pg.bulk = B2.bulk; lastNote = null; return; }
       }
+      { const at = ratioTok ? ratioTok.x : -1; let A = [...emos.filter(t => t.x < at).map(eItem), ...namedItems(before.split(/\s+/))].filter((x, i, X) => !x.ref || X.findIndex(y => y.ref === x.ref) === i), B = emos.filter(t => t.x > at && t.emo);
+        if (!A.length && B.length === 2 && L.toks.some(t => t.w && /^[:：]/.test(t.w) && t.x > B[0].x && t.x < B[1].x)) { A = [eItem(B[0])]; B = [B[1]]; }   // "100 🥣 : 300 🪏"
+        const after = namedItems(s.slice(rm.index + rm[0].length).replace(RAT, " ").replace(/^\s*(?:of|for)\s+/i, "").split(/\s+/)).filter(x => x.ref && (wanted.has(x.ref) || R.have.some(h => refsOf(h.ref).includes(x.ref))));
+        const Bi = [...B.map(eItem), ...after].filter((x, i, X) => X.findIndex(y => y.ref === x.ref) === i), given = x => R.have.some(h => refsOf(h.ref).includes(x.ref));
+        if (A.length && Bi.length && !A.some(x => Bi.some(y => y.ref === x.ref))) {
+          const flip = Bi.every(x => wanted.has(x.ref)) && !A.some(x => x.ref && wanted.has(x.ref)), first = !R.have.length && !wanted.size;
+          if (flip || (A.every(x => x.ref && given(x)) && !Bi.some(given)) || first) {
+            // the item on the left has the left number, the one on the right the right number
+            const G = flip || !first ? A : Bi, N = flip || !first ? Bi : A, n1 = +rm[1].replace(",", "."), n2 = +rm[2].replace(",", "."), ix = G.map(x => { let i = R.have.findIndex(h => x.ref ? h.ref === x.ref : h === x); if (i < 0) { i = R.have.length; R.have.push(x); } return i; });
+            ix.forEach(i => R.groups.push({ give: i, giveN: 1, need: G === A ? n2 : n1, have: G === A ? n1 : n2, items: N.map(x => Object.assign({}, x)), oos: !!(ratioTok && ratioTok.strike), note: "", bulk: null }));
+            pend = []; pendAfterNote = false; lastNote = null; return; } } }
       // a picture after the ratio that isn't an item is decoration (a face, a sticker)
       let items = [...pend, ...emos.filter(t => !ratioTok || t.x < ratioTok.x || (t.emo && (t.ename || (t.m && t.m[0] && t.m[0].c < .25)))).map(eItem), ...namedItems(before.split(/\s+/))];
       pend = []; pendAfterNote = false;
@@ -13701,6 +14206,8 @@ function impParse(lines, tiles, picNotes, text) {
       const isPk = x => x && x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].parts, m89 = n => n > 0 && n % SET_N === 0;
       // the same item twice (its picture and its name: "Lemon Curd 🍋"): once
       items = items.filter((x, i, A) => !x.ref || A.findIndex(y => y.ref === x.ref) === i);
+      let mixed = false; { const mx = items.find(x => x.ref && CAT.byId[x.ref] && CAT.byId[x.ref].mix), c = mx && CAT.byId[mx.ref].cat; if (mx && items.filter(x => x !== mx && x.ref && CAT.byId[x.ref].cat === c).length >= 2) { items = items.filter(x => x !== mx); mixed = !!mx.mixed; } }
+      if (mixed) rest = rest ? "mixed · " + rest : "mixed";
       // "Have Bem / Sem / Lem · Need 🧱 · Bem 110:89 · Sem 150:89": a line naming one of the items given says which one, for what is wanted
       let gI = giveIdx, gN = giveCnt;
       { const HV = R.have.map(x => x.ref).filter(Boolean), mine = items.filter(x => x.ref && HV.includes(x.ref));
@@ -13716,10 +14223,12 @@ function impParse(lines, tiles, picNotes, text) {
     // emojis after the post's last words ("u can mix all items" / 🐥): a sticker, not an item for the last ratio
     // under "Want": a line that only names items ("First Page Jams") — they wait for their ratio too
     if (!rm && !emos.length && sec === "need" && !/\d/.test(s) && s.split(/\s+/).length <= 5) { const nm = namedItems(s.split(/\s+/)); if (nm.length && nm.every(x => x.ref)) { pend.push(...nm); lastNote = null; return; } }
-    if (!rm && emos.length && !/\d+\s*k\b|\d{3,}/i.test(s)) { if (R.groups.length && lastNote && !pend.length) pendAfterNote = true; pend.push(...emos.map(eItem), ...namedItems(s.split(/\s+/))); return; }
+    if (!rm && emos.length && !/\d+\s*k\b|\d{3,}|\d\s*(?:x\s*)?m\.?p\b/i.test(s)) { if (R.groups.length && lastNote && !pend.length) pendAfterNote = true; const its = [...emos.map(t => { const it = emoQ(L, t, eItem(t)), k = L.toks.indexOf(t), a = L.toks[k - 1], b = L.toks[k + 1], q = (a && a.w && a.w.match(/^(\d+)\s*x$/i)) || (b && b.w && (b.w.match(/^x\s*(\d+)$/i) || b.w.match(/^(\d+)x?$/i))); if (!it.q && q) it.q = q[1]; return it; }), ...namedItems(s.split(/\s+/))]; if (sec === "need" && !R.groups.length) its.forEach(x => { if (x.ref) wanted.add(x.ref); }); pend.push(...its); return; }
     // "70 Honey 🍯", "1000 Help 🪧": the name already written before its picture → once
-    const sE = emos.length ? L.toks.map((t, i) => { if (t.w != null) return t.w; const P = t.emo && CAT.byId[t.emo]; if (!P) return ""; const before = norm(L.toks.slice(0, i).map(x => x.w || "").join(" ")); return before.endsWith(norm(P.en)) || before.endsWith(norm(P.en) + "s") ? "," : P.en + ","; }).join(" ").replace(/^(?:[^\w\s(]+|[eo¢©®])\s+/i, "").replace(/^[•*\-–—·>|\s]+/, "") : s;
-    if (/\d\s*k\b|\d{3,}|\(\d+\)|\bx\s*\d+|\d+\s*x\b|\d\s*x\s*m\.?p\b|\d\s*mp\b/i.test(s) && !RAT.test(s) && !/\.(com|io|net)\b|items?\)/i.test(s) && parseBuyList(sE).items.length) { cand.push(sE); return; }
+    let sE = emos.length ? L.toks.map((t, i) => { if (t.w != null) return t.w; const P = t.emo && CAT.byId[t.emo]; if (!P) return ""; const before = norm(L.toks.slice(0, i).map(x => x.w || "").join(" ")); return before.endsWith(norm(P.en)) || before.endsWith(norm(P.en) + "s") ? "," : P.en + (L.toks[i + 1] && /^(?:x\d+|\d+x)$/i.test(L.toks[i + 1].w || "") && !(L.toks[i + 2] && L.toks[i + 2].emo) ? "" : ","); }).join(" ").replace(/^(?:[^\w\s(]+|[eo¢©®])\s+/i, "").replace(/^[•*\-–—·>|\s]+/, "") : s;
+    { const s1 = sE.replace(/^(?:i\s*am\s*|i'?m\s*)?(?:buying|selling|sell|buy|wtb|wts|for\s+sale|looking\s+for|lf|need(?:ing)?)\b\s*:?\s*/i, ""); if (s1 !== sE && parseBuyList(candFix(s1).s).items.some(it => { const m = matchProduct(it.name); return m.p && m.sure; })) sE = s1; }
+    if (/\d\s*k\b|\d{3,}|\(\d+\)|\bx\s*\d+|\d+\s*x\b|\d\s*x\s*m\.?p\b|\d\s*mp\b/i.test(s) && !RAT.test(s) && !/\.(com|io|net)\b|items?\)/i.test(s) && parseBuyList(sE).items.length) {
+      const c = candFix(sE), tw = L.toks.filter(t => t.w && /[a-z0-9]/i.test(t.w)); cand.push({ s: c.s, q: c.q, li, oos: tw.length > 0 && tw.every(t => t.strike), tiers: c.tier ? [c.tier.p + (/xmp/.test(c.tier.p) ? "" : " each") + " for " + c.tier.at + "+"] : [] }); return; }
     if (s && /[a-z]{2}/i.test(s) && (L.conf == null || L.conf >= 70)) { const n = s.replace(/[~]+/g, ""); R.notes.push(n); lastNote = { s: n, li }; }
   });
   // the row of squares: the items of the group that says "the items in list" — else they wait for the last ratio, or are the post's items
@@ -13731,21 +14240,25 @@ function impParse(lines, tiles, picNotes, text) {
   }
   if (pend.length && R.groups.length && !pendAfterNote) R.groups[R.groups.length - 1].items.push(...pend.filter(x => x.ref));
   // priced lines: all of them in a selling / buying post; in a trade post only those naming real items ("Or selling at 180k" stays a note)
-  cand.forEach(s => { if (!R.groups.length || parseBuyList(s).items.some(it => { const m = matchProduct(it.name); return m.p && m.sure; })) R.priced.push(s); else R.notes.push(s); });
+  R.left = R.groups.length ? [] : pend.slice();
+  R.pricedX = [];
+  cand.forEach(c => { const s = c.s, its = parseBuyList(s).items, m0 = its[0] && matchProduct(its[0].name), nm = m0 && m0.p && m0.sure ? m0.p.en : its[0] ? its[0].name : "", tn = c.tiers.map(t => nm ? nm + ": " + t : t);
+    if (!R.groups.length || parseBuyList(s).items.some(it => { const m = matchProduct(it.name); return m.p && m.sure; })) { R.priced.push(s); R.pricedX.push(c); R.notes.push(...tn); } else R.notes.push(s, ...c.tiers); });
   // and the screen around a Discord message ("Slow mode is enabled", "New messages", the message box)
-  R.notes = R.notes.filter(n => !/\.(com|io|net)\b|github|\(\d+\s*items?\)/i.test(n) && !/^(buying|selling|have|need|i have)\s*$/i.test(n) && !/\b(?:mode lent|slow ?mode|nouveaux messages|new messages|envoyer un message|send a message|message (?:@|#)|jump to present|aller au présent)/i.test(n));
+  R.notes = R.notes.filter(n => !/\.(com|io|net)\b|github|\(\d+\s*items?\)/i.test(n) && !/^(?:(?:buying|selling|sell|buy|wts|wtb|have|need|i have|for sale)(?:\s+(?:ea|each|all|these|this|items?|the following))*)?[\s:;.!,\-–>*_=]*$/i.test(n) && !/^\W*\w+(?:\.\w+){1,3}(?:\/\w+)?\W*$/.test(n) && !/\(\s*\d[\d,. ]*\s*[a-z]{4,7}\s*\)/i.test(n) && !/\b(?:mode lent|slow ?mode|nouveaux messages|new messages|envoyer un message|send a message|message (?:@|#)|jump to present|aller au présent)/i.test(n));
   // what the screen reader made of a row of pictures ("160 LO ) Yes [ > 155 Salsa, SAY wi © 50 Rah LE od ho Ba 0"): not a note
   const junkOCR = n => { const T = n.split(/\s+/).filter(Boolean), sym = T.filter(t => !/[a-z0-9]/i.test(t)).length, nums = T.filter(t => /^\d+(?:[.,]\d+)?[k%]?[,.]?$/i.test(t)).length, shortW = T.filter(t => /^[a-z]{1,2}[,.]?$/i.test(t)).length;
     return T.length >= 6 && (sym + shortW) >= 5 && (sym + shortW) / T.length >= .4 && (sym >= 2 || nums >= 2); };
   R.notes = R.notes.filter(n => !junkOCR(n));
   (picNotes || []).forEach(n => { const t = n.replace(/[^\w ,.+%:/'-]/g, " ").replace(/\s+/g, " ").trim(); if (/[a-z]{4}/i.test(t) && !junkOCR(t) && !/\.(com|io|net)\b|github|items?\)?$/i.test(t)) R.notes.push(t); });
+  R.notes = R.notes.map(n => n.replace(/(\d) xmp\b/gi, "$1xmp").replace(/\s*\*+$/, ""));
   // what the post is: ratios → a trade; "buying / need / looking for / wtb" with prices → buying; else selling
   R.kind = R.groups.length ? "trade" : (buying || BUY_RE.test(text || "") || (needSeen && !selling)) ? "achat" : "vente";
   return R;
 }
 /** Parsed post → the posts to create (a trade post, and/or a selling / buying post). */
 /** How much a reading found: items known, with a price / ratio, with a quantity. */
-function postScore(posts) { return (posts || []).reduce((a, P) => a + (P.wants || []).reduce((b, x) => b + (x.ref ? 1 : x.name ? .2 : 0) + (num(x.p) > 0 || num(x.ra) > 0 ? .5 : 0) + (num(x.q) > 0 ? .25 : 0), 0) + (P.have || []).filter(x => x.ref).length * .5, 0); }
+function postScore(posts) { return (posts || []).reduce((a, P) => a + (P.wants || []).reduce((b, x) => b + (x.ref ? 1 : x.name ? .2 : 0) + (x.ref ? 1 : .2) * ((num(x.p) > 0 || num(x.ra) > 0 ? .5 : 0) + (num(x.q) > 0 ? .25 : 0)), 0) + (P.have || []).filter(x => x.ref).length * .5, 0); }
 /** A pasted post read one line at a time (each line: item, quantity, price or ratio) → posts for the import. */
 function listPosts(text) {
   const junk = /^(?:dm|dm me|ping|ping me|dm\/ping|ratio|bulk|thanks?|thx|ty|shop open|open|selling|buying|wts|wtb|lf|trading|trade|have|want|need|my shop|prices?)\b/i;
@@ -13778,10 +14291,15 @@ function impPosts(R) {
       wants: R.groups.flatMap(g => g.items.filter(x => x.ref || x.name || x.unknown).map(x => ({ ref: x.ref || null, name: x.name || "", unknown: x.unknown || null, src: x.src || null, ra: String(g.have), rb: String(g.need),
         bulk: g.bulk ? { ra: String(g.bulk.have), rb: String(g.bulk.need), at: String(g.bulk.at) } : null, oos: g.oos, note: [x.note, g.note].filter(Boolean).join(" · "), gi: giveOf(g), gis: givesOf(g), q: x.q || "" }))), notes });
   }
-  const sell = R.kind === "achat" ? "achat" : "vente", items = [];
+  const sell = R.kind === "achat" ? "achat" : "vente", items = [], own = R.have.filter(x => x.ref);
+  if (!R.groups.length && own.length && (R.left || []).some(x => x.ref) && !R.priced.length && !(R.list || []).length && !R.tiles.length) {
+    return [{ type: "trade", on: true, name: nm("trade"), have: own.map(x => ({ ...x, q: x.q || "" })), wants: R.left.filter(x => x.ref || x.unknown).map(x => ({ ref: x.ref || null, name: "", unknown: x.unknown || null, src: x.src || null, ra: "", rb: "", bulk: null, note: x.note || "", gi: 0, gis: own.map((y, i) => i), q: x.q || "" })), notes }];
+  }
   R.tiles.forEach(t => items.push({ ref: t.ref, unknown: t.ref ? null : t, src: t, view: t.view, m: t.m, q: t.q, p: t.px, pu: t.coin ? "coin" : t.px ? "xmp" : "coin" }));
   (R.list || []).forEach(x => items.push({ ref: x.ref, name: x.name || "", q: x.q, p: x.p, pu: x.pu }));
-  if (R.priced.length) parseBuyList(R.priced.join("\n")).items.forEach(it => { const m = matchProduct(it.name); items.push({ ref: m.p && m.sure ? m.p.id : null, name: m.p && m.sure ? "" : it.name, q: it.q != null ? String(it.q) : "", p: it.xmp ? String(it.xmp) : it.p ? String(it.p) : "", pu: it.xmp ? "xmp" : "coin" }); });
+  if (R.priced.length) parseBuyList(R.priced.join("\n")).items.forEach(it => { const m = matchProduct(it.name); items.push({ ref: m.p && m.sure ? m.p.id : null, name: m.p && m.sure ? "" : it.name, q: it.q != null ? String(it.q) : (R.pricedX && R.pricedX[it.li] && R.pricedX[it.li].q) || "", oos: R.pricedX && R.pricedX[it.li] && R.pricedX[it.li].oos ? 1 : 0, p: it.xmp ? String(it.xmp) : it.p ? String(it.p) : "", pu: it.xmp ? "xmp" : "coin" }); });
+  if (items.length && !R.groups.length && R.kind === "achat") items.unshift(...(R.left || []).filter(x => x.ref && !items.some(y => y.ref === x.ref)).map(x => ({ ref: x.ref, name: "", src: x.src || null, q: x.q || "", p: "", pu: "coin" })));
+  if (!items.length && !R.groups.length) (R.left || []).filter(x => x.ref || x.unknown).forEach(x => items.push({ ref: x.ref || null, name: "", unknown: x.unknown || null, src: x.src || null, q: x.q || "", p: "", pu: "coin" }));
   // "Buying 🕯️ need 390": the number is the quantity of the item before it
   for (let i = items.length - 1; i > 0; i--) { const x = items[i], m = !x.ref && !x.unknown && !num(x.p) && String(x.name || "").trim().match(/^(?:i\s+)?(?:need|needs|needed|want|wants|wanted|looking\s+for)\s*:?\s*(\d[\d.,]*\s?k?)$/i);
     if (m && !num(items[i - 1].q)) { items[i - 1].q = String(nrNum(m[1])); items.splice(i, 1); } }
@@ -13810,7 +14328,7 @@ async function impRun(files, text) {
     // When it doesn't, the other readings of a label are tried, one change at a time, while it gets closer.
     IMP.check = null;
     { const all = lines.map(L => (L.toks || []).map(t => t.w || "").join(" ")).concat(picNotes);
-      const T = all.map(t => t.match(/(\d{1,3}(?:[.,\s]\d{3})+|\d{4,})\D[^()]*\(\s*(\d[\d,.\s]*)\s*items?\s*\)/i)).find(Boolean);
+      const T = all.map(t => t.replace(/~/g, "").match(/(\d{1,3}(?:[.,\s]\d{3})+|\d{4,})\D[^()]*\(\s*(\d[\d,.\s]*)\s*(?:items?|[il1]{1,2}[tl]?[a-z]{2,5})\s*\)?/i)).find(Boolean);
       if (T && tiles.length) {
         const coins = +T[1].replace(/\D/g, ""), items = +T[2].replace(/\D/g, ""), allCoin = tiles.every(t => t.coin);
         const sumI = () => tiles.reduce((a, t) => a + (+t.q || 0), 0), sumC = () => allCoin ? Math.round(tiles.reduce((a, t) => a + (+t.q || 0) * (+t.px || 0), 0)) : null;
@@ -13888,7 +14406,7 @@ function impCreate() {
     const p = mkProfile(P.type, P.name.trim() || TYPES[P.type].name);
     if (P.title) p.title = P.title; if (P.user) p.user = P.user; if (P.disc && P.type === "vente") p.disc = P.disc;
     if (P.bulkT && P.bulkT.length && P.type === "achat") p.bulk = P.bulkT.slice(0, 4);
-    if (P.sub != null) p.sub = P.sub; if (P.cta != null) p.cta = P.cta;
+    if (P.sub != null) p.sub = P.sub; if (P.cta != null) p.cta = P.cta; else if (P.type === "trade") p.cta = /\bmix/i.test((P.notes || []).join(" ")) ? p.cta : "";
     if (P.type === "trade") {
       p.have = (P.have || []).map(x => mk(x, Object.assign(x.q ? { q: x.q } : {}, x.note ? { note: x.note } : {}))).filter(Boolean);
       const hv = (P.have || []).map((x, i) => [x, p.have[(P.have || []).filter((y, j) => j < i && (y.ref || y.name || y.unknown)).length]]);
